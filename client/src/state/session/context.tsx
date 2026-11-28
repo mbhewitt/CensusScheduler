@@ -88,6 +88,12 @@ export const SessionProvider = ({ children }: ISessionProviderProps) => {
     }
   }, []);
   useEffect(() => {
+    // Mount-time render still holds the untouched initial state: writing it
+    // would clobber the persisted session before rehydration lands, and a page
+    // that redirects on mount (e.g. /account → #profile) unloads in that gap
+    // and comes back signed out. sessionInitial isn't exported, so the reducer
+    // never returns it — sign-out still persists.
+    if (sessionState === sessionInitial) return;
     // Guarded: setItem throws in Safari private mode / when storage is disabled,
     // and this runs on every session change — an unguarded throw would break the
     // app. Persistence is best-effort; the cookie is the source of truth.
