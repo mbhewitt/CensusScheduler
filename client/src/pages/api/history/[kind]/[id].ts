@@ -1,6 +1,7 @@
 import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
+import { actorLabel } from "@/lib/actor";
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { pool } from "lib/database";
 
@@ -57,7 +58,7 @@ const history = async (req: NextApiRequest, res: NextApiResponse) => {
     versions.push({
       changedBy: isSnapshot
         ? "before history was kept"
-        : (r.playa_name ?? (r.changed_by ? `#${r.changed_by}` : "system")),
+        : actorLabel(r.changed_by, r.playa_name),
       html,
       id: i + 1,
       savedAt: isSnapshot ? "" : toPacific(Number(r.ts)),
