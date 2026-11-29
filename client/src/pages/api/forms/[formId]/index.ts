@@ -9,7 +9,14 @@ import {
   type IFormQuestion,
   tidyQuestions,
 } from "@/lib/forms";
-import { FORM_COLS, parseBody, parseJson, toForm } from "@/lib/formsDb";
+import { sendFormInvites } from "@/lib/formInvites";
+import {
+  canSeeSql,
+  FORM_COLS,
+  parseBody,
+  parseJson,
+  toForm,
+} from "@/lib/formsDb";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
@@ -20,7 +27,9 @@ const DATETIME_RE = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/;
 //         Drafts are FormEditor only (the preview is the leadership review step).
 // PUT   { answers } → save the signed-in volunteer's answers; open forms only.
 //         Editable until the form closes.
-// PATCH (SuperAdmin / FormEditor) { title?, intro?, questions?, status?, opensAt?, closesAt? }
+// PATCH (SuperAdmin / FormEditor) { title?, intro?, questions?, status?,
+//         opensAt?, closesAt?, inviteRoleId?, hiddenRoleId? }; then sends any
+//         invite emails now due (lib/formInvites)
 const form = async (
   req: NextApiRequest,
   res: NextApiResponse,
@@ -28,20 +37,20 @@ const form = async (
 ) => {
   const formId = Number(req.query.formId);
   const [rows] = await pool.query<RowDataPacket[]>(
-    `SELECT ${FORM_COLS} FROM op_forms f WHERE f.form_id = ?`,
+    `SELECT ${FORM_COLS}, ${canSeeSql(session.shiftboardId)} AS can_see
+    FROM op_forms f WHERE f.form_id = ?`,
     [formId]
   );
   const found = rows[0] && toForm(rows[0]);
   const notFound = () =>
     res.status(404).json({ statusCode: 404, message: "Not found" });
   if (!found) return notFound();
+  // volunteers only reach published forms they're invited to / not hidden from
+  const canSee = found.status === "published" && Boolean(rows[0].can_see);
 
   switch (req.method) {
     case "GET": {
-      if (
-        found.status !== "published" &&
-        !(await isFormEditor(session.shiftboardId))
-      )
+      if (!canSee && !(await isFormEditor(session.shiftboardId)))
         return notFound();
       const [mine] = await pool.query<RowDataPacket[]>(
         `SELECT answers FROM op_form_responses
@@ -54,6 +63,7 @@ const form = async (
       });
     }
     case "PUT": {
+      if (!canSee) return notFound();
       if (!found.isOpen)
         return res
           .status(409)
@@ -125,11 +135,23 @@ const form = async (
         sets.push(`${col} = ?`);
         params.push(v === null ? null : v.replace("T", " "));
       }
+      for (const [key, col] of [
+        ["inviteRoleId", "invite_role_id"],
+        ["hiddenRoleId", "hidden_role_id"],
+      ] as const) {
+        const v = body[key];
+        if (v === undefined) continue;
+        if (v !== null && !Number.isSafeInteger(v))
+          return bad("Pick a role, or none.");
+        sets.push(`${col} = ?`);
+        params.push(v || null);
+      }
       if (!sets.length) return bad("Nothing to change.");
       await pool.query(
         `UPDATE op_forms SET ${sets.join(", ")}, changed_by = ? WHERE form_id = ?`,
         [...params, session.shiftboardId, formId]
       );
+      await sendFormInvites({ formId });
       return res.status(200).json({ ok: true });
     }
     default:

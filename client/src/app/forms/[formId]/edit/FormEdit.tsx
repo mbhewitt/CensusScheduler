@@ -29,6 +29,7 @@ import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
+import type { IResRoleRowItem } from "@/components/types/roles";
 import {
   type IForm,
   type IFormQuestion,
@@ -41,13 +42,14 @@ const newId = () => `q${Date.now().toString(36)}`;
 const toInput = (v: string | null) =>
   v ? v.slice(0, 16).replace(" ", "T") : "";
 
-// /forms/[formId]/edit (#844), SuperAdmin / FormEditor (the API enforces it): the form's text, questions, dates
-// and status. Draft → the form editors review it via Preview → Publish.
+// /forms/[formId]/edit (#844), SuperAdmin / FormEditor (the API enforces it):
+// the form's text, questions, dates, who it's for, and status. Draft → the form editors review it via Preview → Publish.
 export const FormEdit = ({ formId }: { formId: number }) => {
   const { data, error, mutate } = useSWR<{ form: IForm }>(
     `/api/forms/${formId}`,
     fetcherGet
   );
+  const { data: roles } = useSWR<IResRoleRowItem[]>("/api/roles", fetcherGet);
   const { enqueueSnackbar } = useSnackbar();
   const [form, setForm] = useState<IForm | null>(null);
   useEffect(() => {
@@ -75,7 +77,9 @@ export const FormEdit = ({ formId }: { formId: number }) => {
         arg: {
           body: {
             closesAt: form.closesAt || null,
+            hiddenRoleId: form.hiddenRoleId,
             intro: form.intro,
+            inviteRoleId: form.inviteRoleId,
             opensAt: form.opensAt || null,
             questions: form.questions,
             status,
@@ -139,6 +143,41 @@ export const FormEdit = ({ formId }: { formId: number }) => {
               type="datetime-local"
               value={toInput(form.closesAt)}
             />
+          </Stack>
+          <Stack direction={{ xs: "column", sm: "row" }} gap={2}>
+            {(
+              [
+                [
+                  "inviteRoleId",
+                  "Only for role",
+                  "Blank = everyone. Invite people by giving them this role; they get the invite email.",
+                ],
+                [
+                  "hiddenRoleId",
+                  "Hidden from role",
+                  "e.g. NoCamping: never shown to them, even if invited.",
+                ],
+              ] as const
+            ).map(([key, label, help]) => (
+              <TextField
+                fullWidth
+                helperText={help}
+                key={key}
+                label={label}
+                onChange={(e) =>
+                  setForm({ ...form, [key]: Number(e.target.value) || null })
+                }
+                select
+                value={form[key] ?? ""}
+              >
+                <MenuItem value="">None</MenuItem>
+                {(roles ?? []).map((r) => (
+                  <MenuItem key={r.id} value={r.id}>
+                    {r.name}
+                  </MenuItem>
+                ))}
+              </TextField>
+            ))}
           </Stack>
         </Stack>
 

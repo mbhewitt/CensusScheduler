@@ -44,6 +44,12 @@ export const EMAIL_TEMPLATES = [
     label: "Canceled shift is back on",
     slug: "email.shift-restored",
   },
+  {
+    fields: ["name", "form", "opens", "link"],
+    html: "<p>Hi {{name}},</p><p>You're invited to fill in {{form}}.{{opens}}</p><p>You'll find it on your Census checklist: {{link}}</p>",
+    label: "Invited to fill in a form",
+    slug: "email.form-invite",
+  },
 ] as const;
 
 export type EmailSlug = (typeof EMAIL_TEMPLATES)[number]["slug"];
