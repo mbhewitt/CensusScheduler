@@ -1,3 +1,4 @@
+import { extractActingAsToken } from "@/lib/actingAs";
 import { isAdmin, isFormEditor, isSuperAdmin } from "@/lib/authz";
 import { PUBLISH_HEADER } from "@/lib/drafts";
 import { withAuth, type ApiHandlerWithSession } from "@/lib/withAuth";
@@ -16,7 +17,12 @@ export function withWriteGuard(
   { draft = false } = {}
 ) {
   return withAuth(async (req, res, session) => {
-    if (draft && req.headers[PUBLISH_HEADER] && req.method !== "GET") {
+    // Mew 2026-11-29 (B): pumpkin publishes directly; withAuth has already
+    // verified its Bearer, and it still needs a FormEditor acting-as user
+    const publish =
+      req.headers[PUBLISH_HEADER] ||
+      extractActingAsToken(req.headers.authorization);
+    if (draft && publish && req.method !== "GET") {
       if (!(await isFormEditor(session.shiftboardId))) {
         return res
           .status(403)
