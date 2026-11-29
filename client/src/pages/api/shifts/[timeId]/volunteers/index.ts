@@ -26,12 +26,50 @@ import {
   UPDATE_TYPE_CHECK_IN,
 } from "@/constants";
 import { extractActingAsToken } from "@/lib/actingAs";
-import { actor, actorStore } from "@/lib/actor";
+import { actor, actorLabel, actorStore } from "@/lib/actor";
 import { isAdmin } from "@/lib/authz";
 import { isProvisionedDevice } from "@/lib/device";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { readSessionFromRequest } from "@/lib/session";
 import { pool } from "lib/database";
+
+// #876 (Mew 2026-11-29 "a"): when each current signup started, from row
+// history (#620) instead of a timestamp column: the first version after the
+// signup's last removal. A run that starts at the 024 snapshot (changed_by
+// NULL, first version) predates history, so it is unknown (null).
+const getSignedUp = async (timeId: number) => {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `SELECT h.shiftboard_id, h.time_position_id, h.remove_shift, h.changed_by,
+       UNIX_TIMESTAMP(h.ROW_START) AS ts, v.playa_name
+     FROM op_volunteer_shifts FOR SYSTEM_TIME ALL h
+     JOIN op_shift_time_position stp
+       ON stp.time_position_id = h.time_position_id AND stp.shift_times_id = ?
+     LEFT JOIN op_volunteers v ON v.shiftboard_id = h.changed_by
+     ORDER BY h.ROW_START`,
+    [timeId]
+  );
+  const runs = new Map<string, { at: string; by: string } | null>();
+  const removed = new Map<string, boolean>();
+  for (const r of rows) {
+    const key = `${r.shiftboard_id}-${r.time_position_id}`;
+    const isFirst = !removed.has(key);
+    if (!r.remove_shift && (isFirst || removed.get(key))) {
+      runs.set(
+        key,
+        isFirst && r.changed_by === null
+          ? null
+          : {
+              at: new Date(Number(r.ts) * 1000).toLocaleString("sv-SE", {
+                timeZone: "America/Los_Angeles",
+              }),
+              by: actorLabel(r.changed_by, r.playa_name),
+            }
+      );
+    }
+    removed.set(key, Boolean(r.remove_shift));
+  }
+  return runs;
+};
 
 // On-playa (walk-up) mode lets whoever is running the shift check people in and
 // add volunteers without an admin login. Off-playa (cloud) those are admin-only.
@@ -189,6 +227,7 @@ const shiftVolunteers = async (
           return resShiftPositionItem;
         }
       );
+      const signedUp = isAdminViewer ? await getSignedUp(Number(timeId)) : null;
       const resShiftVolunteerList = dbShiftVolunteerList.map(
         ({
           bs_signed,
@@ -211,6 +250,8 @@ const shiftVolunteers = async (
             positionName: position,
             rating: isAdminViewer ? rating : null,
             shiftboardId: shiftboard_id,
+            signedUp:
+              signedUp?.get(`${shiftboard_id}-${time_position_id}`) ?? null,
             timePositionId: time_position_id,
             worldName: world_name,
           };
