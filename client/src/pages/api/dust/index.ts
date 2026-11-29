@@ -1,5 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 
+import { ROLE_NO_LOGIN_ID } from "@/constants";
+import { hasRole } from "@/lib/authz";
 import { buildScopedToken, readSessionFromCookies } from "@/lib/session";
 
 // Dust "connect" hop (#798). Mirrors Dust's Volunteeripate integration: Dust
@@ -15,7 +17,7 @@ const DUST_ORIGIN = "https://dust.events";
 // again. Keep it short so a leaked URL is useless within minutes.
 const DUST_TOKEN_TTL_MS = 15 * 60 * 1000;
 
-const dustConnect = (req: NextApiRequest, res: NextApiResponse) => {
+const dustConnect = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method !== "GET") {
     return res.status(404).json({ statusCode: 404, message: "Not found" });
   }
@@ -32,6 +34,9 @@ const dustConnect = (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   const session = readSessionFromCookies(req.cookies);
+  if (session && (await hasRole(session.shiftboardId, ROLE_NO_LOGIN_ID))) {
+    return res.status(403).send("Please contact Census.");
+  }
   if (!session) {
     const back = `/api/dust?dust_redirect=${encodeURIComponent(target.href)}`;
     return res.redirect(`/api/auth/okta?returnTo=${encodeURIComponent(back)}`);

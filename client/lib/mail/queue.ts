@@ -9,6 +9,8 @@ import type { EmailRow, EnqueueArgs, MailConfig } from "./types";
 // ROLE_EMAIL_UNSUBSCRIBED_ID in client/src/constants.ts and the seed in
 // migrations/003_email_unsubscribed_role.sql.
 const ROLE_EMAIL_UNSUBSCRIBED_ID = 2000020;
+// ROLE_DO_NOT_CONTACT_ID (#848, migration 031)
+const ROLE_DO_NOT_CONTACT_ID = 2000043;
 
 const APP_BASE_URL =
   process.env.APP_BASE_URL ?? "https://volunteers.census.burningman.org";
@@ -36,6 +38,37 @@ async function isUnsubscribed(
   return rows.length > 0;
 }
 
+const addrOf = (a: string) =>
+  (/<([^>]+)>/.exec(a)?.[1] ?? a).trim().toLowerCase();
+
+// #848: DoNotContact drops a person from EVERY email, whether the caller
+// passed recipientShiftboardId or only addresses. Returns the address list
+// with them removed ("" if nobody is left).
+async function withoutDoNotContact(
+  pool: Pool,
+  addrs: string | null,
+  shiftboardId: number | undefined
+): Promise<string | null> {
+  if (!addrs) return addrs;
+  const list = addrs
+    .split(",")
+    .map((a) => a.trim())
+    .filter(Boolean);
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `SELECT LOWER(TRIM(v.email)) AS email, v.shiftboard_id
+       FROM op_volunteers v
+       JOIN op_volunteer_roles vr
+         ON vr.shiftboard_id = v.shiftboard_id
+        AND vr.role_id = ?
+        AND vr.remove_role = false
+      WHERE LOWER(TRIM(v.email)) IN (?) OR v.shiftboard_id = ?`,
+    [ROLE_DO_NOT_CONTACT_ID, list.map(addrOf), shiftboardId ?? 0]
+  );
+  if (rows.some((r) => r.shiftboard_id === shiftboardId)) return "";
+  const blocked = new Set(rows.map((r) => r.email));
+  return list.filter((a) => !blocked.has(addrOf(a))).join(", ");
+}
+
 function appendUnsubscribeFooter(
   bodyText: string,
   bodyHtml: string | undefined,
@@ -54,8 +87,14 @@ export async function enqueueEmail(
   config: MailConfig,
   args: EnqueueArgs
 ): Promise<{ id: number; skipped?: boolean }> {
-  const to = joinAddrs(args.to);
-  if (!to) throw new Error("enqueueEmail: `to` is required");
+  if (!joinAddrs(args.to)) throw new Error("enqueueEmail: `to` is required");
+  const to = await withoutDoNotContact(
+    pool,
+    joinAddrs(args.to),
+    args.recipientShiftboardId ?? undefined
+  );
+  if (!to) return { id: 0, skipped: true };
+  const cc = await withoutDoNotContact(pool, joinAddrs(args.cc), undefined);
 
   let bodyText = args.bodyText;
   let bodyHtml = args.bodyHtml;
@@ -79,7 +118,7 @@ export async function enqueueEmail(
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       to,
-      joinAddrs(args.cc),
+      cc || null,
       args.replyTo ?? config.defaultReplyTo,
       config.from,
       args.subject,

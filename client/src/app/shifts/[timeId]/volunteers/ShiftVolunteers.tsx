@@ -104,6 +104,8 @@ interface IDialogCurrentState {
 }
 
 const BS_UNSIGNED_TEXT = "Has not signed Behavioral Standards";
+// #848: signed up before an exclusion role hid this shift from them
+const EXCLUDED_TEXT = "(excluded)";
 
 const socket = io();
 export const ShiftVolunteers = ({
@@ -202,6 +204,7 @@ export const ShiftVolunteers = ({
                 // right after, which fills in the real value
                 critical: false,
                 isCheckedIn,
+                isExcluded: false,
                 notes,
                 playaName,
                 positionName,
@@ -549,6 +552,7 @@ export const ShiftVolunteers = ({
       bsSigned,
       critical,
       isCheckedIn,
+      isExcluded,
       notes,
       playaName,
       positionName,
@@ -563,7 +567,7 @@ export const ShiftVolunteers = ({
       const row: React.ReactNode[] = [
         playaName,
         worldName,
-        positionName,
+        isExcluded ? `${positionName} ${EXCLUDED_TEXT}` : positionName,
         // Check-in only appears once the shift's check-in window is open
         // (getCheckInType !== SHIFT_FUTURE); before that it's meaningless.
         isCheckInAvailable ? (
@@ -920,6 +924,7 @@ export const ShiftVolunteers = ({
                   bsSigned,
                   critical,
                   isCheckedIn,
+                  isExcluded,
                   notes,
                   playaName,
                   positionName,
@@ -968,6 +973,7 @@ export const ShiftVolunteers = ({
                         sx={{ color: "text.secondary" }}
                       >
                         {positionName}
+                        {isExcluded && ` ${EXCLUDED_TEXT}`}
                       </Typography>
                       <Stack alignItems="center" direction="row">
                         {isCheckInAvailable && (

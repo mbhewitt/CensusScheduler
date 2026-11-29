@@ -10,6 +10,20 @@ import { pool } from "lib/database";
 // volunteer" workflow). See #410 (read IDOR) and #350 (passcode write).
 
 // True if the given shiftboard_id holds the Admin or SuperAdmin role.
+// True if the volunteer currently holds the role (e.g. an exclusion, #848).
+export async function hasRole(
+  shiftboardId: number,
+  roleId: number
+): Promise<boolean> {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `SELECT 1 FROM op_volunteer_roles
+     WHERE shiftboard_id = ? AND role_id = ? AND remove_role = false
+     LIMIT 1`,
+    [shiftboardId, roleId]
+  );
+  return rows.length > 0;
+}
+
 export async function isAdmin(shiftboardId: number): Promise<boolean> {
   const [rows] = await pool.query<RowDataPacket[]>(
     `SELECT 1

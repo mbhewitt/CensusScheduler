@@ -2,6 +2,7 @@ import { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { isAdmin } from "@/lib/authz";
+import { hiddenFilterSql } from "@/lib/exclusions";
 import { readSessionFromRequest } from "@/lib/session";
 import { EMBARGOED_UNTIL_SQL } from "@/lib/shiftRelease";
 import { getShiftList } from "@/utils/getShiftList";
@@ -21,6 +22,7 @@ const shifts = async (req: NextApiRequest, res: NextApiResponse) => {
         session && (await isAdmin(session.shiftboardId))
           ? ""
           : `AND ${EMBARGOED_UNTIL_SQL} IS NULL`;
+      const hiddenFilter = hiddenFilterSql(session?.shiftboardId);
 
       // get all training shifts
       if (filter === "trainings") {
@@ -62,6 +64,7 @@ const shifts = async (req: NextApiRequest, res: NextApiResponse) => {
           AND st.canceled=false
           AND sc.department="Training"
           ${embargoFilter}
+          ${hiddenFilter}
           ORDER BY d.date, st.start_time_text`
         );
       } else {
@@ -108,6 +111,7 @@ const shifts = async (req: NextApiRequest, res: NextApiResponse) => {
           AND vs.time_position_id=stp.time_position_id
           WHERE st.remove_shift_time=false
           ${embargoFilter}
+          ${hiddenFilter}
           ORDER BY d.date, st.start_time_text`
         );
       }

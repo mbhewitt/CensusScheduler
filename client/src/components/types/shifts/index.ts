@@ -62,6 +62,8 @@ export interface IResShiftVolunteerRowItem {
   // position is critical=1 — drives the #308 acknowledge-the-gap warning
   critical: boolean;
   isCheckedIn: boolean;
+  // #848: on a shift type/position hidden from them; admins only
+  isExcluded: boolean;
   notes: string;
   playaName: string;
   positionName: string;

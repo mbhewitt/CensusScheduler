@@ -126,6 +126,12 @@ export const processInformation = (
       id: categoryIdFound,
     },
     details: formValues.information.details,
+    hiddenRole: {
+      id:
+        dataDefaults.roleList.find(
+          ({ name }) => name === formValues.information.hiddenRole.name
+        )?.id ?? null,
+    },
     isCheckInDefault: formValues.information.isCheckInDefault,
     isCore: formValues.information.isCore,
     isOffPlaya: formValues.information.isOffPlaya,
@@ -163,6 +169,7 @@ export const defaultValues: IFormValues = {
   information: {
     category: { name: "" },
     details: "",
+    hiddenRole: { name: "" },
     isCheckInDefault: false,
     isCore: false,
     isOffPlaya: false,
@@ -487,6 +494,31 @@ export const ShiftTypesForm = ({
                   rules={{
                     required: "Category is required",
                   }}
+                />
+              </Grid>
+              <Grid size={6}>
+                <Controller
+                  control={control}
+                  name="information.hiddenRole.name"
+                  render={({ field }) => (
+                    <FormControl fullWidth variant="standard">
+                      <InputLabel id="hiddenRole">Hidden from role</InputLabel>
+                      <Select
+                        {...field}
+                        label="Hidden from role"
+                        labelId="hiddenRole"
+                      >
+                        <MenuItem key={0} value="">
+                          <em>None</em>
+                        </MenuItem>
+                        {dataDefaults.roleList.map(({ id, name }) => (
+                          <MenuItem key={id} value={name}>
+                            {name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  )}
                 />
               </Grid>
               <Grid size={12}>

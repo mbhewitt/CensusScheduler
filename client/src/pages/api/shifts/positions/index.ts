@@ -51,6 +51,7 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
         name: positionName,
         prerequisite: { id: prerequisiteId },
         role: { id: roleId },
+        hiddenRole: { id: hiddenRoleId } = { id: 0 },
         startTimeOffset,
       }: IReqShiftPositionItem = JSON.parse(req.body);
       const positionIdNew = await generateId(
@@ -61,7 +62,7 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
 
       await pool.query(
         // must use backticks for "lead" keyword
-        `INSERT INTO op_position_type (changed_by, create_position, critical, end_time_offset, \`lead\`, position_details, position_type_id, position, prerequisite_id, role_id, start_time_offset) VALUES (${actor()}, true, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO op_position_type (changed_by, create_position, critical, end_time_offset, \`lead\`, position_details, position_type_id, position, prerequisite_id, role_id, hidden_role_id, start_time_offset) VALUES (${actor()}, true, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           critical,
           endTimeOffset,
@@ -71,6 +72,7 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
           positionName,
           prerequisiteId,
           roleId,
+          hiddenRoleId || null,
           startTimeOffset,
         ]
       );

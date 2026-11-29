@@ -28,10 +28,13 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
           pt.position,
           pt.start_time_offset,
           r.role,
+          hr.role AS hidden_role,
           sc.shift_category
         FROM op_position_type AS pt
         LEFT JOIN op_roles AS r
         ON r.role_id=pt.role_id
+        LEFT JOIN op_roles AS hr
+        ON hr.role_id=pt.hidden_role_id
         LEFT JOIN op_shift_category AS sc
         ON sc.shift_category_id=pt.prerequisite_id
         WHERE pt.position_type_id=?`,
@@ -46,6 +49,7 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
           position,
           start_time_offset,
           role,
+          hidden_role,
           shift_category,
         }: RowDataPacket) => {
           const resShiftPositionItem: IResShiftPositionItem = {
@@ -60,6 +64,9 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
             startTimeOffset: start_time_offset,
             role: {
               name: role ?? "",
+            },
+            hiddenRole: {
+              name: hidden_role ?? "",
             },
           };
 
@@ -82,12 +89,13 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
         name: positionName,
         prerequisite: { id: prerequisiteId },
         role: { id: roleId },
+        hiddenRole: { id: hiddenRoleId } = { id: 0 },
         startTimeOffset,
       }: IReqShiftPositionItem = JSON.parse(req.body);
 
       await pool.query<RowDataPacket[]>(
         // must use backticks for "lead" keyword
-        `UPDATE op_position_type SET changed_by=${actor()}, critical=?, end_time_offset=?, \`lead\`=?, position_details=?, position=?, prerequisite_id=?, role_id=?, start_time_offset=?, update_position=true WHERE position_type_id=?`,
+        `UPDATE op_position_type SET changed_by=${actor()}, critical=?, end_time_offset=?, \`lead\`=?, position_details=?, position=?, prerequisite_id=?, role_id=?, hidden_role_id=?, start_time_offset=?, update_position=true WHERE position_type_id=?`,
         [
           critical,
           endTimeOffset,
@@ -96,6 +104,7 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
           positionName,
           prerequisiteId,
           roleId,
+          hiddenRoleId || null,
           startTimeOffset,
           positionId,
         ]

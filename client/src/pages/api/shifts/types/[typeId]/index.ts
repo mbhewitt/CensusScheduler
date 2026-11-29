@@ -29,12 +29,15 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
           sc.shift_category,
           sn.core,
           sn.default_checked_in,
+          hr.role AS hidden_role,
           sn.off_playa,
           sn.shift_details,
           sn.shift_name
         FROM op_shift_name AS sn
         LEFT JOIN op_shift_category AS sc
         ON sc.shift_category_id=sn.shift_category_id
+        LEFT JOIN op_roles AS hr
+        ON hr.role_id=sn.hidden_role_id
         WHERE sn.shift_name_id=?`,
         [typeId]
       );
@@ -42,6 +45,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
         ({
           core,
           default_checked_in,
+          hidden_role,
           off_playa,
           shift_category,
           shift_details,
@@ -50,6 +54,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
           const information: IResShiftTypeInformation = {
             category: { name: shift_category ?? "" },
             details: shift_details,
+            hiddenRole: { name: hidden_role ?? "" },
             isCheckInDefault: Boolean(default_checked_in),
             isCore: Boolean(core),
             isOffPlaya: Boolean(off_playa),
@@ -222,6 +227,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
         information: {
           category: { id: categoryId },
           details,
+          hiddenRole,
           isCheckInDefault,
           isCore,
           isOffPlaya,
@@ -241,6 +247,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
         SET
           changed_by = ${actor()}, core=?,
           default_checked_in=?,
+          hidden_role_id=?,
           update_shift=true,
           off_playa=?,
           shift_category_id=?,
@@ -250,6 +257,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
         [
           isCore,
           isCheckInDefault,
+          hiddenRole?.id || null,
           isOffPlaya,
           categoryId,
           toDescriptionHtml(details),

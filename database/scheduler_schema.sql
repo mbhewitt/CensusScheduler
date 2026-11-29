@@ -103,6 +103,7 @@ DROP TABLE IF EXISTS `op_position_type`;
 CREATE TABLE `op_position_type` (
   `position` varchar(128) DEFAULT NULL,
   `role_id` bigint(20) DEFAULT NULL,
+  `hidden_role_id` bigint(20) DEFAULT NULL,
   `max_per_volunteer` int(11) DEFAULT NULL,
   `min_scheduled_csp` int(11) DEFAULT NULL,
   `lead` tinyint(1) DEFAULT NULL,
@@ -235,6 +236,7 @@ DROP TABLE IF EXISTS `op_shift_name`;
 CREATE TABLE `op_shift_name` (
   `core` tinyint(1) DEFAULT NULL,
   `default_checked_in` tinyint(1) NOT NULL DEFAULT 0,
+  `hidden_role_id` bigint(20) DEFAULT NULL,
   `off_playa` tinyint(1) DEFAULT NULL,
   `shift_category_id` bigint(20) DEFAULT NULL,
   `shift_name_id` bigint(20) NOT NULL AUTO_INCREMENT,

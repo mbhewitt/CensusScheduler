@@ -75,7 +75,7 @@ export const ShiftPositionsCreate = () => {
   // ------------------------------------------------------------
   const onSubmit: SubmitHandler<IFormValues> = async (formValues) => {
     try {
-      const [prerequisiteIdFound, roleIdFound] = findList(
+      const [prerequisiteIdFound, roleIdFound, hiddenRoleIdFound] = findList(
         dataDefaults,
         formValues
       );
@@ -90,6 +90,9 @@ export const ShiftPositionsCreate = () => {
         },
         role: {
           id: roleIdFound,
+        },
+        hiddenRole: {
+          id: hiddenRoleIdFound,
         },
         startTimeOffset: formValues.startTimeOffset,
       };
