@@ -11,7 +11,7 @@
     "test:e2e": "npx playwright test --config=e2e/playwright.config.ts",
     "test:e2e:ui": "npx playwright test --config=e2e/playwright.config.ts --ui",
     "test:e2e:headed": "npx playwright test --config=e2e/playwright.config.ts --headed",
-    "test:unit": "node --import tsx --test tests/unit/*.test.ts"
+    "test:unit": "node --import tsx --test --test-force-exit tests/unit/*.test.ts && node tests/db/generate-id-awaited.mjs && node tests/db/new-user-id-range.mjs && tsx src/lib/readOnly.check.ts"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",

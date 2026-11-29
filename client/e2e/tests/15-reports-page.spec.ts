@@ -18,16 +18,14 @@ test.describe("Reports Page", () => {
     await expect(page.getByText(/2023/)).toBeVisible();
   });
 
-  test("should navigate to a report when clicked", async ({ page }) => {
+  test("clicking a report opens it in the viewer", async ({ page }) => {
     await page.goto("/reports");
-
-    // Click on the 2024 report link
-    const reportLink = page.getByRole("link", { name: /2024/ });
-    if (await reportLink.isVisible()) {
-      await reportLink.click();
-
-      // Should navigate to the report or open it
-      await page.waitForTimeout(2_000);
-    }
+    await page
+      .getByText("Black Rock City Census 2024 Population Report")
+      .click();
+    await expect(page.locator("iframe")).toHaveAttribute(
+      "src",
+      "/reports/2024/index.html"
+    );
   });
 });

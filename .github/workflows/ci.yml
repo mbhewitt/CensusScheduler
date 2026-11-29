@@ -124,6 +124,11 @@ jobs:
         working-directory: client
         run: yarn lint
 
+      # Unit tests + static guards (some unit tests use the DB above).
+      - name: Unit tests
+        working-directory: client
+        run: yarn test:unit
+
       - name: Install Playwright browsers (chromium)
         working-directory: client
         run: npx playwright install --with-deps chromium

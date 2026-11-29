@@ -6,7 +6,7 @@ import {
   firstThursdayAfterBurn,
   payloadToSettings,
   type QrSettings,
-} from "./qr";
+} from "../../lib/qr";
 
 // first Thursday after the burn == Thursday of Labor-Day week.
 // 2026: Labor Day = Sep 7 (Mon) -> Thu Sep 10.

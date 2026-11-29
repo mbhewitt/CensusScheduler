@@ -134,8 +134,7 @@ test.describe("Exclusions (#848)", () => {
       { data: addBody(FUTURE_SHIFT.timePositionId) }
     );
     expect(res.status()).toBe(201);
-    // give the fire-and-forget notify a moment before asserting nothing came
-    await page.waitForTimeout(1500);
+    // the notify is awaited before the 201, so nothing more can arrive
     const [rows] = await getPool().query<RowDataPacket[]>(
       "SELECT COUNT(*) AS n FROM op_email_queue WHERE `to` LIKE ?",
       [`%${volunteer.email}%`]
