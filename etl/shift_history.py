@@ -8,8 +8,9 @@ Sources, all on one MySQL/MariaDB server (SRC_MYSQL_* in secrets/etl.env):
   --legacy-db   the old Census DB: shiftboard2 + subject_category +
                 review_notes + bm_dates + shiftboard_pinfo. Wins for <= 2025.
   --app-dump Y=DB  one season's post-playa op_ tables (OnPlayaData/server).
-                Adds what sb2 lacks: checked-in app rows sb2 never saw
-                (on-playa adds, swaps), and check-in/review evidence.
+                Adds what sb2 lacks: on-playa signups Shiftboard never had
+                (made-up ids linked to the real person where possible), and
+                check-in/review evidence.
 
 Rules (Mew 2026-11-29):
   - unfilled slots (shiftboard_id 0, qty = open slots) are not signups; they
@@ -72,13 +73,21 @@ GUESSES = [
     ("data", "DataEntry", "Data Entry"), ("training", "Training", None),
 ]
 
+# On-playa accounts with a made-up shiftboard_id, linked to the real person
+# (Mew 2026-11-29). Found on prod by email; the rest link by new_shiftboard_id
+# or a unique email in the legacy profile copy (see resolve_ids).
+EXTRA_LINKS = {393095: 848307}
+# Never link by email: Rain-Hoper (2025) is their own person whose email
+# belongs to someone else's account.
+NO_LINK = {511759}
+
 COLUMNS = (
     "source", "source_id", "burn_year", "shiftboard_id", "world_name", "playa_name",
     "name_is_current", "date", "day_name", "start_time", "end_time", "hours",
     "department", "shift_category", "shift_name", "alias", "position", "instance",
     "shift_key", "is_lead", "is_critical", "is_core", "off_playa", "csp", "canceled",
     "checked_in", "raw_score", "score_scale", "score", "review_notes", "details",
-    "is_placeholder", "category_guessed", "signed_up_at",
+    "is_placeholder", "category_guessed", "signed_up_at", "linked_from_id",
 )
 STATS_COLUMNS = (
     "burn_year", "shift_key", "date", "start_time", "end_time", "shift_name",
@@ -265,7 +274,7 @@ def load_legacy(db) -> tuple[dict, list[dict]]:
             "details": fix_text(r["details"]),
             "is_placeholder": subject == "" or (cat and cat["shortname"] == "Placeholder")
             or "place holder" in subject.lower(),
-            "category_guessed": guessed, "signed_up_at": None,
+            "category_guessed": guessed, "signed_up_at": None, "linked_from_id": None,
         }
     # The same person signed up twice for the same position and time: one row.
     seen, dupes = set(), 0
@@ -315,7 +324,8 @@ def load_app_dump(db, year: int) -> list[dict]:
                CAST(st.start_time AS DATETIME) AS start_time,
                CAST(st.end_time AS DATETIME) AS end_time, st.meal, st.notes AS time_notes,
                st.datename, sn.shift_name, sn.core, sn.off_playa, sn.shift_details,
-               sc.shift_category, sc.department, v.playa_name, v.world_name
+               sc.shift_category, sc.department, v.playa_name, v.world_name,
+               LOWER(TRIM(v.email)) AS email, v.new_shiftboard_id
         FROM op_volunteer_shifts vs
         {slot}
         JOIN op_shift_name sn ON sn.shift_name_id = st.shift_name_id
@@ -354,14 +364,46 @@ def load_app_dump(db, year: int) -> list[dict]:
             "score_scale": "app1-5" if r["rating"] else None, "score": app_score(r["rating"]),
             "review_notes": fix_text(r["notes"]), "details": details or None,
             "is_placeholder": False, "category_guessed": False,
-            "signed_up_at": r["signed_up_at"],
+            "signed_up_at": r["signed_up_at"], "linked_from_id": None,
+            "email": r["email"] or "", "new_shiftboard_id": r["new_shiftboard_id"] or 0,
         })
     return out
 
 
-def merge_app(signups: dict, app_rows: list[dict], year: int) -> Counter:
-    """Fold one season's app copy into the legacy signups (legacy wins)."""
+def people_index(db) -> tuple[set[int], dict[str, set[int]]]:
+    """Everyone the old Census DB knows, and their ids by email."""
+    known = {r["shiftboard_id"] for r in query(
+        db, "SELECT shiftboard_id FROM shiftboard_pinfo UNION "
+            "SELECT shiftboard_id FROM shiftboard2 WHERE shiftboard_id > 0")}
+    emails = defaultdict(set)
+    for r in query(db, "SELECT shiftboard_id, LOWER(TRIM(email)) e FROM shiftboard_pinfo"):
+        if r["e"]:
+            emails[r["e"]].add(r["shiftboard_id"])
+    return known, emails
+
+
+def resolve_ids(app_rows: list[dict], known: set[int], emails: dict) -> Counter:
+    """Map made-up on-playa ids to the real person where we can tell."""
     tally = Counter()
+    for a in app_rows:
+        sid = a["shiftboard_id"]
+        if sid in known:
+            continue
+        by_email = emails.get(a["email"], set()) if sid not in NO_LINK else set()
+        real = EXTRA_LINKS.get(sid) or (
+            a["new_shiftboard_id"] if a["new_shiftboard_id"] in known else None) or (
+            next(iter(by_email)) if len(by_email) == 1 else None)
+        if real:
+            a["linked_from_id"], a["shiftboard_id"] = sid, real
+            tally["linked"] += 1
+        else:
+            tally["unknown id kept"] += 1
+    return tally
+
+
+def merge_app(signups: dict, app_rows: list[dict], year: int, people) -> Counter:
+    """Fold one season's app copy into the legacy signups (legacy wins)."""
+    tally = resolve_ids(app_rows, *people)
     by_time = {(r["shiftboard_id"], r["start_time"]): r for r in signups.values()}
     for a in app_rows:
         # same Shiftboard signup, else same person at the same start time
@@ -382,13 +424,15 @@ def merge_app(signups: dict, app_rows: list[dict], year: int) -> Counter:
                 match["details"] = a["details"]
             if not match["signed_up_at"]:
                 match["signed_up_at"] = a["signed_up_at"]
-        elif a["checked_in"]:
-            # an on-playa add, or a swap sb2 never saw: keep if checked in
-            tally["app-only add" if not a["sb_signup_id"] else "app swap"] += 1
-            row = {k: v for k, v in a.items() if k not in ("sb_signup_id", "add_shift")}
+        elif not a["sb_signup_id"]:
+            # an on-playa signup Shiftboard never had (Mew: the one thing
+            # sb2 lacks for <= 2025), kept with its own check-in state
+            tally["on-playa signup added"] += 1
+            row = {k: v for k, v in a.items()
+                   if k not in ("sb_signup_id", "add_shift", "email", "new_shiftboard_id")}
             signups[(row["burn_year"], f"app{row['source_id']}", row["shiftboard_id"])] = row
         else:
-            tally["dropped (stale or not checked in)"] += 1
+            tally["sb2 wins (stale/swapped slot)"] += 1
     log.info("app %d: %s", year, dict(tally))
     return tally
 
@@ -444,11 +488,12 @@ def write(db, signups: dict, stats: list[dict], years: set[int]) -> None:
 def build(args) -> None:
     legacy = connect(args.legacy_db)
     signups, unfilled = load_legacy(legacy)
+    people = people_index(legacy)
     legacy.close()
     for spec in args.app_dump:
         year, name = spec.split("=")
         db = connect(name)
-        merge_app(signups, load_app_dump(db, int(year)), int(year))
+        merge_app(signups, load_app_dump(db, int(year)), int(year), people)
         db.close()
     if args.max_year:
         signups = {k: v for k, v in signups.items() if v["burn_year"] <= args.max_year}

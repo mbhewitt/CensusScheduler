@@ -44,6 +44,8 @@ CREATE TABLE IF NOT EXISTS op_shift_history (
   is_placeholder BOOLEAN NOT NULL DEFAULT FALSE,
   category_guessed BOOLEAN NOT NULL DEFAULT FALSE,
   signed_up_at DATETIME NULL,
+  -- on-playa account's made-up id, when linked to the real shiftboard_id
+  linked_from_id BIGINT NULL,
   archived_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_signup (source, burn_year, source_id, shiftboard_id),
   KEY idx_volunteer (shiftboard_id, start_time),
