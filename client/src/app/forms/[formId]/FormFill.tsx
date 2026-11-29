@@ -37,6 +37,7 @@ import {
   type FormAnswers,
   type IForm,
   type IFormQuestion,
+  isShown,
   OTHER,
 } from "@/lib/forms";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
@@ -290,15 +291,17 @@ export const FormFill = ({ formId }: { formId: number }) => {
             <ContentHtml html={form.intro} />
           </Typography>
         )}
-        {form.questions.map((q) => (
-          <Container disableGutters key={q.id} sx={{ mb: 3 }}>
-            <Question
-              onChange={(v) => setAnswers({ ...answers, [q.id]: v })}
-              q={q}
-              value={answers[q.id]}
-            />
-          </Container>
-        ))}
+        {form.questions
+          .filter((q) => isShown(form.questions, answers, q))
+          .map((q) => (
+            <Container disableGutters key={q.id} sx={{ mb: 3 }}>
+              <Question
+                onChange={(v) => setAnswers({ ...answers, [q.id]: v })}
+                q={q}
+                value={answers[q.id]}
+              />
+            </Container>
+          ))}
         <Button
           disabled={!form.isOpen || isSaving}
           onClick={save}

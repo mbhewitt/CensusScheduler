@@ -21,6 +21,9 @@ export interface IFormQuestion {
   // choice / checkboxes: also offer "Other: ___" (answer stored as "Other: …")
   other?: boolean;
   required?: boolean;
+  // branching: only shown when earlier question `id` is answered `equals`
+  // (checkboxes: ticked it). Hidden questions aren't required or saved.
+  showIf?: { equals: string; id: string };
   type: QuestionType;
 }
 export type FormAnswer = string | string[];
@@ -70,6 +73,24 @@ export const choicesOf = (q: IFormQuestion): string[] | null =>
         ? YESNO
         : null;
 
+// Is q shown, given the answers so far? Follows showIf up the chain, so a
+// question under a hidden one is hidden too.
+export const isShown = (
+  questions: IFormQuestion[],
+  answers: FormAnswers,
+  q: IFormQuestion,
+  depth = 0
+): boolean => {
+  if (!q.showIf) return true;
+  const parent = questions.find((p) => p.id === q.showIf!.id);
+  if (!parent || depth > questions.length) return false;
+  const a = answers[parent.id];
+  const hit = Array.isArray(a)
+    ? a.includes(q.showIf.equals)
+    : a === q.showIf.equals;
+  return hit && isShown(questions, answers, parent, depth + 1);
+};
+
 const MAX_TEXT = 5000;
 
 // Drop blank choices (the editor's one-per-line box leaves them while typing).
@@ -99,6 +120,18 @@ export const checkQuestions = (questions: unknown): string | null => {
       (!Array.isArray(q.options) || q.options.filter(Boolean).length < 2)
     )
       return `"${q.label}" needs at least two choices.`;
+    if (q.showIf) {
+      const parent = (questions as IFormQuestion[]).find(
+        (p) => p.id === q.showIf!.id
+      );
+      if (
+        !parent ||
+        !ids.has(parent.id) ||
+        parent.id === q.id ||
+        !choicesOf(parent)?.includes(q.showIf.equals)
+      )
+        return `"${q.label}": "only show if" must point to a choice of an earlier question.`;
+    }
   }
   return null;
 };
@@ -154,7 +187,8 @@ export const checkAnswers = (
   const given = (raw && typeof raw === "object" ? raw : {}) as FormAnswers;
   const answers: FormAnswers = {};
   for (const q of questions) {
-    if (q.type === "info") continue;
+    // questions come in order, so a showIf parent is already in `answers`
+    if (q.type === "info" || !isShown(questions, answers, q)) continue;
     const a = given[q.id];
     const choices = choicesOf(q);
     const ok = (x: unknown): x is string =>

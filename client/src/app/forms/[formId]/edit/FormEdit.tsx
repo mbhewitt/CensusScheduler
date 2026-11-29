@@ -32,6 +32,7 @@ import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
 import type { IResRoleRowItem } from "@/components/types/roles";
 import {
+  choicesOf,
   type IForm,
   type IFormQuestion,
   QUESTION_TYPES,
@@ -240,6 +241,29 @@ export const FormEdit = ({ formId }: { formId: number }) => {
                     }
                     value={(q.options ?? []).join("\n")}
                   />
+                )}
+                {i > 0 && (
+                  <TextField
+                    label="Only show if…"
+                    onChange={(e) => {
+                      const [id, ...rest] = e.target.value.split("|");
+                      setQ(i, {
+                        showIf: id ? { equals: rest.join("|"), id } : undefined,
+                      });
+                    }}
+                    select
+                    size="small"
+                    value={q.showIf ? `${q.showIf.id}|${q.showIf.equals}` : ""}
+                  >
+                    <MenuItem value="">Always show</MenuItem>
+                    {form.questions.slice(0, i).flatMap((p) =>
+                      (choicesOf(p) ?? []).map((c) => (
+                        <MenuItem key={`${p.id}|${c}`} value={`${p.id}|${c}`}>
+                          {p.label} → {c}
+                        </MenuItem>
+                      ))
+                    )}
+                  </TextField>
                 )}
                 <Stack alignItems="center" direction="row">
                   <Box sx={{ flexGrow: 1 }}>
