@@ -29,6 +29,7 @@ import { Loading } from "@/components/general/Loading";
 import { MoreMenu } from "@/components/general/MoreMenu";
 import { Hero } from "@/components/layout/Hero";
 import type { IResShiftTypeRowItem } from "@/components/types/shifts/types";
+import { DraftBanner } from "@/components/drafts/DraftBanner";
 import { fetcherGet } from "@/utils/fetcher";
 import {
   setCellHeaderPropsCenter,
@@ -162,6 +163,7 @@ export const ShiftTypes = () => {
         text="Shift types"
       />
       <Container component="main">
+        <DraftBanner prefix={"/api/shifts/types"} />
         <Box component="section">
           <Stack direction="row" justifyContent="flex-end" sx={{ mb: 2 }}>
             <Button

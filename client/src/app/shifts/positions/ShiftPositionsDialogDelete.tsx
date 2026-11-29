@@ -25,7 +25,7 @@ import type {
   IResShiftPositionRowItem,
   IResShiftPositionTypeItem,
 } from "@/components/types/shifts/positions";
-import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 interface IShiftPositionsDialogDeleteProps {
   handleDialogClose: () => void;
@@ -84,13 +84,14 @@ export const ShiftPositionsDialogDelete = ({
     try {
       // update database
       await trigger({
+        draft: { before: null, label: `Delete position "${positionName}"` },
         method: "DELETE",
       });
       mutate("/api/shifts/positions");
 
       enqueueSnackbar(
         <SnackbarText>
-          <strong>{positionName}</strong> type has been deleted
+          <strong>{positionName}</strong> position delete {DRAFT_SAVED}
         </SnackbarText>,
         {
           variant: "success",

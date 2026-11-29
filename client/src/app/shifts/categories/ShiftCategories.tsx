@@ -30,6 +30,7 @@ import { Loading } from "@/components/general/Loading";
 import { MoreMenu } from "@/components/general/MoreMenu";
 import { Hero } from "@/components/layout/Hero";
 import type { IResShiftCategoryItem } from "@/components/types/shifts/categories";
+import { DraftBanner } from "@/components/drafts/DraftBanner";
 import { fetcherGet } from "@/utils/fetcher";
 import { getColorMap } from "@/utils/getColorMap";
 import {
@@ -202,6 +203,7 @@ export const ShiftCategories = () => {
         text="Shift categories"
       />
       <Container component="main">
+        <DraftBanner prefix={"/api/shifts/categories"} />
         <Box component="section">
           <Stack direction="row" justifyContent="flex-end" sx={{ mb: 2 }}>
             <Button

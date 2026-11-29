@@ -17,7 +17,7 @@ import type {
   IReqShiftCategoryItem,
   IResShiftCategoryItem,
 } from "@/components/types/shifts/categories";
-import { fetcherTrigger } from "@/utils/fetcher";
+import { DRAFT_SAVED, fetcherTrigger } from "@/utils/fetcher";
 
 interface IShiftCategoriesDialogUpdateProps {
   categoryItem: IResShiftCategoryItem;
@@ -73,13 +73,20 @@ export const ShiftCategoriesDialogUpdate = ({
       // update database
       await trigger({
         body,
+        draft: {
+          before: {
+            department: { name: categoryItem.department.name },
+            name: categoryItem.name,
+          },
+          label: `Category "${categoryItem.name}"`,
+        },
         method: "PATCH",
       });
       mutate("/api/shifts/categories");
 
       enqueueSnackbar(
         <SnackbarText>
-          <strong>{formValues.name}</strong> category has been updated
+          <strong>{formValues.name}</strong> category {DRAFT_SAVED}
         </SnackbarText>,
         {
           variant: "success",

@@ -76,4 +76,4 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 };
 
-export default withWriteGuard(roles, "superadmin");
+export default withWriteGuard(roles, "superadmin", { draft: true });

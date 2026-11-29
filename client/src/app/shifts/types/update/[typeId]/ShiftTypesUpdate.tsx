@@ -40,13 +40,14 @@ import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
+import { DraftBanner } from "@/components/drafts/DraftBanner";
 import {
   IReqShiftTypeItem,
   IResShiftTypeCurrent,
   IResShiftTypeDefaults,
   IResShiftTypeTimeItem,
 } from "@/components/types/shifts/types";
-import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import { formatDateDB, formatDateTime } from "@/utils/formatDateTime";
 
 enum DialogList {
@@ -97,7 +98,7 @@ export const ShiftTypesUpdate = ({ typeId }: IShiftTypesUpdateProps) => {
   const {
     clearErrors,
     control,
-    formState: { errors },
+    formState: { defaultValues: defaultValuesLoaded, errors },
     getValues,
     handleSubmit,
     reset,
@@ -279,6 +280,16 @@ export const ShiftTypesUpdate = ({ typeId }: IShiftTypesUpdateProps) => {
       // update database
       await trigger({
         body,
+        draft: {
+          before: {
+            information: processInformation(
+              dataDefaults,
+              defaultValuesLoaded as IFormValues
+            ),
+            timeList: processTimeList(defaultValuesLoaded as IFormValues),
+          },
+          label: `Shift type "${dataCurrent?.information.name ?? formValues.information.name}"`,
+        },
         method: "PATCH",
       });
 
@@ -287,7 +298,7 @@ export const ShiftTypesUpdate = ({ typeId }: IShiftTypesUpdateProps) => {
           <strong>
             <strong>{formValues.information.name}</strong>
           </strong>{" "}
-          shift type has been updated
+          shift type {DRAFT_SAVED}
         </SnackbarText>,
         {
           variant: "success",
@@ -325,6 +336,7 @@ export const ShiftTypesUpdate = ({ typeId }: IShiftTypesUpdateProps) => {
         text="Update shift type"
       />
       <Container component="main">
+        <DraftBanner prefix={`/api/shifts/types/${typeId}`} />
         <Box component="section">
           <BreadcrumbsNav>
             <Link href="/shifts/types">

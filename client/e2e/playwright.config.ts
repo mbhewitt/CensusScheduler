@@ -17,6 +17,10 @@ export default defineConfig({
   },
   use: {
     baseURL: "http://localhost:3000",
+    // #907: setup routes take writes only as the publish of a draft. Specs
+    // test those routes directly, so every request is sent as a publish;
+    // 46-drafts makes its own contexts without it.
+    extraHTTPHeaders: { "x-census-publish": "1" },
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     video: "retain-on-failure",

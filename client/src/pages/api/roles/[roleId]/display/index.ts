@@ -14,7 +14,7 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
     // ------------------------------------------------------------
     case "PATCH": {
       // update role display
-      const { checked }: IReqRoleDisplayItem = req.body;
+      const { checked }: IReqRoleDisplayItem = JSON.parse(req.body);
 
       await pool.query<RowDataPacket[]>(
         `UPDATE op_roles
@@ -41,4 +41,4 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 };
 
-export default withWriteGuard(roles, "superadmin");
+export default withWriteGuard(roles, "superadmin", { draft: true });

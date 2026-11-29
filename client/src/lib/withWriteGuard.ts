@@ -1,4 +1,5 @@
-import { isAdmin, isSuperAdmin } from "@/lib/authz";
+import { isAdmin, isFormEditor, isSuperAdmin } from "@/lib/authz";
+import { PUBLISH_HEADER } from "@/lib/drafts";
 import { withAuth, type ApiHandlerWithSession } from "@/lib/withAuth";
 
 // Gate MUTATIONS (non-GET) on an API route to a role, enforced server-side.
@@ -6,11 +7,23 @@ import { withAuth, type ApiHandlerWithSession } from "@/lib/withAuth";
 // pages that list this data. Fixes routes that previously had no server-side
 // role check at all (#595 / #596-B / #535). `level` = the minimum role for a
 // write: "admin" (Admin or SuperAdmin) or "superadmin" (SuperAdmin only).
+// `draft` (#907): the route's writes are setup edits that go through
+// /api/drafts; a write is only taken as the publish of a draft (the publish
+// header), and FormEditors publish (Mew 2026-11-29).
 export function withWriteGuard(
   handler: ApiHandlerWithSession,
-  level: "admin" | "superadmin"
+  level: "admin" | "superadmin",
+  { draft = false } = {}
 ) {
   return withAuth(async (req, res, session) => {
+    if (draft && req.headers[PUBLISH_HEADER] && req.method !== "GET") {
+      if (!(await isFormEditor(session.shiftboardId))) {
+        return res
+          .status(403)
+          .json({ statusCode: 403, message: "FormEditor role required" });
+      }
+      return handler(req, res, session);
+    }
     if (req.method && req.method !== "GET") {
       const ok =
         level === "superadmin"
@@ -23,6 +36,12 @@ export function withWriteGuard(
             level === "superadmin"
               ? "Super admin role required"
               : "Admin role required",
+        });
+      }
+      if (draft) {
+        return res.status(409).json({
+          statusCode: 409,
+          message: "This change saves as a draft. Publish it from Drafts.",
         });
       }
     }

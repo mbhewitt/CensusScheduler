@@ -19,6 +19,7 @@ import {
   toForm,
 } from "@/lib/formsDb";
 import { withAuth } from "@/lib/withAuth";
+import { PUBLISH_HEADER } from "@/lib/drafts";
 import { pool } from "lib/database";
 
 const DATETIME_RE = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/;
@@ -95,6 +96,17 @@ const form = async (
       if (!(await isFormEditor(session.shiftboardId)))
         return res.status(403).json({ statusCode: 403, message: "Forbidden" });
       const body = parseBody(req.body);
+      // #907: once published, content edits go through Drafts; status is the
+      // publish itself and stays direct. A draft-status form isn't live yet.
+      if (
+        found.status === "published" &&
+        Object.keys(body).some((k) => k !== "status") &&
+        !req.headers[PUBLISH_HEADER]
+      )
+        return res.status(409).json({
+          statusCode: 409,
+          message: "This form is published: changes save as a draft.",
+        });
       const sets: string[] = [];
       const params: unknown[] = [];
       const bad = (message: string) =>

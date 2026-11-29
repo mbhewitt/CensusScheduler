@@ -159,4 +159,4 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
 };
 
 // Super admin only, like the setup pages' AuthGate (#535, #687).
-export default withWriteGuard(shiftPositions, "superadmin");
+export default withWriteGuard(shiftPositions, "superadmin", { draft: true });

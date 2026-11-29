@@ -35,7 +35,7 @@ import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
 import type { IReqShiftPositionItem } from "@/components/types/shifts/positions";
 import type { IResShiftPositionDefaults } from "@/components/types/shifts/positions";
-import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 export const ShiftPositionsCreate = () => {
   // fetching, mutation, and revalidation
@@ -100,6 +100,7 @@ export const ShiftPositionsCreate = () => {
       // update database
       await trigger({
         body,
+        draft: { before: null, label: `New position "${formValues.name}"` },
         method: "POST",
       });
 
@@ -108,7 +109,7 @@ export const ShiftPositionsCreate = () => {
           <strong>
             <strong>{formValues.name}</strong>
           </strong>{" "}
-          position has been created
+          position {DRAFT_SAVED}
         </SnackbarText>,
         {
           variant: "success",

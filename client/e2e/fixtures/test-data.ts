@@ -211,6 +211,25 @@ export async function signInAsBuiltinAdmin(page: Page): Promise<void> {
 }
 
 /**
+ * #907: setup edits in the UI save as drafts. Publish every pending one as
+ * the signed-in user, the way the Drafts page does (the suite's requests
+ * carry the publish header, see playwright.config).
+ */
+export async function publishDrafts(page: Page): Promise<void> {
+  const drafts = await (await page.request.get("/api/drafts")).json();
+  for (const d of drafts) {
+    const res = await page.request.fetch(d.path, {
+      data: d.after === null ? undefined : JSON.stringify(d.after),
+      method: d.method,
+    });
+    if (!res.ok()) {
+      throw new Error(`publish ${d.method} ${d.path}: ${res.status()}`);
+    }
+    await page.request.delete(`/api/drafts?id=${d.id}`);
+  }
+}
+
+/**
  * Open the navigation drawer and click a link.
  */
 export async function navigateTo(

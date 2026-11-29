@@ -1,3 +1,5 @@
+import { PUBLISH_HEADER } from "@/lib/drafts";
+
 // Set by Layout when the signed-in user is an admin: errors then carry the raw
 // server response text too (#105). Server never sends DB details to anyone.
 export const errorDetail = { show: false };
@@ -37,8 +39,31 @@ export const fetcherGet = async (url: string) => {
   return res.json();
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const fetcherTrigger = async (url: string, { arg }: { arg: any }) => {
+// #907: setup edits pass `draft: { label, before }` and are saved to Drafts
+// instead of sent (before = the body as loaded, for the diff); a FormEditor
+// publishes them with publishDraft.
+export const DRAFT_SAVED = "saved as a draft. Publish it from Drafts.";
+
+export const fetcherTrigger = async (
+  url: string,
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  { arg }: { arg: any }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+): Promise<any> => {
+  if (arg.draft) {
+    return fetcherTrigger("/api/drafts", {
+      arg: {
+        body: {
+          after: arg.body ?? null,
+          before: arg.draft.before ?? null,
+          label: arg.draft.label,
+          method: arg.method,
+          path: url,
+        },
+        method: "POST",
+      },
+    });
+  }
   const res = await fetch(url, {
     method: arg.method,
     body: JSON.stringify(arg.body),
@@ -51,4 +76,25 @@ export const fetcherTrigger = async (url: string, { arg }: { arg: any }) => {
     await throwApiError(res);
   }
   return res.json();
+};
+
+// replay a draft as the publisher (the route's own checks + emails run),
+// then drop it
+export const publishDraft = async (draft: {
+  after: unknown;
+  id: number;
+  method: string;
+  path: string;
+}) => {
+  const res = await fetch(draft.path, {
+    body: draft.after === null ? undefined : JSON.stringify(draft.after),
+    headers: { [PUBLISH_HEADER]: "1" },
+    method: draft.method,
+  });
+  if (!res.ok) {
+    await throwApiError(res);
+  }
+  await fetcherTrigger(`/api/drafts?id=${draft.id}`, {
+    arg: { method: "DELETE" },
+  });
 };

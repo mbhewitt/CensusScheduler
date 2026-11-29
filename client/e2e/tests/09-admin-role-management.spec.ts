@@ -7,12 +7,13 @@ import {
   cleanupAllTestData,
 } from "../helpers/db";
 import {
-  IDS,
   ADMIN_VOLUNTEER,
+  IDS,
   ROLE_ADMIN_ID,
-  ROLE_SUPER_ADMIN_ID,
   ROLE_BEHAVIORAL_STANDARDS_ID,
+  ROLE_SUPER_ADMIN_ID,
   makeTestVolunteer,
+  publishDrafts,
   signInAs,
   signInAsBuiltinAdmin,
 } from "../fixtures/test-data";
@@ -93,9 +94,11 @@ test.describe("Admin Role Management", () => {
       .getByRole("button", { name: "Create role" })
       .click();
 
-    await expect(
-      page.getByText(/has been created/i)
-    ).toBeVisible({ timeout: 5_000 });
+    await expect(page.getByText(/saved as a draft/i)).toBeVisible({
+      timeout: 5_000,
+    });
+    await publishDrafts(page);
+    await page.reload();
 
     // Scope to a table cell: the plain getByText also matches the success
     // snackbar's <strong>E2E Test Role</strong>, which trips strict mode.
@@ -115,10 +118,17 @@ test.describe("Admin Role Management", () => {
     await expect(row.first()).toBeVisible({ timeout: 10_000 });
 
     // Role display toggle uses MUI Switch (role="switch")
-    await row.getByRole("switch").click();
-    await expect(page.getByText(/display has been set to/i)).toBeVisible({
+    const switchEl = row.getByRole("switch");
+    const wasOn = await switchEl.isChecked();
+    await switchEl.click();
+    await expect(page.getByText(/saved as a draft/i)).toBeVisible({
       timeout: 5_000,
     });
+    await publishDrafts(page);
+    await page.reload();
+    await expect(
+      page.getByRole("row").filter({ hasText: "E2E Test Role" }).getByRole("switch")
+    ).toBeChecked({ checked: !wasOn });
   });
 
   test("non-admin should not access roles page", async ({ page }) => {

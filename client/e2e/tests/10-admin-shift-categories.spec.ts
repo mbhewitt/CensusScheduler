@@ -7,11 +7,12 @@ import {
   cleanupAllTestData,
 } from "../helpers/db";
 import {
-  IDS,
   ADMIN_VOLUNTEER,
   FUTURE_SHIFT,
+  IDS,
   ROLE_ADMIN_ID,
   ROLE_SUPER_ADMIN_ID,
+  publishDrafts,
   signInAsBuiltinAdmin,
 } from "../fixtures/test-data";
 
@@ -81,10 +82,15 @@ test.describe("Admin Shift Categories", () => {
       .getByRole("button", { name: /create shift category/i })
       .click();
 
-    // Verify success
+    // saved as a draft; published, it's in the list
+    await expect(page.getByText(/saved as a draft/i)).toBeVisible({
+      timeout: 5_000,
+    });
+    await publishDrafts(page);
+    await page.reload();
     await expect(
-      page.getByText(/has been created/i)
-    ).toBeVisible({ timeout: 5_000 });
+      page.locator("td").filter({ hasText: "E2E Test Category" }).first()
+    ).toBeVisible({ timeout: 10_000 });
   });
 
   test("should display existing categories", async ({ page }) => {

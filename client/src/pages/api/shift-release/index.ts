@@ -97,4 +97,4 @@ const shiftRelease = async (req: NextApiRequest, res: NextApiResponse) => {
 };
 
 // SuperAdmin writes, like the rest of the Dates page.
-export default withWriteGuard(shiftRelease, "superadmin");
+export default withWriteGuard(shiftRelease, "superadmin", { draft: true });

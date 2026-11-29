@@ -4,6 +4,7 @@ import {
   CalendarMonth as CalendarMonthIcon,
   EventAvailable as EventAvailableIcon,
   ConfirmationNumber as ConfirmationNumberIcon,
+  EditNote as EditNoteIcon,
   Email as EmailIcon,
   EventNote as EventNoteIcon,
   Group as GroupIcon,
@@ -72,6 +73,12 @@ export const pageListAdmin = [
     icon: <VerifiedUserIcon />,
     label: "Roles",
     path: "/roles",
+  },
+  {
+    // setup edits waiting for a FormEditor to publish them (#907)
+    icon: <EditNoteIcon />,
+    label: "Drafts",
+    path: "/drafts",
   },
   {
     // the signed-out Home, so its copy can be edited (#795); admins see it,
