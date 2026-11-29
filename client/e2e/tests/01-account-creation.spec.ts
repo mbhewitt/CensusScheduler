@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
-import { closePool, cleanupAllTestData } from "../helpers/db";
+import type { RowDataPacket } from "mysql2";
+
+import { closePool, cleanupAllTestData, getPool } from "../helpers/db";
 import { provisionTabletDevice } from "../helpers/device";
 
 test.describe("Account Creation", () => {
@@ -8,7 +10,7 @@ test.describe("Account Creation", () => {
     await closePool();
   });
 
-  test("should create an account with all required fields", async ({
+  test("creates the account: fields saved, id from the 10M+ range (#226)", async ({
     page,
   }) => {
     await page.goto("/volunteers/account/create");
@@ -16,6 +18,7 @@ test.describe("Account Creation", () => {
     await page.getByLabel("Playa / preferred name").fill("E2E Sparkle");
     await page.getByLabel("Default world name").fill("Jane Doe");
     await page.getByLabel("Email").fill("e2e-sparkle@test.local");
+    await page.getByLabel("Location").fill("Camp E2E at 3:00 & Esplanade");
 
     // Password fields need locator by name attribute (type=password has no textbox role)
     await page.locator('input[name="passcodeCreate"]').fill("5678");
@@ -23,34 +26,38 @@ test.describe("Account Creation", () => {
 
     await page.getByRole("button", { name: "Create account" }).click();
 
-    // Verify the success snackbar confirms creation
-    await expect(
-      page.getByText(/has been created/i)
-    ).toBeVisible({ timeout: 10_000 });
-
-    // Should navigate away from the create page
+    await expect(page.getByText(/has been created/i)).toBeVisible({
+      timeout: 10_000,
+    });
     await expect(page).not.toHaveURL(/\/volunteers\/account\/create/);
+
+    const [rows] = await getPool().query<RowDataPacket[]>(
+      "SELECT shiftboard_id, location, world_name FROM op_volunteers WHERE email = ?",
+      ["e2e-sparkle@test.local"]
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      location: "Camp E2E at 3:00 & Esplanade",
+      world_name: "Jane Doe",
+    });
+    expect(Number(rows[0].shiftboard_id)).toBeGreaterThanOrEqual(10_000_000);
   });
 
-  test("should create an account with all fields including optional", async ({
-    page,
+  test("a second account for the same email is refused, any case (#207)", async ({
+    request,
   }) => {
-    await page.goto("/volunteers/account/create");
-
-    await page.getByLabel("Playa / preferred name").fill("E2E FullInfo");
-    await page.getByLabel("Default world name").fill("John Smith");
-    await page.getByLabel("Email").fill("e2e-fullinfo@test.local");
-    await page.getByLabel("Location").fill("Camp E2E at 3:00 & Esplanade");
-    await page.locator('input[name="passcodeCreate"]').fill("9012");
-    await page.locator('input[name="passcodeConfirm"]').fill("9012");
-
-    await page.getByRole("button", { name: "Create account" }).click();
-
-    await expect(
-      page.getByText(/has been created/i)
-    ).toBeVisible({ timeout: 10_000 });
-
-    await expect(page).not.toHaveURL(/\/volunteers\/account\/create/);
+    const create = (email: string) =>
+      request.post("/api/volunteers/account", {
+        data: JSON.stringify({
+          email,
+          location: "",
+          passcodeCreate: "1234",
+          playaName: "E2E Twin",
+          worldName: "E2E Twin",
+        }),
+      });
+    expect((await create("e2e-twin@test.local")).status()).toBe(201);
+    expect((await create(" E2E-Twin@Test.Local ")).status()).toBe(409);
   });
 
   test("should show validation errors for empty required fields", async ({

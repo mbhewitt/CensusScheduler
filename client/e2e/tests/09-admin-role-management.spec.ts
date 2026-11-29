@@ -115,14 +115,10 @@ test.describe("Admin Role Management", () => {
     await expect(row.first()).toBeVisible({ timeout: 10_000 });
 
     // Role display toggle uses MUI Switch (role="switch")
-    const toggle = row.getByRole("switch");
-    if (await toggle.isVisible()) {
-      await toggle.click();
-
-      await expect(
-        page.getByText(/display has been set to/i)
-      ).toBeVisible({ timeout: 5_000 });
-    }
+    await row.getByRole("switch").click();
+    await expect(page.getByText(/display has been set to/i)).toBeVisible({
+      timeout: 5_000,
+    });
   });
 
   test("non-admin should not access roles page", async ({ page }) => {

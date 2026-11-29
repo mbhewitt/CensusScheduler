@@ -12,13 +12,14 @@ test.describe("logs (item 9)", () => {
   test.afterAll(closePool);
 
   test("request is access-logged with who made it", async ({ request }) => {
-    const path = `/api/shifts/types?e2e=${Date.now()}`;
-    await request.get(path, { headers });
+    // unique path (the query string isn't logged), so only this request matches
+    const path = `/api/e2e-access-${Date.now()}`;
+    await request.get(`${path}?x=1`, { headers });
     await expect
       .poll(
         async () => {
           const rows = await (
-            await request.get("/api/logs?kind=access&q=/api/shifts/types", {
+            await request.get(`/api/logs?kind=access&q=${path}`, {
               headers,
             })
           ).json();
@@ -28,7 +29,7 @@ test.describe("logs (item 9)", () => {
         },
         { timeout: 20_000 }
       )
-      .toMatchObject({ method: "GET", path: "/api/shifts/types", status: 200 });
+      .toMatchObject({ method: "GET", path, status: 404 });
   });
 
   test("telemetry needs a session; logs are SuperAdmin only", async ({
