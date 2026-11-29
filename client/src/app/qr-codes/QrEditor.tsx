@@ -20,8 +20,11 @@ import {
 import Image from "next/image";
 import { enqueueSnackbar } from "notistack";
 import { useEffect, useRef, useState } from "react";
+import useSWR from "swr";
 
 import type { IQrCode } from "@/components/types/qr";
+import { factFrom } from "@/lib/facts";
+import { fetcherGet } from "@/utils/fetcher";
 
 import {
   defaultFilename,
@@ -47,9 +50,20 @@ interface Props {
 }
 
 export const QrEditor = ({ open, burnYear, editing, onClose, onSaved }: Props) => {
+  // #795 4c: new codes default to the published QR survey link
+  const { data: content } = useSWR<Record<string, { html: string }>>(
+    "/api/content",
+    fetcherGet
+  );
+  const surveyLink = factFrom(
+    Object.fromEntries(
+      Object.entries(content ?? {}).map(([k, v]) => [k, v.html])
+    ),
+    "fact.survey.link.qr"
+  );
   const [qrType, setQrType] = useState<QrType>("calendar");
   const [filename, setFilename] = useState("");
-  const [settings, setSettings] = useState<QrSettings>(defaultSettings("calendar", burnYear));
+  const [settings, setSettings] = useState<QrSettings>(defaultSettings("calendar", burnYear, surveyLink));
   const [preview, setPreview] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const uploadRef = useRef<HTMLInputElement>(null);
@@ -67,7 +81,7 @@ export const QrEditor = ({ open, burnYear, editing, onClose, onSaved }: Props) =
       filenameTouched.current = true;
     } else {
       setQrType("calendar");
-      const s = defaultSettings("calendar", burnYear);
+      const s = defaultSettings("calendar", burnYear, surveyLink);
       setSettings(s);
       setFilename(defaultFilename("calendar", burnYear, s));
     }
@@ -93,7 +107,7 @@ export const QrEditor = ({ open, burnYear, editing, onClose, onSaved }: Props) =
 
   const changeType = (t: QrType) => {
     setQrType(t);
-    const s = defaultSettings(t, burnYear);
+    const s = defaultSettings(t, burnYear, surveyLink);
     setSettings(s);
     if (!filenameTouched.current) setFilename(defaultFilename(t, burnYear, s));
   };

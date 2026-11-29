@@ -1,10 +1,11 @@
 "use client";
 
-import { Card, CardContent, Container, Typography } from "@mui/material";
+import { Box, Card, CardContent, Container, Typography } from "@mui/material";
 
 import { EditableContent } from "@/components/content/EditableContent";
 import { Hero } from "@/components/layout/Hero";
 import { EMAIL_TEMPLATES } from "@/lib/emailTemplates";
+import { FACTS } from "@/lib/facts";
 
 const FIELD_HELP: Record<string, string> = {
   before: 'the old day and time, e.g. "2027-08-28 09:00–12:00"',
@@ -53,6 +54,28 @@ export const Emails = () => {
           typed. Edits are saved as a draft; the email keeps its current text
           until someone publishes the draft.
         </Typography>
+        <Card sx={{ mb: 2 }}>
+          <CardContent>
+            <Typography component="h2" sx={{ mb: 1 }} variant="h6">
+              Shared links
+            </Typography>
+            <Typography color="text.secondary" sx={{ mb: 2 }} variant="body2">
+              Used in more than one place. Publish one of the specific links
+              empty and it uses the general survey link.
+            </Typography>
+            {FACTS.map((f) => (
+              <Box key={f.slug} sx={{ mb: 2 }}>
+                <Typography color="text.secondary" variant="caption">
+                  {f.label}
+                </Typography>
+                <EditableContent
+                  fallbackHtml={`<p>${f.value}</p>`}
+                  slug={f.slug}
+                />
+              </Box>
+            ))}
+          </CardContent>
+        </Card>
         {EMAIL_TEMPLATES.map((t) => (
           <Card key={t.slug} sx={{ mb: 2 }}>
             <CardContent>

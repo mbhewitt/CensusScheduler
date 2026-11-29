@@ -2,6 +2,7 @@ import { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 import { PDFDocument, PDFFont, StandardFonts, rgb } from "pdf-lib";
 
+import { getFact } from "@/lib/facts";
 import { pool } from "lib/database";
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { ROLE_BEHAVIORAL_STANDARDS_ID } from "@/constants";
@@ -195,6 +196,8 @@ const labels = async (req: NextApiRequest, res: NextApiResponse) => {
   const printedAt = `Printed at ${laPart("month")} ${printedDay}${ordinal(printedDay)} ${laPart("hour")}${laPart("dayPeriod").toLowerCase()}`;
 
   let page = doc.addPage([PAGE_W, PAGE_H]);
+  // #795 4c: the printed survey address is a shared fact
+  const surveyAddress = await getFact(pool, "fact.survey.link.label");
   const centered = (
     text: string,
     x0: number,
@@ -249,7 +252,7 @@ const labels = async (req: NextApiRequest, res: NextApiResponse) => {
     page.drawText("terceS susneC:", { x: x0 + 159.15, y: top - 15.3, size: 9, font: helv, color: BLACK });
     page.drawText(passcode, { x: x0 + 220.68, y: top - 15.3, size: 9, font: helvBold, color: BLACK });
 
-    centered("Online survey: census.burningman.org", x0, top - 27.1, 7, helv);
+    centered(`Online survey: ${surveyAddress}`, x0, top - 27.1, 7, helv);
 
     // schedule rows: <=7 shifts print at 9pt; 8-9 print all at 8pt; 10+ are
     // capped at 8 rows with a "total - 8 more" overflow note (legacy checks
