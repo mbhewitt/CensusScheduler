@@ -76,3 +76,26 @@ test("tablet numbers", () => {
   assert.equal(cleanLabel("C 07; DROP"), undefined);
   assert.equal(cleanLabel(""), undefined);
 });
+
+test("tablet on writes: escaped, NULL off a tablet", async () => {
+  const { actorDevice, actorStore } = await import("../../src/lib/actor");
+  assert.equal(actorDevice(), "NULL");
+  assert.equal(actorStore.run({ device: "C-07" }, actorDevice), "'C-07'");
+  assert.equal(actorStore.run({ device: "a'b" }, actorDevice), "'a\\'b'");
+});
+
+test("history diff: changed columns only; created shows what was set", async () => {
+  const { changesOf } = await import("../../src/pages/api/history/index");
+  const cols = ["checked_in", "notes"];
+  assert.deepEqual(
+    changesOf(
+      { h_checked_in: 1, h_notes: null, p_checked_in: 0, p_notes: null },
+      cols
+    ),
+    [{ after: "1", before: "0", col: "checked_in" }]
+  );
+  assert.deepEqual(
+    changesOf({ _created: 1, h_checked_in: 0, h_notes: null }, cols),
+    [{ after: "0", before: null, col: "checked_in" }]
+  );
+});

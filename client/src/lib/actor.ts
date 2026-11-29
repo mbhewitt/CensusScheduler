@@ -1,13 +1,34 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
+import { escape } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
+
+import { deviceName, readDeviceFromCookies } from "@/lib/device";
 
 // Who is making this request's DB writes (#620 part 2). withAuth runs each
 // handler inside actorStore.run(), so any code on that request (helpers,
 // emails, transactions) can stamp changed_by without passing it around.
 // Outside a request (crons, startup jobs, ETL) there is no actor: NULL =
 // "system".
-export const actorStore = new AsyncLocalStorage<{ shiftboardId: number }>();
+export const actorStore = new AsyncLocalStorage<{
+  device?: string | null;
+  shiftboardId?: number;
+}>();
+
+// The store for a request: who (if signed in) and which tablet (item 9,
+// Mew 2026-11-29: check-in versions record the tablet).
+export const requestActor = (req: NextApiRequest, shiftboardId?: number) => ({
+  device: deviceName(readDeviceFromCookies(req.cookies)),
+  shiftboardId,
+});
+
+// SQL literal for op_volunteer_shifts.changed_device: the tablet's number or
+// id, escaped, or NULL off a tablet. Set on every write so a version never
+// inherits the previous writer's tablet.
+export const actorDevice = (): string => {
+  const device = actorStore.getStore()?.device;
+  return device ? escape(device) : "NULL";
+};
 
 // SQL literal for changed_by: a validated integer or NULL. Interpolated
 // rather than a ? placeholder so adding it never shifts existing params.

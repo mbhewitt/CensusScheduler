@@ -12,7 +12,7 @@ import {
   IResShiftTypePositionItem,
   IResShiftTypeTimeItem,
 } from "@/components/types/shifts/types";
-import { actor } from "@/lib/actor";
+import { actor, actorDevice } from "@/lib/actor";
 import { toDescriptionHtml } from "@/lib/content";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { handleTimeListAdd } from "@/pages/api/shifts/types";
@@ -278,7 +278,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
             ON stp.time_position_id=vs.time_position_id
           JOIN op_shift_times st
             ON st.shift_times_id=stp.shift_times_id
-          SET vs.changed_by = ${actor()}, vs.checked_in=1
+          SET vs.changed_by = ${actor()}, vs.changed_device = ${actorDevice()}, vs.checked_in=1
           WHERE st.shift_name_id=?
           AND vs.remove_shift=false
           AND vs.checked_in=0`,
