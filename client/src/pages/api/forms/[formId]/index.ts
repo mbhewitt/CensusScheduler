@@ -5,6 +5,7 @@ import { isFormEditor } from "@/lib/authz";
 import { sanitizeContent } from "@/lib/content";
 import {
   checkAnswers,
+  checkDecisions,
   checkQuestions,
   type IFormQuestion,
   tidyQuestions,
@@ -28,7 +29,7 @@ const DATETIME_RE = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/;
 // PUT   { answers } → save the signed-in volunteer's answers; open forms only.
 //         Editable until the form closes.
 // PATCH (SuperAdmin / FormEditor) { title?, intro?, questions?, status?,
-//         opensAt?, closesAt?, inviteRoleIds?, hiddenRoleIds? }; then sends any
+//         opensAt?, closesAt?, inviteRoleIds?, hiddenRoleIds?, decisions? }; then sends any
 //         invite emails now due (lib/formInvites)
 const form = async (
   req: NextApiRequest,
@@ -117,6 +118,12 @@ const form = async (
         // response rows and the CSV. Lock it if editors trip over this.
         sets.push("questions = ?");
         params.push(JSON.stringify(questions));
+      }
+      if (body.decisions !== undefined) {
+        const err = checkDecisions(body.decisions);
+        if (err) return bad(err);
+        sets.push("decisions = ?");
+        params.push(JSON.stringify(body.decisions));
       }
       if (body.status !== undefined) {
         if (body.status !== "draft" && body.status !== "published")

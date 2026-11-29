@@ -3,7 +3,7 @@ import type { RowDataPacket } from "mysql2";
 import { NOW_PT } from "@/lib/content";
 import type { IForm } from "@/lib/forms";
 
-export const FORM_COLS = `f.form_id, f.slug, f.year, f.title, f.intro, f.questions,
+export const FORM_COLS = `f.form_id, f.slug, f.year, f.title, f.intro, f.questions, f.decisions,
   f.status, f.opens_at, f.closes_at, f.invite_role_ids, f.hidden_role_ids,
   (f.status = 'published'
     AND (f.opens_at IS NULL OR f.opens_at <= ${NOW_PT})
@@ -31,6 +31,7 @@ export const parseJson = <T>(v: unknown, fallback: T): T =>
 
 export const toForm = (r: RowDataPacket): IForm => ({
   closesAt: r.closes_at,
+  decisions: parseJson(r.decisions, null) ?? [],
   formId: r.form_id,
   hiddenRoleIds: parseJson<number[] | null>(r.hidden_role_ids, null) ?? [],
   inviteRoleIds: parseJson<number[] | null>(r.invite_role_ids, null) ?? [],

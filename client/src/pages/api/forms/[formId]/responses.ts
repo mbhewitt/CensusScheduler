@@ -27,9 +27,21 @@ const responses = async (
     ORDER BY r.submitted_at`,
     [Number(req.query.formId)]
   );
+  const [decided] = await pool.query<RowDataPacket[]>(
+    `SELECT shiftboard_id, decision_key, value FROM op_form_decisions
+    WHERE form_id = ? AND value IS NOT NULL`,
+    [Number(req.query.formId)]
+  );
+  const decisionsOf = (id: number) =>
+    Object.fromEntries(
+      decided
+        .filter((d) => d.shiftboard_id === id)
+        .map((d) => [d.decision_key, d.value])
+    );
   return res.status(200).json(
     rows.map((r) => ({
       answers: parseJson(r.answers, {}),
+      decisions: decisionsOf(r.shiftboard_id),
       playaName: r.playa_name ?? "",
       shiftboardId: r.shiftboard_id,
       submittedAt: r.submitted_at,

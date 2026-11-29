@@ -60,6 +60,10 @@ const cleanup = async () => {
     "DELETE r FROM op_form_responses r JOIN op_forms f USING (form_id) WHERE f.slug = ?",
     [SLUG]
   );
+  await db.execute(
+    "DELETE d FROM op_form_decisions d JOIN op_forms f USING (form_id) WHERE f.slug = ?",
+    [SLUG]
+  );
   await db.execute("DELETE FROM op_forms WHERE slug = ?", [SLUG]);
   await db.execute("DELETE FROM op_email_queue WHERE `to` = ?", [
     volunteer.email,
@@ -288,5 +292,130 @@ test.describe("Yearly forms (#844)", () => {
     await assignRole(volunteer.shiftboardId, HIDE_ROLE_ID);
     expect(await listed()).toBe(false);
     expect((await get()).status()).toBe(404);
+  });
+
+  test("decisions: swap the camp role, email positive choices once", async ({
+    request,
+  }) => {
+    const LAB_ROLE_ID = 9_000_526;
+    const CC_ROLE_ID = 9_000_527;
+    await insertRole(LAB_ROLE_ID, "E2E Lab Camp");
+    await insertRole(CC_ROLE_ID, "E2E CC Camp");
+    const editorH = as(editor.shiftboardId);
+    const made = await request.post("/api/forms", {
+      data: JSON.stringify({
+        slug: SLUG,
+        title: "E2E Camping Decide",
+        year: 2095,
+      }),
+      headers: editorH,
+    });
+    const { formId } = await made.json();
+    const camp = {
+      key: "camp",
+      label: "Camp",
+      options: [
+        {
+          capacity: 1,
+          email: true,
+          label: "Census Lab",
+          roleId: LAB_ROLE_ID,
+          value: "lab",
+        },
+        {
+          email: true,
+          label: "Counter Culture",
+          roleId: CC_ROLE_ID,
+          value: "cc",
+        },
+        { label: "Not this year", value: "no" },
+      ],
+    };
+    const patch = (body: object) =>
+      request.patch(`/api/forms/${formId}`, {
+        data: JSON.stringify(body),
+        headers: editorH,
+      });
+    expect(
+      (
+        await patch({ decisions: [{ ...camp, options: [camp.options[0]] }] })
+      ).status()
+    ).toBe(400);
+    expect(
+      (
+        await patch({
+          decisions: [camp],
+          questions: QUESTIONS,
+          status: "published",
+        })
+      ).status()
+    ).toBe(200);
+
+    const decide = (value: string | null, who = editor.shiftboardId) =>
+      request.put(`/api/forms/${formId}/decisions`, {
+        data: JSON.stringify({
+          key: "camp",
+          shiftboardId: volunteer.shiftboardId,
+          value,
+        }),
+        headers: as(who),
+      });
+    expect((await decide("lab")).status()).toBe(404); // hasn't answered yet
+    await request.put(`/api/forms/${formId}`, {
+      data: JSON.stringify({ answers: { plans: "Yes" } }),
+      headers: as(volunteer.shiftboardId),
+    });
+    expect((await decide("lab", volunteer.shiftboardId)).status()).toBe(403);
+
+    const db = getPool();
+    const holds = async (roleId: number) => {
+      const [rows] = await db.query(
+        "SELECT 1 FROM op_volunteer_roles WHERE shiftboard_id = ? AND role_id = ? AND remove_role = false",
+        [volunteer.shiftboardId, roleId]
+      );
+      return (rows as unknown[]).length > 0;
+    };
+    const emails = async () => {
+      const [rows] = await db.query(
+        "SELECT category FROM op_email_queue WHERE category LIKE ? AND `to` = ? ORDER BY id",
+        [`form-decision:${formId}:%`, volunteer.email]
+      );
+      return (rows as { category: string }[]).map((r) =>
+        r.category.split(":").pop()
+      );
+    };
+
+    expect((await decide("lab")).status()).toBe(200);
+    expect([await holds(LAB_ROLE_ID), await holds(CC_ROLE_ID)]).toEqual([
+      true,
+      false,
+    ]);
+    expect((await decide("cc")).status()).toBe(200);
+    expect([await holds(LAB_ROLE_ID), await holds(CC_ROLE_ID)]).toEqual([
+      false,
+      true,
+    ]);
+    expect((await decide("no")).status()).toBe(200);
+    expect([await holds(LAB_ROLE_ID), await holds(CC_ROLE_ID)]).toEqual([
+      false,
+      false,
+    ]);
+    expect((await decide("lab")).status()).toBe(200);
+    expect(await emails()).toEqual(["lab", "cc"]); // no email for "no", lab only once
+
+    const rows = await (
+      await request.get(`/api/forms/${formId}/responses`, { headers: editorH })
+    ).json();
+    expect(rows[0].decisions).toEqual({ camp: "lab" });
+    const [hist] = await db.query(
+      "SELECT value, changed_by FROM op_form_decisions FOR SYSTEM_TIME ALL WHERE form_id = ?",
+      [formId]
+    );
+    expect(hist).toHaveLength(4);
+    expect(
+      (hist as { changed_by: number }[]).every(
+        (h) => h.changed_by === editor.shiftboardId
+      )
+    ).toBe(true);
   });
 });

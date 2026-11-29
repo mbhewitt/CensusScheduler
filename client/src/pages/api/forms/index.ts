@@ -10,7 +10,7 @@ import { pool } from "lib/database";
 // GET              → the open forms for the signed-in volunteer, with
 //                    submittedAt (checklist). ?for=<id>: that volunteer's
 //                    (owner or admin). ?all=1 (FormEditor): every form, every year.
-// POST (SuperAdmin / FormEditor) { slug, year, title } → new draft. Questions and intro are
+// POST (SuperAdmin / FormEditor) { slug, year, title } → new draft. Questions, intro and decisions are
 //                    copied from the latest earlier year of the same slug.
 const forms = async (
   req: NextApiRequest,
@@ -59,21 +59,22 @@ const forms = async (
           .status(400)
           .json({ statusCode: 400, message: "Need slug, year and title" });
       const [prev] = await pool.query<RowDataPacket[]>(
-        `SELECT intro, questions FROM op_forms
+        `SELECT intro, questions, decisions FROM op_forms
         WHERE slug = ? AND year < ? ORDER BY year DESC LIMIT 1`,
         [slug, year]
       );
       const questions = prev[0]?.questions ?? "[]";
       try {
         const [ins] = await pool.query(
-          `INSERT INTO op_forms (slug, year, title, intro, questions, changed_by)
-          VALUES (?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO op_forms (slug, year, title, intro, questions, decisions, changed_by)
+          VALUES (?, ?, ?, ?, ?, ?, ?)`,
           [
             slug,
             year,
             title.trim(),
             prev[0]?.intro ?? "",
             questions,
+            prev[0]?.decisions ?? null,
             session.shiftboardId,
           ]
         );
