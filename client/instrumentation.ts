@@ -1,6 +1,6 @@
 // Next.js calls this once per process at server boot. We use it to
 // start the email queue worker (#307), the DB wedge heartbeat and the
-// shift-release announcer (#869). The
+// shift-release announcer (#869) and the access log (item 9). The
 // Edge runtime is skipped — only the Node runtime can reach MySQL and
 // Node SMTP.
 
@@ -12,6 +12,8 @@ export async function register() {
   startDbHealthCheck();
   const { startShiftReleaseAnnouncer } = await import("./src/lib/shiftRelease");
   startShiftReleaseAnnouncer();
+  const { startAccessLog } = await import("./src/lib/accessLog");
+  startAccessLog();
 }
 
 // Log every unhandled server error with its route (#105). Clients only ever

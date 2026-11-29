@@ -67,6 +67,9 @@ const ALLOWLIST = [
   "/api/auth/session",
   // Read-only status for the site-wide banner — public, pre-login.
   "/api/read-only",
+  // Browser telemetry (#732): the handler itself only accepts a verified
+  // session or tablet cookie, and always answers 204.
+  "/api/telemetry",
   // Editable copy (#795): GET /api/content is read by signed-out Home.
   // /api/content/[slug] (history, save) is SuperAdmin-gated in the handler.
   "/api/content",
