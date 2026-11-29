@@ -2,7 +2,11 @@ import crypto from "crypto";
 
 import type { NextApiRequest, NextApiResponse } from "next";
 
-import { buildClearDeviceCookie, buildDeviceCookie } from "@/lib/device";
+import {
+  buildClearDeviceCookie,
+  buildDeviceCookie,
+  cleanLabel,
+} from "@/lib/device";
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
 
 // Provision / un-provision the CURRENT browser as a trusted tablet, for a
@@ -19,7 +23,9 @@ const selfProvision = async (
 ) => {
   if (req.method === "POST") {
     const deviceId = crypto.randomBytes(16).toString("base64url");
-    res.setHeader("Set-Cookie", buildDeviceCookie(deviceId));
+    const body =
+      typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body ?? {};
+    res.setHeader("Set-Cookie", buildDeviceCookie(deviceId, cleanLabel(body.label)));
     return res.status(200).json({ statusCode: 200, provisioned: true });
   }
   if (req.method === "DELETE") {

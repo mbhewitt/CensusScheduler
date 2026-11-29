@@ -15,6 +15,7 @@ import { PwaSetup } from "@/components/general/PwaSetup";
 import { ScrollToTop } from "@/components/general/ScrollToTop";
 import SnackbarButtonClose from "@/components/general/SnackbarButtonClose";
 import { Layout } from "@/components/layout/Layout";
+import { Telemetry } from "@/components/telemetry/Telemetry";
 import { COLOR_BURNING_MAN_BROWN, COLOR_CENSUS_PINK } from "@/constants";
 import { DeveloperModeProvider } from "@/state/developer-mode/context";
 import { SessionProvider } from "@/state/session/context";
@@ -234,6 +235,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
       <body>
         <PwaSetup />
         <ScrollToTop />
+        <Telemetry />
         <AppRouterCacheProvider>
           <ThemeProvider theme={theme}>
             <CssBaseline />

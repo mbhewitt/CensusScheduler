@@ -15,6 +15,7 @@ import {
   Print as PrintIcon,
   QrCode2 as QrCode2Icon,
   QuestionAnswer as QuestionAnswerIcon,
+  ReceiptLong as ReceiptLongIcon,
   School as SchoolIcon,
   Settings as SettingsIcon,
   TabletAndroid as TabletAndroidIcon,
@@ -108,6 +109,12 @@ export const pageListSuperAdmin = [
     icon: <EventAvailableIcon />,
     label: "Publishing",
     path: "/publishing",
+  },
+  {
+    // access log + browser telemetry (roadmap item 9)
+    icon: <ReceiptLongIcon />,
+    label: "Logs",
+    path: "/logs",
   },
   {
     icon: <ConfirmationNumberIcon />,

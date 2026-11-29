@@ -2,6 +2,7 @@ import crypto from "crypto";
 
 import type { NextApiRequest, NextApiResponse } from "next";
 
+import { cleanLabel } from "@/lib/device";
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { pool } from "lib/database";
 
@@ -22,13 +23,17 @@ const mintToken = async (
     return res.status(405).json({ statusCode: 405, message: "Method not allowed" });
   }
 
+  // optional tablet number (C-07), carried into the tablet's cookie on claim
+  const body =
+    typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body ?? {};
+  const label = cleanLabel(body.label) ?? null;
   const token = crypto.randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + TOKEN_TTL_MS);
 
   await pool.query(
-    `INSERT INTO op_provision_tokens (token, created_by, expires_at)
-     VALUES (?, ?, ?)`,
-    [token, session.shiftboardId, expiresAt]
+    `INSERT INTO op_provision_tokens (token, created_by, expires_at, label)
+     VALUES (?, ?, ?, ?)`,
+    [token, session.shiftboardId, expiresAt, label]
   );
 
   return res.status(200).json({

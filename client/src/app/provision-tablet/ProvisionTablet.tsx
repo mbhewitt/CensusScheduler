@@ -8,6 +8,7 @@ import {
   CircularProgress,
   Container,
   Stack,
+  TextField,
   Typography,
 } from "@mui/material";
 import QRCode from "qrcode";
@@ -27,6 +28,8 @@ export const ProvisionTablet = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [qrDataUrl, setQrDataUrl] = useState("");
+  // tablet number (C-07), shown in logs and check-in history
+  const [label, setLabel] = useState("");
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(0);
   // Trusted state of the device the admin is currently on (for the self control).
@@ -39,6 +42,7 @@ export const ProvisionTablet = () => {
     setQrDataUrl("");
     try {
       const res = await fetch("/api/provision/token", {
+        body: JSON.stringify({ label }),
         method: "POST",
         credentials: "same-origin",
       });
@@ -56,7 +60,7 @@ export const ProvisionTablet = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [label]);
 
   // Tick the countdown; when it hits zero the QR is dead (token expired).
   useEffect(() => {
@@ -81,6 +85,7 @@ export const ProvisionTablet = () => {
     setError("");
     try {
       const res = await fetch("/api/provision/self", {
+        body: thisProvisioned ? undefined : JSON.stringify({ label }),
         method: thisProvisioned ? "DELETE" : "POST",
         credentials: "same-origin",
       });
@@ -116,6 +121,14 @@ export const ProvisionTablet = () => {
             </Typography>
 
             {error && <Alert severity="error">{error}</Alert>}
+
+            <TextField
+              helperText="The number on the tablet's sticker. Logs and check-in history show it."
+              label="Tablet number (e.g. C-07)"
+              onChange={(e) => setLabel(e.target.value)}
+              size="small"
+              value={label}
+            />
 
             {qrDataUrl && !expired && (
               <Stack alignItems="center" spacing={1}>

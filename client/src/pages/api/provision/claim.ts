@@ -1,6 +1,6 @@
 import crypto from "crypto";
 
-import type { ResultSetHeader } from "mysql2";
+import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { buildDeviceCookie } from "@/lib/device";
@@ -44,7 +44,11 @@ const claim = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   const deviceId = crypto.randomBytes(16).toString("base64url");
-  res.setHeader("Set-Cookie", buildDeviceCookie(deviceId));
+  const [[row]] = await pool.query<RowDataPacket[]>(
+    "SELECT label FROM op_provision_tokens WHERE token = ?",
+    [token]
+  );
+  res.setHeader("Set-Cookie", buildDeviceCookie(deviceId, row?.label ?? undefined));
 
   return res.status(200).json({ statusCode: 200, message: "Device provisioned" });
 };

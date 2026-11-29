@@ -20,7 +20,20 @@ const DEVICE_DURATION_MS = 400 * 24 * 60 * 60 * 1000;
 interface DevicePayload {
   deviceId: string;
   expires: number;
+  // the tablet's number (C-01…, OnPlayaData tablet_registry.txt), set when it
+  // was provisioned; shown in logs and check-in history (roadmap item 9)
+  label?: string;
 }
+
+// A tablet number from the provisioning form: letters, digits, dashes.
+export const cleanLabel = (v: unknown) =>
+  typeof v === "string" && /^[A-Za-z0-9-]{1,16}$/.test(v.trim())
+    ? v.trim().toUpperCase()
+    : undefined;
+
+// how logs and history name a tablet: its number, else its random id
+export const deviceName = (p: DevicePayload | null) =>
+  p ? (cleanLabel(p.label) ?? p.deviceId) : null;
 
 function getSecret(): string {
   const base = process.env.SESSION_SECRET;
@@ -72,8 +85,12 @@ function verify(value: string): DevicePayload | null {
   return payload;
 }
 
-export function buildDeviceCookie(deviceId: string): string {
-  const value = sign({ deviceId, expires: Date.now() + DEVICE_DURATION_MS });
+export function buildDeviceCookie(deviceId: string, label?: string): string {
+  const value = sign({
+    deviceId,
+    expires: Date.now() + DEVICE_DURATION_MS,
+    ...(label ? { label } : {}),
+  });
   const maxAgeSeconds = Math.floor(DEVICE_DURATION_MS / 1000);
   return `${COOKIE_NAME}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSeconds}; Secure`;
 }
