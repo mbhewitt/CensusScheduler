@@ -1,6 +1,7 @@
 import { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
+import { notifyCancelFlip } from "@/components/api/assignmentNotify";
 import {
   IReqShiftTypeItem,
   IResShiftTypeCurrent,
@@ -8,12 +9,12 @@ import {
   IResShiftTypePositionItem,
   IResShiftTypeTimeItem,
 } from "@/components/types/shifts/types";
+import { actor } from "@/lib/actor";
+import { toDescriptionHtml } from "@/lib/content";
 import { withWriteGuard } from "@/lib/withWriteGuard";
+import { handleTimeListAdd } from "@/pages/api/shifts/types";
 import { generateId } from "@/utils/generateId";
 import { pool } from "lib/database";
-import { notifyCancelFlip } from "@/components/api/assignmentNotify";
-import { handleTimeListAdd } from "@/pages/api/shifts/types";
-import { actor } from "@/lib/actor";
 
 const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
   const { typeId } = req.query;
@@ -237,7 +238,14 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
           shift_details=?,
           shift_name=?
         WHERE shift_name_id=?`,
-        [isCore, isOffPlaya, categoryId, details, name, typeId]
+        [
+          isCore,
+          isOffPlaya,
+          categoryId,
+          toDescriptionHtml(details),
+          name,
+          typeId,
+        ]
       );
 
       // update time rows
@@ -283,7 +291,15 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
       // raced the route's response).
       await Promise.all(
         timeListUpdate.map(
-          async ({ canceled, endTime, timeId, instance, meal, notes, startTime }) => {
+          async ({
+            canceled,
+            endTime,
+            timeId,
+            instance,
+            meal,
+            notes,
+            startTime,
+          }) => {
             // Refresh start_date_id / end_date_id alongside the start_time /
             // end_time change — a date edit must update the FK or downstream
             // joins keep pointing at the old date row. See [[fix-handleTimeListAdd]].
@@ -458,21 +474,22 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
         )
       );
       await Promise.all(
-        timePositionListAdd.map(async ({ alias, positionId, sapPoints, slots, timeId }) => {
-          const [dbTimePosition] = await pool.query<RowDataPacket[]>(
-            `SELECT time_position_id
+        timePositionListAdd.map(
+          async ({ alias, positionId, sapPoints, slots, timeId }) => {
+            const [dbTimePosition] = await pool.query<RowDataPacket[]>(
+              `SELECT time_position_id
             FROM op_shift_time_position
             WHERE shift_times_id=?
             AND position_type_id=?`,
-            [dbTimeIdExist || timeId, positionId]
-          );
-          const [dbTimePositionFirst] = dbTimePosition;
+              [dbTimeIdExist || timeId, positionId]
+            );
+            const [dbTimePositionFirst] = dbTimePosition;
 
-          // if time position exists already
-          // then update add_time_position and remove_time_position fields
-          if (dbTimePositionFirst) {
-            await pool.query<RowDataPacket[]>(
-              `UPDATE op_shift_time_position
+            // if time position exists already
+            // then update add_time_position and remove_time_position fields
+            if (dbTimePositionFirst) {
+              await pool.query<RowDataPacket[]>(
+                `UPDATE op_shift_time_position
               SET
                 changed_by = ${actor()}, add_time_position=true,
                 position_alias=?,
@@ -480,18 +497,18 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
                 slots=?,
                 remove_time_position=false
               WHERE time_position_id=?`,
-              [alias, sapPoints, slots, dbTimePositionFirst.time_position_id]
-            );
-            // else insert them into the table
-          } else {
-            const timePositionIdNew = await generateId(
-              `SELECT time_position_id
+                [alias, sapPoints, slots, dbTimePositionFirst.time_position_id]
+              );
+              // else insert them into the table
+            } else {
+              const timePositionIdNew = await generateId(
+                `SELECT time_position_id
               FROM op_shift_time_position
               WHERE time_position_id=?`
-            );
+              );
 
-            await pool.query(
-              `INSERT INTO op_shift_time_position (
+              await pool.query(
+                `INSERT INTO op_shift_time_position (
                 changed_by, add_time_position,
                 position_alias,
                 position_type_id,
@@ -501,10 +518,11 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
                 time_position_id
               )
               VALUES (${actor()}, true, ?, ?, ?, ?, ?, ?)`,
-              [alias, positionId, sapPoints, timeId, slots, timePositionIdNew]
-            );
+                [alias, positionId, sapPoints, timeId, slots, timePositionIdNew]
+              );
+            }
           }
-        })
+        )
       );
       await Promise.all(
         timePositionListRemove.map(

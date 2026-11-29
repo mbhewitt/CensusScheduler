@@ -60,9 +60,15 @@ export const ShiftCategoriesDialogUpdate = ({
     if (isDialogOpen) {
       clearErrors();
       setValue("department.name", categoryItem.department.name);
+      // the table rows don't carry the description; the list does
+      setValue(
+        "description",
+        categoryList.find(({ id }) => id === categoryItem.id)?.description ??
+          ""
+      );
       setValue("name", categoryItem.name);
     }
-  }, [categoryItem, clearErrors, isDialogOpen, setValue]);
+  }, [categoryItem, categoryList, clearErrors, isDialogOpen, setValue]);
 
   // form submission
   // ------------------------------------------------------------
@@ -117,6 +123,7 @@ export const ShiftCategoriesDialogUpdate = ({
           categoryName={categoryItem.name}
           control={control}
           errors={errors}
+          historyId={categoryItem.id}
         />
         <DialogActions>
           <Button

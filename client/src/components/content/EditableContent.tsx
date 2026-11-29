@@ -13,20 +13,13 @@ import {
   ListItemText,
   Stack,
 } from "@mui/material";
-import parse, {
-  type DOMNode,
-  domToReact,
-  Element,
-  type HTMLReactParserOptions,
-} from "html-react-parser";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useSnackbar } from "notistack";
 import { useContext, useState } from "react";
 import useSWR from "swr";
 
 import type { IContentVersion } from "@/components/content/ContentEditor";
-import { OfflineLink } from "@/components/general/OfflineLink";
+import { ContentHtml, FormattedText } from "@/components/general/FormattedText";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
@@ -38,59 +31,6 @@ const ContentEditor = dynamic(
   {
     ssr: false,
   }
-);
-
-const textOf = (nodes: DOMNode[]): string =>
-  nodes
-    .map((n) =>
-      n.type === "text"
-        ? (n as unknown as { data: string }).data
-        : n instanceof Element
-          ? textOf(n.children as DOMNode[])
-          : ""
-    )
-    .join("");
-
-// External links go through OfflineLink (new tab + icon off playa, "email me
-// this link" on the offline tablets); in-app links use next/link.
-const parseOptions: HTMLReactParserOptions = {
-  replace: (node) => {
-    if (!(node instanceof Element) || node.name !== "a") return;
-    const href = node.attribs.href ?? "";
-    if (/^https?:\/\//i.test(href)) {
-      return (
-        <OfflineLink
-          asMuiLink
-          href={href}
-          label={textOf(node.children as DOMNode[])}
-        />
-      );
-    }
-    if (href.startsWith("/")) {
-      return (
-        <Link href={href}>
-          {domToReact(node.children as DOMNode[], parseOptions)}
-        </Link>
-      );
-    }
-  },
-};
-
-// Stored HTML was sanitized on save (lib/content.ts).
-export const ContentHtml = ({ html }: { html: string }) => (
-  <Box
-    sx={{
-      "& > :first-of-type": { mt: 0 },
-      "& > :last-child": { mb: 0 },
-      "& h2": { mb: 1, mt: 2, typography: "h5" },
-      "& h3": { mb: 1, mt: 2, typography: "h6" },
-      "& p": { mb: 1, mt: 0 },
-      "& table": { borderCollapse: "collapse" },
-      "& td, & th": { border: 1, borderColor: "divider", p: 0.5 },
-    }}
-  >
-    {parse(html, parseOptions)}
-  </Box>
 );
 
 interface IEditableContentProps {
@@ -207,10 +147,8 @@ const ContentHistory = ({
     savedAt: "",
   };
   const list = [...(versions ?? []), builtIn];
-  const [selectedId, setSelectedId] = useState<number | null>(null);
-  const selected = list.find((v) => v.id === selectedId) ?? list[0];
 
-  const restore = async () => {
+  const restore = async (selected: IContentVersion) => {
     const res = await fetch(`/api/content/${slug}`, {
       body: JSON.stringify({ baseId: currentId, html: selected.html }),
       method: "PUT",
@@ -231,46 +169,75 @@ const ContentHistory = ({
   };
 
   return (
+    <VersionHistoryDialog
+      isPickDisabled={(v) =>
+        v.id === currentId || (v.id === 0 && currentId === null)
+      }
+      label={(v) =>
+        v.id === 0
+          ? { primary: "Built-in text", secondary: "as shipped in the app" }
+          : {
+              primary: `${v.savedAt.slice(0, 16)}${v.id === currentId ? " (current)" : ""}`,
+              secondary: v.changedBy ?? "unknown",
+            }
+      }
+      onClose={onClose}
+      onPick={restore}
+      pickLabel="Restore this version"
+      versions={list}
+    />
+  );
+};
+
+interface IVersionHistoryDialogProps {
+  isPickDisabled: (v: IContentVersion) => boolean;
+  label: (v: IContentVersion) => { primary: string; secondary: string };
+  onClose: () => void;
+  onPick: (v: IContentVersion) => void;
+  pickLabel: string;
+  versions: IContentVersion[]; // newest first
+}
+
+// Google-Docs-style history: versions on the left with who + when, the
+// selected one previewed on the right.
+export const VersionHistoryDialog = ({
+  isPickDisabled,
+  label,
+  onClose,
+  onPick,
+  pickLabel,
+  versions,
+}: IVersionHistoryDialogProps) => {
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const selected = versions.find((v) => v.id === selectedId) ?? versions[0];
+
+  return (
     <Dialog fullWidth maxWidth="lg" onClose={onClose} open>
       <DialogTitle>Version history</DialogTitle>
       <DialogContent dividers sx={{ display: "flex", gap: 2 }}>
         <List dense sx={{ flex: "0 0 240px", overflowY: "auto" }}>
-          {list.map((v) => (
+          {versions.map((v) => (
             <ListItemButton
               key={v.id}
               onClick={() => setSelectedId(v.id)}
-              selected={v.id === selected.id}
+              selected={v.id === selected?.id}
             >
-              <ListItemText
-                primary={
-                  v.id === 0
-                    ? "Built-in text"
-                    : `${v.savedAt.slice(0, 16)}${v.id === currentId ? " (current)" : ""}`
-                }
-                secondary={
-                  v.id === 0
-                    ? "as shipped in the app"
-                    : (v.changedBy ?? "unknown")
-                }
-              />
+              <ListItemText {...label(v)} />
             </ListItemButton>
           ))}
         </List>
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <ContentHtml html={selected.html} />
+          {selected && <FormattedText text={selected.html} />}
         </Box>
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>Close</Button>
         <Button
-          disabled={
-            selected.id === currentId ||
-            (selected.id === 0 && currentId === null)
-          }
-          onClick={restore}
+          disabled={!selected || isPickDisabled(selected)}
+          onClick={() => selected && onPick(selected)}
           variant="contained"
         >
-          Restore this version
+          {pickLabel}
         </Button>
       </DialogActions>
     </Dialog>

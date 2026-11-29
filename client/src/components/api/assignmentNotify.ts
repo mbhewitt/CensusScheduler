@@ -1,6 +1,7 @@
-import type { Pool } from "mysql2/promise";
 import type { RowDataPacket } from "mysql2";
+import type { Pool } from "mysql2/promise";
 
+import { htmlToText } from "@/utils/richText";
 import { enqueueEmail } from "lib/mail";
 
 // #309 — when a volunteer is assigned to a shift (admin or self),
@@ -197,25 +198,6 @@ export async function lookupActorDisplayName(
 
 function notBlank(s: string | null | undefined): s is string {
   return typeof s === "string" && s.trim().length > 0;
-}
-
-// #406 — the description columns are editor HTML; the email body is
-// plaintext, so flatten tags to readable text (ponytail: regex, not a
-// full HTML parser; the editor only emits simple p/br/li/inline tags).
-function htmlToText(html: string): string {
-  return html
-    .replace(/<\s*br\s*\/?>/gi, "\n")
-    .replace(/<\s*li[^>]*>/gi, "- ")
-    .replace(/<\/\s*(p|div|li|h[1-6]|ul|ol)\s*>/gi, "\n")
-    .replace(/<[^>]*>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&amp;/g, "&")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
 }
 
 // Renders the shared "what's the shift" body section used by both

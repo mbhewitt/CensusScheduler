@@ -1,29 +1,9 @@
 import { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
-
-import type {
-  IReqShiftVolunteerItem,
-  IResShiftPositionCountItem,
-  IResShiftVolunteerInformation,
-  IResShiftVolunteerRowItem,
-} from "@/components/types/shifts";
 import type { Server as IOServer } from "socket.io";
 
-import {
-  ADD_SHIFT_VOLUNTEER_RES,
-  CHECK_IN_WINDOW_AFTER_MIN,
-  CHECK_IN_WINDOW_BEFORE_MIN,
-  ROLE_BEHAVIORAL_STANDARDS_ID,
-  UPDATE_TYPE_CHECK_IN,
-} from "@/constants";
-import { extractActingAsToken } from "@/lib/actingAs";
-import { isAdmin } from "@/lib/authz";
-import { isProvisionedDevice } from "@/lib/device";
-import { isOnPlayaRequest } from "@/lib/onPlaya";
-import { readSessionFromRequest } from "@/lib/session";
-import { pool } from "lib/database";
-import { notifyAssignment } from "@/components/api/assignmentNotify";
 import { autoSetArrival } from "@/components/api/arrivalAutoSet";
+import { notifyAssignment } from "@/components/api/assignmentNotify";
 import {
   checkShiftAdd,
   type IShiftAddCheck,
@@ -32,7 +12,26 @@ import {
   shiftVolunteerRemove,
   shiftVolunteerUpdate,
 } from "@/components/api/shiftVolunteers";
+import type {
+  IReqShiftVolunteerItem,
+  IResShiftPositionCountItem,
+  IResShiftVolunteerInformation,
+  IResShiftVolunteerRowItem,
+} from "@/components/types/shifts";
+import {
+  ADD_SHIFT_VOLUNTEER_RES,
+  CHECK_IN_WINDOW_AFTER_MIN,
+  CHECK_IN_WINDOW_BEFORE_MIN,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
+  UPDATE_TYPE_CHECK_IN,
+} from "@/constants";
+import { extractActingAsToken } from "@/lib/actingAs";
 import { actor, actorStore } from "@/lib/actor";
+import { isAdmin } from "@/lib/authz";
+import { isProvisionedDevice } from "@/lib/device";
+import { isOnPlayaRequest } from "@/lib/onPlaya";
+import { readSessionFromRequest } from "@/lib/session";
+import { pool } from "lib/database";
 
 // On-playa (walk-up) mode lets whoever is running the shift check people in and
 // add volunteers without an admin login. Off-playa (cloud) those are admin-only.
@@ -55,7 +54,9 @@ const shiftVolunteers = async (
       // Behavioral Standards status is admin-only (#632): everyone else gets
       // bsSigned=true, which the roster renders as nothing.
       const sessionGet = await readSessionFromRequest(req);
-      const showBs = sessionGet ? await isAdmin(sessionGet.shiftboardId) : false;
+      const showBs = sessionGet
+        ? await isAdmin(sessionGet.shiftboardId)
+        : false;
       // Include canceled shifts in the detail response — the page
       // shows them with a banner and disables Add, but volunteers
       // still need to reach the page so they can self-remove and

@@ -1,38 +1,10 @@
 "use client";
 
 import { Alert, Box, Button, Stack } from "@mui/material";
-import { Highlight } from "@tiptap/extension-highlight";
-import { TableKit } from "@tiptap/extension-table";
-import { TextAlign } from "@tiptap/extension-text-align";
-import { TextStyleKit } from "@tiptap/extension-text-style";
-import StarterKit from "@tiptap/starter-kit";
-import {
-  LinkBubbleMenu,
-  LinkBubbleMenuHandler,
-  MenuButtonAddTable,
-  MenuButtonBold,
-  MenuButtonBulletedList,
-  MenuButtonEditLink,
-  MenuButtonHighlightColor,
-  MenuButtonIndent,
-  MenuButtonItalic,
-  MenuButtonOrderedList,
-  MenuButtonRedo,
-  MenuButtonRemoveFormatting,
-  MenuButtonTextColor,
-  MenuButtonUnderline,
-  MenuButtonUndo,
-  MenuButtonUnindent,
-  MenuControlsContainer,
-  MenuDivider,
-  MenuSelectFontSize,
-  MenuSelectHeading,
-  MenuSelectTextAlign,
-  RichTextEditor,
-  type RichTextEditorRef,
-  TableBubbleMenu,
-} from "mui-tiptap";
+import { type RichTextEditorRef } from "mui-tiptap";
 import { useEffect, useRef, useState } from "react";
+
+import { RichEditor } from "@/components/content/RichTextField";
 
 export interface IContentVersion {
   changedBy: string | null;
@@ -47,15 +19,6 @@ interface IContentEditorProps {
   onSaved: () => void;
   slug: string;
 }
-
-const extensions = [
-  StarterKit.configure({ link: { openOnClick: false } }),
-  TextStyleKit,
-  Highlight.configure({ multicolor: true }),
-  TextAlign.configure({ types: ["heading", "paragraph"] }),
-  TableKit.configure({ table: { resizable: true } }),
-  LinkBubbleMenuHandler,
-];
 
 const putContent = (slug: string, html: string, baseId: number | null) =>
   fetch(`/api/content/${slug}`, {
@@ -72,8 +35,7 @@ const heartbeat = (slug: string, editing: boolean) =>
     .catch(() => ({ others: [] }));
 
 // Edit mode for one section of app copy (#795 / #873). Loaded on demand so
-// volunteers never download the editor. Spelling underlines come from the
-// browser's own spellcheck (phase c adds grammar + BM style).
+// volunteers never download the editor.
 const ContentEditor = ({
   baseId,
   initialHtml,
@@ -179,46 +141,7 @@ const ContentEditor = ({
           {error}
         </Alert>
       )}
-      <RichTextEditor
-        content={initialHtml}
-        editorProps={{ attributes: { spellcheck: "true" } }}
-        extensions={extensions}
-        immediatelyRender={false}
-        ref={rteRef}
-        renderControls={() => (
-          <MenuControlsContainer>
-            <MenuSelectHeading />
-            <MenuSelectFontSize />
-            <MenuDivider />
-            <MenuButtonBold />
-            <MenuButtonItalic />
-            <MenuButtonUnderline />
-            <MenuButtonTextColor />
-            <MenuButtonHighlightColor />
-            <MenuDivider />
-            <MenuSelectTextAlign />
-            <MenuButtonBulletedList />
-            <MenuButtonOrderedList />
-            <MenuButtonIndent />
-            <MenuButtonUnindent />
-            <MenuDivider />
-            <MenuButtonEditLink />
-            <MenuButtonAddTable />
-            <MenuButtonRemoveFormatting />
-            <MenuDivider />
-            <MenuButtonUndo />
-            <MenuButtonRedo />
-          </MenuControlsContainer>
-        )}
-        shouldRerenderOnTransaction
-      >
-        {() => (
-          <>
-            <LinkBubbleMenu />
-            <TableBubbleMenu />
-          </>
-        )}
-      </RichTextEditor>
+      <RichEditor content={initialHtml} ref={rteRef} />
       <Stack
         direction="row"
         justifyContent="flex-end"

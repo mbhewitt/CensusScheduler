@@ -6,10 +6,11 @@ import type {
   IReqShiftTypeTimeItem,
   IResShiftTypeRowItem,
 } from "@/components/types/shifts/types";
+import { actor } from "@/lib/actor";
+import { toDescriptionHtml } from "@/lib/content";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { generateId } from "@/utils/generateId";
 import { pool } from "lib/database";
-import { actor } from "@/lib/actor";
 
 interface IHandleTimeListAdd {
   timeList: IReqShiftTypeTimeItem[];
@@ -35,24 +36,24 @@ export const handleTimeListAdd = async ({
     positionList,
     startTime,
   } of timeList) {
-      const timeIdNew = await generateId(
-        `SELECT shift_times_id
+    const timeIdNew = await generateId(
+      `SELECT shift_times_id
         FROM op_shift_times
         WHERE shift_times_id=?`
-      );
+    );
 
-      // start_date_id / end_date_id are FK lookups into op_dates by the
-      // calendar date portion of start_time / end_time. Every downstream
-      // query (/api/shifts, /api/shifts/types/[typeId], /api/shifts/[timeId]/
-      // volunteers, etc.) JOINs op_dates via these FKs to get the date label,
-      // so a row without them shows up as an orphan with NULL date/datename.
-      // Missing date matches resolve to NULL — same as the old behavior.
-      //
-      // start_time_text / end_time_text hold the bare "HH:mm" — the Shift
-      // Types form GET reads ONLY these (not start_time/end_time), so a row
-      // without them renders as blank/red time fields in the form (#395).
-      await pool.query(
-        `INSERT INTO op_shift_times (
+    // start_date_id / end_date_id are FK lookups into op_dates by the
+    // calendar date portion of start_time / end_time. Every downstream
+    // query (/api/shifts, /api/shifts/types/[typeId], /api/shifts/[timeId]/
+    // volunteers, etc.) JOINs op_dates via these FKs to get the date label,
+    // so a row without them shows up as an orphan with NULL date/datename.
+    // Missing date matches resolve to NULL — same as the old behavior.
+    //
+    // start_time_text / end_time_text hold the bare "HH:mm" — the Shift
+    // Types form GET reads ONLY these (not start_time/end_time), so a row
+    // without them renders as blank/red time fields in the form (#395).
+    await pool.query(
+      `INSERT INTO op_shift_times (
           changed_by, add_shift_time,
           end_date_id,
           end_time,
@@ -73,32 +74,32 @@ export const handleTimeListAdd = async ({
           (SELECT date_id FROM op_dates WHERE date = DATE(?) AND delete_date = false LIMIT 1),
           ?, DATE_FORMAT(?, '%H:%i')
         )`,
-        [
-          endTime,
-          endTime,
-          endTime,
-          meal,
-          notes,
-          instance,
-          typeId,
-          timeIdNew,
-          startTime,
-          startTime,
-          startTime,
-        ]
-      );
+      [
+        endTime,
+        endTime,
+        endTime,
+        meal,
+        notes,
+        instance,
+        typeId,
+        timeIdNew,
+        startTime,
+        startTime,
+        startTime,
+      ]
+    );
 
-      timeIdList.push(timeIdNew);
+    timeIdList.push(timeIdNew);
 
-      for (const { alias, positionId, sapPoints, slots } of positionList) {
-        const timePositionIdNew = await generateId(
-          `SELECT time_position_id
+    for (const { alias, positionId, sapPoints, slots } of positionList) {
+      const timePositionIdNew = await generateId(
+        `SELECT time_position_id
           FROM op_shift_time_position
           WHERE time_position_id=?`
-        );
+      );
 
-        await pool.query(
-          `INSERT INTO op_shift_time_position (
+      await pool.query(
+        `INSERT INTO op_shift_time_position (
             changed_by, add_time_position,
             position_alias,
             position_type_id,
@@ -108,9 +109,9 @@ export const handleTimeListAdd = async ({
             time_position_id
           )
           VALUES (${actor()}, true, ?, ?, ?, ?, ?, ?)`,
-          [alias, positionId, sapPoints, timeIdNew, slots, timePositionIdNew]
-        );
-      }
+        [alias, positionId, sapPoints, timeIdNew, slots, timePositionIdNew]
+      );
+    }
   }
   return timeIdList;
 };
@@ -179,7 +180,7 @@ const shiftTypes = async (req: NextApiRequest, res: NextApiResponse) => {
           shift_name_id
         )
         VALUES (${actor()}, ?, true, ?, ?, ?, ?, ?)`,
-        [isCore, isOffPlaya, id, details, name, typeIdNew]
+        [isCore, isOffPlaya, id, toDescriptionHtml(details), name, typeIdNew]
       );
 
       // insert new shift time rows

@@ -54,6 +54,8 @@ import {
 import { ShiftTypesPositionDialogAdd } from "@/app/shifts/types/type/ShiftTypesPositionDialogAdd";
 import { ShiftTypesTimeDialogAdd } from "@/app/shifts/types/type/ShiftTypesTimeDialogAdd";
 import { ShiftTypesTimeDialogUpdate } from "@/app/shifts/types/type/ShiftTypesTimeDialogUpdate";
+import { DescriptionField } from "@/components/content/DescriptionField";
+import { FormattedText } from "@/components/general/FormattedText";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { IResDateRowItem } from "@/components/types/dates";
 import type {
@@ -80,6 +82,7 @@ interface IShiftTypesFormProps {
   dataDefaults: IResShiftTypeDefaults;
   errors: FieldErrors<IFormValues>;
   getValues: UseFormGetValues<IFormValues>;
+  historyId?: number; // set when updating: enables the details History
   handlePositionRemove: (
     index: number,
     name: string,
@@ -197,6 +200,7 @@ export const ShiftTypesForm = ({
   dataDefaults,
   errors,
   getValues,
+  historyId,
   handlePositionRemove,
   handleTimeRemove,
   positionFields,
@@ -483,16 +487,18 @@ export const ShiftTypesForm = ({
                   }}
                 />
               </Grid>
-              <Grid size={6}>
+              <Grid size={12}>
                 <Controller
                   control={control}
                   name="information.details"
                   render={({ field }) => (
-                    <TextField
-                      {...field}
-                      fullWidth
+                    <DescriptionField
+                      history={
+                        historyId ? { id: historyId, kind: "type" } : undefined
+                      }
                       label="Details"
-                      variant="standard"
+                      onChange={field.onChange}
+                      value={field.value}
                     />
                   )}
                 />
@@ -720,13 +726,13 @@ export const ShiftTypesForm = ({
                       control={control}
                       name={`positionList.${positionIndex}.details`}
                       render={({ field }) => (
-                        <TextField
-                          {...field}
-                          disabled
-                          fullWidth
-                          label="Details"
-                          variant="standard"
-                        />
+                        // read-only here; edited on the position's own page
+                        <Box>
+                          <Typography color="text.secondary" variant="caption">
+                            Details
+                          </Typography>
+                          <FormattedText text={field.value} />
+                        </Box>
                       )}
                     />
                   </Grid>

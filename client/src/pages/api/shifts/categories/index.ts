@@ -5,10 +5,11 @@ import type {
   IReqShiftCategoryItem,
   IResShiftCategoryItem,
 } from "@/components/types/shifts/categories";
-import { generateId } from "@/utils/generateId";
-import { withWriteGuard } from "@/lib/withWriteGuard";
-import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
+import { toDescriptionHtml } from "@/lib/content";
+import { withWriteGuard } from "@/lib/withWriteGuard";
+import { generateId } from "@/utils/generateId";
+import { pool } from "lib/database";
 
 const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
   switch (req.method) {
@@ -19,6 +20,7 @@ const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
       const [dbShiftCategoryList] = await pool.query<RowDataPacket[]>(
         `SELECT
           department,
+          description,
           shift_category,
           shift_category_id
         FROM op_shift_category
@@ -26,9 +28,10 @@ const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
         ORDER BY shift_category COLLATE utf8mb4_general_ci`
       );
       const resShiftCategoryList = dbShiftCategoryList.map(
-        ({ department, shift_category, shift_category_id }) => {
+        ({ department, description, shift_category, shift_category_id }) => {
           const resShiftCategoryItem: IResShiftCategoryItem = {
             department: { name: department },
+            description: description ?? "",
             id: shift_category_id,
             name: shift_category,
           };
@@ -46,6 +49,7 @@ const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
       // create shift category
       const {
         department: { name: departmentName },
+        description,
         name: categoryName,
       }: IReqShiftCategoryItem = JSON.parse(req.body);
       const shiftCategoryIdNew = await generateId(
@@ -57,12 +61,18 @@ const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
       await pool.query(
         `INSERT INTO op_shift_category (
           changed_by, department,
+          description,
           create_category,
           shift_category,
           shift_category_id
         )
-        VALUES (${actor()}, ?, true, ?, ?)`,
-        [departmentName, categoryName, shiftCategoryIdNew]
+        VALUES (${actor()}, ?, ?, true, ?, ?)`,
+        [
+          departmentName,
+          toDescriptionHtml(description),
+          categoryName,
+          shiftCategoryIdNew,
+        ]
       );
 
       return res.status(201).json({

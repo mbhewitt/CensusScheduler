@@ -1,5 +1,7 @@
 import sanitizeHtml from "sanitize-html";
 
+import { htmlToText, textToHtml } from "@/utils/richText";
+
 // Editable app copy (#795 / #873), stored in op_content (SCD2).
 
 export const SLUG_RE = /^[a-z0-9][a-z0-9._-]{0,99}$/;
@@ -65,6 +67,16 @@ export const sanitizeContent = (html: string) =>
       "ul",
     ],
   });
+
+// Shift type / position / category descriptions: legacy plain text (or a
+// plain-text API caller) is converted, then everything is sanitized, so the
+// column only ever holds editor-shaped HTML from here on.
+// An emptied editor still sends "<p></p>": store "" so readers skip it.
+export const toDescriptionHtml = (input: unknown) => {
+  if (typeof input !== "string") return "";
+  const html = sanitizeContent(textToHtml(input));
+  return htmlToText(html) || /<(img|hr|table)\b/i.test(html) ? html : "";
+};
 
 // Who has a section open in the editor, for the "X is editing" notice.
 // ponytail: in-process memory, fine for prod's single container; move to a
