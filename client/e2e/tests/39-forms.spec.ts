@@ -418,4 +418,100 @@ test.describe("Yearly forms (#844)", () => {
       )
     ).toBe(true);
   });
+
+  test("branching: only-show-if questions are skipped when hidden", async ({
+    page,
+    request,
+  }) => {
+    const editorH = as(editor.shiftboardId);
+    const made = await request.post("/api/forms", {
+      data: JSON.stringify({ slug: SLUG, title: "E2E Branching", year: 2094 }),
+      headers: editorH,
+    });
+    const { formId } = await made.json();
+    const kind = {
+      id: "kind",
+      label: "Kind",
+      options: ["Tent", "RV"],
+      required: true,
+      type: "choice",
+    };
+    const tent = {
+      id: "tent",
+      label: "Tent size",
+      required: true,
+      showIf: { equals: "Tent", id: "kind" },
+      type: "text",
+    };
+    const size = {
+      id: "size",
+      label: "Shade too?",
+      required: true,
+      showIf: { equals: "Yes", id: "tentshade" },
+      type: "text",
+    };
+    const shade = {
+      id: "tentshade",
+      label: "Shade?",
+      showIf: { equals: "Tent", id: "kind" },
+      type: "yesno",
+    };
+    const patch = (body: object) =>
+      request.patch(`/api/forms/${formId}`, {
+        data: JSON.stringify(body),
+        headers: editorH,
+      });
+    // must point at an earlier question's choice
+    expect((await patch({ questions: [tent, kind] })).status()).toBe(400);
+    expect(
+      (
+        await patch({
+          questions: [
+            kind,
+            { ...tent, showIf: { equals: "Boat", id: "kind" } },
+          ],
+        })
+      ).status()
+    ).toBe(400);
+    expect(
+      (
+        await patch({
+          questions: [kind, tent, shade, size],
+          status: "published",
+        })
+      ).status()
+    ).toBe(200);
+
+    const answer = (answers: object) =>
+      request.put(`/api/forms/${formId}`, {
+        data: JSON.stringify({ answers }),
+        headers: as(volunteer.shiftboardId),
+      });
+    expect((await answer({ kind: "Tent" })).status()).toBe(400); // tent is required when shown
+    // RV: tent questions hidden, so not required and not saved, nor their children
+    expect(
+      (
+        await answer({
+          kind: "RV",
+          size: "big",
+          tent: "10x10",
+          tentshade: "Yes",
+        })
+      ).status()
+    ).toBe(200);
+    const [rows] = await getPool().query(
+      "SELECT answers FROM op_form_responses WHERE form_id = ? AND shiftboard_id = ?",
+      [formId, volunteer.shiftboardId]
+    );
+    const saved = (rows as { answers: string }[])[0].answers;
+    expect(typeof saved === "string" ? JSON.parse(saved) : saved).toEqual({
+      kind: "RV",
+    });
+
+    await signInAs(page, volunteer);
+    await page.goto(`/forms/${formId}`);
+    await expect(page.getByLabel("Tent size")).toHaveCount(0);
+    await page.getByLabel("Tent", { exact: true }).check();
+    await expect(page.getByLabel("Tent size")).toBeVisible();
+  });
 });
