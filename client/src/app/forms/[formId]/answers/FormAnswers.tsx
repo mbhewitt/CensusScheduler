@@ -15,6 +15,7 @@ import {
   TableCell,
   TableHead,
   TableRow,
+  TableSortLabel,
   TextField,
   Typography,
 } from "@mui/material";
@@ -39,6 +40,7 @@ import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 interface IResponse {
   answers: Answers;
   decisions: Record<string, string>;
+  score: number;
   playaName: string;
   shiftboardId: number;
   submittedAt: string;
@@ -79,20 +81,23 @@ export const FormAnswers = ({ formId }: { formId: number }) => {
   const [roleId, setRoleId] = useState("");
   // "key|value" — value "" = undecided
   const [decidedFilter, setDecidedFilter] = useState("");
+  const [byScore, setByScore] = useState(false);
 
   const form = formData?.form;
   const shown = useMemo(
     () =>
-      (rows ?? []).filter((r) => {
-        if (decidedFilter) {
-          const [key, value] = decidedFilter.split("|");
-          if ((r.decisions[key] ?? "") !== value) return false;
-        }
-        if (!filter.questionId || !filter.answer) return true;
-        const q = form?.questions.find((x) => x.id === filter.questionId);
-        return matches(q?.type, r.answers[filter.questionId], filter.answer);
-      }),
-    [decidedFilter, form, rows, filter]
+      (rows ?? [])
+        .filter((r) => {
+          if (decidedFilter) {
+            const [key, value] = decidedFilter.split("|");
+            if ((r.decisions[key] ?? "") !== value) return false;
+          }
+          if (!filter.questionId || !filter.answer) return true;
+          const q = form?.questions.find((x) => x.id === filter.questionId);
+          return matches(q?.type, r.answers[filter.questionId], filter.answer);
+        })
+        .sort((a, b) => (byScore ? b.score - a.score : 0)),
+    [byScore, decidedFilter, form, rows, filter]
   );
 
   if (formError || rowsError) return <ErrorPage />;
@@ -109,6 +114,7 @@ export const FormAnswers = ({ formId }: { formId: number }) => {
       "playa_name",
       "world_name",
       "submitted_at",
+      "score",
       ...form.decisions.map((d) => d.label),
       ...answerable.map((q) => q.label),
     ];
@@ -119,6 +125,7 @@ export const FormAnswers = ({ formId }: { formId: number }) => {
         r.playaName,
         r.worldName,
         r.submittedAt,
+        r.score,
         ...form.decisions.map(
           (d) =>
             d.options.find((o) => o.value === r.decisions[d.key])?.label ?? ""
@@ -375,6 +382,15 @@ export const FormAnswers = ({ formId }: { formId: number }) => {
                   />
                 </TableCell>
                 <TableCell>Volunteer</TableCell>
+                <TableCell sortDirection={byScore ? "desc" : false}>
+                  <TableSortLabel
+                    active={byScore}
+                    direction="desc"
+                    onClick={() => setByScore(!byScore)}
+                  >
+                    Score
+                  </TableSortLabel>
+                </TableCell>
                 {form.decisions.map((d) => (
                   <TableCell key={d.key}>{d.label}</TableCell>
                 ))}
@@ -403,6 +419,7 @@ export const FormAnswers = ({ formId }: { formId: number }) => {
                       {name(r)}
                     </Link>
                   </TableCell>
+                  <TableCell>{r.score}</TableCell>
                   {form.decisions.map((d) => (
                     <TableCell key={d.key}>
                       <TextField

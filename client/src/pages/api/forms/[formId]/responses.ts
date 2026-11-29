@@ -3,6 +3,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import { isFormEditor } from "@/lib/authz";
 import { parseJson } from "@/lib/formsDb";
+import { involvementScores } from "@/lib/involvementScore";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
@@ -38,11 +39,21 @@ const responses = async (
         .filter((d) => d.shiftboard_id === id)
         .map((d) => [d.decision_key, d.value])
     );
+  const [form] = await pool.query<RowDataPacket[]>(
+    "SELECT year FROM op_forms WHERE form_id = ?",
+    [Number(req.query.formId)]
+  );
+  // #771: admin-only (credit is never an incentive), so only on this page
+  const scores = await involvementScores(
+    rows.map((r) => r.shiftboard_id),
+    form[0]?.year ?? new Date().getFullYear()
+  );
   return res.status(200).json(
     rows.map((r) => ({
       answers: parseJson(r.answers, {}),
       decisions: decisionsOf(r.shiftboard_id),
       playaName: r.playa_name ?? "",
+      score: scores.get(r.shiftboard_id) ?? 0,
       shiftboardId: r.shiftboard_id,
       submittedAt: r.submitted_at,
       worldName: r.world_name ?? "",
