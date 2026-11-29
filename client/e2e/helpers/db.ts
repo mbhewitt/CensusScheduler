@@ -247,14 +247,14 @@ export async function deleteFullShift(s: TestShiftSetup): Promise<void> {
 export async function insertVolunteerShift(
   shiftboardId: number,
   timePositionId: number,
-  noshow: string = "X"
+  checkedIn = 0
 ): Promise<void> {
   const db = getPool();
   await db.execute(
     `INSERT IGNORE INTO op_volunteer_shifts
-       (shiftboard_id, time_position_id, noshow, add_shift)
+       (shiftboard_id, time_position_id, checked_in, add_shift)
      VALUES (?, ?, ?, 1)`,
-    [shiftboardId, timePositionId, noshow]
+    [shiftboardId, timePositionId, checkedIn]
   );
 }
 

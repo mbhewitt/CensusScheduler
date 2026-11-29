@@ -143,11 +143,11 @@ export const shiftVolunteerUpdate = async (
       await pool.query<RowDataPacket[]>(
         `UPDATE op_volunteer_shifts
         SET
-          changed_by = ${actor()}, noshow=?,
+          changed_by = ${actor()}, checked_in=?,
           update_shift=true
         WHERE shiftboard_id=?
         AND time_position_id=?`,
-        [isCheckedIn ? "" : "Yes", shiftboardId, timePositionId]
+        [isCheckedIn ? 1 : 0, shiftboardId, timePositionId]
       );
 
       return res.status(200).json({

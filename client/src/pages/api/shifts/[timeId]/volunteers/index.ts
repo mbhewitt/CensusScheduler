@@ -115,7 +115,7 @@ const shiftVolunteers = async (
           stp.position_type_id,
           v.playa_name,
           v.world_name,
-          vs.noshow,
+          vs.checked_in,
           vs.notes,
           vs.rating,
           vs.shiftboard_id,
@@ -192,8 +192,8 @@ const shiftVolunteers = async (
       const resShiftVolunteerList = dbShiftVolunteerList.map(
         ({
           bs_signed,
+          checked_in,
           critical,
-          noshow,
           notes,
           playa_name,
           position,
@@ -205,7 +205,7 @@ const shiftVolunteers = async (
           const resShiftVolunteerItem: IResShiftVolunteerRowItem = {
             bsSigned: !isAdminViewer || Boolean(bs_signed),
             critical: Boolean(critical),
-            isCheckedIn: noshow,
+            isCheckedIn: Boolean(checked_in),
             notes: isAdminViewer ? (notes ?? "") : "",
             playaName: playa_name,
             positionName: position,
@@ -254,7 +254,7 @@ const shiftVolunteers = async (
     // ------------------------------------------------------------
     case "POST": {
       // add volunteer to shift. Every rule lives in checkShiftAdd (C-863 A2),
-      // shared with …/volunteers/preflight; noShow comes from the server
+      // shared with …/volunteers/preflight; isCheckedIn comes from the server
       // clock, never the body.
       const body: IReqShiftVolunteerItem = JSON.parse(req.body);
       const shiftboardId = Number(body.shiftboardId);
@@ -317,19 +317,19 @@ const shiftVolunteers = async (
             add_shift,
             changed_by,
             signed_up_at,
-            noshow,
+            checked_in,
             shiftboard_id,
             time_position_id
           )
           VALUES (true, ${actor()}, NOW(), ?, ?, ?)
           ON DUPLICATE KEY UPDATE
             changed_by=VALUES(changed_by),
-            noshow=VALUES(noshow),
+            checked_in=VALUES(checked_in),
             add_shift=true,
             remove_shift=false,
             removed_at=NULL,
             signed_up_at=NOW()`,
-          [check.noShow, shiftboardId, timePositionId]
+          [check.isCheckedIn, shiftboardId, timePositionId]
         );
         await conn.commit();
       } catch (err) {
@@ -380,7 +380,7 @@ const shiftVolunteers = async (
       ).server?.io?.emit(ADD_SHIFT_VOLUNTEER_RES, {
         // placeholder; clients revalidate right after (true = show nothing)
         bsSigned: true,
-        isCheckedIn: check.noShow,
+        isCheckedIn: check.isCheckedIn,
         notes: "",
         playaName: check.playaName,
         positionName: check.positionName,

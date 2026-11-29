@@ -156,6 +156,7 @@ const shiftTypes = async (req: NextApiRequest, res: NextApiResponse) => {
         information: {
           category: { id },
           details,
+          isCheckInDefault,
           isCore,
           isOffPlaya,
           name,
@@ -173,14 +174,15 @@ const shiftTypes = async (req: NextApiRequest, res: NextApiResponse) => {
         `INSERT INTO op_shift_name (
           changed_by, core,
           create_shift,
+          default_checked_in,
           off_playa,
           shift_category_id,
           shift_details,
           shift_name,
           shift_name_id
         )
-        VALUES (${actor()}, ?, true, ?, ?, ?, ?, ?)`,
-        [isCore, isOffPlaya, id, toDescriptionHtml(details), name, typeIdNew]
+        VALUES (${actor()}, ?, true, ?, ?, ?, ?, ?, ?)`,
+        [isCore, isCheckInDefault, isOffPlaya, id, toDescriptionHtml(details), name, typeIdNew]
       );
 
       // insert new shift time rows

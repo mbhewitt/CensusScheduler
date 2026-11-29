@@ -40,8 +40,7 @@ test.describe("Shift review (comments)", () => {
     await insertFullShift(FUTURE_SHIFT);
     await insertVolunteerShift(
       SHIFT_VOLUNTEER.shiftboardId,
-      FUTURE_SHIFT.timePositionId,
-      "X"
+      FUTURE_SHIFT.timePositionId
     );
   });
 

@@ -35,8 +35,7 @@ test.describe("Volunteer Removal from Shift", () => {
     await insertFullShift(FUTURE_SHIFT);
     await insertVolunteerShift(
       removalVolunteer.shiftboardId,
-      FUTURE_SHIFT.timePositionId,
-      "X"
+      FUTURE_SHIFT.timePositionId
     );
   });
 

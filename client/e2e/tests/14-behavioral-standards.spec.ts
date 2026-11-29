@@ -36,7 +36,7 @@ test.describe("Behavioral Standards", () => {
     await insertVolunteerShift(
       behavioralVolunteer.shiftboardId,
       CURRENT_SHIFT.timePositionId,
-      ""
+      1
     );
   });
 

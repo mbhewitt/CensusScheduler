@@ -31,9 +31,10 @@ export interface IShiftAddCheck {
   notFound: "position" | "volunteer" | null;
   blockers: IShiftAddBlocker[];
   warnings: string[];
-  // Check-in state for a new row, from the server clock: "X" (not yet checked
-  // in) for a future shift, "" once inside the check-in window or later.
-  noShow: "X" | "";
+  // Check-in state for a new row, from the server clock: not checked in for a
+  // future shift, checked in once inside the check-in window or later, or
+  // always for a "check in by default" shift type (#840).
+  isCheckedIn: boolean;
   playaName: string;
   worldName: string;
   positionName: string;
@@ -60,7 +61,7 @@ export async function checkShiftAdd(
     notFound: null,
     blockers: [],
     warnings: [],
-    noShow: "X",
+    isCheckedIn: false,
     playaName: "",
     worldName: "",
     positionName: "",
@@ -87,6 +88,7 @@ export async function checkShiftAdd(
        st.canceled,
        st.start_time,
        st.end_time,
+       sn.default_checked_in,
        pt.max_per_volunteer,
        pt.min_scheduled_csp,
        pt.prerequisite_id,
@@ -137,7 +139,8 @@ export async function checkShiftAdd(
     result.notFound = "volunteer";
     return result;
   }
-  result.noShow = position.is_future ? "X" : "";
+  result.isCheckedIn =
+    !position.is_future || Boolean(position.default_checked_in);
   result.playaName = volunteer.playa_name ?? "";
   result.worldName = volunteer.world_name ?? "";
   result.positionName = position.position;

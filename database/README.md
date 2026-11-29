@@ -125,10 +125,10 @@
 - **shift_times_id** -- foreign key to op_shift_times
 - **shiftboard_id** -- the id of the individual
 - **shiftboard_shift_id** -- a integer of the position of the shift in shiftboard leave `NULL` if unknown, used for making changes in shiftboard
-- **noshow** -- if someone did not show up for a shift this is set to `Yes` otherwise '', set to `X` to denote that it is unknown yet
+- **checked_in** -- `1` checked in, `0` not checked in (default). A number, not a bool, so more states can be added later (#840). Shift types with `op_shift_name.default_checked_in` start new signups at `1`
 - **add_shift** -- `Bool`, if this is an addition to the table onplaya this should be set to true
 - **remove_shift** -- `Bool`, if true mark this row for deletion
-- **update_shift** -- `Bool`, if true we made a change to noshow
+- **update_shift** -- `Bool`, if true we made a change to checked_in
 
 ## op_volunteers -- table containing everything about each person
 
@@ -163,7 +163,7 @@
 
 ## show who is on a shift and if they are checked in
 
-`` select playa_name, position, noshow,`lead` from op_shifts s join op_volunteer_shifts vs on (s.shift_position_id=vs.shift_position_id and vs.delete_shift=false) join op_volunteers v on (v.shiftboard_id=vs.shiftboard_id) where shiftboard_id>0 and shift_id='$shift_id' order by `lead` desc,last,playa_name; ``
+`` select playa_name, position, checked_in,`lead` from op_shifts s join op_volunteer_shifts vs on (s.shift_position_id=vs.shift_position_id and vs.delete_shift=false) join op_volunteers v on (v.shiftboard_id=vs.shiftboard_id) where shiftboard_id>0 and shift_id='$shift_id' order by `lead` desc,last,playa_name; ``
 
 - Create duplicate roles from op_shifts where there are openings.
 
@@ -179,13 +179,9 @@
 
 `select shiftboard_id from op_volunteers where passcode='$passcode' and shiftboard_id='$shiftboard_id';`
 
-## Mark someone as checked in ; noshow='X' for future shifts
+## Mark someone as checked in
 
-1. mark someone as present  
-   `update op_volunteer_shifts set noshow='' where shiftboard_id='$shiftboard_id' and shift_position_id='$shift_position_id';`
-1. After the shift now mark all 'X' with 'Yes'  
-   `update op_volunteer_shifts join op_shifts using (shift_position_id) set noshow='Yes', update_shift=true where noshow='X' and date_add(end_time,interval 4 hour)<now();`  
-   `update op_volunteer_shifts join op_shifts using (shift_position_id) set update_shift=false where noshow='' and date_add(end_time,interval 4 hour)<now();`
+`update op_volunteer_shifts set checked_in=1 where shiftboard_id='$shiftboard_id' and time_position_id='$time_position_id';`
 
 ## Assign a person to a new account
 
@@ -199,7 +195,7 @@
 1. Check if there is still room on the shift --skip this step if the person being added is a last minute addition  
    `select sum(free_slots) from op_shifts s where (s.role='' OR s.role in (select r.roles from op_volunteer_roles r where shiftboard_id='$shiftboard_id'))  and shift_position_id='$shift_position_id';`
 1. If free_slots>0  
-   `insert into op_volunteer_shifts (shift_position_id,shiftboard_id,noshow,add_shift) values ('$shift_position_id','$shiftboard_id','',true);`  
+   `insert into op_volunteer_shifts (time_position_id,shiftboard_id,checked_in,add_shift) values ('$time_position_id','$shiftboard_id',0,true);`  
    `update op_shifts set free_slots=free_slots-1 where shift_position_id='$shift_position_id';`
 1. commit transaction  
    `commit;`  

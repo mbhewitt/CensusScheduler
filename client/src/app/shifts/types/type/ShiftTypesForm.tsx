@@ -126,6 +126,7 @@ export const processInformation = (
       id: categoryIdFound,
     },
     details: formValues.information.details,
+    isCheckInDefault: formValues.information.isCheckInDefault,
     isCore: formValues.information.isCore,
     isOffPlaya: formValues.information.isOffPlaya,
     name: formValues.information.name,
@@ -162,6 +163,7 @@ export const defaultValues: IFormValues = {
   information: {
     category: { name: "" },
     details: "",
+    isCheckInDefault: false,
     isCore: false,
     isOffPlaya: false,
     name: "",
@@ -534,6 +536,22 @@ export const ShiftTypesForm = ({
                           />
                         }
                         label="Off playa"
+                      />
+                    )}
+                  />
+                  <Controller
+                    control={control}
+                    name="information.isCheckInDefault"
+                    render={({ field: { value, ...field } }) => (
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            {...field}
+                            checked={value}
+                            color="secondary"
+                          />
+                        }
+                        label="Check in by default"
                       />
                     )}
                   />

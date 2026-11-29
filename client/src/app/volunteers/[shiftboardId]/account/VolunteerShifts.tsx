@@ -83,7 +83,7 @@ interface IState {
     timePositionId: number;
   };
   volunteer: {
-    noShow: string;
+    isCheckedIn: boolean;
     notes: string;
     rating: null | number;
   };
@@ -124,7 +124,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
       timePositionId: 0,
     },
     volunteer: {
-      noShow: "",
+      isCheckedIn: false,
       notes: "",
       rating: null,
     },
@@ -181,7 +181,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                   volunteerShiftItem.shift.timePositionId === timePositionId
               );
               if (volunteerShiftItemFound) {
-                volunteerShiftItemFound.volunteer.noShow = checked ? "" : "Yes";
+                volunteerShiftItemFound.volunteer.isCheckedIn = checked;
               }
 
               mutate(dataMutate);
@@ -389,7 +389,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
         timeId,
         timePositionId,
       },
-      volunteer: { noShow, notes, rating },
+      volunteer: { isCheckedIn, notes, rating },
     }: IResVolunteerShiftItem) => {
       // evaluate the check-in type and available features
       const checkInType = getCheckInType({
@@ -449,7 +449,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                       timePositionId,
                     },
                     volunteer: {
-                      noShow: "",
+                      isCheckedIn: false,
                       notes: "",
                       rating: null,
                     },
@@ -500,7 +500,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
         positionName,
         positionCell,
         <Switch
-          checked={noShow === ""}
+          checked={isCheckedIn}
           disabled={!isCheckInAvailable}
           onChange={(event) =>
             handleCheckInToggle({
@@ -537,7 +537,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                   timePositionId,
                 },
                 volunteer: {
-                  noShow: "",
+                  isCheckedIn: false,
                   notes,
                   rating,
                 },
@@ -620,7 +620,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                 timeId,
                 timePositionId,
               },
-              volunteer: { noShow, notes, rating },
+              volunteer: { isCheckedIn, notes, rating },
             }: IResVolunteerShiftItem) => {
               // evaluate the check-in type and available features
               const checkInType = getCheckInType({
@@ -700,7 +700,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                     <Stack alignItems="center" direction="row">
                       {isOnPlaya && (
                         <Switch
-                          checked={noShow === ""}
+                          checked={isCheckedIn}
                           disabled={!isCheckInAvailable}
                           onChange={(event) =>
                             handleCheckInToggle({
@@ -734,7 +734,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                                 timePositionId,
                               },
                               volunteer: {
-                                noShow: "",
+                                isCheckedIn: false,
                                 notes,
                                 rating,
                               },
@@ -777,7 +777,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                                     timePositionId,
                                   },
                                   volunteer: {
-                                    noShow: "",
+                                    isCheckedIn: false,
                                     notes: "",
                                     rating: null,
                                   },

@@ -28,6 +28,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
         `SELECT
           sc.shift_category,
           sn.core,
+          sn.default_checked_in,
           sn.off_playa,
           sn.shift_details,
           sn.shift_name
@@ -40,6 +41,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
       const [resInformation] = dbInformationList.map(
         ({
           core,
+          default_checked_in,
           off_playa,
           shift_category,
           shift_details,
@@ -48,6 +50,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
           const information: IResShiftTypeInformation = {
             category: { name: shift_category ?? "" },
             details: shift_details,
+            isCheckInDefault: Boolean(default_checked_in),
             isCore: Boolean(core),
             isOffPlaya: Boolean(off_playa),
             name: shift_name,
@@ -219,6 +222,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
         information: {
           category: { id: categoryId },
           details,
+          isCheckInDefault,
           isCore,
           isOffPlaya,
           name,
@@ -226,12 +230,17 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
         timeList,
       }: IReqShiftTypeItem = JSON.parse(req.body);
       let dbTimeIdExist = 0;
+      const [[dbTypeBefore]] = await pool.query<RowDataPacket[]>(
+        `SELECT default_checked_in FROM op_shift_name WHERE shift_name_id=?`,
+        [typeId]
+      );
 
       // update information row
       await pool.query(
         `UPDATE op_shift_name
         SET
           changed_by = ${actor()}, core=?,
+          default_checked_in=?,
           update_shift=true,
           off_playa=?,
           shift_category_id=?,
@@ -240,6 +249,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
         WHERE shift_name_id=?`,
         [
           isCore,
+          isCheckInDefault,
           isOffPlaya,
           categoryId,
           toDescriptionHtml(details),
@@ -247,6 +257,23 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
           typeId,
         ]
       );
+      // #840: turning "check in by default" on pre-checks everyone already
+      // signed up (Mew 3.7); a lead can uncheck. Only on the off->on edge, so
+      // later saves don't undo a lead's uncheck.
+      if (isCheckInDefault && dbTypeBefore && !dbTypeBefore.default_checked_in) {
+        await pool.query(
+          `UPDATE op_volunteer_shifts vs
+          JOIN op_shift_time_position stp
+            ON stp.time_position_id=vs.time_position_id
+          JOIN op_shift_times st
+            ON st.shift_times_id=stp.shift_times_id
+          SET vs.changed_by = ${actor()}, vs.checked_in=1
+          WHERE st.shift_name_id=?
+          AND vs.remove_shift=false
+          AND vs.checked_in=0`,
+          [typeId]
+        );
+      }
 
       // update time rows
       const [dbTimeList] = await pool.query<RowDataPacket[]>(
