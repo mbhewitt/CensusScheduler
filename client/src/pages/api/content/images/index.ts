@@ -1,10 +1,10 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { actor } from "@/lib/actor";
-import { withSuperAdmin } from "@/lib/withSuperAdmin";
+import { withContentEditor } from "@/lib/withSuperAdmin";
 import { pool } from "lib/database";
 
-// POST /api/content/images (#873 b), SuperAdmin only. Body = the raw image
+// POST /api/content/images (#873 b), SuperAdmin / ContentEditor. Body = the raw image
 // file with its Content-Type. → 201 { src }. No SVG (it can carry script).
 const IMAGE_TYPES = ["image/gif", "image/jpeg", "image/png", "image/webp"];
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -47,4 +47,4 @@ const images = async (req: NextApiRequest, res: NextApiResponse) => {
   });
 };
 
-export default withSuperAdmin(images);
+export default withContentEditor(images);

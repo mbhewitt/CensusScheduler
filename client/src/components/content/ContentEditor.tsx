@@ -11,6 +11,10 @@ export interface IContentVersion {
   changedBy: string | null;
   html: string;
   id: number;
+  // op_content only (#795 drafts); shift-type history leaves them out
+  isCurrent?: boolean;
+  isDraft?: boolean;
+  publishedBy?: string | null;
   savedAt: string;
 }
 interface IContentEditorProps {
@@ -176,7 +180,7 @@ const ContentEditor = ({
       {issues.length > 0 && (
         <Alert severity="info" sx={{ mt: 1 }}>
           <Typography variant="body2" sx={{ mb: 0.5 }}>
-            Fix or ignore each of these, then Save:
+            Fix or ignore each of these, then Save draft:
           </Typography>
           {issues.map((issue) => (
             <Stack
@@ -224,7 +228,7 @@ const ContentEditor = ({
           }}
           variant="contained"
         >
-          Save
+          Save draft
         </Button>
       </Stack>
     </Box>

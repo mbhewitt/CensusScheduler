@@ -72,19 +72,25 @@ export const pageListAdmin = [
     path: "/roles",
   },
   {
+    // the signed-out Home, so its copy can be edited (#795); admins see it,
+    // SuperAdmins + ContentEditors edit it
+    icon: <HomeIcon />,
+    label: "Public Home page",
+    path: "/home",
+  },
+  {
+    // email text (#795), edited by SuperAdmins + ContentEditors
+    icon: <EmailIcon />,
+    label: "Emails",
+    path: "/emails",
+  },
+  {
     icon: <SettingsIcon />,
     label: "Settings",
     path: "/settings",
   },
 ];
 export const pageListSuperAdmin = [
-  {
-    // signed-in Home is the checklist; this shows the signed-out Home so its
-    // copy can be edited (#795)
-    icon: <HomeIcon />,
-    label: "Public Home page",
-    path: "/home",
-  },
   {
     icon: <CalendarMonthIcon />,
     label: "Dates",
@@ -95,12 +101,6 @@ export const pageListSuperAdmin = [
     icon: <EventAvailableIcon />,
     label: "Publishing",
     path: "/publishing",
-  },
-  {
-    // shift-email text (#795)
-    icon: <EmailIcon />,
-    label: "Emails",
-    path: "/emails",
   },
   {
     icon: <ConfirmationNumberIcon />,

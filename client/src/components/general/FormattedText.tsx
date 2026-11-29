@@ -86,6 +86,9 @@ export const ContentHtml = ({ html }: { html: string }) => (
       "& h2": { mb: 1, mt: 2, typography: "h5" },
       "& h3": { mb: 1, mt: 2, typography: "h6" },
       "& img": { height: "auto", maxWidth: "100%" },
+      // #795 review diffs (htmlDiff); saved copy never contains these
+      "& ins": { bgcolor: "rgba(46, 125, 50, 0.2)", textDecoration: "none" },
+      "& del": { bgcolor: "rgba(211, 47, 47, 0.2)" },
       "& p": { mb: 1, mt: 0 },
       "& table": { borderCollapse: "collapse" },
       "& td, & th": { border: 1, borderColor: "divider", p: 0.5 },

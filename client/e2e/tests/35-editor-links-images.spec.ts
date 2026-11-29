@@ -136,7 +136,12 @@ test.describe("editor links + images (#873 b)", () => {
       name: "dot.png",
     });
     await expect(editor.locator("img")).toHaveCount(1);
-    await block.getByRole("button", { name: "Save" }).click();
+    await block.getByRole("button", { name: "Save draft" }).click();
+    await block.getByRole("button", { name: "Review & publish" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Publish", exact: true })
+      .click();
 
     await expect(block.getByRole("link", { name: "Help" })).toHaveAttribute(
       "href",
