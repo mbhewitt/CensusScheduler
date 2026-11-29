@@ -32,11 +32,13 @@ import NextLink from "next/link";
 import { useContext, useState } from "react";
 import useSWR from "swr";
 
+import { EditableContent } from "@/components/content/EditableContent";
 import { Hero } from "@/components/layout/Hero";
 import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
 import { slugToTrainingCode } from "@/lib/training";
 import { SessionContext } from "@/state/session/context";
 import { fetcherGet } from "@/utils/fetcher";
+import { blocksToHtml } from "@/utils/trainingHtml";
 
 // Renders a course exported from Burning Man Hive. Everything referenced here
 // lives under /training, so it renders with no network access.
@@ -175,6 +177,14 @@ const Blocks = ({ blocks }: { blocks: IBlock[] }) => (
   </>
 );
 
+// #795 4e: trainers edit a lesson/section in place; the Hive export shows
+// until a version is published. Quizzes stay as exported.
+const EditableBlocks = ({ blocks, slug }: { blocks: IBlock[]; slug: string }) => (
+  <EditableContent fallbackHtml={blocksToHtml(blocks)} slug={slug}>
+    <Blocks blocks={blocks} />
+  </EditableContent>
+);
+
 const Audio = ({ clips }: { clips: INode["audio"] }) =>
   clips.length === 0 ? null : (
     <Stack spacing={1} sx={{ my: 2 }}>
@@ -187,13 +197,13 @@ const Audio = ({ clips }: { clips: INode["audio"] }) =>
     </Stack>
   );
 
-const LessonView = ({ lesson }: { lesson: INode }) => (
+const LessonView = ({ course, lesson }: { course: string; lesson: INode }) => (
   <Box sx={{ mb: 3 }}>
     <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
       {lesson.title}
     </Typography>
     <Audio clips={lesson.audio} />
-    <Blocks blocks={lesson.blocks} />
+    <EditableBlocks blocks={lesson.blocks} slug={`training.${course}.${lesson.id}`} />
   </Box>
 );
 
@@ -411,7 +421,7 @@ export const TrainingCourse = ({
         <Box component="section" sx={{ mb: 3 }}>
           <Card>
             <CardContent>
-              <Blocks blocks={course.overview.blocks} />
+              <EditableBlocks blocks={course.overview.blocks} slug={`training.${course.slug}.overview`} />
             </CardContent>
           </Card>
         </Box>
@@ -428,9 +438,9 @@ export const TrainingCourse = ({
             </AccordionSummary>
 
             <AccordionDetails>
-              <Blocks blocks={section.blocks} />
+              <EditableBlocks blocks={section.blocks} slug={`training.${course.slug}.${section.id}`} />
               {section.lessons.map((lesson) => (
-                <LessonView key={lesson.id} lesson={lesson} />
+                <LessonView course={course.slug} key={lesson.id} lesson={lesson} />
               ))}
               {section.quizzes.map((quiz) => (
                 <QuizView key={quiz.id} quiz={quiz} />
@@ -445,7 +455,7 @@ export const TrainingCourse = ({
               <Typography sx={{ fontWeight: 700 }}>{lesson.title}</Typography>
             </AccordionSummary>
             <AccordionDetails>
-              <Blocks blocks={lesson.blocks} />
+              <EditableBlocks blocks={lesson.blocks} slug={`training.${course.slug}.${lesson.id}`} />
             </AccordionDetails>
           </Accordion>
         ))}
