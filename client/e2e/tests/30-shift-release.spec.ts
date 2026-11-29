@@ -117,4 +117,77 @@ test.describe("shift release embargo (#869)", () => {
         .status()
     ).toBe(201);
   });
+
+  test("closed window hides it; a shift-type window covers meetings too", async ({
+    request,
+  }) => {
+    const db = getPool();
+    await db.execute("DELETE FROM op_shift_release");
+    // all on-playa shifts: open since 2001, closed in 2002
+    await db.execute(
+      "INSERT INTO op_shift_release (embargo_from, release_at, close_at, announced_at) VALUES (?, '2001-01-01 09:00:00', '2002-01-01 09:00:00', NOW())",
+      [shiftDate]
+    );
+    // the meeting's own type: not open until 2099
+    await db.execute(
+      "INSERT INTO op_shift_release (embargo_from, shift_name_id, release_at, announced_at) VALUES (?, ?, '2099-12-31 09:00:00', NOW())",
+      [shiftDate, MEETING.shiftNameId]
+    );
+    const mine = await shifts(request, volunteer.shiftboardId);
+    expect(
+      mine.find((s) => s.id === FUTURE_SHIFT.shiftTimesId)
+    ).toBeUndefined();
+    expect(mine.find((s) => s.id === MEETING.shiftTimesId)).toBeUndefined();
+    const admins = await shifts(request, ADMIN);
+    expect(admins.find((s) => s.id === FUTURE_SHIFT.shiftTimesId)).toBeTruthy();
+
+    const pre = await request.post(
+      `/api/shifts/${FUTURE_SHIFT.shiftTimesId}/volunteers/preflight`,
+      {
+        headers: as(volunteer.shiftboardId),
+        data: JSON.stringify({
+          shiftboardId: volunteer.shiftboardId,
+          timePositionId: FUTURE_SHIFT.timePositionId,
+        }),
+      }
+    );
+    const { blockers } = await pre.json();
+    expect(blockers.map((b: { code: string }) => b.code)).toContain(
+      "publish-closed"
+    );
+
+    const post = (body: object) =>
+      request.post("/api/shift-release", {
+        headers: as(ADMIN),
+        data: JSON.stringify(body),
+      });
+    expect(
+      (
+        await post({
+          closeAt: "2099-05-01T09:00",
+          embargoFrom: "2099-01-01",
+          releaseAt: "2099-06-01T09:00",
+        })
+      ).status()
+    ).toBe(400); // closes before it opens
+    expect(
+      (
+        await post({
+          closeAt: "2099-07-01T09:00",
+          embargoFrom: "2099-01-01",
+          releaseAt: "2099-06-01T09:00",
+          shiftNameId: MEETING.shiftNameId,
+        })
+      ).status()
+    ).toBe(201);
+    const rows = await (
+      await request.get("/api/shift-release", { headers: as(ADMIN) })
+    ).json();
+    expect(rows).toContainEqual(
+      expect.objectContaining({
+        closeAt: "2099-07-01 09:00:00",
+        shiftName: MEETING.shiftName,
+      })
+    );
+  });
 });

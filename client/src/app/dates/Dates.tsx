@@ -15,16 +15,17 @@ import {
   MenuItem,
   MenuList,
   Stack,
+  Typography,
   useTheme,
 } from "@mui/material";
 import { useState } from "react";
 import useSWR from "swr";
 import { Hero } from "@/components/layout/Hero";
+import Link from "next/link";
 
 import { DatesDialogCreate } from "@/app/dates/DatesDialogCreate";
 import { DatesDialogDelete } from "@/app/dates/DatesDialogDelete";
 import { DatesDialogUpdate } from "@/app/dates/DatesDialogUpdate";
-import { ShiftRelease } from "@/app/dates/ShiftRelease";
 import { DataTable } from "@/components/general/DataTable";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
@@ -233,7 +234,10 @@ export const Dates = () => {
             dateList={data}
           />
         </Box>
-        <ShiftRelease />
+        <Typography sx={{ mt: 4 }}>
+          When shifts open and close for sign-up is on{" "}
+          <Link href="/publishing">Publishing</Link>.
+        </Typography>
       </Container>
     </>
   );
