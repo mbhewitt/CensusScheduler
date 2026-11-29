@@ -1,6 +1,7 @@
 import type { RowDataPacket } from "mysql2";
 import type { Pool } from "mysql2/promise";
 
+import { emailBody } from "@/lib/emailTemplates";
 import { htmlToText } from "@/utils/richText";
 import { enqueueEmail } from "lib/mail";
 
@@ -249,10 +250,10 @@ function renderShiftBody(
   return lines.join("\n");
 }
 
-function greetingFor(ctx: ShiftContext): string {
-  if (notBlank(ctx.playa_name)) return `Hi ${ctx.playa_name.trim()},`;
-  if (notBlank(ctx.world_name)) return `Hi ${ctx.world_name.trim()},`;
-  return "Hi,";
+function nameFor(ctx: ShiftContext): string {
+  if (notBlank(ctx.playa_name)) return ctx.playa_name.trim();
+  if (notBlank(ctx.world_name)) return ctx.world_name.trim();
+  return "";
 }
 
 function timeLabelFor(ctx: ShiftContext): string | null {
@@ -291,25 +292,22 @@ export async function notifyAssignment(
     ? null
     : await lookupActorDisplayName(pool, actorShiftboardId);
 
-  const opener = isSelfAction
-    ? viaPumpkin
-      ? "You're assigned to the following Census shift (added via pumpkin at your request):"
-      : "You're assigned to the following Census shift:"
-    : viaPumpkin
-      ? `You were assigned to the following Census shift via pumpkin for ${actorName ?? "an administrator"}:`
-      : `You were assigned to the following Census shift by ${actorName ?? "an administrator"}:`;
-
-  const bodyText = [
-    greetingFor(ctx),
-    "",
-    opener,
-    "",
-    renderShiftBody(ctx, dayLabel, timeLabel),
-    "",
-    "A calendar invite is attached.",
-    "",
-    `Manage your shifts: ${APP_BASE_URL}/`,
-  ].join("\n");
+  const shift = renderShiftBody(ctx, dayLabel, timeLabel);
+  const name = nameFor(ctx);
+  const link = `${APP_BASE_URL}/`;
+  const bodyText = isSelfAction
+    ? await emailBody(pool, "email.assignment.self", {
+        link,
+        name,
+        shift,
+        via: viaPumpkin ? " (added via pumpkin at your request)" : "",
+      })
+    : await emailBody(pool, "email.assignment.by-other", {
+        by: `${viaPumpkin ? "via pumpkin for" : "by"} ${actorName ?? "an administrator"}`,
+        link,
+        name,
+        shift,
+      });
 
   const icsDate = dateToIcs(ctx.date);
   const icsStart = timeToIcs(ctx.start_time);
@@ -380,48 +378,39 @@ export async function notifyRemoval(
   const dayLabel = ctx.datename ? `${ctx.datename} ${ctx.date}` : ctx.date;
   const timeLabel = timeLabelFor(ctx);
 
-  let opener: string;
+  const shift = renderShiftBody(ctx, dayLabel, timeLabel);
+  const name = nameFor(ctx);
+  const link = `${APP_BASE_URL}/`;
   let subject: string;
-  let calendarLine: string;
+  let bodyText: string;
   if (cause.kind === "self") {
-    opener = viaPumpkin
-      ? "You've removed yourself (via pumpkin) from the following Census shift:"
-      : "You've removed yourself from the following Census shift:";
     subject = `Census: you dropped ${ctx.position} on ${dayLabel}`;
-    calendarLine =
-      "A calendar cancellation is attached — your calendar should drop the event automatically.";
+    bodyText = await emailBody(pool, "email.removal.self", {
+      link,
+      name,
+      shift,
+      via: viaPumpkin ? " (via pumpkin)" : "",
+    });
   } else if (cause.kind === "shift-canceled") {
-    opener = "The following Census shift has been canceled:";
     subject = `Census: ${ctx.shift_name} on ${dayLabel} canceled`;
-    calendarLine =
-      "A calendar cancellation is attached — your calendar should drop the event automatically.";
+    bodyText = await emailBody(pool, "email.shift-canceled", {
+      link,
+      name,
+      shift,
+    });
   } else {
     const actorName = await lookupActorDisplayName(
       pool,
       cause.actorShiftboardId
     );
-    opener = `You were removed from the following Census shift ${viaPumpkin ? "via pumpkin for" : "by"} ${actorName ?? "an administrator"}:`;
     subject = `Census: removed from ${ctx.position} on ${dayLabel}`;
-    calendarLine =
-      "A calendar cancellation is attached — your calendar should drop the event automatically.";
+    bodyText = await emailBody(pool, "email.removal.by-other", {
+      by: `${viaPumpkin ? "via pumpkin for" : "by"} ${actorName ?? "an administrator"}`,
+      link,
+      name,
+      shift,
+    });
   }
-
-  const closingLine =
-    cause.kind === "shift-canceled"
-      ? `Manage your shifts: ${APP_BASE_URL}/`
-      : `If this was a mistake, you can re-add yourself: ${APP_BASE_URL}/`;
-
-  const bodyText = [
-    greetingFor(ctx),
-    "",
-    opener,
-    "",
-    renderShiftBody(ctx, dayLabel, timeLabel),
-    "",
-    calendarLine,
-    "",
-    closingLine,
-  ].join("\n");
 
   const icsDate = dateToIcs(ctx.date);
   const icsStart = timeToIcs(ctx.start_time);
@@ -487,17 +476,11 @@ export async function notifyRestoration(
   const dayLabel = ctx.datename ? `${ctx.datename} ${ctx.date}` : ctx.date;
   const timeLabel = timeLabelFor(ctx);
 
-  const bodyText = [
-    greetingFor(ctx),
-    "",
-    "Good news — a Census shift you were on has been un-canceled. Your assignment is back on:",
-    "",
-    renderShiftBody(ctx, dayLabel, timeLabel),
-    "",
-    "A calendar invite is attached — your calendar should pick the event back up automatically.",
-    "",
-    `Manage your shifts: ${APP_BASE_URL}/`,
-  ].join("\n");
+  const bodyText = await emailBody(pool, "email.shift-restored", {
+    link: `${APP_BASE_URL}/`,
+    name: nameFor(ctx),
+    shift: renderShiftBody(ctx, dayLabel, timeLabel),
+  });
 
   const icsDate = dateToIcs(ctx.date);
   const icsStart = timeToIcs(ctx.start_time);
