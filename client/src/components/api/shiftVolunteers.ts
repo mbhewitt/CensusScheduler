@@ -14,7 +14,7 @@ import {
   SHIFT_NOT_PAST_SQL,
   type RemovalCause,
 } from "@/components/api/assignmentNotify";
-import { actor } from "@/lib/actor";
+import { actor, actorDevice } from "@/lib/actor";
 import { emailText } from "@/lib/emailTemplates";
 
 // #313 — when a volunteer (self) or admin removes someone from a
@@ -147,7 +147,7 @@ export const shiftVolunteerUpdate = async (
       await pool.query<RowDataPacket[]>(
         `UPDATE op_volunteer_shifts
         SET
-          changed_by = ${actor()}, checked_in=?,
+          changed_by = ${actor()}, changed_device = ${actorDevice()}, checked_in=?,
           update_shift=true
         WHERE shiftboard_id=?
         AND time_position_id=?`,
@@ -168,7 +168,7 @@ export const shiftVolunteerUpdate = async (
       await pool.query<RowDataPacket[]>(
         `UPDATE op_volunteer_shifts
         SET
-          changed_by = ${actor()}, notes=?,
+          changed_by = ${actor()}, changed_device = ${actorDevice()}, notes=?,
           rating=?,
           update_shift=true
         WHERE shiftboard_id=?
@@ -234,7 +234,7 @@ export const shiftVolunteerRemove = async (
   await pool.query<RowDataPacket[]>(
     `UPDATE op_volunteer_shifts
     SET
-      changed_by = ${actor()}, add_shift=false,
+      changed_by = ${actor()}, changed_device = ${actorDevice()}, add_shift=false,
       remove_shift=true,
       removed_at=NOW()
     WHERE shiftboard_id=?

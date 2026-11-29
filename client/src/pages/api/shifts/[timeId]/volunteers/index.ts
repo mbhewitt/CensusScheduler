@@ -26,7 +26,7 @@ import {
   UPDATE_TYPE_CHECK_IN,
 } from "@/constants";
 import { extractActingAsToken } from "@/lib/actingAs";
-import { actor, actorStore } from "@/lib/actor";
+import { actor, actorDevice, actorStore, requestActor } from "@/lib/actor";
 import { isAdmin } from "@/lib/authz";
 import { hiddenFilterSql, hiddenFromSql } from "@/lib/exclusions";
 import { isProvisionedDevice } from "@/lib/device";
@@ -340,14 +340,16 @@ const shiftVolunteers = async (
           `INSERT INTO op_volunteer_shifts (
             add_shift,
             changed_by,
+            changed_device,
             signed_up_at,
             checked_in,
             shiftboard_id,
             time_position_id
           )
-          VALUES (true, ${actor()}, NOW(), ?, ?, ?)
+          VALUES (true, ${actor()}, ${actorDevice()}, NOW(), ?, ?, ?)
           ON DUPLICATE KEY UPDATE
             changed_by=VALUES(changed_by),
+            changed_device=VALUES(changed_device),
             checked_in=VALUES(checked_in),
             add_shift=true,
             remove_shift=false,
@@ -491,10 +493,15 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   const session = await readSessionFromRequest(req);
   if (session) {
     // stamps changed_by on this request's writes (#620); guest tablets: NULL
-    return actorStore.run({ shiftboardId: session.shiftboardId }, () =>
+    return actorStore.run(requestActor(req, session.shiftboardId), () =>
       shiftVolunteers(req, res, session)
     );
   }
+  // guest tablet: no person, but its writes still record the tablet (item 9)
+  return actorStore.run(requestActor(req), () => guest(req, res));
+};
+
+const guest = async (req: NextApiRequest, res: NextApiResponse) => {
   // A pumpkin Bearer that failed verification never falls back to the guest
   // (device-cookie) path.
   if (

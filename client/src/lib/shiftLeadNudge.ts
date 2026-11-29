@@ -11,7 +11,7 @@ import {
   buildNudgeEmail,
   evaluateShift,
 } from "./shiftLeadNudge.logic";
-import { actor } from "@/lib/actor";
+import { actor, actorDevice } from "@/lib/actor";
 import { emailText } from "@/lib/emailTemplates";
 
 // Shift-lead nudge I/O runner: ~1h after a shift ends, email its leads (or the
@@ -135,7 +135,7 @@ async function finalizeAndMark(
        JOIN op_shift_time_position stp
          ON stp.time_position_id = vs.time_position_id
         AND stp.remove_time_position = false
-        SET vs.changed_by = ${actor()}, vs.checked_in = 1, vs.update_shift = true
+        SET vs.changed_by = ${actor()}, vs.changed_device = ${actorDevice()}, vs.checked_in = 1, vs.update_shift = true
       WHERE stp.shift_times_id = ?
         AND vs.remove_shift = false
         AND vs.checked_in = 0
