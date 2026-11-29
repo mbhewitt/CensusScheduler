@@ -85,6 +85,7 @@ export const ContentHtml = ({ html }: { html: string }) => (
       "& > :last-child": { mb: 0 },
       "& h2": { mb: 1, mt: 2, typography: "h5" },
       "& h3": { mb: 1, mt: 2, typography: "h6" },
+      "& img": { height: "auto", maxWidth: "100%" },
       "& p": { mb: 1, mt: 0 },
       "& table": { borderCollapse: "collapse" },
       "& td, & th": { border: 1, borderColor: "divider", p: 0.5 },

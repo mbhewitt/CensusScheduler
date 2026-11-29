@@ -22,6 +22,7 @@ export const sanitizeContent = (html: string) =>
     allowedSchemes: ["http", "https", "mailto"],
     allowedStyles: {
       "*": {
+        "aspect-ratio": [/^[\d.\s/]+$/],
         "background-color": [/^[#a-z0-9(),.\s%]+$/i],
         color: [/^[#a-z0-9(),.\s%]+$/i],
         "font-size": [/^\d+(\.\d+)?(px|em|rem|pt|%)$/],
