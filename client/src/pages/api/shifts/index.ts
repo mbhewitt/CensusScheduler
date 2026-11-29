@@ -4,7 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { isAdmin } from "@/lib/authz";
 import { hiddenFilterSql } from "@/lib/exclusions";
 import { readSessionFromRequest } from "@/lib/session";
-import { EMBARGOED_UNTIL_SQL } from "@/lib/shiftRelease";
+import { EMBARGOED_UNTIL_SQL, PUBLISH_CLOSED_SQL } from "@/lib/shiftRelease";
 import { getShiftList } from "@/utils/getShiftList";
 import { pool } from "lib/database";
 
@@ -21,7 +21,7 @@ const shifts = async (req: NextApiRequest, res: NextApiResponse) => {
       const embargoFilter =
         session && (await isAdmin(session.shiftboardId))
           ? ""
-          : `AND ${EMBARGOED_UNTIL_SQL} IS NULL`;
+          : `AND ${EMBARGOED_UNTIL_SQL} IS NULL AND NOT ${PUBLISH_CLOSED_SQL}`;
       const hiddenFilter = hiddenFilterSql(session?.shiftboardId);
 
       // get all training shifts

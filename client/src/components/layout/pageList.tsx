@@ -2,6 +2,7 @@ import {
   Assignment as AssignmentIcon,
   BarChart as BarChartIcon,
   CalendarMonth as CalendarMonthIcon,
+  EventAvailable as EventAvailableIcon,
   ConfirmationNumber as ConfirmationNumberIcon,
   Email as EmailIcon,
   EventNote as EventNoteIcon,
@@ -88,6 +89,12 @@ export const pageListSuperAdmin = [
     icon: <CalendarMonthIcon />,
     label: "Dates",
     path: "/dates",
+  },
+  {
+    // shift + form open/close windows (#869)
+    icon: <EventAvailableIcon />,
+    label: "Publishing",
+    path: "/publishing",
   },
   {
     // shift-email text (#795)

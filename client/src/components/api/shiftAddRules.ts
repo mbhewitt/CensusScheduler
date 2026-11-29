@@ -4,7 +4,7 @@ import type { Pool, PoolConnection } from "mysql2/promise";
 import { CHECK_IN_BEFORE_HOURS } from "@/constants";
 import { isAdmin } from "@/lib/authz";
 import { hiddenFromSql } from "@/lib/exclusions";
-import { EMBARGOED_UNTIL_SQL } from "@/lib/shiftRelease";
+import { EMBARGOED_UNTIL_SQL, PUBLISH_CLOSED_SQL } from "@/lib/shiftRelease";
 
 // The ONE copy of the "can this volunteer take this position" rules (C-863 A2).
 // POST /api/shifts/[timeId]/volunteers runs it inside its capacity lock, and
@@ -26,7 +26,8 @@ export interface IShiftAddBlocker {
     | "time-conflict"
     | "max-per-volunteer"
     | "min-csp"
-    | "embargoed";
+    | "embargoed"
+    | "publish-closed";
   message: string;
 }
 export interface IShiftAddCheck {
@@ -112,7 +113,8 @@ export async function checkShiftAdd(
        (CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles')
          < DATE_SUB(st.start_time, INTERVAL ? HOUR)) AS is_future,
        ${hiddenFromSql("?")} AS is_hidden,
-       ${EMBARGOED_UNTIL_SQL} AS embargoed_until
+       ${EMBARGOED_UNTIL_SQL} AS embargoed_until,
+       ${PUBLISH_CLOSED_SQL} AS publish_closed
      FROM op_shift_time_position stp
      JOIN op_shift_times st
        ON st.shift_times_id = stp.shift_times_id
@@ -180,6 +182,12 @@ export async function checkShiftAdd(
     findings.push({
       code: "embargoed",
       message: `These shifts open for sign-up on ${String(position.embargoed_until).slice(0, 16)} (Pacific).`,
+    });
+  }
+  if (position.publish_closed) {
+    findings.push({
+      code: "publish-closed",
+      message: "Sign-up for these shifts has closed.",
     });
   }
   if (position.missing_role) {
