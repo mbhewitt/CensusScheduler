@@ -6,7 +6,8 @@ import { htmlToText } from "@/utils/richText";
 // Editable email text (#795): subject and body, stored in op_content like
 // the rest of the app copy (subject under "<slug>.subject"), edited on the
 // Emails page, live once published. {{field}} is filled when the email is
-// sent.
+// sent. The prod ETL welcome emails read the same rows (app_copy.py on
+// prod-census) and keep their built-in text until a version is published.
 export const EMAIL_TEMPLATES = [
   {
     fields: ["name", "via", "shift", "link", "position", "day"],
@@ -105,6 +106,34 @@ export const EMAIL_TEMPLATES = [
     label: "Shifts are open (mailing list and Discord)",
     slug: "email.shift-release",
     subject: "{{year}} Census {{what}} are open",
+  },
+  {
+    fields: ["link", "shifts"],
+    html: "<h2>Welcome to Black Rock City Census!</h2><p>You signed up to volunteer with Census — thank you. We're the team that answers the question, <em>“Who is Black Rock City?”</em> Every year we run the only real demographic survey of Burning Man: actual social science, gathered by volunteers like you, that helps the org and independent researchers understand our community. It's meaningful, it's genuinely fun, and it's one of the best ways to meet people from all over the city.</p><p>Ready to jump in? Pick your shifts here: {{link}}</p><h3>There's space for everyone</h3><p>However you like to show up, there's a Census role that fits — and most volunteers try more than one over the week. No experience needed; we'll train you. If you're deciding between departments, here are the main roles we're filling right now:</p><ul><li><p><strong>Gate Random Sampler</strong> — The heart of the science. At the Gate you'll greet arriving participants, count vehicles, and invite a randomly-selected few to take the census. Great if you love meeting people and staying on the move.</p></li><li><p><strong>Traffic Tamer</strong> — One of the first faces of the city. You'll help safely welcome and slow arriving vehicles so our samplers can reach people as they come in.</p></li><li><p><strong>Lab Host</strong> — Welcome folks at the Census Lab and explain what Census does and how our survey works. Friendly and more stationary — perfect if you like being the welcoming face.</p></li><li><p><strong>Data Entry</strong> — Turn completed surveys into real data from the cool comfort of our air-conditioned office. Focused work for the detail-lovers who make the numbers sing.</p></li></ul><h3>We especially need your help</h3><p>With the following shifts:</p><p>{{shifts}}</p><h3>Getting started</h3><ol><li><p>Sign in with your Burner Profile at {{link}}</p></li><li><p>Finish your quick training (Welcome + Basics, plus your role's course)</p></li><li><p>Browse the schedule and grab the shifts that work for you</p></li><li><p>Visit your <strong>Account</strong> page to join our <strong>Discord</strong> and subscribe to the <strong>Census mailing lists</strong> — that's how we stay in touch all season.</p></li></ol><h3>Just curious? Come by the lab</h3><p>Even if you're not sure about volunteering, come visit the <strong>Census Lab at 6:30 &amp; A</strong>. Browse our findings from previous years, meet the team, and see what we're about — no commitment, just come say hi.</p><p>Questions, or not sure where you'd fit? Just <strong>reply to this email</strong> — a real human Census Volunteer Coordinator will help you find your place.</p><p>See you in the dust,<br>The Census Volunteer Coordinators<br>Black Rock City Census</p>",
+    label: "Welcome: new Shiftboard sign-up, in season (prod ETL)",
+    slug: "email.welcome",
+    subject: "Welcome to Black Rock City Census — come do some science with us",
+  },
+  {
+    fields: ["link", "shifts"],
+    html: "<h2>Welcome back to Black Rock City Census!</h2><p>Our records show you've volunteered with us before but haven't grabbed a shift yet this year. We'd love to have you back out there — you already know the drill, and experienced hands make a real difference on playa.</p><p>Ready? Sign in with your Burner Profile and pick your shifts: {{link}}</p><h3>We especially need your help</h3><p>With the following shifts:</p><p>{{shifts}}</p><p>A few reminders: many shifts include a meal, and the Open-Sunday gate-sampling shifts (🐿) come with a <strong>Friday Early Entry SAP</strong>. Come by the <strong>Census Lab at 6:30 &amp; A</strong> anytime to say hi.</p><p>Questions, or want help picking a shift? Just <strong>reply to this email</strong> — a real human Census Volunteer Coordinator will get right back to you.</p><p>See you in the dust,<br>The Census Volunteer Coordinators<br>Black Rock City Census</p>",
+    label: "Welcome back: returning volunteer, in season (prod ETL)",
+    slug: "email.welcome-back",
+    subject: "Welcome back to Census — grab a shift?",
+  },
+  {
+    fields: ["link", "year"],
+    html: "<p>Hi there, and welcome to <strong>Black Rock City Census</strong>!</p><p>Thank you for signing up to volunteer with Census. <strong>Complete your sign-up by signing in at {{link}}</strong> — your one-stop shop for all Census volunteering.</p><p>You've joined us between seasons, so here's what to expect:</p><ul><li><p>We start populating your Census volunteer <strong>to-do list in January</strong>.</p></li><li><p><strong>{{year}} shifts open up in June</strong> — that's when you'll pick your shifts.</p></li></ul><p>There's nothing you need to do right now — we'll email you when it's time. Keep an eye out in the new year!</p><p>See you in the dust, and thank you for volunteering with Census.<br>— Census Volunteer Coordinators</p>",
+    label: "Welcome: new Shiftboard sign-up, off-season (prod ETL)",
+    slug: "email.welcome.offseason-intake",
+    subject: "Welcome to Black Rock City Census — here's what's next",
+  },
+  {
+    fields: ["name", "year", "unsubscribe"],
+    html: "<p>Hi {{name}}, and welcome to Black Rock City Census!</p><p>Thank you for signing up to volunteer with Census — we're the team that answers the question, “Who is Black Rock City?” Every year we run the only real demographic survey of Burning Man: actual social science, gathered by volunteers like you.</p><p>You've joined us between seasons, so here's what to expect:</p><ul><li><p>We start populating your Census volunteer to-do list in January.</p></li><li><p>{{year}} shifts open up in June — that's when you'll pick your shifts.</p></li></ul><p>There's nothing you need to do right now — we'll email you when it's time. Keep an eye out in the new year!</p><p>volunteers.census.burningman.org is your one-stop shop for all Census volunteering — bookmark it.</p><p>See you in the dust, and thank you for volunteering with Census.<br>— Census Volunteer Coordinators</p><p>— — —<br>Don't want these emails? Click here to unsubscribe:<br>{{unsubscribe}}</p>",
+    label: "Welcome: first app sign-in, off-season (prod ETL)",
+    slug: "email.welcome.offseason-login",
+    subject: "Welcome to Black Rock City Census — here's what's next",
   },
 ] as const;
 

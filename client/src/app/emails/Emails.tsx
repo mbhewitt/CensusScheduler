@@ -15,6 +15,8 @@ const FIELD_HELP: Record<string, string> = {
   label: "what the link is, as the tablet named it",
   position: "the position's name",
   shiftName: "the shift's name",
+  shifts: "the shifts that most need people, each with its sign-up link",
+  unsubscribe: "the unsubscribe link",
   time: "the shift's time",
   url: "the link",
   volunteer: "the volunteer whose slot opened",
