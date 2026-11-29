@@ -94,9 +94,11 @@ python etl_sb_pinfo.py --group 597584   # single-group only
 ```
 
 ## Shift history (`shift_history.py`, #759)
-Loads `op_shift_history` (migration 022), the permanent read-only record of
-every Census shift each volunteer worked. Manual, not cron. Idempotent upserts,
-any order: `shiftboard` (every signup straight from Shiftboard, 2013 on),
-`legacy` (frozen `shiftboard2` + `review_notes` via `LEGACY_MYSQL_*`: adds the
-no-shows, ratings and pre-2013 rows Shiftboard doesn't keep), `app --year Y`
-(one season of the op_ tables, run before rolling over to the next season).
+Builds `op_shift_history` (one row per signup) and `op_shift_time_stats` (one
+row per shift time) from migration 030: the permanent archive. Manual, not
+cron: a burn year is loaded once it is finalized, and each run replaces the
+burn years it writes. Sources sit on one scratch server (`SRC_MYSQL_*`): the old
+Census DB (`shiftboard2` etc., wins for 2025 and earlier) and each season's
+post-playa op_ dump from OnPlayaData. Build into a scratch DB, check, then copy
+the two tables to prod. Rules are in the script's docstring; `selftest` checks
+the parsing and mappings.

@@ -1,24 +1,30 @@
 #!/usr/bin/env python3
-"""Load the permanent shift history, op_shift_history (#759, Mew 2026-10-18).
+"""Build the permanent shift record (#759, roadmap item 2, Mew 2026-11-29).
 
-One row per volunteer per shift worked. Three loads, each idempotent (upsert on
-source + source_id + shiftboard_id), so re-running is safe, in any order:
+Writes op_shift_history (one row per volunteer per signup) and
+op_shift_time_stats (one row per shift time) for every finalized burn year.
 
-  shiftboard every signup straight from Shiftboard (2013 on, live). The main
-             shift list. Never overwrites what `legacy` adds.
-  legacy     the legacy Census copy `shiftboard2` (frozen 2026-01) + its
-             `review_notes`: adds what Shiftboard doesn't keep, i.e. no-show
-             marks, ratings/notes, role and department, plus ~140 pre-2013 and
-             placeholder rows. Same Shiftboard signup ids, so one row per signup.
-             Reads LEGACY_MYSQL_*, because shiftboard2 is not on prod RDS.
-  app        one season of the op_ tables (active signups), with ratings/notes.
-             Run once the season is over, before the op_ tables move on.
+Sources, all on one MySQL/MariaDB server (SRC_MYSQL_* in secrets/etl.env):
+  --legacy-db   the old Census DB: shiftboard2 + subject_category +
+                review_notes + bm_dates + shiftboard_pinfo. Wins for <= 2025.
+  --app-dump Y=DB  one season's post-playa op_ tables (OnPlayaData/server).
+                Adds what sb2 lacks: checked-in app rows sb2 never saw
+                (on-playa adds, swaps), and check-in/review evidence.
 
-Run (target = MYSQL_* in secrets/etl.env, as for the other ETL scripts):
-    python shift_history.py shiftboard --dry-run
-    python shift_history.py shiftboard
-    python shift_history.py legacy
-    python shift_history.py app --year 2026
+Rules (Mew 2026-11-29):
+  - unfilled slots (shiftboard_id 0, qty = open slots) are not signups; they
+    count in stats only
+  - check-in: sb2 noshow 'Yes' = not checked in, else checked in; if the app
+    copy disagrees, they get the credit
+  - CSP: full day (00:00-00:00) = 8; else the points as recorded (0 is valid);
+    none recorded = on-playa hours, 0 off-playa
+  - score 2..4: legacy 0-5 -> 2, 7 -> 3, 10 -> 4; app 1/2 -> 2, 3 -> 3, 4/5 -> 4
+  - burn_year: after Labor Day + 7 counts toward the next burn
+  - playa name: sb2 has none, so today's pinfo name, flagged name_is_current
+
+Run:
+    python shift_history.py build --legacy-db legacy \
+        --app-dump 2024=app2024 --app-dump 2025=app2025 --out-db hist [--dry-run]
     python shift_history.py selftest
 """
 
@@ -26,9 +32,12 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import html
 import logging
 import os
+import re
 import sys
+from collections import Counter, defaultdict
 from pathlib import Path
 
 import pymysql
@@ -37,212 +46,470 @@ from dotenv import load_dotenv
 HERE = Path(__file__).resolve().parent
 load_dotenv(HERE / "secrets" / "etl.env")
 
-from shiftboard_client import ShiftboardClient  # noqa: E402
-
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s: %(message)s")
 log = logging.getLogger("shift_history")
 
-# Legacy subject_category.category -> today's op_shift_category.department.
 DEPARTMENT_MAP = {"ConDecon": "SetupStrike", "ITTech": "Tech"}
+SUBCATEGORY_NAMES = {
+    "AirportSampling": "Airport Sampling", "Art": "Art", "BxBSampling": "BxB Sampling",
+    "Construction": "Construction", "DataAnalysis": "Data Analysis", "DataBash": "Data Bash",
+    "DataDisseminator": "Data Dissemination", "DataEntry": "Data Entry",
+    "DecomSampling": "Decom Sampling", "Deconstruction": "Deconstruction",
+    "GateSampling": "Gate Sampling", "ITTech": "IT Tech", "LabHost": "Lab Hosting",
+    "LabHostTraining": "Lab Host Training", "LabLeadTraining": "Lab Lead Training",
+    "Meeting": "Meeting", "PopUpLabHost": "Pop Up Lab Hosting",
+    "RandomSamplingTraining": "Random Sampling Training",
+    "ShiftLeadTraining": "Shift Lead Training", "Special": "Special",
+}
+# Subjects missing from subject_category: first keyword hit -> (department,
+# category); the row is flagged category_guessed.
+GUESSES = [
+    ("meeting", "Special", "Meeting"), ("workcation", "Special", "Special"),
+    ("sampl", "Sampling", None), ("lab", "OutReach", None),
+    ("construct", "SetupStrike", "Construction"), ("setup", "SetupStrike", None),
+    ("strike", "SetupStrike", None), ("decon", "SetupStrike", "Deconstruction"),
+    ("tyc", "DataEntry", "Data Entry"), ("coat", "DataEntry", "Data Entry"),
+    ("data", "DataEntry", "Data Entry"), ("training", "Training", None),
+]
 
 COLUMNS = (
-    "source, source_id, shiftboard_id, year, start_time, end_time, shift_name, "
-    "position, department, off_playa, noshow, rating, notes"
+    "source", "source_id", "burn_year", "shiftboard_id", "world_name", "playa_name",
+    "name_is_current", "date", "day_name", "start_time", "end_time", "hours",
+    "department", "shift_category", "shift_name", "alias", "position", "instance",
+    "shift_key", "is_lead", "is_critical", "is_core", "off_playa", "csp", "canceled",
+    "checked_in", "raw_score", "score_scale", "score", "review_notes", "details",
+    "is_placeholder", "category_guessed", "signed_up_at",
 )
-INSERT = f"""
-    INSERT INTO op_shift_history ({COLUMNS})
-    VALUES ({", ".join(["%s"] * 13)})
-    ON DUPLICATE KEY UPDATE
-        year=VALUES(year), start_time=VALUES(start_time), end_time=VALUES(end_time),
-        shift_name=VALUES(shift_name)"""
-# legacy/app own the fields Shiftboard doesn't keep; the shiftboard load only
-# refreshes when/what (its no-show column is always blank).
-UPSERT = INSERT + """,
-        position=VALUES(position), department=VALUES(department),
-        off_playa=VALUES(off_playa), noshow=VALUES(noshow), rating=VALUES(rating),
-        notes=VALUES(notes)"""
+STATS_COLUMNS = (
+    "burn_year", "shift_key", "date", "start_time", "end_time", "shift_name",
+    "department", "slots", "filled", "unfilled", "checked_in", "not_checked_in",
+    "reviewed",
+)
 
 
-def connect(prefix: str, ssl: bool) -> pymysql.connections.Connection:
+def connect(database: str) -> pymysql.connections.Connection:
     return pymysql.connect(
-        host=os.environ[f"{prefix}HOST"],
-        port=int(os.environ.get(f"{prefix}PORT", "3306")),
-        user=os.environ[f"{prefix}USER"],
-        password=os.environ[f"{prefix}PASSWORD"],
-        database=os.environ[f"{prefix}DATABASE"],
-        ssl={"ssl": {}} if ssl else None,
-        autocommit=False,
+        host=os.environ["SRC_MYSQL_HOST"],
+        port=int(os.environ.get("SRC_MYSQL_PORT", "3306")),
+        user=os.environ["SRC_MYSQL_USER"],
+        password=os.environ["SRC_MYSQL_PASSWORD"],
+        database=database,
         charset="utf8mb4",
         cursorclass=pymysql.cursors.DictCursor,
     )
 
 
-def target() -> pymysql.connections.Connection:
-    return connect("MYSQL_", ssl=os.environ.get("MYSQL_SSL", "1") != "0")
+def query(db, sql: str, args=None) -> list[dict]:
+    with db.cursor() as cur:
+        cur.execute(sql, args)
+        return list(cur.fetchall())
 
 
-def parse_span(day: dt.date, text: str | None) -> tuple[dt.datetime, dt.datetime | None]:
-    """'14:00 - 18:00' or '2:00PM - 6:00PM' on `day` -> (start, end).
+def burn_end(year: int) -> dt.date:
+    """Labor Day (first Monday of September) + 7 days."""
+    first = dt.date(year, 9, 1)
+    return first + dt.timedelta(days=(7 - first.weekday()) % 7 + 7)
 
-    An end before the start is past midnight. Unparseable -> (midnight, None).
+
+def burn_year(day: dt.date) -> int:
+    return day.year if day <= burn_end(day.year) else day.year + 1
+
+
+def fix_text(s: str | None) -> str | None:
+    """Trim, and undo UTF-8 read as latin1 ("JosÃ©" -> "José"), up to twice:
+    some legacy names were double-encoded."""
+    if s is None:
+        return None
+    s = " ".join(s.split())
+    for _ in range(2):
+        if not re.search("[ÃÂâ]", s):
+            break
+        try:
+            s = s.encode("cp1252").decode("utf-8")
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            try:
+                s = s.encode("latin1").decode("utf-8")
+            except (UnicodeEncodeError, UnicodeDecodeError):
+                break
+    return s or None
+
+
+def strip_html(s: str | None) -> str:
+    if not s:
+        return ""
+    s = re.sub(r"<(br|/p|/li|/h\d)\s*/?>", "\n", s, flags=re.I)
+    s = html.unescape(re.sub(r"<[^>]+>", "", s))
+    return "\n".join(line.strip() for line in s.splitlines() if line.strip())
+
+
+def parse_span(day: dt.date, text: str | None) -> tuple[dt.datetime, dt.datetime | None, bool]:
+    """'14:00 - 18:00' / '2:00PM - 6:00PM' on `day` -> (start, end, full_day).
+
+    An end before the start is past midnight; 00:00 - 00:00 is a full day.
+    Unparseable -> (midnight, None, False).
     """
     midnight = dt.datetime.combine(day, dt.time())
-    parts = [p.strip().upper() for p in (text or "").split("-")]
+    parts = [p.strip().upper().replace(" ", "") for p in (text or "").split("-")]
     if len(parts) != 2:
-        return midnight, None
+        return midnight, None, False
     times = []
     for part in parts:
-        for fmt in ("%H:%M", "%I:%M%p", "%I:%M %p"):
+        for fmt in ("%H:%M", "%I:%M%p"):
             try:
                 times.append(dt.datetime.strptime(part, fmt).time())
                 break
             except ValueError:
                 pass
     if len(times) != 2:
-        return midnight, None
+        return midnight, None, False
     start = dt.datetime.combine(day, times[0])
     end = dt.datetime.combine(day, times[1])
-    return start, end + dt.timedelta(days=1) if end < start else end
+    if end == start == midnight:
+        return start, end + dt.timedelta(days=1), True
+    return start, end + dt.timedelta(days=1) if end <= start else end, False
 
 
-def load_legacy() -> list[tuple]:
-    src = connect("LEGACY_MYSQL_", ssl=os.environ.get("LEGACY_MYSQL_SSL", "0") == "1")
-    with src.cursor() as cur:
-        cur.execute(
-            """
-            SELECT s.id, s.shiftboard_id, s.date, s.shift, s.subject,
-                   NULLIF(s.role, '') AS role, s.noshow, c.category, c.offPlaya,
-                   r.score, NULLIF(r.notes, '') AS notes
-            FROM shiftboard2 s
-            LEFT JOIN subject_category c ON c.subject = s.subject
-            LEFT JOIN review_notes r
-              ON r.shift_id = s.id AND r.shiftboard_id = s.shiftboard_id
-            WHERE s.shiftboard_id > 0
-            """
-        )
-        rows = cur.fetchall()
-    src.close()
+def legacy_score(raw: int | None) -> int | None:
+    if raw is None:
+        return None
+    return 2 if raw <= 5 else 3 if raw <= 7 else 4
+
+
+def app_score(raw: int | None) -> int | None:
+    if not raw:
+        return None
+    return 2 if raw <= 2 else 3 if raw == 3 else 4
+
+
+def hours_of(start: dt.datetime, end: dt.datetime | None, full_day: bool) -> float:
+    if full_day:
+        return 8.0
+    return round((end - start).total_seconds() / 3600, 2) if end else 0.0
+
+
+# ---------------------------------------------------------------- legacy
+
+
+def load_legacy(db) -> tuple[dict, list[dict]]:
+    """-> (signups keyed (burn_year, signup id, shiftboard_id), unfilled slots)."""
+    cats = {r["subject"].strip().lower(): r for r in query(db, "SELECT * FROM subject_category")}
+    reviews = {
+        (r["shift_id"], r["shiftboard_id"]): r
+        for r in query(db, "SELECT shift_id, shiftboard_id, score, notes, note2 FROM review_notes")
+    }
+    day_names = {r["date"]: r["datename"] for r in query(db, "SELECT date, datename FROM bm_dates")}
+    playa = {
+        r["shiftboard_id"]: fix_text(r["playaname"])
+        for r in query(db, "SELECT shiftboard_id, playaname FROM shiftboard_pinfo")
+    }
+    rows = query(
+        db,
+        """SELECT id, shiftboard_id, date, shift, subject, first_name, last_name,
+                  noshow, event_code, details, qty
+           FROM shiftboard2 WHERE date > '1000-01-01'""",
+    )
+    signups, unfilled = {}, []
+    unmatched = Counter()
+    for r in rows:
+        subject = fix_text(r["subject"]) or ""
+        start, end, full_day = parse_span(r["date"], r["shift"])
+        cat = cats.get(subject.lower())
+        guessed = False
+        if cat:
+            department = DEPARTMENT_MAP.get(cat["category"], cat["category"]) or "Special"
+            category = SUBCATEGORY_NAMES.get(cat["SubCategory"], cat["SubCategory"])
+            shift_name = fix_text(cat["shortname"]) or subject
+            position = fix_text(cat["position"]) or subject
+            off_playa = bool(cat["offPlaya"])
+            points = cat["WAPpoints"]
+        else:
+            unmatched[subject] += 1
+            guessed = True
+            department, category = next(
+                ((d, c) for k, d, c in GUESSES if k in subject.lower()), ("Special", None))
+            shift_name = position = subject or "?"
+            off_playa = r["date"] not in day_names
+            points = None
+        hours = hours_of(start, end, full_day)
+        csp = 8.0 if full_day else float(points) if points is not None else (
+            0.0 if off_playa else hours)
+        by = burn_year(r["date"])
+        event_code = fix_text(r["event_code"])
+        key = (f"L{by}|{event_code}|{r['date']}|{r['shift']}" if event_code
+               else f"L{by}|{r['date']}|{r['shift']}|{shift_name}")
+        base = {
+            "burn_year": by, "date": r["date"], "day_name": day_names.get(r["date"]),
+            "start_time": start, "end_time": end, "hours": hours,
+            "department": department, "shift_category": category,
+            "shift_name": shift_name, "shift_key": key,
+        }
+        if not r["shiftboard_id"]:
+            # one unfilled row per shift position; qty = open slots on it
+            unfilled.append({**base, "qty": r["qty"] or 1})
+            continue
+        rev = reviews.get((r["id"], r["shiftboard_id"])) or {}
+        notes = "\n".join(filter(None, (fix_text(rev.get("notes")), fix_text(rev.get("note2")))))
+        world = " ".join(filter(None, (fix_text(r["first_name"]), fix_text(r["last_name"]))))
+        signups[(by, r["id"], r["shiftboard_id"])] = {
+            **base,
+            "source": "legacy", "source_id": r["id"], "shiftboard_id": r["shiftboard_id"],
+            "world_name": world or None, "playa_name": playa.get(r["shiftboard_id"]),
+            "name_is_current": True, "alias": subject or None, "position": position,
+            "instance": event_code,
+            "is_lead": bool(cat and cat["lead"]), "is_critical": bool(cat and cat["critical"]),
+            "is_core": bool(cat and cat["core"]), "off_playa": off_playa, "csp": csp,
+            "canceled": False, "checked_in": (r["noshow"] or "").strip() != "Yes",
+            "raw_score": rev.get("score"),
+            "score_scale": "legacy0-10" if rev.get("score") is not None else None,
+            "score": legacy_score(rev.get("score")), "review_notes": notes or None,
+            "details": fix_text(r["details"]),
+            "is_placeholder": subject == "" or (cat and cat["shortname"] == "Placeholder")
+            or "place holder" in subject.lower(),
+            "category_guessed": guessed, "signed_up_at": None,
+        }
+    # The same person signed up twice for the same position and time: one row.
+    seen, dupes = set(), 0
+    for k, v in sorted(signups.items(), key=lambda kv: str(kv[0])):
+        sig = (v["shiftboard_id"], v["start_time"], v["alias"])
+        if sig in seen:
+            del signups[k]
+            dupes += 1
+        seen.add(sig)
+    log.info("legacy: %d signups (%d duplicates dropped), %d unfilled slots, "
+             "%d rows with an unknown subject %s", len(signups), dupes, len(unfilled),
+             sum(unmatched.values()), dict(unmatched))
+    return signups, unfilled
+
+
+# ---------------------------------------------------------------- app dumps
+
+
+def has_column(db, table: str, column: str) -> bool:
+    return bool(query(db, f"SHOW COLUMNS FROM {table} LIKE %s", (column,)))
+
+
+def load_app_dump(db, year: int) -> list[dict]:
+    """One season's op_ tables -> active signups, shift info included."""
+    if has_column(db, "op_volunteer_shifts", "time_position_id"):  # 2025+
+        slot = """JOIN op_shift_time_position stp ON stp.time_position_id = vs.time_position_id
+                  JOIN op_shift_times st ON st.shift_times_id = stp.shift_times_id
+                  JOIN op_position_type pt ON pt.position_type_id = stp.position_type_id"""
+        source_id, points = "stp.time_position_id", "stp.sap_points"
+    else:  # 2024: signup -> (shift time, shift position)
+        slot = """JOIN op_shift_times st ON st.shift_times_id = vs.shift_times_id
+                  JOIN op_shift_position sp ON sp.shift_position_id = vs.shift_position_id
+                  JOIN op_position_type pt ON pt.position_type_id = sp.position_type_id
+                  LEFT JOIN op_shift_time_position stp
+                    ON stp.shift_times_id = st.shift_times_id
+                   AND stp.shift_position_id = sp.shift_position_id"""
+        source_id = "st.shift_times_id * 1000 + sp.shift_position_id"
+        points = "COALESCE(stp.sap_points, sp.wap_points)"
+    canceled = "st.canceled" if has_column(db, "op_shift_times", "canceled") else "0"
+    signed = "vs.signed_up_at" if has_column(db, "op_volunteer_shifts", "signed_up_at") else "NULL"
+    rows = query(db, f"""
+        SELECT {source_id} AS source_id, vs.shiftboard_id, vs.shiftboard_shift_id,
+               vs.add_shift, vs.noshow, vs.rating, vs.notes, {signed} AS signed_up_at,
+               {points} AS points, {canceled} AS canceled,
+               NULLIF(stp.position_alias, '') AS alias, pt.position, pt.`lead`, pt.critical,
+               pt.position_details, st.shift_times_id, st.shift_instance,
+               CAST(st.start_time AS DATETIME) AS start_time,
+               CAST(st.end_time AS DATETIME) AS end_time, st.meal, st.notes AS time_notes,
+               st.datename, sn.shift_name, sn.core, sn.off_playa, sn.shift_details,
+               sc.shift_category, sc.department, v.playa_name, v.world_name
+        FROM op_volunteer_shifts vs
+        {slot}
+        JOIN op_shift_name sn ON sn.shift_name_id = st.shift_name_id
+        LEFT JOIN op_shift_category sc ON sc.shift_category_id = sn.shift_category_id
+        LEFT JOIN op_volunteers v ON v.shiftboard_id = vs.shiftboard_id
+        WHERE vs.shiftboard_id > 0 AND vs.remove_shift = 0""")
     out = []
     for r in rows:
-        # Not dateshift: a few "place holder for hours worked" rows carry a
-        # dateshift years off their date.
-        start, end = parse_span(r["date"], r["shift"])
-        out.append((
-            "shiftboard", r["id"], r["shiftboard_id"], r["date"].year, start, end,
-            r["subject"] or "?", r["role"],
-            DEPARTMENT_MAP.get(r["category"], r["category"]),
-            None if r["offPlaya"] is None else bool(int(r["offPlaya"] or 0)),
-            r["noshow"] or "", r["score"], r["notes"],
-        ))
-    log.info("legacy: %d filled signups, %d with a rating",
-             len(out), sum(1 for o in out if o[11] is not None))
+        start, end = r["start_time"], r["end_time"]
+        full_day = bool(end) and start.time() == end.time() == dt.time() and end > start
+        off_playa = bool(r["off_playa"])
+        hours = hours_of(start, end, full_day)
+        csp = 8.0 if full_day else float(r["points"]) if r["points"] is not None else (
+            0.0 if off_playa else hours)
+        details = "\n\n".join(filter(None, (
+            strip_html(r["shift_details"]),
+            f"Position: {r['alias'] or r['position']}"
+            + (f"\n{strip_html(r['position_details'])}" if r["position_details"] else ""),
+            f"Meal: {r['meal']}" if r["meal"] else "",
+            f"Notes: {strip_html(r['time_notes'])}" if r["time_notes"] else "",
+        )))
+        out.append({
+            "source": "app", "source_id": r["source_id"], "burn_year": year,
+            "shiftboard_id": r["shiftboard_id"], "sb_signup_id": r["shiftboard_shift_id"] or 0,
+            "add_shift": bool(r["add_shift"]),
+            "world_name": fix_text(r["world_name"]), "playa_name": fix_text(r["playa_name"]),
+            "name_is_current": False, "date": start.date(), "day_name": r["datename"],
+            "start_time": start, "end_time": end, "hours": hours,
+            "department": r["department"], "shift_category": r["shift_category"],
+            "shift_name": r["shift_name"], "alias": r["alias"], "position": r["position"],
+            "instance": r["shift_instance"], "shift_key": f"A{year}|{r['shift_times_id']}",
+            "is_lead": bool(r["lead"]), "is_critical": bool(r["critical"]),
+            "is_core": bool(r["core"]), "off_playa": off_playa, "csp": csp,
+            "canceled": bool(r["canceled"]), "checked_in": (r["noshow"] or "") == "",
+            "raw_score": r["rating"] or None,
+            "score_scale": "app1-5" if r["rating"] else None, "score": app_score(r["rating"]),
+            "review_notes": fix_text(r["notes"]), "details": details or None,
+            "is_placeholder": False, "category_guessed": False,
+            "signed_up_at": r["signed_up_at"],
+        })
     return out
 
 
-def load_shiftboard() -> list[tuple]:
-    client = ShiftboardClient(
-        os.environ["SHIFTBOARD_USER"],
-        os.environ["SHIFTBOARD_PASSWORD"],
-        os.environ.get("SHIFTBOARD_SESSION_ID", "534228"),
-    )
-    if not client.authenticate():
-        raise SystemExit("Shiftboard auth failed")
-    out = []
-    # Shiftboard returns nothing before 2013. One request per year keeps each
-    # report small.
-    for year in range(2013, dt.date.today().year + 1):
-        for r in client.download_coverage(f"{year}-01-01", f"{year}-12-31"):
-            if not (r["shiftboard_id"].isdigit() and int(r["shiftboard_id"]) > 0
-                    and r["sb_shift_id"].isdigit()):
-                continue  # unfilled slot
-            day = dt.date.fromisoformat(r["date"])
-            start, end = parse_span(day, r["shift"])
-            out.append((
-                "shiftboard", int(r["sb_shift_id"]), int(r["shiftboard_id"]), day.year,
-                start, end, r["subject"] or "?", None, None, None, "", None, None,
-            ))
-    log.info("shiftboard: %d filled signups, %d people",
-             len(out), len({o[2] for o in out}))
-    return out
+def merge_app(signups: dict, app_rows: list[dict], year: int) -> Counter:
+    """Fold one season's app copy into the legacy signups (legacy wins)."""
+    tally = Counter()
+    by_time = {(r["shiftboard_id"], r["start_time"]): r for r in signups.values()}
+    for a in app_rows:
+        # same Shiftboard signup, else same person at the same start time
+        match = signups.get((burn_year(a["date"]), a["sb_signup_id"], a["shiftboard_id"])) \
+            or by_time.get((a["shiftboard_id"], a["start_time"]))
+        if match:
+            tally["matched"] += 1
+            if a["checked_in"] and not match["checked_in"]:
+                match["checked_in"] = True  # disagree -> credit (Mew)
+                tally["credit given"] += 1
+            if match["raw_score"] is None and a["raw_score"]:
+                for k in ("raw_score", "score_scale", "score"):
+                    match[k] = a[k]
+                tally["app review added"] += 1
+            if not match["review_notes"] and a["review_notes"]:
+                match["review_notes"] = a["review_notes"]
+            if not match["details"]:
+                match["details"] = a["details"]
+            if not match["signed_up_at"]:
+                match["signed_up_at"] = a["signed_up_at"]
+        elif a["checked_in"]:
+            # an on-playa add, or a swap sb2 never saw: keep if checked in
+            tally["app-only add" if not a["sb_signup_id"] else "app swap"] += 1
+            row = {k: v for k, v in a.items() if k not in ("sb_signup_id", "add_shift")}
+            signups[(row["burn_year"], f"app{row['source_id']}", row["shiftboard_id"])] = row
+        else:
+            tally["dropped (stale or not checked in)"] += 1
+    log.info("app %d: %s", year, dict(tally))
+    return tally
 
 
-def load_app(db, year: int) -> list[tuple]:
+# ---------------------------------------------------------------- stats
+
+
+def build_stats(signups: dict, unfilled: list[dict]) -> list[dict]:
+    stats: dict[tuple, dict] = {}
+
+    def slot(r):
+        k = (r["burn_year"], r["shift_key"])
+        if k not in stats:
+            stats[k] = {c: r.get(c) for c in STATS_COLUMNS[:7]} | dict.fromkeys(
+                STATS_COLUMNS[7:], 0)
+        return stats[k]
+
+    for r in signups.values():
+        s = slot(r)
+        s["filled"] += 1
+        s["checked_in" if r["checked_in"] else "not_checked_in"] += 1
+        s["reviewed"] += r["raw_score"] is not None
+    for r in unfilled:
+        slot(r)["unfilled"] += r["qty"]
+    for s in stats.values():
+        s["slots"] = s["filled"] + s["unfilled"]
+    return list(stats.values())
+
+
+# ---------------------------------------------------------------- main
+
+
+def write(db, signups: dict, stats: list[dict], years: set[int]) -> None:
+    marks = ", ".join(["%s"] * len(COLUMNS))
     with db.cursor() as cur:
+        # A burn year is loaded whole: replace it, never mix two loads.
         cur.execute(
-            """
-            SELECT tp.time_position_id, vs.shiftboard_id,
-                   CAST(st.start_time AS DATETIME) AS start_time,
-                   CAST(st.end_time AS DATETIME) AS end_time,
-                   sn.shift_name, COALESCE(NULLIF(tp.position_alias, ''), pt.position) AS position,
-                   c.department, sn.off_playa, vs.noshow, vs.rating,
-                   NULLIF(vs.notes, '') AS notes
-            FROM op_volunteer_shifts vs
-            JOIN op_shift_time_position tp
-              ON tp.time_position_id = vs.time_position_id AND tp.remove_time_position = false
-            JOIN op_shift_times st
-              ON st.shift_times_id = tp.shift_times_id AND st.remove_shift_time = false
-            JOIN op_shift_name sn ON sn.shift_name_id = st.shift_name_id
-            LEFT JOIN op_shift_category c ON c.shift_category_id = sn.shift_category_id
-            LEFT JOIN op_position_type pt ON pt.position_type_id = tp.position_type_id
-            WHERE vs.remove_shift = false AND vs.shiftboard_id > 0
-              AND YEAR(CAST(st.start_time AS DATETIME)) = %s
-            """,
-            (year,),
-        )
-        rows = cur.fetchall()
-    out = [(
-        "app", r["time_position_id"], r["shiftboard_id"], year, r["start_time"],
-        r["end_time"], r["shift_name"], r["position"], r["department"],
-        bool(r["off_playa"]), r["noshow"] or "", r["rating"], r["notes"],
-    ) for r in rows]
-    log.info("app %d: %d active signups, %d rated", year, len(out),
-             sum(1 for o in out if o[11] is not None))
-    return out
+            f"DELETE FROM op_shift_history WHERE burn_year IN ({', '.join(['%s'] * len(years))})",
+            tuple(years))
+        cur.execute(
+            f"DELETE FROM op_shift_time_stats WHERE burn_year IN ({', '.join(['%s'] * len(years))})",
+            tuple(years))
+        cur.executemany(
+            f"INSERT INTO op_shift_history ({', '.join(COLUMNS)}) VALUES ({marks})",
+            [tuple(r[c] for c in COLUMNS) for r in signups.values()])
+        cur.executemany(
+            f"INSERT INTO op_shift_time_stats ({', '.join(STATS_COLUMNS)}) "
+            f"VALUES ({', '.join(['%s'] * len(STATS_COLUMNS))})",
+            [tuple(s[c] for c in STATS_COLUMNS) for s in stats])
+    db.commit()
+
+
+def build(args) -> None:
+    legacy = connect(args.legacy_db)
+    signups, unfilled = load_legacy(legacy)
+    legacy.close()
+    for spec in args.app_dump:
+        year, name = spec.split("=")
+        db = connect(name)
+        merge_app(signups, load_app_dump(db, int(year)), int(year))
+        db.close()
+    if args.max_year:
+        signups = {k: v for k, v in signups.items() if v["burn_year"] <= args.max_year}
+        unfilled = [u for u in unfilled if u["burn_year"] <= args.max_year]
+    stats = build_stats(signups, unfilled)
+    by_year = defaultdict(Counter)
+    for r in signups.values():
+        c = by_year[r["burn_year"]]
+        c["signups"] += 1
+        c["checked_in"] += r["checked_in"]
+        c["reviewed"] += r["raw_score"] is not None
+        c["placeholder"] += bool(r["is_placeholder"])
+        c["guessed"] += r["category_guessed"]
+        c["csp"] += r["csp"]
+    for y in sorted(by_year):
+        log.info("burn %d: %s", y, dict(by_year[y]))
+    log.info("total: %d signups, %d people, %d shift times",
+             len(signups), len({r["shiftboard_id"] for r in signups.values()}), len(stats))
+    if args.dry_run:
+        log.info("DRY RUN: nothing written")
+        return
+    out = connect(args.out_db)
+    write(out, signups, stats, set(by_year) | {s["burn_year"] for s in stats})
+    out.close()
+    log.info("wrote %d history rows, %d stats rows to %s", len(signups), len(stats), args.out_db)
 
 
 def selftest() -> None:
     d = dt.date(2025, 8, 30)
     assert parse_span(d, "14:00 - 18:00") == (
-        dt.datetime(2025, 8, 30, 14), dt.datetime(2025, 8, 30, 18))
-    assert parse_span(d, "2:00PM - 6:00PM") == (
-        dt.datetime(2025, 8, 30, 14), dt.datetime(2025, 8, 30, 18))
+        dt.datetime(2025, 8, 30, 14), dt.datetime(2025, 8, 30, 18), False)
+    assert parse_span(d, "2:00PM - 6:00PM")[1] == dt.datetime(2025, 8, 30, 18)
     assert parse_span(d, "22:00 - 02:00")[1] == dt.datetime(2025, 8, 31, 2)
-    assert parse_span(d, "11:00AM - 3:00PM")[1] == dt.datetime(2025, 8, 30, 15)
-    assert parse_span(d, "TBD") == (dt.datetime(2025, 8, 30), None)
-    assert parse_span(d, None) == (dt.datetime(2025, 8, 30), None)
+    assert parse_span(d, "11:00 AM - 3:00 PM")[1] == dt.datetime(2025, 8, 30, 15)
+    assert parse_span(d, "00:00 - 00:00")[2] is True
+    assert parse_span(d, "TBD") == (dt.datetime(2025, 8, 30), None, False)
+    assert burn_end(2025) == dt.date(2025, 9, 8)  # Labor Day 9/1 + 7
+    assert burn_year(dt.date(2025, 9, 8)) == 2025 and burn_year(dt.date(2025, 9, 9)) == 2026
+    assert [legacy_score(s) for s in (0, 2, 5, 7, 10)] == [2, 2, 2, 3, 4]
+    assert [app_score(s) for s in (1, 2, 3, 4, 5, None)] == [2, 2, 3, 4, 4, None]
+    assert fix_text("  JosÃ©  Q ") == "José Q"
+    assert fix_text("José".encode().decode("cp1252").encode().decode("cp1252")) == "José"
+    assert strip_html("<p>Hi &amp; bye</p><p>2</p>") == "Hi & bye\n2"
     print("selftest ok")
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("load", choices=["shiftboard", "legacy", "app", "selftest"])
-    ap.add_argument("--year", type=int, help="season for `app`")
+    ap.add_argument("cmd", choices=["build", "selftest"])
+    ap.add_argument("--legacy-db")
+    ap.add_argument("--app-dump", action="append", default=[], metavar="YEAR=DB")
+    ap.add_argument("--out-db")
+    ap.add_argument("--max-year", type=int, help="only burn years up to this one")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
-
-    if args.load == "selftest":
+    if args.cmd == "selftest":
         selftest()
         return 0
-    if args.load == "app" and not args.year:
-        ap.error("app needs --year")
-
-    db = target()
-    try:
-        if args.load == "shiftboard":
-            rows, sql = load_shiftboard(), INSERT
-        elif args.load == "legacy":
-            rows, sql = load_legacy(), UPSERT
-        else:
-            rows, sql = load_app(db, args.year), UPSERT
-        if args.dry_run:
-            log.info("DRY RUN: would upsert %d rows", len(rows))
-            return 0
-        with db.cursor() as cur:
-            cur.executemany(sql, rows)
-        db.commit()
-        log.info("upserted %d rows", len(rows))
-    finally:
-        db.close()
+    if not args.legacy_db or not (args.out_db or args.dry_run):
+        ap.error("build needs --legacy-db and --out-db (or --dry-run)")
+    build(args)
     return 0
 
 
