@@ -4,6 +4,7 @@ import { NextApiRequest, NextApiResponse } from "next";
 import type { IReqShiftCategoryItem } from "@/components/types/shifts/categories";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
   const { categoryId } = req.query;
@@ -21,7 +22,7 @@ const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
       await pool.query<RowDataPacket[]>(
         `UPDATE op_shift_category
         SET
-          department=?,
+          changed_by = ${actor()}, department=?,
           shift_category=?,
           update_category=true
         WHERE shift_category_id=?`,
@@ -40,7 +41,7 @@ const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
       // delete shift category
       await pool.query<RowDataPacket[]>(
         `UPDATE op_shift_category
-        SET delete_category=true
+        SET changed_by = ${actor()}, delete_category=true
         WHERE shift_category_id=?`,
         [categoryId]
       );

@@ -6,6 +6,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 const SAP_FILES_DIR = process.env.SAP_FILES_DIR ?? "/data/census/saps/";
 
@@ -29,7 +30,7 @@ const issue = async (req: NextApiRequest, res: NextApiResponse) => {
   // already issued (or isn't assigned) — a race or double-click.
   const [result] = await pool.execute<ResultSetHeader>(
     `UPDATE op_saps
-        SET status='received', received_at=NOW(), received_via='download'
+        SET changed_by = ${actor()}, status='received', received_at=NOW(), received_via='download'
       WHERE sap_id=? AND status='assigned'`,
     [sapId],
   );

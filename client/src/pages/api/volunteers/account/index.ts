@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import type { IResVolunteerAccount } from "@/components/types/volunteers";
 import { generateNewUserShiftboardId } from "@/lib/newUserId";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 const account = async (req: NextApiRequest, res: NextApiResponse) => {
   switch (req.method) {
@@ -36,7 +37,7 @@ const account = async (req: NextApiRequest, res: NextApiResponse) => {
       // insert new account row
       await pool.query<RowDataPacket[]>(
         `INSERT INTO op_volunteers (
-          create_volunteer,
+          changed_by, create_volunteer,
           email,
           location,
           passcode,
@@ -44,7 +45,7 @@ const account = async (req: NextApiRequest, res: NextApiResponse) => {
           shiftboard_id,
           world_name
         )
-        VALUES (true, ?, ?, ?, ?, ?, ?)`,
+        VALUES (${actor()}, true, ?, ?, ?, ?, ?, ?)`,
         [email, location, passcodeCreate, playaName, shiftboardIdNew, worldName]
       );
 

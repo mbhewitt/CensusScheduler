@@ -9,6 +9,7 @@ import type {
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { generateId } from "@/utils/generateId";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 interface IHandleTimeListAdd {
   timeList: IReqShiftTypeTimeItem[];
@@ -52,7 +53,7 @@ export const handleTimeListAdd = async ({
       // without them renders as blank/red time fields in the form (#395).
       await pool.query(
         `INSERT INTO op_shift_times (
-          add_shift_time,
+          changed_by, add_shift_time,
           end_date_id,
           end_time,
           end_time_text,
@@ -65,7 +66,7 @@ export const handleTimeListAdd = async ({
           start_time,
           start_time_text
         )
-        VALUES (
+        VALUES (${actor()}, 
           true,
           (SELECT date_id FROM op_dates WHERE date = DATE(?) AND delete_date = false LIMIT 1),
           ?, DATE_FORMAT(?, '%H:%i'), ?, ?, ?, ?, ?,
@@ -98,7 +99,7 @@ export const handleTimeListAdd = async ({
 
         await pool.query(
           `INSERT INTO op_shift_time_position (
-            add_time_position,
+            changed_by, add_time_position,
             position_alias,
             position_type_id,
             sap_points,
@@ -106,7 +107,7 @@ export const handleTimeListAdd = async ({
             slots,
             time_position_id
           )
-          VALUES (true, ?, ?, ?, ?, ?, ?)`,
+          VALUES (${actor()}, true, ?, ?, ?, ?, ?, ?)`,
           [alias, positionId, sapPoints, timeIdNew, slots, timePositionIdNew]
         );
       }
@@ -169,7 +170,7 @@ const shiftTypes = async (req: NextApiRequest, res: NextApiResponse) => {
       // insert new shift name row
       await pool.query(
         `INSERT INTO op_shift_name (
-          core,
+          changed_by, core,
           create_shift,
           off_playa,
           shift_category_id,
@@ -177,7 +178,7 @@ const shiftTypes = async (req: NextApiRequest, res: NextApiResponse) => {
           shift_name,
           shift_name_id
         )
-        VALUES (?, true, ?, ?, ?, ?, ?)`,
+        VALUES (${actor()}, ?, true, ?, ?, ?, ?, ?)`,
         [isCore, isOffPlaya, id, details, name, typeIdNew]
       );
 

@@ -11,6 +11,7 @@ import {
   buildNudgeEmail,
   evaluateShift,
 } from "./shiftLeadNudge.logic";
+import { actor } from "@/lib/actor";
 
 // Shift-lead nudge I/O runner: ~1h after a shift ends, email its leads (or the
 // coordinator list for a leadless shift) if it qualifies, finalize every
@@ -155,7 +156,7 @@ async function finalizeAndMark(
        JOIN op_shift_time_position stp
          ON stp.time_position_id = vs.time_position_id
         AND stp.remove_time_position = false
-        SET vs.noshow = '', vs.update_shift = true
+        SET vs.changed_by = ${actor()}, vs.noshow = '', vs.update_shift = true
       WHERE stp.shift_times_id = ?
         AND vs.remove_shift = false
         AND (vs.noshow IS NULL OR vs.noshow = 'X')
@@ -168,7 +169,7 @@ async function finalizeAndMark(
        JOIN op_shift_time_position stp
          ON stp.time_position_id = vs.time_position_id
         AND stp.remove_time_position = false
-        SET vs.noshow = 'Yes', vs.update_shift = true
+        SET vs.changed_by = ${actor()}, vs.noshow = 'Yes', vs.update_shift = true
       WHERE stp.shift_times_id = ?
         AND stp.sap_points > 0
         AND vs.remove_shift = false

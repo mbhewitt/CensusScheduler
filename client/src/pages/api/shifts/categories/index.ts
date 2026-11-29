@@ -8,6 +8,7 @@ import type {
 import { generateId } from "@/utils/generateId";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
   switch (req.method) {
@@ -55,12 +56,12 @@ const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
 
       await pool.query(
         `INSERT INTO op_shift_category (
-          department,
+          changed_by, department,
           create_category,
           shift_category,
           shift_category_id
         )
-        VALUES (?, true, ?, ?)`,
+        VALUES (${actor()}, ?, true, ?, ?)`,
         [departmentName, categoryName, shiftCategoryIdNew]
       );
 

@@ -5,6 +5,7 @@ import type { IResDateRowItem } from "@/components/types/dates";
 import { generateId } from "@/utils/generateId";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 const calendar = async (req: NextApiRequest, res: NextApiResponse) => {
   switch (req.method) {
@@ -47,13 +48,13 @@ const calendar = async (req: NextApiRequest, res: NextApiResponse) => {
 
       await pool.query(
         `INSERT INTO op_dates (
-          create_date,
+          changed_by, create_date,
           delete_date,
           date_id,
           date,
           datename
         )
-        VALUES (true, false, ?, ?, ?)`,
+        VALUES (${actor()}, true, false, ?, ?, ?)`,
         [dateIdNew, date, name]
       );
 
