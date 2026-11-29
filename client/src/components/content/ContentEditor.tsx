@@ -1,10 +1,11 @@
 "use client";
 
-import { Alert, Box, Button, Stack } from "@mui/material";
+import { Alert, Box, Button, Stack, Typography } from "@mui/material";
 import { type RichTextEditorRef } from "mui-tiptap";
 import { useEffect, useRef, useState } from "react";
 
 import { RichEditor } from "@/components/content/RichTextField";
+import { checkCopy, type ICopyIssue } from "@/lib/styleCheck";
 
 export interface IContentVersion {
   changedBy: string | null;
@@ -50,6 +51,36 @@ const ContentEditor = ({
   const [isSaving, setIsSaving] = useState(false);
   // the version this save is "on top of"; moves forward after a conflict
   const [base, setBase] = useState(baseId);
+  // #873 c: grammar + BM style issues; each must be fixed or ignored to save
+  const [issues, setIssues] = useState<ICopyIssue[]>([]);
+  const [ignored, setIgnored] = useState<Set<string>>(new Set());
+  const recheck = (skip = ignored) => {
+    const found = checkCopy(rteRef.current?.editor?.getText() ?? "").filter(
+      (i) => !skip.has(i.id)
+    );
+    setIssues(found);
+    return found;
+  };
+  // replace the first occurrence inside one text run, keeping its formatting.
+  // ponytail: a match split across formatting can't be fixed here; edit by
+  // hand or Ignore.
+  const fix = ({ match, suggestion = "" }: ICopyIssue) => {
+    const editor = rteRef.current?.editor;
+    if (!editor) return;
+    let at = -1;
+    editor.state.doc.descendants((node, pos) => {
+      if (at >= 0) return false;
+      const i = node.isText ? (node.text ?? "").indexOf(match) : -1;
+      if (i >= 0) at = pos + i;
+      return at < 0;
+    });
+    if (at >= 0) {
+      editor.view.dispatch(
+        editor.state.tr.insertText(suggestion, at, at + match.length)
+      );
+    }
+    recheck();
+  };
 
   // "X is editing" heartbeat while this section is open
   useEffect(() => {
@@ -142,6 +173,41 @@ const ContentEditor = ({
         </Alert>
       )}
       <RichEditor content={initialHtml} ref={rteRef} />
+      {issues.length > 0 && (
+        <Alert severity="info" sx={{ mt: 1 }}>
+          <Typography variant="body2" sx={{ mb: 0.5 }}>
+            Fix or ignore each of these, then Save:
+          </Typography>
+          {issues.map((issue) => (
+            <Stack
+              alignItems="center"
+              direction="row"
+              key={issue.id}
+              spacing={1}
+            >
+              <Typography sx={{ flexGrow: 1 }} variant="body2">
+                {issue.kind === "style" ? "Style" : "Grammar"}: {issue.message}{" "}
+                (&ldquo;{issue.match.trim() || "␣"}&rdquo;)
+              </Typography>
+              {issue.suggestion !== undefined && (
+                <Button onClick={() => fix(issue)} size="small">
+                  Fix
+                </Button>
+              )}
+              <Button
+                onClick={() => {
+                  const next = new Set(ignored).add(issue.id);
+                  setIgnored(next);
+                  recheck(next);
+                }}
+                size="small"
+              >
+                Ignore
+              </Button>
+            </Stack>
+          ))}
+        </Alert>
+      )}
       <Stack
         direction="row"
         justifyContent="flex-end"
@@ -153,7 +219,9 @@ const ContentEditor = ({
         </Button>
         <Button
           disabled={isSaving || !!conflict}
-          onClick={() => save(base)}
+          onClick={() => {
+            if (recheck().length === 0) save(base);
+          }}
           variant="contained"
         >
           Save

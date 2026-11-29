@@ -147,9 +147,14 @@ test.describe("editable content (#795)", () => {
     await expect(editor).toBeVisible();
     await editor.click();
     await page.keyboard.press("ControlOrMeta+a");
-    await page.keyboard.type("E2E edited overview");
+    await page.keyboard.type("E2E edited the the overview");
+    // #873 c: the style check holds the save until each issue is handled
     await block.getByRole("button", { name: "Save" }).click();
-    await expect(block).toContainText("E2E edited overview");
+    await expect(block.getByText('Repeated word "the"')).toBeVisible();
+    await block.getByRole("button", { name: "Fix" }).click();
+    await expect(block.getByText('Repeated word "the"')).toHaveCount(0);
+    await block.getByRole("button", { name: "Save" }).click();
+    await expect(block).toContainText("E2E edited the overview");
     await expect(block).not.toContainText("collaborative research project");
 
     await block.getByRole("button", { name: "History" }).click();
