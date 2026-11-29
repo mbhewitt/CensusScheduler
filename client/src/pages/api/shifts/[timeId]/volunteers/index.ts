@@ -32,6 +32,7 @@ import {
   shiftVolunteerRemove,
   shiftVolunteerUpdate,
 } from "@/components/api/shiftVolunteers";
+import { actor, actorStore } from "@/lib/actor";
 
 // On-playa (walk-up) mode lets whoever is running the shift check people in and
 // add volunteers without an admin login. Off-playa (cloud) those are admin-only.
@@ -312,13 +313,15 @@ const shiftVolunteers = async (
         await conn.query(
           `INSERT INTO op_volunteer_shifts (
             add_shift,
+            changed_by,
             signed_up_at,
             noshow,
             shiftboard_id,
             time_position_id
           )
-          VALUES (true, NOW(), ?, ?, ?)
+          VALUES (true, ${actor()}, NOW(), ?, ?, ?)
           ON DUPLICATE KEY UPDATE
+            changed_by=VALUES(changed_by),
             noshow=VALUES(noshow),
             add_shift=true,
             remove_shift=false,
@@ -461,7 +464,10 @@ const GUEST_SESSION = { shiftboardId: -1 };
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   const session = await readSessionFromRequest(req);
   if (session) {
-    return shiftVolunteers(req, res, session);
+    // stamps changed_by on this request's writes (#620); guest tablets: NULL
+    return actorStore.run({ shiftboardId: session.shiftboardId }, () =>
+      shiftVolunteers(req, res, session)
+    );
   }
   // A pumpkin Bearer that failed verification never falls back to the guest
   // (device-cookie) path.

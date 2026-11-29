@@ -3,6 +3,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 // /api/shift-release (#869): the release rows behind the shift embargo.
 // GET  → [{ id, embargoFrom, releaseAt, announcedAt }]
@@ -44,7 +45,7 @@ const shiftRelease = async (req: NextApiRequest, res: NextApiResponse) => {
         });
       }
       await pool.query(
-        "INSERT INTO op_shift_release (embargo_from, release_at) VALUES (?, ?)",
+        `INSERT INTO op_shift_release (changed_by, embargo_from, release_at) VALUES (${actor()}, ?, ?)`,
         [embargoFrom, `${releaseAt.replace("T", " ")}:00`]
       );
       return res.status(201).json({ statusCode: 201, message: "Created" });
@@ -54,6 +55,11 @@ const shiftRelease = async (req: NextApiRequest, res: NextApiResponse) => {
       if (!Number.isInteger(id)) {
         return res.status(400).json({ statusCode: 400, message: "Bad id" });
       }
+      // stamp who, so the row's last version in history names the deleter
+      await pool.query(
+        `UPDATE op_shift_release SET changed_by = ${actor()} WHERE release_id = ?`,
+        [id]
+      );
       await pool.query("DELETE FROM op_shift_release WHERE release_id = ?", [
         id,
       ]);

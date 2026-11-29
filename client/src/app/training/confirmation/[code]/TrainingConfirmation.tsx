@@ -36,6 +36,7 @@ export const TrainingConfirmation = ({ code }: ITrainingConfirmationProps) => {
   // context
   // ------------------------------------------------------------
   const {
+    isHydrated,
     sessionDispatch,
     sessionState: {
       settings: { isAuthenticated },
@@ -47,9 +48,8 @@ export const TrainingConfirmation = ({ code }: ITrainingConfirmationProps) => {
   // #649: without a live session the confirmation used to render an infinite
   // spinner and record NOTHING (no error, no prompt) — silently losing the
   // completion. Instead, send the volunteer to sign-in and return them here so
-  // the completion is credited to the right account. Race-safe: fall back to
-  // reading the persisted session directly, since the context's localStorage
-  // hydration effect may not have run on this first render yet.
+  // the completion is credited to the right account. Waits for isHydrated:
+  // the context's localStorage restore hasn't run on this first render yet.
   const redirectedRef = useRef(false);
   const returnTo = `/training/confirmation/${code}`;
   const goSignIn = () => {
@@ -58,20 +58,9 @@ export const TrainingConfirmation = ({ code }: ITrainingConfirmationProps) => {
     router.replace(`/sign-in?returnTo=${encodeURIComponent(returnTo)}`);
   };
   useEffect(() => {
-    let authed = isAuthenticated;
-    if (!authed) {
-      try {
-        authed = Boolean(
-          JSON.parse(localStorage.getItem("sessionState") ?? "{}")?.settings
-            ?.isAuthenticated
-        );
-      } catch {
-        /* localStorage unavailable — treat as unauthenticated */
-      }
-    }
-    if (!authed) goSignIn();
+    if (isHydrated && !isAuthenticated) goSignIn();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated]);
+  }, [isHydrated, isAuthenticated]);
 
   // fetching, mutation, revalidation
   // ------------------------------------------------------------

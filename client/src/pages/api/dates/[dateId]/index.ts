@@ -4,6 +4,7 @@ import { NextApiRequest, NextApiResponse } from "next";
 import type { IReqDateItem } from "@/components/types/dates";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 const dates = async (req: NextApiRequest, res: NextApiResponse) => {
   const { dateId } = req.query;
@@ -18,7 +19,7 @@ const dates = async (req: NextApiRequest, res: NextApiResponse) => {
       await pool.query<RowDataPacket[]>(
         `UPDATE op_dates
         SET
-          date=?,
+          changed_by = ${actor()}, date=?,
           datename=?,
           update_date=true
         WHERE date_id=?`,
@@ -37,7 +38,7 @@ const dates = async (req: NextApiRequest, res: NextApiResponse) => {
       // delete date
       await pool.query<RowDataPacket[]>(
         `UPDATE op_dates
-        SET delete_date=true
+        SET changed_by = ${actor()}, delete_date=true
         WHERE date_id=?`,
         [dateId]
       );

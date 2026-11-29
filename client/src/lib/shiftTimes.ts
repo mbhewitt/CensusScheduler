@@ -2,6 +2,7 @@ import type { RowDataPacket } from "mysql2";
 
 import { generateId } from "@/utils/generateId";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 // Small shared pieces for the single-time shift calls
 // (/api/shifts/types/[typeId]/times…), which Pumpkin uses instead of the
@@ -31,8 +32,8 @@ export async function ensureDateId(date: string, name?: string) {
     "SELECT date_id FROM op_dates WHERE date_id = ?"
   );
   await pool.query(
-    `INSERT INTO op_dates (create_date, delete_date, date_id, date, datename)
-     VALUES (true, false, ?, ?, ?)`,
+    `INSERT INTO op_dates (changed_by, create_date, delete_date, date_id, date, datename)
+     VALUES (${actor()}, true, false, ?, ?, ?)`,
     [dateId, date, name || date]
   );
   return dateId;

@@ -6,6 +6,7 @@ import { pool } from "lib/database";
 import { buildPayload, type QrSettings, type QrType } from "lib/qr";
 import { deriveListFields, mapQrRow, type QrRow } from "lib/qrDb";
 import { getCurrentBurnYear } from "lib/sapDb";
+import { actor } from "@/lib/actor";
 
 const VALID_TYPES: QrType[] = ["calendar", "link", "wifi", "text"];
 
@@ -61,8 +62,8 @@ const qrCodes = async (
     try {
       const [result] = await pool.execute<ResultSetHeader>(
         `INSERT INTO op_qr_codes
-           (qr_type, filename, subject, payload, settings, burn_year, event_date, event_time, created_by)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           (changed_by, qr_type, filename, subject, payload, settings, burn_year, event_date, event_time, created_by)
+         VALUES (${actor()}, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           qrType,
           filename.trim(),

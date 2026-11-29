@@ -4,6 +4,7 @@ import { NextApiRequest, NextApiResponse } from "next";
 import type { IReqRoleDisplayItem } from "@/components/types/roles";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 const roles = async (req: NextApiRequest, res: NextApiResponse) => {
   const { roleId } = req.query;
@@ -17,7 +18,7 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
 
       await pool.query<RowDataPacket[]>(
         `UPDATE op_roles
-        SET display=?
+        SET changed_by = ${actor()}, display=?
         WHERE role_id=?`,
         [checked, roleId]
       );

@@ -5,6 +5,7 @@ import { notifyCancelFlip } from "@/components/api/assignmentNotify";
 import { ensureDateId, isDate, isDupEntry, isTime } from "@/lib/shiftTimes";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 // PATCH /api/shifts/types/{typeId}/times/{timeId} — change ONE shift time
 // (Mew 2026-11-28: Pumpkin modifies shifts). Every field is optional:
@@ -106,7 +107,7 @@ const updateShiftTime = async (req: NextApiRequest, res: NextApiResponse) => {
   await pool.query(
     `UPDATE op_shift_times
      SET
-       canceled = ?,
+       changed_by = ${actor()}, canceled = ?,
        end_date_id = (SELECT date_id FROM op_dates WHERE date = DATE(?) AND delete_date = false LIMIT 1),
        end_time = ?,
        end_time_text = ?,
@@ -136,7 +137,7 @@ const updateShiftTime = async (req: NextApiRequest, res: NextApiResponse) => {
     await pool.query(
       `UPDATE op_shift_time_position
        SET
-         sap_points = COALESCE(?, sap_points),
+         changed_by = ${actor()}, sap_points = COALESCE(?, sap_points),
          slots = COALESCE(?, slots),
          update_time_position = true
        WHERE time_position_id = ? AND shift_times_id = ?`,

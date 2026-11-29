@@ -13,6 +13,7 @@ import { generateId } from "@/utils/generateId";
 import { pool } from "lib/database";
 import { notifyCancelFlip } from "@/components/api/assignmentNotify";
 import { handleTimeListAdd } from "@/pages/api/shifts/types";
+import { actor } from "@/lib/actor";
 
 const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
   const { typeId } = req.query;
@@ -229,7 +230,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
       await pool.query(
         `UPDATE op_shift_name
         SET
-          core=?,
+          changed_by = ${actor()}, core=?,
           update_shift=true,
           off_playa=?,
           shift_category_id=?,
@@ -292,7 +293,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
             await pool.query<RowDataPacket[]>(
               `UPDATE op_shift_times
               SET
-                canceled=?,
+                changed_by = ${actor()}, canceled=?,
                 end_date_id=(SELECT date_id FROM op_dates WHERE date = DATE(?) AND delete_date = false LIMIT 1),
                 end_time=?,
                 end_time_text=DATE_FORMAT(?, '%H:%i'),
@@ -358,7 +359,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
           await pool.query<RowDataPacket[]>(
             `UPDATE op_shift_times
             SET
-              add_shift_time=true,
+              changed_by = ${actor()}, add_shift_time=true,
               meal=?,
               notes=?,
               remove_shift_time=false,
@@ -375,7 +376,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
           await pool.query<RowDataPacket[]>(
             `UPDATE op_shift_times
             SET
-              add_shift_time=false,
+              changed_by = ${actor()}, add_shift_time=false,
               remove_shift_time=true,
               shift_instance=?
             WHERE shift_times_id=?`,
@@ -446,7 +447,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
             await pool.query<RowDataPacket[]>(
               `UPDATE op_shift_time_position
               SET
-                position_alias=?,
+                changed_by = ${actor()}, position_alias=?,
                 sap_points=?,
                 slots=?,
                 update_time_position=true
@@ -473,7 +474,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
             await pool.query<RowDataPacket[]>(
               `UPDATE op_shift_time_position
               SET
-                add_time_position=true,
+                changed_by = ${actor()}, add_time_position=true,
                 position_alias=?,
                 sap_points=?,
                 slots=?,
@@ -491,7 +492,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
 
             await pool.query(
               `INSERT INTO op_shift_time_position (
-                add_time_position,
+                changed_by, add_time_position,
                 position_alias,
                 position_type_id,
                 sap_points,
@@ -499,7 +500,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
                 slots,
                 time_position_id
               )
-              VALUES (true, ?, ?, ?, ?, ?, ?)`,
+              VALUES (${actor()}, true, ?, ?, ?, ?, ?, ?)`,
               [alias, positionId, sapPoints, timeId, slots, timePositionIdNew]
             );
           }
@@ -511,7 +512,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
             await pool.query<RowDataPacket[]>(
               `UPDATE op_shift_time_position
               SET
-                add_time_position=false,
+                changed_by = ${actor()}, add_time_position=false,
                 remove_time_position=true
               WHERE time_position_id=?`,
               [timePositionId]
@@ -542,7 +543,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
       // delete shift type
       await pool.query<RowDataPacket[]>(
         `UPDATE op_shift_name
-        SET delete_shift=true
+        SET changed_by = ${actor()}, delete_shift=true
         WHERE shift_name_id=?`,
         [typeId]
       );

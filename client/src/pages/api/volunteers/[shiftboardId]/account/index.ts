@@ -8,6 +8,7 @@ import type {
 import { pool } from "lib/database";
 import { withAuth } from "@/lib/withAuth";
 import { isAdmin, isOwnerOrAdmin } from "@/lib/authz";
+import { actor } from "@/lib/actor";
 
 const volunteers = async (
   req: NextApiRequest,
@@ -103,7 +104,7 @@ const volunteers = async (
       await pool.query<RowDataPacket[]>(
         `UPDATE op_volunteers
         SET
-          -- must precede email=? (MySQL assigns left to right): a changed
+          changed_by = ${actor()}, -- must precede email=? (MySQL assigns left to right): a changed
           -- email always clears the flag, otherwise the admin's choice applies
           email_bounced_at=CASE
             WHEN NOT (email <=> ?) THEN NULL

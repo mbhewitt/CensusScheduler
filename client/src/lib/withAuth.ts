@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 
+import { actorStore } from "@/lib/actor";
 import { readSessionFromRequest } from "@/lib/session";
 
 // Wrap an API handler so it requires a valid (HMAC-verified) session cookie
@@ -30,6 +31,8 @@ export function withAuth(handler: ApiHandlerWithSession) {
         message: "Authentication required",
       });
     }
-    return handler(req, res, session);
+    return actorStore.run({ shiftboardId: session.shiftboardId }, () =>
+      handler(req, res, session)
+    );
   };
 }

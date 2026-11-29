@@ -2,6 +2,7 @@ import type { ResultSetHeader, RowDataPacket } from "mysql2";
 
 import { enqueueEmail } from "lib/mail";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 // Shift release date (#869). Times are Pacific wall clock; the DB clock is UTC.
 const NOW_PT = "CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles')";
@@ -37,7 +38,7 @@ async function announceDueReleases() {
   );
   for (const { release_id: id, year } of due) {
     const [claim] = await pool.query<ResultSetHeader>(
-      "UPDATE op_shift_release SET announced_at = NOW() WHERE release_id = ? AND announced_at IS NULL",
+      `UPDATE op_shift_release SET changed_by = ${actor()}, announced_at = NOW() WHERE release_id = ? AND announced_at IS NULL`,
       [id]
     );
     if (claim.affectedRows !== 1) continue;

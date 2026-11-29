@@ -4,6 +4,7 @@ import { NextApiRequest, NextApiResponse } from "next";
 import type { IReqRoleItem, IResRoleRowItem } from "@/components/types/roles";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 const roles = async (req: NextApiRequest, res: NextApiResponse) => {
   const { roleId } = req.query;
@@ -46,7 +47,7 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
       await pool.query<RowDataPacket[]>(
         `UPDATE op_roles
         SET
-          role=?,
+          changed_by = ${actor()}, role=?,
           update_role=true
         WHERE role_id=?`,
         [name, roleId]
@@ -64,7 +65,7 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
       // delete role
       await pool.query<RowDataPacket[]>(
         `UPDATE op_roles
-        SET delete_role=true
+        SET changed_by = ${actor()}, delete_role=true
         WHERE role_id=?`,
         [roleId]
       );

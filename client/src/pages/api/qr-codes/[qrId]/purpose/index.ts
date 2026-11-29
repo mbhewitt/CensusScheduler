@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 const VALID_PURPOSES = ["home", "download"];
 
@@ -30,15 +31,15 @@ const purpose = async (req: NextApiRequest, res: NextApiResponse) => {
 
   if (p === null) {
     // Untag just this row.
-    await pool.execute(`UPDATE op_qr_codes SET purpose = NULL WHERE qr_id = ?`, [qrId]);
+    await pool.execute(`UPDATE op_qr_codes SET changed_by = ${actor()}, purpose = NULL WHERE qr_id = ?`, [qrId]);
     return res.status(200).json({ statusCode: 200 });
   }
 
   // ponytail: clear-then-set, not a transaction. Worst case (a crash between the
   // two statements) leaves the purpose unassigned, never double-assigned — the
   // safe direction. Wrap in a txn only if that transient gap ever matters.
-  await pool.execute(`UPDATE op_qr_codes SET purpose = NULL WHERE purpose = ?`, [p]);
-  await pool.execute(`UPDATE op_qr_codes SET purpose = ? WHERE qr_id = ?`, [p, qrId]);
+  await pool.execute(`UPDATE op_qr_codes SET changed_by = ${actor()}, purpose = NULL WHERE purpose = ?`, [p]);
+  await pool.execute(`UPDATE op_qr_codes SET changed_by = ${actor()}, purpose = ? WHERE qr_id = ?`, [p, qrId]);
   return res.status(200).json({ statusCode: 200 });
 };
 
