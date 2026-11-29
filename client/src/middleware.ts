@@ -67,6 +67,9 @@ const ALLOWLIST = [
   "/api/auth/session",
   // Read-only status for the site-wide banner — public, pre-login.
   "/api/read-only",
+  // Editable copy (#795): GET /api/content is read by signed-out Home.
+  // /api/content/[slug] (history, save) is SuperAdmin-gated in the handler.
+  "/api/content",
   "/auth/complete",
 
   // Public information pages (per Mew, 2026-05-06)
