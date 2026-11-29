@@ -1,5 +1,5 @@
 import { Close as CloseIcon, Edit as EditIcon } from "@mui/icons-material";
-import { Button, CircularProgress, DialogActions } from "@mui/material";
+import { Box, Button, CircularProgress, DialogActions } from "@mui/material";
 import { useSnackbar } from "notistack";
 import { useEffect } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
@@ -11,6 +11,7 @@ import {
   IFormValues,
   ShiftCategoriesDialogForm,
 } from "@/app/shifts/categories/ShiftCategoriesDialogForm";
+import { NoticeTagsField } from "@/components/content/NoticeTagsField";
 import { DialogContainer } from "@/components/general/DialogContainer";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import type {
@@ -118,6 +119,9 @@ export const ShiftCategoriesDialogUpdate = ({
           control={control}
           errors={errors}
         />
+        <Box sx={{ mt: 2 }}>
+          <NoticeTagsField id={categoryItem.id} kind="category" />
+        </Box>
         <DialogActions>
           <Button
             disabled={isMutating}

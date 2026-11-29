@@ -36,13 +36,14 @@ import { io } from "socket.io-client";
 import useSWR, { KeyedMutator } from "swr";
 import useSWRMutation from "swr/mutation";
 
-import { FormattedText } from "@/components/general/FormattedText";
 import { ShiftVolunteersDialogAdd } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogAdd";
 import { ShiftVolunteersDialogRemove } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogRemove";
 import { ShiftVolunteersDialogReview } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogReview";
+import { NoticeList } from "@/components/content/NoticeList";
 import { BreadcrumbsNav } from "@/components/general/BreadcrumbsNav";
 import { DataTable } from "@/components/general/DataTable";
 import { ErrorPage } from "@/components/general/ErrorPage";
+import { FormattedText } from "@/components/general/FormattedText";
 import { Loading } from "@/components/general/Loading";
 import { MoreMenu } from "@/components/general/MoreMenu";
 import { ShareButton } from "@/components/general/ShareButton";
@@ -433,10 +434,7 @@ export const ShiftVolunteers = ({
     isOnPlaya &&
     !isAuthenticated &&
     !isShiftCanceled &&
-    isCheckInWindowOpen(
-      dayjs(dataShiftVolunteersItem.shift.startTime),
-      now
-    )
+    isCheckInWindowOpen(dayjs(dataShiftVolunteersItem.shift.startTime), now)
   ) {
     isCheckInAvailable = true;
   }
@@ -859,6 +857,11 @@ export const ShiftVolunteers = ({
               </Card>
             );
           })()}
+          {/* #882: tagged notices; SuperAdmins edit the text in place */}
+          <NoticeList
+            editable
+            notices={dataShiftVolunteersItem.shift.notices}
+          />
         </Box>
         <Box component="section">
           <Typography component="h2" variant="h4" sx={{ mb: 2 }}>

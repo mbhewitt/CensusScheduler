@@ -1,6 +1,7 @@
 import type { RowDataPacket } from "mysql2";
 import type { Pool } from "mysql2/promise";
 
+import { NOTICE_TEXT_JOIN, noticeMatchSql } from "@/lib/notices";
 import { htmlToText } from "@/utils/richText";
 import { enqueueEmail } from "lib/mail";
 
@@ -30,6 +31,7 @@ interface ShiftContext extends RowDataPacket {
   shift_name: string;
   shift_details: string | null;
   shift_notes: string | null;
+  notices: string | null;
   meal: string | null;
   sap_points: number | null;
   datename: string | null;
@@ -58,6 +60,14 @@ const SHIFT_CONTEXT_QUERY = `
     sn.shift_name,
     sn.shift_details,
     st.notes AS shift_notes,
+    (SELECT GROUP_CONCAT(DISTINCT c.html ORDER BY t.tag SEPARATOR '<hr>')
+      FROM op_notice_tags t ${NOTICE_TEXT_JOIN}
+      WHERE ${noticeMatchSql(
+        "st.shift_times_id",
+        "sn.shift_name_id",
+        "sn.shift_category_id",
+        "stp.position_type_id"
+      )}) AS notices,
     st.meal,
     stp.sap_points,
     d.datename,
@@ -232,6 +242,9 @@ function renderShiftBody(
       "About this position:",
       `  ${htmlToText(ctx.position_details)}`
     );
+  }
+  if (notBlank(ctx.notices)) {
+    lines.push("", "Notices:", `  ${htmlToText(ctx.notices)}`);
   }
   if (notBlank(ctx.shift_notes)) {
     lines.push("", "Shift notes:", `  ${htmlToText(ctx.shift_notes)}`);

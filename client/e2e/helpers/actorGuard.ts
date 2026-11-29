@@ -6,6 +6,7 @@ import path from "node:path";
 // (covers pool.query, execute and transaction connections alike).
 export const VERSIONED = [
   "op_dates",
+  "op_notice_tags",
   "op_position_trainings",
   "op_position_type",
   "op_qr_codes",
