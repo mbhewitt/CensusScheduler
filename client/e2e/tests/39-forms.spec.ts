@@ -514,4 +514,77 @@ test.describe("Yearly forms (#844)", () => {
     await page.getByLabel("Tent", { exact: true }).check();
     await expect(page.getByLabel("Tent size")).toBeVisible();
   });
+
+  test("answers show the involvement score (#771)", async ({ request }) => {
+    const db = getPool();
+    const made = await request.post("/api/forms", {
+      data: JSON.stringify({ slug: SLUG, title: "E2E Score", year: 2093 }),
+      headers: as(editor.shiftboardId),
+    });
+    const { formId } = await made.json();
+    await request.patch(`/api/forms/${formId}`, {
+      data: JSON.stringify({ questions: QUESTIONS, status: "published" }),
+      headers: as(editor.shiftboardId),
+    });
+    await request.put(`/api/forms/${formId}`, {
+      data: JSON.stringify({ answers: { plans: "Yes" } }),
+      headers: as(volunteer.shiftboardId),
+    });
+    // [burn_year, csp, hours, lead, category, off_playa, canceled, checked_in, score]
+    const rows: [
+      number,
+      number,
+      number,
+      number,
+      string,
+      number,
+      number,
+      number,
+      number | null,
+    ][] = [
+      [2093, 4, 4, 1, "Gate Sampling", 0, 0, 1, 4], // 4 × 2 × 1.5 × 1.25 = 15
+      [2092, 0, 1, 0, "Meeting", 1, 0, 1, null], // off-playa 0.25
+      [2093, 0, 2, 0, "Lab", 0, 0, 1, null], // hours / 4 = 0.5
+      [2091, 3, 3, 0, "Lab", 0, 0, 0, null], // no-show −1 × 0.5
+      [2087, 2, 2, 0, "Lab", 0, 1, 0, null], // canceled: CSP 2 × 0.1
+      [2094, 9, 9, 0, "Lab", 0, 0, 1, null], // after the form's year: ignored
+    ];
+    for (const [
+      i,
+      [y, csp, hours, lead, cat, off, canc, inn, score],
+    ] of rows.entries())
+      await db.execute(
+        `INSERT INTO op_shift_history (source, source_id, burn_year, shiftboard_id,
+          date, start_time, hours, shift_category, shift_name, shift_key, is_lead,
+          off_playa, csp, canceled, checked_in, score)
+        VALUES ('app', ?, ?, ?, ?, ?, ?, ?, 'E2E', 'e2e', ?, ?, ?, ?, ?, ?)`,
+        [
+          i + 1,
+          y,
+          volunteer.shiftboardId,
+          `${y}-08-30`,
+          `${y}-08-30 10:00:00`,
+          hours,
+          cat,
+          lead,
+          off,
+          csp,
+          canc,
+          inn,
+          score,
+        ]
+      );
+    try {
+      const got = await (
+        await request.get(`/api/forms/${formId}/responses`, {
+          headers: as(editor.shiftboardId),
+        })
+      ).json();
+      expect(got[0].score).toBe(Math.round(16 * (15 + 0.25 + 0.5 - 0.5 + 0.2))); // 247
+    } finally {
+      await db.execute("DELETE FROM op_shift_history WHERE shiftboard_id = ?", [
+        volunteer.shiftboardId,
+      ]);
+    }
+  });
 });
