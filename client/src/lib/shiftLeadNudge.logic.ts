@@ -113,12 +113,21 @@ export function buildNudgeEmail(agg: ShiftAgg, ev: ShiftEval) {
     );
   }
 
+  // the reasons alone, for the editable email.lead-nudge template (#795)
+  const details = textLines.slice(2).join("\n").trim();
   textLines.push(`Open the shift: ${link}`, "", "Thanks for leading! — BRC Census");
   htmlParts.push(
     `<p><a href="${link}">Open the shift</a></p><p>Thanks for leading!<br/>— BRC Census</p>`
   );
 
-  return { subject, bodyText: textLines.join("\n"), bodyHtml: htmlParts.join("") };
+  return {
+    subject,
+    bodyText: textLines.join("\n"),
+    bodyHtml: htmlParts.join(""),
+    details,
+    link,
+    when,
+  };
 }
 
 export interface ShiftLine {

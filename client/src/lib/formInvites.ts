@@ -1,7 +1,7 @@
 import type { RowDataPacket } from "mysql2";
 
 import { NOW_PT } from "@/lib/content";
-import { emailBody } from "@/lib/emailTemplates";
+import { emailText } from "@/lib/emailTemplates";
 import { holdsAnySql } from "@/lib/formsDb";
 import { pool } from "lib/database";
 import { enqueueEmail } from "lib/mail";
@@ -48,7 +48,7 @@ export const sendFormInvites = async (scope: {
       params
     );
     for (const r of due) {
-      const bodyText = await emailBody(pool, "email.form-invite", {
+      const { bodyText, subject } = await emailText(pool, "email.form-invite", {
         form: r.title,
         link: `${APP_BASE_URL}/forms/${r.form_id}`,
         name: r.playa_name || r.world_name || "",
@@ -58,7 +58,7 @@ export const sendFormInvites = async (scope: {
         bodyText,
         category: `form-invite:${r.form_id}`,
         recipientShiftboardId: r.shiftboard_id,
-        subject: `Census: you're invited to fill in ${r.title}`,
+        subject,
         to: r.email,
       });
     }

@@ -8,6 +8,7 @@ import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { pool } from "lib/database";
 import { enqueueEmail } from "lib/mail";
 import { actor } from "@/lib/actor";
+import { emailText } from "@/lib/emailTemplates";
 
 const SAP_FILES_DIR = process.env.SAP_FILES_DIR ?? "/data/census/saps/";
 
@@ -78,17 +79,13 @@ const emailSap = async (req: NextApiRequest, res: NextApiResponse) => {
     }
   }
 
+  const { bodyText, subject } = await emailText(pool, "email.sap", {
+    date: String(row.sap_date),
+  });
   const { id } = await enqueueEmail({
     to,
-    subject: "Your Census Setup Access Pass (SAP)",
-    bodyText:
-      `Your Setup Access Pass is attached.\n\n` +
-      `It is valid on or after ${row.sap_date}. Print it and present it ` +
-      `together with your ticket or credential at the gate.\n\n` +
-      `Yes, the pass is addressed to Matthew Hewitt — that is expected ` +
-      `(all Census SAPs are issued under one name). Rest assured it will ` +
-      `work for you. If you have any issues at the Gate, contact Census.\n\n` +
-      `A SAP is not a ticket and does not grant access on its own.`,
+    subject,
+    bodyText,
     attachment: {
       filename: `SAP_${row.sap_date}_${row.ticket_id ?? sapId}.pdf`,
       content,

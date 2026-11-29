@@ -1,7 +1,7 @@
 import type { RowDataPacket } from "mysql2";
 import type { Pool } from "mysql2/promise";
 
-import { emailBody } from "@/lib/emailTemplates";
+import { emailText } from "@/lib/emailTemplates";
 import { htmlToText } from "@/utils/richText";
 import { enqueueEmail } from "lib/mail";
 
@@ -295,14 +295,17 @@ export async function notifyAssignment(
   const shift = renderShiftBody(ctx, dayLabel, timeLabel);
   const name = nameFor(ctx);
   const link = `${APP_BASE_URL}/`;
-  const bodyText = isSelfAction
-    ? await emailBody(pool, "email.assignment.self", {
+  const subjectVars = { day: dayLabel, position: ctx.position };
+  const { bodyText, subject } = isSelfAction
+    ? await emailText(pool, "email.assignment.self", {
+        ...subjectVars,
         link,
         name,
         shift,
         via: viaPumpkin ? " (added via pumpkin at your request)" : "",
       })
-    : await emailBody(pool, "email.assignment.by-other", {
+    : await emailText(pool, "email.assignment.by-other", {
+        ...subjectVars,
         by: `${viaPumpkin ? "via pumpkin for" : "by"} ${actorName ?? "an administrator"}`,
         link,
         name,
@@ -328,7 +331,7 @@ export async function notifyAssignment(
   await enqueueEmail({
     to: ctx.email,
     recipientShiftboardId: shiftboardId,
-    subject: `Census: assigned to ${ctx.position} on ${dayLabel}`,
+    subject,
     bodyText,
     ics: icsContent
       ? {
@@ -381,36 +384,33 @@ export async function notifyRemoval(
   const shift = renderShiftBody(ctx, dayLabel, timeLabel);
   const name = nameFor(ctx);
   const link = `${APP_BASE_URL}/`;
-  let subject: string;
-  let bodyText: string;
+  const vars = {
+    day: dayLabel,
+    link,
+    name,
+    position: ctx.position,
+    shift,
+    shiftName: ctx.shift_name,
+  };
+  let email: { bodyText: string; subject: string };
   if (cause.kind === "self") {
-    subject = `Census: you dropped ${ctx.position} on ${dayLabel}`;
-    bodyText = await emailBody(pool, "email.removal.self", {
-      link,
-      name,
-      shift,
+    email = await emailText(pool, "email.removal.self", {
+      ...vars,
       via: viaPumpkin ? " (via pumpkin)" : "",
     });
   } else if (cause.kind === "shift-canceled") {
-    subject = `Census: ${ctx.shift_name} on ${dayLabel} canceled`;
-    bodyText = await emailBody(pool, "email.shift-canceled", {
-      link,
-      name,
-      shift,
-    });
+    email = await emailText(pool, "email.shift-canceled", vars);
   } else {
     const actorName = await lookupActorDisplayName(
       pool,
       cause.actorShiftboardId
     );
-    subject = `Census: removed from ${ctx.position} on ${dayLabel}`;
-    bodyText = await emailBody(pool, "email.removal.by-other", {
+    email = await emailText(pool, "email.removal.by-other", {
+      ...vars,
       by: `${viaPumpkin ? "via pumpkin for" : "by"} ${actorName ?? "an administrator"}`,
-      link,
-      name,
-      shift,
     });
   }
+  const { bodyText, subject } = email;
 
   const icsDate = dateToIcs(ctx.date);
   const icsStart = timeToIcs(ctx.start_time);
@@ -480,14 +480,17 @@ export async function notifyRestoration(
   const dayLabel = ctx.datename ? `${ctx.datename} ${ctx.date}` : ctx.date;
   const timeLabel = timeLabelFor(ctx);
 
-  const bodyText = await emailBody(
+  const { bodyText, subject } = await emailText(
     pool,
     before ? "email.shift-rescheduled" : "email.shift-restored",
     {
       before: before ?? "",
+      day: dayLabel,
       link: `${APP_BASE_URL}/`,
       name: nameFor(ctx),
       shift: renderShiftBody(ctx, dayLabel, timeLabel),
+      shiftName: ctx.shift_name,
+      time: timeLabel ?? "",
     }
   );
 
@@ -513,9 +516,7 @@ export async function notifyRestoration(
   await enqueueEmail({
     to: ctx.email,
     recipientShiftboardId: shiftboardId,
-    subject: before
-      ? `Census: ${ctx.shift_name} moved to ${dayLabel}${timeLabel ? ` ${timeLabel}` : ""}`
-      : `Census: ${ctx.shift_name} on ${dayLabel} is back on`,
+    subject,
     bodyText,
     ics: icsContent
       ? {

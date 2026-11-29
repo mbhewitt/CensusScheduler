@@ -12,6 +12,7 @@ import {
   evaluateShift,
 } from "./shiftLeadNudge.logic";
 import { actor } from "@/lib/actor";
+import { emailText } from "@/lib/emailTemplates";
 
 // Shift-lead nudge I/O runner: ~1h after a shift ends, email its leads (or the
 // coordinator list for a leadless shift) if it qualifies, check in anyone a
@@ -178,9 +179,17 @@ export async function runShiftLeadNudge(
 
     let promoted = 0;
     if (!dryRun) {
-      const { subject, bodyText, bodyHtml } = buildNudgeEmail(agg, ev);
+      // text-only from the editable template (#795); the one-time catch-up
+      // below keeps its built-in HTML
+      const { details, link, when } = buildNudgeEmail(agg, ev);
       try {
-        await enqueueEmail({ to, cc, subject, bodyText, bodyHtml, category: "shift-lead-nudge" });
+        const { subject, bodyText } = await emailText(pool, "email.lead-nudge", {
+          details,
+          link,
+          shiftName: agg.name,
+          when,
+        });
+        await enqueueEmail({ to, cc, subject, bodyText, category: "shift-lead-nudge" });
       } catch (err) {
         console.error(`[shift-lead-nudge] enqueue failed for #${agg.id}:`, err);
       }

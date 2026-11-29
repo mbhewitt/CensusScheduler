@@ -16,9 +16,23 @@ test("built-in text fills to the pre-#795 email body", () => {
   );
 });
 
-test("every merge field in a built-in template is declared", () => {
+test("every merge field in a built-in subject + body is declared", () => {
   for (const t of EMAIL_TEMPLATES) {
-    const used = [...t.html.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]);
+    const used = [...(t.html + t.subject).matchAll(/\{\{(\w+)\}\}/g)].map(
+      (m) => m[1]
+    );
     assert.deepEqual([...new Set(used)].sort(), [...t.fields].sort(), t.slug);
   }
+});
+
+test("subject fills on one line; an empty field drops its space", () => {
+  const t = EMAIL_TEMPLATES.find((x) => x.slug === "email.shift-rescheduled")!;
+  assert.equal(
+    fillTemplate(t.subject, {
+      day: "Fri 8/28",
+      shiftName: "Greeter",
+      time: "",
+    }),
+    "Census: Greeter moved to Fri 8/28"
+  );
 });
