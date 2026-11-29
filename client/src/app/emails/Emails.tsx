@@ -8,8 +8,10 @@ import { EMAIL_TEMPLATES } from "@/lib/emailTemplates";
 
 const FIELD_HELP: Record<string, string> = {
   by: 'who did it, e.g. "by Chipper"',
+  form: "the form's title",
   link: "the app's address",
   name: "playa name (or world name)",
+  opens: 'when it opens, e.g. " It opens 2027-01-15." (blank once open)',
   shift: "the shift's name, day, time, notes and location",
   via: "a note when it came through pumpkin, otherwise blank",
 };
@@ -29,9 +31,9 @@ export const Emails = () => {
       />
       <Container component="main" sx={{ mb: 6 }}>
         <Typography sx={{ mb: 2 }}>
-          The text of the emails volunteers get about their shifts. Words in
-          double curly brackets are filled in when the email is sent; keep them
-          as typed.
+          The text of the emails volunteers get about their shifts and forms.
+          Words in double curly brackets are filled in when the email is sent;
+          keep them as typed.
         </Typography>
         {EMAIL_TEMPLATES.map((t) => (
           <Card key={t.slug} sx={{ mb: 2 }}>

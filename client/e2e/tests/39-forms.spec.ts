@@ -5,11 +5,13 @@ import {
   cleanupAllTestData,
   closePool,
   getPool,
+  insertRole,
   insertVolunteer,
 } from "../helpers/db";
 import { buildSessionCookieHeader } from "../helpers/session";
 import {
   makeTestVolunteer,
+  ROLE_ADMIN_ID,
   signInAs,
   ROLE_BEHAVIORAL_STANDARDS_ID,
 } from "../fixtures/test-data";
@@ -59,6 +61,9 @@ const cleanup = async () => {
     [SLUG]
   );
   await db.execute("DELETE FROM op_forms WHERE slug = ?", [SLUG]);
+  await db.execute("DELETE FROM op_email_queue WHERE `to` = ?", [
+    volunteer.email,
+  ]);
 };
 
 test.describe("Yearly forms (#844)", () => {
@@ -220,5 +225,68 @@ test.describe("Yearly forms (#844)", () => {
       rank: ["B", "A", "C"],
       roles: ["Lab"],
     });
+  });
+
+  test("invite-only: the invite role shows it and emails once; hidden wins", async ({
+    request,
+  }) => {
+    const INVITE_ROLE_ID = 9_000_522;
+    const HIDE_ROLE_ID = 9_000_523;
+    await insertRole(INVITE_ROLE_ID, "E2E Camping Invite");
+    await insertRole(HIDE_ROLE_ID, "E2E No Camping");
+    await assignRole(editor.shiftboardId, ROLE_ADMIN_ID); // to grant roles
+    const made = await request.post("/api/forms", {
+      data: JSON.stringify({ slug: SLUG, title: "E2E Camping", year: 2096 }),
+      headers: as(editor.shiftboardId),
+    });
+    const { formId } = await made.json();
+    const patched = await request.patch(`/api/forms/${formId}`, {
+      data: JSON.stringify({
+        hiddenRoleId: HIDE_ROLE_ID,
+        inviteRoleId: INVITE_ROLE_ID,
+        questions: QUESTIONS,
+        status: "published",
+      }),
+      headers: as(editor.shiftboardId),
+    });
+    expect(patched.status()).toBe(200);
+
+    const listed = async () =>
+      (
+        await (
+          await request.get("/api/forms", {
+            headers: as(volunteer.shiftboardId),
+          })
+        ).json()
+      ).some((f: { formId: number }) => f.formId === formId);
+    const get = () =>
+      request.get(`/api/forms/${formId}`, {
+        headers: as(volunteer.shiftboardId),
+      });
+    const invites = async () => {
+      const [rows] = await getPool().query(
+        "SELECT COUNT(*) AS n FROM op_email_queue WHERE category = ? AND `to` = ?",
+        [`form-invite:${formId}`, volunteer.email]
+      );
+      return Number((rows as { n: number }[])[0].n);
+    };
+    expect(await listed()).toBe(false);
+    expect((await get()).status()).toBe(404);
+
+    const invite = () =>
+      request.post(`/api/roles/${INVITE_ROLE_ID}/volunteers`, {
+        data: JSON.stringify({ shiftboardId: volunteer.shiftboardId }),
+        headers: as(editor.shiftboardId),
+      });
+    expect((await invite()).status()).toBe(201);
+    expect(await listed()).toBe(true);
+    expect((await get()).status()).toBe(200);
+    expect(await invites()).toBe(1);
+    await invite(); // again: no second email
+    expect(await invites()).toBe(1);
+
+    await assignRole(volunteer.shiftboardId, HIDE_ROLE_ID);
+    expect(await listed()).toBe(false);
+    expect((await get()).status()).toBe(404);
   });
 });

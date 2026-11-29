@@ -10,6 +10,7 @@ import { isAdmin, isSuperAdmin } from "@/lib/authz";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
+import { sendFormInvites } from "@/lib/formInvites";
 
 const roleVolunteers = async (req: NextApiRequest, res: NextApiResponse) => {
   const { roleId } = req.query;
@@ -89,6 +90,12 @@ const roleVolunteers = async (req: NextApiRequest, res: NextApiResponse) => {
           [roleId, shiftboardId]
         );
       }
+
+      // #844: an invite role for a published form sends its invite email
+      await sendFormInvites({
+        roleId: Number(roleId),
+        shiftboardId: Number(shiftboardId),
+      });
 
       return res.status(201).json({
         statusCode: 201,

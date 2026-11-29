@@ -29,7 +29,9 @@ export type FormAnswers = Record<string, FormAnswer>;
 export interface IForm {
   closesAt: string | null;
   formId: number;
+  hiddenRoleId: number | null;
   intro: string;
+  inviteRoleId: number | null;
   isOpen: boolean;
   opensAt: string | null;
   questions: IFormQuestion[];

@@ -3,7 +3,7 @@
 // holds that role doesn't see them and can't sign up.
 
 // SQL: true when volunteer `who` (a column or an integer) holds `roleCol`.
-const holds = (roleCol: string, who: string) =>
+export const holds = (roleCol: string, who: string) =>
   `EXISTS (SELECT 1 FROM op_volunteer_roles hvr
      WHERE hvr.role_id = ${roleCol} AND hvr.shiftboard_id = ${who}
        AND hvr.remove_role = false)`;

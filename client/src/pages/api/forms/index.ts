@@ -2,7 +2,7 @@ import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { isFormEditor, isOwnerOrAdmin } from "@/lib/authz";
-import { FORM_COLS, parseBody, toForm } from "@/lib/formsDb";
+import { canSeeSql, FORM_COLS, parseBody, toForm } from "@/lib/formsDb";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
@@ -30,13 +30,14 @@ const forms = async (
         return res.status(200).json(rows.map(toForm));
       }
       const who = Number(req.query.for ?? session.shiftboardId);
-      if (!(await isOwnerOrAdmin(session, who)))
+      if (!Number.isSafeInteger(who) || !(await isOwnerOrAdmin(session, who)))
         return res.status(403).json({ statusCode: 403, message: "Forbidden" });
       const [rows] = await pool.query<RowDataPacket[]>(
         `SELECT ${FORM_COLS}, r.submitted_at
         FROM op_forms f
         LEFT JOIN op_form_responses r
           ON r.form_id = f.form_id AND r.shiftboard_id = ?
+        WHERE ${canSeeSql(who)}
         HAVING is_open
         ORDER BY f.opens_at, f.form_id`,
         [who]
