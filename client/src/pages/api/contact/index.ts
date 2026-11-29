@@ -2,7 +2,8 @@ import { NextApiRequest, NextApiResponse } from "next";
 import type { ResultSetHeader } from "mysql2";
 
 import type { IReqContact } from "@/components/types/contact";
-import { CONTACT_APP_FEEDBACK_LABEL, CONTACT_RECIPIENTS } from "@/constants";
+import { CONTACT_APP_FEEDBACK_LABEL } from "@/constants";
+import { FACTS, getFact } from "@/lib/facts";
 import { enqueueEmail } from "lib/mail";
 import { pool } from "lib/database";
 
@@ -66,7 +67,7 @@ const postContactToDiscord = async (
 // The "to" field arriving from the form is a recipient *label*
 // (e.g. "Volunteer Coordinator"), not an email address. We store the
 // label in op_messages.to (human-readable history) and map it through
-// CONTACT_RECIPIENTS to get the actual address list for the SMTP send.
+// its fact (lib/facts.ts, editable on /shared-text) to get the address list for the SMTP send.
 // "Send me a reminder" is a self-reminder marker with no SMTP target —
 // we skip the enqueue and just keep the op_messages row.
 const buildSubject = (name: string, wantsReply: boolean): string =>
@@ -118,7 +119,8 @@ const contact = async (req: NextApiRequest, res: NextApiResponse) => {
       // canonical record. Headers per the domain-admin contract:
       // From locked to census@burningmail.burningman.org (default in
       // enqueueEmail), Reply-To = volunteer's email, Cc = VC list.
-      const recipientEmails = CONTACT_RECIPIENTS[to];
+      const fact = FACTS.find((f) => "to" in f && f.to === to);
+      const recipientEmails = fact && (await getFact(pool, fact.slug));
       if (!recipientEmails) {
         // "Send me a reminder" or an unknown label — no SMTP target.
         console.warn(

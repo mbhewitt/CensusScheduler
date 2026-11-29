@@ -1,10 +1,11 @@
 import type { RowDataPacket } from "mysql2";
 import type { Pool } from "mysql2/promise";
 
+import { CONTACT_RECIPIENTS } from "@/constants";
 import { htmlToText } from "@/utils/richText";
 
 // Shared facts (#795 4c, Mew 2026-11-29): short text used in more than one
-// place, edited once on /emails (draft → publish like the rest of the copy).
+// place, edited once on /shared-text (draft → publish like the rest of the copy).
 // Each medium has its own survey link (tracked links), and one published
 // empty falls back to the general link, so one link everywhere works too
 // (Mew: "support either").
@@ -32,6 +33,21 @@ export const FACTS = [
     slug: "fact.survey.link.label",
     value: "census.burningman.org",
   },
+  // Contact form forwards (#907 4c): comma-separated addresses per To option.
+  // Published empty = that option stops emailing (the message is still saved).
+  ...(
+    [
+      ["App Help/Feedback", "fact.contact.app-help-feedback"],
+      ["Census Manager", "fact.contact.census-manager"],
+      ["Data Nerds", "fact.contact.data-nerds"],
+      ["Volunteer Coordinator", "fact.contact.volunteer-coordinator"],
+    ] as const
+  ).map(([to, slug]) => ({
+    label: `Contact form: ${to}`,
+    slug,
+    to,
+    value: CONTACT_RECIPIENTS[to],
+  })),
 ] as const;
 
 export type FactSlug = (typeof FACTS)[number]["slug"];
