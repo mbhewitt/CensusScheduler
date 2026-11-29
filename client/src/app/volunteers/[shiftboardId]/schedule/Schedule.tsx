@@ -150,19 +150,21 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
     }
 
     for (const o of open) {
-      if (o.canceled || myTimeIds.has(o.id)) continue; // shown as "mine" already
+      // canceled shifts stay listed, struck through (#731 Part B)
+      if (myTimeIds.has(o.id)) continue; // shown as "mine" already
       const isFull = o.slotsTotal - o.slotsFilled <= 0;
       // Flag an open shift that overlaps one you're already on (our edge over
       // Shiftboard — it doesn't stop cross-department double-booking).
       const clash = mine.find(
         (m) =>
+          !o.canceled &&
           !m.shift.canceled &&
           overlaps(o.startTime, o.endTime, m.shift.startTime, m.shift.endTime)
       );
       // role-gated: every position needs a role this volunteer lacks
       const requiredRoles = dataElig?.[o.id];
       const isIneligible =
-        Array.isArray(requiredRoles) && requiredRoles.length > 0;
+        !o.canceled && Array.isArray(requiredRoles) && requiredRoles.length > 0;
       agenda.push({
         key: `open-${o.id}`,
         timeId: o.id,
@@ -174,17 +176,19 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
         type: o.type,
         department: o.department.name,
         csp: cspLabel(o.cspMin, o.cspMax),
-        canceled: false,
+        canceled: Boolean(o.canceled),
         // Full first: a full shift can't be taken by anyone, so "Full" is the
         // truer label than "not eligible" (which reads as singling the viewer
         // out). Then role-ineligible, then a time conflict, else open.
-        state: isFull
-          ? "full"
-          : isIneligible
-            ? "ineligible"
-            : clash
-              ? "conflict"
-              : "open",
+        state: o.canceled
+          ? "open"
+          : isFull
+            ? "full"
+            : isIneligible
+              ? "ineligible"
+              : clash
+                ? "conflict"
+                : "open",
         slots: { filled: o.slotsFilled, total: o.slotsTotal },
         conflictWith: clash ? clash.shift.positionName : undefined,
         // Shown even when full (Chipper 2026-07-07): both facts are useful —

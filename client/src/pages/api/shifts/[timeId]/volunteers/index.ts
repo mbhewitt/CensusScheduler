@@ -75,6 +75,7 @@ const shiftVolunteers = async (
           pt.min_scheduled_csp,
           sn.shift_details,
           sn.shift_name,
+          sn.shift_name_id,
           st.canceled,
           st.end_time,
           st.end_time_text,
@@ -264,6 +265,7 @@ const shiftVolunteers = async (
           startTime:
             resShiftPositionFirst.start_time ??
             resShiftPositionFirst.start_time_text,
+          typeId: resShiftPositionFirst.shift_name_id,
           typeName: resShiftPositionFirst.shift_name,
         },
         volunteerList: resShiftVolunteerList,

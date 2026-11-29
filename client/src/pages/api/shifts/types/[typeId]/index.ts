@@ -1,7 +1,10 @@
 import { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
-import { notifyCancelFlip } from "@/components/api/assignmentNotify";
+import {
+  notifyCancelFlip,
+  notifyRescheduled,
+} from "@/components/api/assignmentNotify";
 import {
   IReqShiftTypeItem,
   IResShiftTypeCurrent,
@@ -310,31 +313,48 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
       // assigned volunteers exactly once per cancellation. Done before
       // the UPDATEs fire.
       const wasCanceledMap = new Map<number, boolean>();
+      // and the prior start/end, to spot a reschedule (#731)
+      const wasTimeMap = new Map<number, { end: string; start: string }>();
       if (timeListUpdate.length > 0) {
         const [priorStates] = await pool.query<RowDataPacket[]>(
-          `SELECT shift_times_id, canceled FROM op_shift_times
+          `SELECT shift_times_id, canceled, start_time, end_time FROM op_shift_times
            WHERE shift_times_id IN (?)`,
           [timeListUpdate.map(({ timeId }) => timeId)]
         );
         for (const row of priorStates) {
           wasCanceledMap.set(row.shift_times_id, Boolean(row.canceled));
+          wasTimeMap.set(row.shift_times_id, {
+            end: String(row.end_time).slice(0, 16),
+            start: String(row.start_time).slice(0, 16),
+          });
         }
       }
+      const isMoved = ({ endTime, startTime, timeId }: (typeof timeList)[0]) => {
+        const was = wasTimeMap.get(timeId);
+        // only a full stored datetime (an old bare "HH:mm" row isn't comparable)
+        return (
+          !!was &&
+          /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(was.start) &&
+          (was.start !== String(startTime).slice(0, 16) ||
+            was.end !== String(endTime).slice(0, 16))
+        );
+      };
 
       // Await the UPDATEs so transition detection / notify happens
       // after the writes land (the previous forEach(async) pattern
       // raced the route's response).
       await Promise.all(
         timeListUpdate.map(
-          async ({
-            canceled,
-            endTime,
-            timeId,
-            instance,
-            meal,
-            notes,
-            startTime,
-          }) => {
+          async (timeItem) => {
+            const {
+              canceled,
+              endTime,
+              timeId,
+              instance,
+              meal,
+              notes,
+              startTime,
+            } = timeItem;
             // Refresh start_date_id / end_date_id alongside the start_time /
             // end_time change — a date edit must update the FK or downstream
             // joins keep pointing at the old date row. See [[fix-handleTimeListAdd]].
@@ -354,7 +374,8 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
                 shift_instance=?,
                 start_date_id=(SELECT date_id FROM op_dates WHERE date = DATE(?) AND delete_date = false LIMIT 1),
                 start_time=?,
-                start_time_text=DATE_FORMAT(?, '%H:%i')
+                start_time_text=DATE_FORMAT(?, '%H:%i'),
+                rescheduled_at=IF(?, NOW(), rescheduled_at)
               WHERE shift_times_id=?`,
               [
                 Boolean(canceled),
@@ -367,6 +388,7 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
                 startTime,
                 startTime,
                 startTime,
+                isMoved(timeItem),
                 timeId,
               ]
             );
@@ -383,6 +405,13 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
         const isCanceled = Boolean(t.canceled);
         if (wasCanceled !== isCanceled) {
           await notifyCancelFlip(pool, t.timeId, isCanceled);
+        } else if (isMoved(t) && !isCanceled) {
+          const was = wasTimeMap.get(t.timeId)!;
+          await notifyRescheduled(
+            pool,
+            t.timeId,
+            `${was.start}–${was.end.slice(11)}`
+          );
         }
       }
       // Sequential for-of so each write is awaited before the handler responds
@@ -475,7 +504,8 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
       const timePositionListAdd = timePositionList.filter(
         ({ timeId, timePositionId }) => {
           return !(
-            timeId === 0 ||
+            // new times (timeId <= 0, a temporary id) add their own positions
+            timeId <= 0 ||
             dbTimePositionList.some(
               ({ time_position_id }) => time_position_id === timePositionId
             )

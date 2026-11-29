@@ -83,6 +83,7 @@ export interface IResShiftVolunteerInformation {
     meal: string;
     notes: string;
     startTime: string;
+    typeId: number;
     typeName: string;
   };
   volunteerList: IResShiftVolunteerRowItem[];

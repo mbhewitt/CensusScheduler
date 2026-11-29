@@ -455,10 +455,14 @@ export async function notifyRemoval(
 // recent CANCEL. Repeated cancel→restore cycles would need
 // further bumps; out of scope until/unless that becomes a real
 // workflow (in practice an un-cancel is the end of the story).
+//
+// With `before` (the old day/time) it's the reschedule notice instead (#731,
+// Mew 2026-09-05): new time + updated invite, free to drop without penalty.
 export async function notifyRestoration(
   pool: Pool,
   shiftboardId: number,
-  timePositionId: number | string
+  timePositionId: number | string,
+  before?: string
 ): Promise<void> {
   const [rows] = await pool.query<ShiftContext[]>(SHIFT_CONTEXT_QUERY, [
     shiftboardId,
@@ -476,11 +480,16 @@ export async function notifyRestoration(
   const dayLabel = ctx.datename ? `${ctx.datename} ${ctx.date}` : ctx.date;
   const timeLabel = timeLabelFor(ctx);
 
-  const bodyText = await emailBody(pool, "email.shift-restored", {
-    link: `${APP_BASE_URL}/`,
-    name: nameFor(ctx),
-    shift: renderShiftBody(ctx, dayLabel, timeLabel),
-  });
+  const bodyText = await emailBody(
+    pool,
+    before ? "email.shift-rescheduled" : "email.shift-restored",
+    {
+      before: before ?? "",
+      link: `${APP_BASE_URL}/`,
+      name: nameFor(ctx),
+      shift: renderShiftBody(ctx, dayLabel, timeLabel),
+    }
+  );
 
   const icsDate = dateToIcs(ctx.date);
   const icsStart = timeToIcs(ctx.start_time);
@@ -495,22 +504,26 @@ export async function notifyRestoration(
           startTime: icsStart,
           endTime: icsEnd,
           method: "PUBLISH",
-          sequence: 2,
+          // ponytail: fixed bump; a second reschedule reuses 3, which most
+          // clients still apply (they match on UID + DTSTAMP)
+          sequence: before ? 3 : 2,
         })
       : null;
 
   await enqueueEmail({
     to: ctx.email,
     recipientShiftboardId: shiftboardId,
-    subject: `Census: ${ctx.shift_name} on ${dayLabel} is back on`,
+    subject: before
+      ? `Census: ${ctx.shift_name} moved to ${dayLabel}${timeLabel ? ` ${timeLabel}` : ""}`
+      : `Census: ${ctx.shift_name} on ${dayLabel} is back on`,
     bodyText,
     ics: icsContent
       ? {
-          filename: `census-${ctx.position.replace(/\s+/g, "-").toLowerCase()}-restored.ics`,
+          filename: `census-${ctx.position.replace(/\s+/g, "-").toLowerCase()}-${before ? "moved" : "restored"}.ics`,
           content: Buffer.from(icsContent, "utf8"),
         }
       : undefined,
-    category: "shift-restored",
+    category: before ? "shift-rescheduled" : "shift-restored",
   });
 }
 
@@ -524,7 +537,37 @@ export async function notifyCancelFlip(
   timeId: number,
   isCanceled: boolean
 ): Promise<void> {
-  const tag = isCanceled ? "shift-canceled" : "shift-restored";
+  await eachOnShift(
+    pool,
+    timeId,
+    isCanceled ? "shift-canceled" : "shift-restored",
+    (v) =>
+      isCanceled
+        ? notifyRemoval(pool, v.shiftboard_id, v.time_position_id, {
+            kind: "shift-canceled",
+          })
+        : notifyRestoration(pool, v.shiftboard_id, v.time_position_id)
+  );
+}
+
+// A shift time's date or start/end changed (#731): email everyone on it the
+// new time (`before` = the old one) with an updated calendar invite.
+export async function notifyRescheduled(
+  pool: Pool,
+  timeId: number,
+  before: string
+): Promise<void> {
+  await eachOnShift(pool, timeId, "shift-rescheduled", (v) =>
+    notifyRestoration(pool, v.shiftboard_id, v.time_position_id, before)
+  );
+}
+
+async function eachOnShift(
+  pool: Pool,
+  timeId: number,
+  tag: string,
+  send: (v: RowDataPacket) => Promise<void>
+): Promise<void> {
   try {
     const [rows] = await pool.query<RowDataPacket[]>(
       `SELECT DISTINCT vs.shiftboard_id, vs.time_position_id
@@ -537,13 +580,7 @@ export async function notifyCancelFlip(
     );
     for (const v of rows) {
       try {
-        if (isCanceled) {
-          await notifyRemoval(pool, v.shiftboard_id, v.time_position_id, {
-            kind: "shift-canceled",
-          });
-        } else {
-          await notifyRestoration(pool, v.shiftboard_id, v.time_position_id);
-        }
+        await send(v);
       } catch (err) {
         console.error(
           `[${tag}-notify] enqueue failed for shiftboard_id=${v.shiftboard_id} time_position_id=${v.time_position_id}:`,

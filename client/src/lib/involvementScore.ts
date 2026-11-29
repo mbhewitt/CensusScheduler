@@ -9,7 +9,7 @@ import { pool } from "lib/database";
 //
 //   score = 16 × ( Σ shift value × decay + 25 if Core Crew )
 //   value = canceled          : CSP × lead × sampling (counts, never a penalty)
-//           not checked in    : −1
+//           not checked in    : −1 (0 if the shift was rescheduled, #731)
 //           CSP > 0           : CSP × lead × sampling × review
 //           off-playa, CSP 0  : 0.25 (meetings, Mew 11/11)
 //           on-playa, CSP 0   : hours / 4
@@ -30,7 +30,7 @@ const valueSql = (asOfYear: number) => {
     WHEN h.score = 2 THEN 0.25 WHEN h.score = 4 THEN 1.25 ELSE 1 END`;
   return `(CASE
       WHEN h.canceled THEN h.csp * ${lead} * ${sampling}
-      WHEN NOT h.checked_in THEN -1
+      WHEN NOT h.checked_in THEN IF(h.penalty_exempt, 0, -1)
       WHEN h.csp > 0 THEN h.csp * ${lead} * ${sampling} * ${review}
       WHEN h.off_playa THEN 0.25
       ELSE h.hours / 4
