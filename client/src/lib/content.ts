@@ -68,7 +68,7 @@ export const sanitizeContent = (html: string) =>
     ],
   });
 
-// Shift type / position / category descriptions: legacy plain text (or a
+// Shift type / position descriptions: legacy plain text (or a
 // plain-text API caller) is converted, then everything is sanitized, so the
 // column only ever holds editor-shaped HTML from here on.
 // An emptied editor still sends "<p></p>": store "" so readers skip it.
