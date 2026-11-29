@@ -92,3 +92,13 @@ python etl_sb_pinfo.py --dry-run    # report changes, don't write
 python etl_sb_pinfo.py              # apply
 python etl_sb_pinfo.py --group 597584   # single-group only
 ```
+
+## Shift history (`shift_history.py`, #759)
+Builds `op_shift_history` (one row per signup) and `op_shift_time_stats` (one
+row per shift time) from migration 030: the permanent archive. Manual, not
+cron: a burn year is loaded once it is finalized, and each run replaces the
+burn years it writes. Sources sit on one scratch server (`SRC_MYSQL_*`): the old
+Census DB (`shiftboard2` etc., wins for 2025 and earlier) and each season's
+post-playa op_ dump from OnPlayaData. Build into a scratch DB, check, then copy
+the two tables to prod. Rules are in the script's docstring; `selftest` checks
+the parsing and mappings.
