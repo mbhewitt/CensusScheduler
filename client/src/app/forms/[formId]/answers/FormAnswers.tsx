@@ -1,0 +1,332 @@
+"use client";
+
+import {
+  Box,
+  Button,
+  Card,
+  CardContent,
+  Checkbox,
+  Container,
+  LinearProgress,
+  MenuItem,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableRow,
+  TextField,
+  Typography,
+} from "@mui/material";
+import Link from "next/link";
+import { useSnackbar } from "notistack";
+import { useMemo, useState } from "react";
+import useSWR from "swr";
+
+import { ErrorPage } from "@/components/general/ErrorPage";
+import { Loading } from "@/components/general/Loading";
+import { SnackbarText } from "@/components/general/SnackbarText";
+import { Hero } from "@/components/layout/Hero";
+import type { IResRoleRowItem } from "@/components/types/roles";
+import {
+  choicesOf,
+  type FormAnswers as Answers,
+  type IForm,
+  OTHER,
+} from "@/lib/forms";
+import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+
+interface IResponse {
+  answers: Answers;
+  playaName: string;
+  shiftboardId: number;
+  submittedAt: string;
+  worldName: string;
+}
+
+const show = (a: Answers[string] | undefined) =>
+  Array.isArray(a) ? a.join("; ") : (a ?? "");
+// does answer a count for choice c? ranking: c ranked first; OTHER: any "Other: …"
+const matches = (
+  type: string | undefined,
+  a: Answers[string] | undefined,
+  c: string
+) => {
+  const hit = (x: string) => (c === OTHER ? x.startsWith(OTHER) : x === c);
+  if (type === "ranking") return Array.isArray(a) && a.length > 0 && hit(a[0]);
+  return Array.isArray(a) ? a.some(hit) : typeof a === "string" && hit(a);
+};
+const csvCell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+
+// /forms/[formId]/answers (#844), SuperAdmin / FormEditor: per-question totals, every answer,
+// a CSV, and "Add role" for the people ticked (always a person's call, never
+// automatic). Filter by an answer to pick, e.g., everyone who said Gate.
+export const FormAnswers = ({ formId }: { formId: number }) => {
+  const { data: formData, error: formError } = useSWR<{ form: IForm }>(
+    `/api/forms/${formId}`,
+    fetcherGet
+  );
+  const { data: rows, error: rowsError } = useSWR<IResponse[]>(
+    `/api/forms/${formId}/responses`,
+    fetcherGet
+  );
+  const { data: roles } = useSWR<IResRoleRowItem[]>("/api/roles", fetcherGet);
+  const { enqueueSnackbar } = useSnackbar();
+  const [filter, setFilter] = useState({ answer: "", questionId: "" });
+  const [picked, setPicked] = useState<Set<number>>(new Set());
+  const [roleId, setRoleId] = useState("");
+
+  const form = formData?.form;
+  const shown = useMemo(
+    () =>
+      (rows ?? []).filter((r) => {
+        if (!filter.questionId || !filter.answer) return true;
+        const q = form?.questions.find((x) => x.id === filter.questionId);
+        return matches(q?.type, r.answers[filter.questionId], filter.answer);
+      }),
+    [form, rows, filter]
+  );
+
+  if (formError || rowsError) return <ErrorPage />;
+  if (!form || !rows) return <Loading />;
+
+  const answerable = form.questions.filter((q) => q.type !== "info");
+  const name = (r: IResponse) =>
+    r.playaName || r.worldName || `#${r.shiftboardId}`;
+  const filterQ = form.questions.find((q) => q.id === filter.questionId);
+
+  const downloadCsv = () => {
+    const head = [
+      "shiftboard_id",
+      "playa_name",
+      "world_name",
+      "submitted_at",
+      ...answerable.map((q) => q.label),
+    ];
+    const lines = [
+      head,
+      ...shown.map((r) => [
+        r.shiftboardId,
+        r.playaName,
+        r.worldName,
+        r.submittedAt,
+        ...answerable.map((q) => show(r.answers[q.id])),
+      ]),
+    ];
+    const url = URL.createObjectURL(
+      new Blob([lines.map((l) => l.map(csvCell).join(",")).join("\n")], {
+        type: "text/csv",
+      })
+    );
+    Object.assign(document.createElement("a"), {
+      download: `${form.slug}-${form.year}-answers.csv`,
+      href: url,
+    }).click();
+    URL.revokeObjectURL(url);
+  };
+
+  const addRole = async () => {
+    const role = roles?.find((r) => r.id === Number(roleId));
+    if (!role) return;
+    let done = 0;
+    for (const shiftboardId of picked) {
+      try {
+        await fetcherTrigger(`/api/roles/${role.id}/volunteers`, {
+          arg: { body: { shiftboardId }, method: "POST" },
+        });
+        done += 1;
+      } catch (err) {
+        enqueueSnackbar(<SnackbarText>{(err as Error).message}</SnackbarText>, {
+          variant: "error",
+        });
+      }
+    }
+    enqueueSnackbar(
+      <SnackbarText>
+        <strong>{role.name}</strong> added to {done} of {picked.size}
+      </SnackbarText>,
+      { variant: done === picked.size ? "success" : "warning" }
+    );
+    setPicked(new Set());
+  };
+
+  return (
+    <>
+      <Hero
+        imageStyles={{
+          backgroundImage: "url(/banners/desk-group.jpg)",
+          backgroundSize: "cover",
+        }}
+        text={`Answers: ${form.title}`}
+      />
+      <Container component="main" sx={{ mb: 6 }}>
+        <Typography sx={{ mb: 2 }}>
+          {rows.length} {rows.length === 1 ? "person has" : "people have"}{" "}
+          answered. <Link href={`/forms/${formId}`}>See the form</Link>
+        </Typography>
+
+        {form.questions.map((q) => {
+          const choices = choicesOf(q);
+          if (!choices) return null;
+          const counts = [...choices, ...(q.other ? [OTHER] : [])].map((c) => ({
+            c: c === OTHER ? "Other" : c,
+            n: rows.filter((r) => matches(q.type, r.answers[q.id], c)).length,
+          }));
+          return (
+            <Card key={q.id} sx={{ mb: 2 }} variant="outlined">
+              <CardContent>
+                <Typography
+                  sx={{ mb: 1, whiteSpace: "pre-line" }}
+                  variant="subtitle1"
+                >
+                  {q.label}
+                  {q.type === "ranking" && " (ranked first)"}
+                </Typography>
+                {counts.map(({ c, n }) => (
+                  <Box key={c} sx={{ mb: 1 }}>
+                    <Stack direction="row" justifyContent="space-between">
+                      <Typography variant="body2">{c}</Typography>
+                      <Typography variant="body2">
+                        {n}
+                        {rows.length
+                          ? ` (${Math.round((100 * n) / rows.length)}%)`
+                          : ""}
+                      </Typography>
+                    </Stack>
+                    <LinearProgress
+                      value={rows.length ? (100 * n) / rows.length : 0}
+                      variant="determinate"
+                    />
+                  </Box>
+                ))}
+              </CardContent>
+            </Card>
+          );
+        })}
+
+        <Stack direction={{ xs: "column", md: "row" }} gap={2} sx={{ my: 3 }}>
+          <TextField
+            label="Show people who answered"
+            onChange={(e) =>
+              setFilter({ answer: "", questionId: e.target.value })
+            }
+            select
+            size="small"
+            sx={{ minWidth: 240 }}
+            value={filter.questionId}
+          >
+            <MenuItem value="">Everyone</MenuItem>
+            {form.questions
+              .filter((q) => choicesOf(q))
+              .map((q) => (
+                <MenuItem key={q.id} value={q.id}>
+                  {q.label}
+                </MenuItem>
+              ))}
+          </TextField>
+          {filterQ && (
+            <TextField
+              label="with"
+              onChange={(e) => setFilter({ ...filter, answer: e.target.value })}
+              select
+              size="small"
+              sx={{ minWidth: 160 }}
+              value={filter.answer}
+            >
+              {[...choicesOf(filterQ)!, ...(filterQ.other ? [OTHER] : [])].map(
+                (c) => (
+                  <MenuItem key={c} value={c}>
+                    {c === OTHER ? "Other" : c}
+                    {filterQ.type === "ranking" && " (ranked first)"}
+                  </MenuItem>
+                )
+              )}
+            </TextField>
+          )}
+          <Button onClick={downloadCsv}>Download CSV ({shown.length})</Button>
+        </Stack>
+
+        <Stack direction={{ xs: "column", sm: "row" }} gap={2} sx={{ mb: 2 }}>
+          <TextField
+            label="Role"
+            onChange={(e) => setRoleId(e.target.value)}
+            select
+            size="small"
+            sx={{ minWidth: 220 }}
+            value={roleId}
+          >
+            {(roles ?? []).map((r) => (
+              <MenuItem key={r.id} value={String(r.id)}>
+                {r.name}
+              </MenuItem>
+            ))}
+          </TextField>
+          <Button
+            disabled={!roleId || !picked.size}
+            onClick={addRole}
+            variant="contained"
+          >
+            Add role to {picked.size} ticked
+          </Button>
+        </Stack>
+
+        <Box sx={{ overflowX: "auto" }}>
+          <Table size="small">
+            <TableHead>
+              <TableRow>
+                <TableCell padding="checkbox">
+                  <Checkbox
+                    checked={
+                      shown.length > 0 &&
+                      shown.every((r) => picked.has(r.shiftboardId))
+                    }
+                    inputProps={{ "aria-label": "Tick everyone shown" }}
+                    onChange={(e) =>
+                      setPicked(
+                        new Set(
+                          e.target.checked
+                            ? shown.map((r) => r.shiftboardId)
+                            : []
+                        )
+                      )
+                    }
+                  />
+                </TableCell>
+                <TableCell>Volunteer</TableCell>
+                {answerable.map((q) => (
+                  <TableCell key={q.id}>{q.label}</TableCell>
+                ))}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {shown.map((r) => (
+                <TableRow key={r.shiftboardId}>
+                  <TableCell padding="checkbox">
+                    <Checkbox
+                      checked={picked.has(r.shiftboardId)}
+                      inputProps={{ "aria-label": `Tick ${name(r)}` }}
+                      onChange={(e) => {
+                        const next = new Set(picked);
+                        if (e.target.checked) next.add(r.shiftboardId);
+                        else next.delete(r.shiftboardId);
+                        setPicked(next);
+                      }}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <Link href={`/volunteers/${r.shiftboardId}/account`}>
+                      {name(r)}
+                    </Link>
+                  </TableCell>
+                  {answerable.map((q) => (
+                    <TableCell key={q.id}>{show(r.answers[q.id])}</TableCell>
+                  ))}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Box>
+      </Container>
+    </>
+  );
+};

@@ -1,6 +1,10 @@
 import type { RowDataPacket } from "mysql2";
 
-import { ROLE_ADMIN_ID, ROLE_SUPER_ADMIN_ID } from "@/constants";
+import {
+  ROLE_ADMIN_ID,
+  ROLE_FORM_EDITOR_ID,
+  ROLE_SUPER_ADMIN_ID,
+} from "@/constants";
 import { pool } from "lib/database";
 
 // Server-side authorization helpers for the /api/volunteers/[shiftboardId]/*
@@ -50,6 +54,15 @@ export async function isSuperAdmin(shiftboardId: number): Promise<boolean> {
     [shiftboardId, ROLE_SUPER_ADMIN_ID]
   );
   return rows.length > 0;
+}
+
+// #844: SuperAdmin or FormEditor may create, edit and preview forms and see
+// the answers (Mew 2026-11-29: the same group, for now).
+export async function isFormEditor(shiftboardId: number): Promise<boolean> {
+  return (
+    (await isSuperAdmin(shiftboardId)) ||
+    (await hasRole(shiftboardId, ROLE_FORM_EDITOR_ID))
+  );
 }
 
 // True if the session may act on `requestedShiftboardId`: it's their own

@@ -1,4 +1,5 @@
 import {
+  Assignment as AssignmentIcon,
   BarChart as BarChartIcon,
   CalendarMonth as CalendarMonthIcon,
   ConfirmationNumber as ConfirmationNumberIcon,
@@ -57,6 +58,12 @@ export const pageListAdmin = [
     icon: <Groups3Icon />,
     label: "Volunteers",
     path: "/volunteers",
+  },
+  {
+    // yearly forms: preview, answers; editors also edit (#844)
+    icon: <AssignmentIcon />,
+    label: "Forms",
+    path: "/forms",
   },
   {
     icon: <VerifiedUserIcon />,

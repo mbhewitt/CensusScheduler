@@ -1,0 +1,41 @@
+import type { RowDataPacket } from "mysql2";
+import type { NextApiRequest, NextApiResponse } from "next";
+
+import { isFormEditor } from "@/lib/authz";
+import { parseJson } from "@/lib/formsDb";
+import { withAuth } from "@/lib/withAuth";
+import { pool } from "lib/database";
+
+// GET /api/forms/[formId]/responses (#844), SuperAdmin / FormEditor only (Mew 2026-11-29): every answer to one
+// form, with who gave it. Totals and the CSV are worked out on the page.
+const responses = async (
+  req: NextApiRequest,
+  res: NextApiResponse,
+  session: { shiftboardId: number }
+) => {
+  if (req.method !== "GET")
+    return res
+      .status(405)
+      .json({ statusCode: 405, message: "Method not allowed" });
+  if (!(await isFormEditor(session.shiftboardId)))
+    return res.status(403).json({ statusCode: 403, message: "Forbidden" });
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `SELECT r.shiftboard_id, r.answers, r.submitted_at, v.playa_name, v.world_name
+    FROM op_form_responses r
+    LEFT JOIN op_volunteers v ON v.shiftboard_id = r.shiftboard_id
+    WHERE r.form_id = ?
+    ORDER BY r.submitted_at`,
+    [Number(req.query.formId)]
+  );
+  return res.status(200).json(
+    rows.map((r) => ({
+      answers: parseJson(r.answers, {}),
+      playaName: r.playa_name ?? "",
+      shiftboardId: r.shiftboard_id,
+      submittedAt: r.submitted_at,
+      worldName: r.world_name ?? "",
+    }))
+  );
+};
+
+export default withAuth(responses);

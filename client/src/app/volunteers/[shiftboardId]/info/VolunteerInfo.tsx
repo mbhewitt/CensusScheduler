@@ -61,6 +61,7 @@ import { helpChecklistPage } from "@/components/help/helpContent";
 import { Hero } from "@/components/layout/Hero";
 import type { IResVolunteerInfo } from "@/components/types/volunteer-info";
 import type { IResRoleRowItem } from "@/components/types/roles";
+import type { IForm } from "@/lib/forms";
 import type {
   IResVolunteerAccount,
   IResVolunteerRoleItem,
@@ -220,6 +221,12 @@ export const VolunteerInfo = ({
   }: {
     data: IResRoleRowItem[];
   } = useSWR(`/api/roles`, fetcherGet);
+
+  // yearly forms open now (#844), each a checklist item
+  const { data: openForms }: { data: IForm[] | undefined } = useSWR(
+    `/api/forms?for=${shiftboardId}`,
+    fetcherGet
+  );
 
   // other hooks
   // ------------------------------------------------------------
@@ -684,6 +691,36 @@ export const VolunteerInfo = ({
       </Box>
     ),
   });
+
+  // Yearly forms (#844): every open form (VIS for everyone from mid-January)
+  for (const f of openForms ?? []) {
+    checklistItems.push({
+      id: `form-${f.formId}`,
+      label: f.title,
+      done: Boolean(f.submittedAt),
+      content: (
+        <Box>
+          <Typography sx={{ mb: 1 }}>
+            {f.submittedAt
+              ? `Thanks for filling this in. You can change your answers${f.closesAt ? ` until ${f.closesAt.slice(0, 10)}` : ""}.`
+              : "Please fill in this year\u2019s form."}
+          </Typography>
+          <Link
+            href={`/forms/${f.formId}`}
+            style={{
+              color: theme.palette.primary.main,
+              fontWeight: 500,
+              textDecoration: "underline",
+            }}
+          >
+            {f.submittedAt
+              ? "See or change your answers"
+              : `Fill in ${f.title}`}
+          </Link>
+        </Box>
+      ),
+    });
+  }
 
   // Burner Profile — the step is "visit profiles.burningman.org", which is
   // dead without internet on the offline on-playa tablets. OfflineLink lets
