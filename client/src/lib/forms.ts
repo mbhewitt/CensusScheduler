@@ -26,8 +26,23 @@ export interface IFormQuestion {
 export type FormAnswer = string | string[];
 export type FormAnswers = Record<string, FormAnswer>;
 
+// #845 / #846: what FormEditors decide per person from the answers
+export interface IDecisionOption {
+  capacity?: number | null;
+  email?: boolean; // email the person when this is chosen
+  label: string;
+  roleId?: number | null; // granted when chosen, removed when changed away
+  value: string;
+}
+export interface IFormDecision {
+  key: string;
+  label: string;
+  options: IDecisionOption[];
+}
+
 export interface IForm {
   closesAt: string | null;
+  decisions: IFormDecision[];
   formId: number;
   hiddenRoleIds: number[];
   intro: string;
@@ -84,6 +99,48 @@ export const checkQuestions = (questions: unknown): string | null => {
       (!Array.isArray(q.options) || q.options.filter(Boolean).length < 2)
     )
       return `"${q.label}" needs at least two choices.`;
+  }
+  return null;
+};
+
+const ID_RE = /^[a-z0-9_-]{1,40}$/i;
+// A form's decisions as saved by the editor. Returns an error message or null.
+export const checkDecisions = (decisions: unknown): string | null => {
+  if (!Array.isArray(decisions)) return "Decisions must be a list.";
+  const keys = new Set<string>();
+  for (const d of decisions as IFormDecision[]) {
+    if (
+      !d ||
+      typeof d.key !== "string" ||
+      !ID_RE.test(d.key) ||
+      keys.has(d.key)
+    )
+      return "Every decision needs its own id.";
+    keys.add(d.key);
+    if (typeof d.label !== "string" || !d.label.trim())
+      return "Every decision needs a name.";
+    if (!Array.isArray(d.options) || d.options.length < 2)
+      return `"${d.label}" needs at least two choices.`;
+    const values = new Set<string>();
+    for (const o of d.options) {
+      if (
+        !o ||
+        typeof o.value !== "string" ||
+        !ID_RE.test(o.value) ||
+        values.has(o.value)
+      )
+        return `"${d.label}": every choice needs its own id.`;
+      values.add(o.value);
+      if (typeof o.label !== "string" || !o.label.trim())
+        return `"${d.label}": every choice needs a name.`;
+      if (o.roleId != null && !Number.isSafeInteger(o.roleId))
+        return `"${o.label}": bad role.`;
+      if (
+        o.capacity != null &&
+        !(Number.isInteger(o.capacity) && o.capacity >= 0)
+      )
+        return `"${o.label}": capacity is a whole number.`;
+    }
   }
   return null;
 };

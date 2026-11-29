@@ -50,6 +50,12 @@ export const EMAIL_TEMPLATES = [
     label: "Invited to fill in a form",
     slug: "email.form-invite",
   },
+  {
+    fields: ["name", "form", "decision", "link"],
+    html: "<p>Hi {{name}},</p><p>Good news about your {{form}}: {{decision}}.</p><p>Watch your Census checklist for what's next: {{link}}</p>",
+    label: "Form decision (only choices marked to email)",
+    slug: "email.form-decision",
+  },
 ] as const;
 
 export type EmailSlug = (typeof EMAIL_TEMPLATES)[number]["slug"];

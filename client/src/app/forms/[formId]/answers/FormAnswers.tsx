@@ -38,6 +38,7 @@ import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 interface IResponse {
   answers: Answers;
+  decisions: Record<string, string>;
   playaName: string;
   shiftboardId: number;
   submittedAt: string;
@@ -66,25 +67,32 @@ export const FormAnswers = ({ formId }: { formId: number }) => {
     `/api/forms/${formId}`,
     fetcherGet
   );
-  const { data: rows, error: rowsError } = useSWR<IResponse[]>(
-    `/api/forms/${formId}/responses`,
-    fetcherGet
-  );
+  const {
+    data: rows,
+    error: rowsError,
+    mutate: mutateRows,
+  } = useSWR<IResponse[]>(`/api/forms/${formId}/responses`, fetcherGet);
   const { data: roles } = useSWR<IResRoleRowItem[]>("/api/roles", fetcherGet);
   const { enqueueSnackbar } = useSnackbar();
   const [filter, setFilter] = useState({ answer: "", questionId: "" });
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [roleId, setRoleId] = useState("");
+  // "key|value" — value "" = undecided
+  const [decidedFilter, setDecidedFilter] = useState("");
 
   const form = formData?.form;
   const shown = useMemo(
     () =>
       (rows ?? []).filter((r) => {
+        if (decidedFilter) {
+          const [key, value] = decidedFilter.split("|");
+          if ((r.decisions[key] ?? "") !== value) return false;
+        }
         if (!filter.questionId || !filter.answer) return true;
         const q = form?.questions.find((x) => x.id === filter.questionId);
         return matches(q?.type, r.answers[filter.questionId], filter.answer);
       }),
-    [form, rows, filter]
+    [decidedFilter, form, rows, filter]
   );
 
   if (formError || rowsError) return <ErrorPage />;
@@ -101,6 +109,7 @@ export const FormAnswers = ({ formId }: { formId: number }) => {
       "playa_name",
       "world_name",
       "submitted_at",
+      ...form.decisions.map((d) => d.label),
       ...answerable.map((q) => q.label),
     ];
     const lines = [
@@ -110,6 +119,10 @@ export const FormAnswers = ({ formId }: { formId: number }) => {
         r.playaName,
         r.worldName,
         r.submittedAt,
+        ...form.decisions.map(
+          (d) =>
+            d.options.find((o) => o.value === r.decisions[d.key])?.label ?? ""
+        ),
         ...answerable.map((q) => show(r.answers[q.id])),
       ]),
     ];
@@ -123,6 +136,23 @@ export const FormAnswers = ({ formId }: { formId: number }) => {
       href: url,
     }).click();
     URL.revokeObjectURL(url);
+  };
+
+  const decide = async (
+    shiftboardId: number,
+    key: string,
+    value: string | null
+  ) => {
+    try {
+      await fetcherTrigger(`/api/forms/${formId}/decisions`, {
+        arg: { body: { key, shiftboardId, value }, method: "PUT" },
+      });
+      await mutateRows();
+    } catch (err) {
+      enqueueSnackbar(<SnackbarText>{(err as Error).message}</SnackbarText>, {
+        variant: "error",
+      });
+    }
   };
 
   const addRole = async () => {
@@ -164,6 +194,36 @@ export const FormAnswers = ({ formId }: { formId: number }) => {
           {rows.length} {rows.length === 1 ? "person has" : "people have"}{" "}
           answered. <Link href={`/forms/${formId}`}>See the form</Link>
         </Typography>
+
+        {form.decisions.map((d) => (
+          <Card key={d.key} sx={{ mb: 2 }}>
+            <CardContent>
+              <Typography sx={{ mb: 1 }} variant="subtitle1">
+                Decision: {d.label}
+              </Typography>
+              <Stack direction="row" flexWrap="wrap" gap={3}>
+                {[
+                  ...d.options,
+                  { capacity: null, label: "Undecided", value: "" },
+                ].map((o) => {
+                  const n = rows.filter(
+                    (r) => (r.decisions[d.key] ?? "") === o.value
+                  ).length;
+                  const over = o.capacity != null && n > o.capacity;
+                  return (
+                    <Typography
+                      color={over ? "error" : undefined}
+                      key={o.value}
+                    >
+                      {o.label}: <strong>{n}</strong>
+                      {o.capacity != null && ` of ${o.capacity}`}
+                    </Typography>
+                  );
+                })}
+              </Stack>
+            </CardContent>
+          </Card>
+        ))}
 
         {form.questions.map((q) => {
           const choices = choicesOf(q);
@@ -243,6 +303,28 @@ export const FormAnswers = ({ formId }: { formId: number }) => {
               )}
             </TextField>
           )}
+          {form.decisions.length > 0 && (
+            <TextField
+              label="Decision"
+              onChange={(e) => setDecidedFilter(e.target.value)}
+              select
+              size="small"
+              sx={{ minWidth: 200 }}
+              value={decidedFilter}
+            >
+              <MenuItem value="">Any</MenuItem>
+              {form.decisions.flatMap((d) =>
+                [...d.options, { label: "Undecided", value: "" }].map((o) => (
+                  <MenuItem
+                    key={`${d.key}|${o.value}`}
+                    value={`${d.key}|${o.value}`}
+                  >
+                    {d.label}: {o.label}
+                  </MenuItem>
+                ))
+              )}
+            </TextField>
+          )}
           <Button onClick={downloadCsv}>Download CSV ({shown.length})</Button>
         </Stack>
 
@@ -293,6 +375,9 @@ export const FormAnswers = ({ formId }: { formId: number }) => {
                   />
                 </TableCell>
                 <TableCell>Volunteer</TableCell>
+                {form.decisions.map((d) => (
+                  <TableCell key={d.key}>{d.label}</TableCell>
+                ))}
                 {answerable.map((q) => (
                   <TableCell key={q.id}>{q.label}</TableCell>
                 ))}
@@ -318,6 +403,29 @@ export const FormAnswers = ({ formId }: { formId: number }) => {
                       {name(r)}
                     </Link>
                   </TableCell>
+                  {form.decisions.map((d) => (
+                    <TableCell key={d.key}>
+                      <TextField
+                        inputProps={{
+                          "aria-label": `${d.label} for ${name(r)}`,
+                        }}
+                        onChange={(e) =>
+                          decide(r.shiftboardId, d.key, e.target.value || null)
+                        }
+                        select
+                        size="small"
+                        sx={{ minWidth: 140 }}
+                        value={r.decisions[d.key] ?? ""}
+                      >
+                        <MenuItem value="">Undecided</MenuItem>
+                        {d.options.map((o) => (
+                          <MenuItem key={o.value} value={o.value}>
+                            {o.label}
+                          </MenuItem>
+                        ))}
+                      </TextField>
+                    </TableCell>
+                  ))}
                   {answerable.map((q) => (
                     <TableCell key={q.id}>{show(r.answers[q.id])}</TableCell>
                   ))}

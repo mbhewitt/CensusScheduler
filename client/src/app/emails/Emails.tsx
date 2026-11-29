@@ -8,6 +8,7 @@ import { EMAIL_TEMPLATES } from "@/lib/emailTemplates";
 
 const FIELD_HELP: Record<string, string> = {
   by: 'who did it, e.g. "by Chipper"',
+  decision: 'the choice made, e.g. "Census Lab"',
   form: "the form's title",
   link: "the app's address",
   name: "playa name (or world name)",

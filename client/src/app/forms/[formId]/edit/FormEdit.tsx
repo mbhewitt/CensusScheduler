@@ -24,6 +24,7 @@ import { useSnackbar } from "notistack";
 import { useEffect, useState } from "react";
 import useSWR from "swr";
 
+import { DecisionsEditor } from "@/app/forms/[formId]/edit/DecisionsEditor";
 import { DescriptionField } from "@/components/content/DescriptionField";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
@@ -77,6 +78,7 @@ export const FormEdit = ({ formId }: { formId: number }) => {
         arg: {
           body: {
             closesAt: form.closesAt || null,
+            decisions: form.decisions,
             hiddenRoleIds: form.hiddenRoleIds,
             intro: form.intro,
             inviteRoleIds: form.inviteRoleIds,
@@ -312,6 +314,12 @@ export const FormEdit = ({ formId }: { formId: number }) => {
         >
           Add a question
         </Button>
+
+        <DecisionsEditor
+          onChange={(decisions) => setForm({ ...form, decisions })}
+          roles={roles ?? []}
+          value={form.decisions}
+        />
 
         <Typography color="text.secondary" sx={{ mb: 2 }} variant="body2">
           {form.status === "draft"
