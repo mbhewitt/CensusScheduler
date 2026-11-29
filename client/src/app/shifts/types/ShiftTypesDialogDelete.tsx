@@ -198,8 +198,7 @@ export const ShiftTypesDialogDelete = ({
         <Button
           disabled={
             (data &&
-              data.positionList.length > 0 &&
-              data.timeList.length > 0) ||
+              (data.positionList.length > 0 || data.timeList.length > 0)) ||
             isMutating
           }
           onClick={handleShiftTypeDelete}

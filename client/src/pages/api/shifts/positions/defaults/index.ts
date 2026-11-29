@@ -62,6 +62,7 @@ const shiftPositionDefaults = async (
           role_id
         FROM op_roles
         WHERE display=true
+        AND delete_role=false
         ORDER BY role COLLATE utf8mb4_general_ci`
       );
       const resRoleList = dbRoleList.map(({ role, role_id }) => {

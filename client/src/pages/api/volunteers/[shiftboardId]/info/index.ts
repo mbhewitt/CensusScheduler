@@ -101,7 +101,7 @@ const volunteerInfo = async (
       const [dbRoleList] = await pool.query<RowDataPacket[]>(
         `SELECT r.role, r.role_id, r.census_shift_points
         FROM op_volunteer_roles vr
-        JOIN op_roles r ON vr.role_id=r.role_id
+        JOIN op_roles r ON vr.role_id=r.role_id AND r.delete_role=false
         WHERE vr.shiftboard_id=?
         AND vr.remove_role=false`,
         [shiftboardId]
@@ -193,9 +193,12 @@ const volunteerInfo = async (
 
       // 9. all dates (for arrival date dropdown)
       const [dbDateList] = await pool.query<RowDataPacket[]>(
+        // keep the volunteer's current pick even if that date was deleted
         `SELECT date_id, datename, date
         FROM op_dates
-        ORDER BY date`
+        WHERE delete_date=false OR date_id=?
+        ORDER BY date`,
+        [dbVolunteer.arrival_date_id ?? 0]
       );
 
       // 10. compute SAP status

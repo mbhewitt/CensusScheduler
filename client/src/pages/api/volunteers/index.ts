@@ -42,6 +42,7 @@ const volunteers = async (
         LEFT JOIN op_shift_time_position AS stp
         ON stp.time_position_id=vs.time_position_id
         AND stp.remove_time_position=false
+        WHERE v.delete_volunteer=false
         ORDER BY
           v.playa_name COLLATE utf8mb4_general_ci,
           v.world_name COLLATE utf8mb4_general_ci`

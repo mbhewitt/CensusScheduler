@@ -159,7 +159,8 @@ async function buildAccountResponse(shiftboardId: number) {
       shiftboard_id,
       world_name
     FROM op_volunteers
-    WHERE shiftboard_id=?`,
+    WHERE shiftboard_id=?
+    AND delete_volunteer=false`,
     [shiftboardId]
   );
   const volunteer = dbVolunteerList[0];
@@ -169,6 +170,7 @@ async function buildAccountResponse(shiftboardId: number) {
     `SELECT r.role, r.role_id
     FROM op_volunteer_roles AS vr
     JOIN op_roles AS r ON vr.role_id=r.role_id AND vr.remove_role=false
+      AND r.delete_role=false
     WHERE vr.shiftboard_id=?`,
     [shiftboardId]
   );

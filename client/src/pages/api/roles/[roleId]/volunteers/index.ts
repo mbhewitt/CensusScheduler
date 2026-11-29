@@ -27,6 +27,7 @@ const roleVolunteers = async (req: NextApiRequest, res: NextApiResponse) => {
         FROM op_volunteer_roles AS vr
         JOIN op_volunteers AS v
         ON vr.shiftboard_id=v.shiftboard_id
+        AND v.delete_volunteer=false
         JOIN op_roles AS r
         ON r.role_id=vr.role_id
         AND r.role_id=?

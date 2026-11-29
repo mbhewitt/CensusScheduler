@@ -141,7 +141,9 @@ const sapsPeople = async (req: NextApiRequest, res: NextApiResponse) => {
         WHERE burn_year = ? AND status IN ('assigned', 'received')`,
       [burnYear],
     ),
-    pool.query<RowDataPacket[]>("SELECT `date`, datename FROM op_dates"),
+    pool.query<RowDataPacket[]>(
+      "SELECT `date`, datename FROM op_dates WHERE delete_date=false"
+    ),
   ]);
 
   // Lookups.

@@ -362,11 +362,16 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
       for (const timeItem of timeListAdd) {
         const { endTime, instance, meal, notes, startTime } = timeItem;
         const [dbTime] = await pool.query<RowDataPacket[]>(
+          // only revive a removed time of THIS type; unscoped, it matched
+          // (and overwrote) another type's time with the same start/end (#876)
           `SELECT shift_times_id
           FROM op_shift_times
-          WHERE end_time=?
-          AND start_time=?`,
-          [endTime, startTime]
+          WHERE shift_name_id=?
+          AND end_time=?
+          AND start_time=?
+          AND remove_shift_time=true
+          LIMIT 1`,
+          [typeId, endTime, startTime]
         );
         const [dbTimeFirst] = dbTime;
         dbTimeIdExist = dbTimeFirst?.shift_times_id;
@@ -558,6 +563,18 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
     // delete
     // ------------------------------------------------------------
     case "DELETE": {
+      // the dialog blocks this; same check server-side so a direct call
+      // can't orphan live rows under a deleted parent (#876)
+      const [dbInUse] = await pool.query<RowDataPacket[]>(
+        `SELECT 1 FROM op_shift_times WHERE shift_name_id=? AND remove_shift_time=false LIMIT 1`,
+        [typeId]
+      );
+      if (dbInUse.length > 0) {
+        return res.status(409).json({
+          statusCode: 409,
+          message: "This shift type still has times. Remove them first.",
+        });
+      }
       // delete shift type
       await pool.query<RowDataPacket[]>(
         `UPDATE op_shift_name

@@ -36,6 +36,7 @@ const volunteers = async (
         AND vr.remove_role=false
         AND vr.shiftboard_id=?
         WHERE r.display=true
+        AND r.delete_role=false
         ORDER BY r.role COLLATE utf8mb4_general_ci`,
         [shiftboardId]
       );
