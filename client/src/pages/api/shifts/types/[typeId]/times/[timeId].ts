@@ -2,10 +2,10 @@ import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { notifyCancelFlip } from "@/components/api/assignmentNotify";
+import { actor } from "@/lib/actor";
 import { ensureDateId, isDate, isDupEntry, isTime } from "@/lib/shiftTimes";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { pool } from "lib/database";
-import { actor } from "@/lib/actor";
 
 // PATCH /api/shifts/types/{typeId}/times/{timeId} — change ONE shift time
 // (Mew 2026-11-28: Pumpkin modifies shifts). Every field is optional:

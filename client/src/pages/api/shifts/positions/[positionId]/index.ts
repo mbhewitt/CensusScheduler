@@ -5,9 +5,10 @@ import type {
   IReqShiftPositionItem,
   IResShiftPositionItem,
 } from "@/components/types/shifts/positions";
+import { actor } from "@/lib/actor";
+import { toDescriptionHtml } from "@/lib/content";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { pool } from "lib/database";
-import { actor } from "@/lib/actor";
 
 const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
   const { positionId } = req.query;
@@ -91,7 +92,7 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
           critical,
           endTimeOffset,
           lead,
-          details,
+          toDescriptionHtml(details),
           positionName,
           prerequisiteId,
           roleId,

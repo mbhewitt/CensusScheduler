@@ -49,6 +49,7 @@ export const ShiftCategories = () => {
   const [dialogCurrent, setDialogCurrent] = useState({
     category: {
       department: { name: "" },
+      description: "",
       id: 0,
       name: "",
     },
@@ -146,6 +147,7 @@ export const ShiftCategories = () => {
                   setDialogCurrent({
                     category: {
                       department: { name: departmentName },
+                      description: "",
                       id: categoryId,
                       name: categoryName,
                     },
@@ -164,6 +166,7 @@ export const ShiftCategories = () => {
                   setDialogCurrent({
                     category: {
                       department: { name: departmentName },
+                      description: "",
                       id: categoryId,
                       name: categoryName,
                     },
@@ -209,6 +212,7 @@ export const ShiftCategories = () => {
                 setDialogCurrent({
                   category: {
                     department: { name: "" },
+                    description: "",
                     id: 0,
                     name: "",
                   },

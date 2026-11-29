@@ -2,9 +2,10 @@ import { RowDataPacket } from "mysql2";
 import { NextApiRequest, NextApiResponse } from "next";
 
 import type { IReqShiftCategoryItem } from "@/components/types/shifts/categories";
+import { actor } from "@/lib/actor";
+import { toDescriptionHtml } from "@/lib/content";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { pool } from "lib/database";
-import { actor } from "@/lib/actor";
 
 const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
   const { categoryId } = req.query;
@@ -16,6 +17,7 @@ const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
       // update shift category
       const {
         department: { name: departmentName },
+        description,
         name: categoryName,
       }: IReqShiftCategoryItem = JSON.parse(req.body);
 
@@ -23,10 +25,16 @@ const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
         `UPDATE op_shift_category
         SET
           changed_by = ${actor()}, department=?,
+          description=?,
           shift_category=?,
           update_category=true
         WHERE shift_category_id=?`,
-        [departmentName, categoryName, categoryId]
+        [
+          departmentName,
+          toDescriptionHtml(description),
+          categoryName,
+          categoryId,
+        ]
       );
 
       return res.status(200).json({
