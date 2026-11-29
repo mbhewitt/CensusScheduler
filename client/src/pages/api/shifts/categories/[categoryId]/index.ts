@@ -38,6 +38,19 @@ const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
     // delete
     // ------------------------------------------------------------
     case "DELETE": {
+      // the dialog blocks this; same check server-side so a direct call
+      // can't orphan live rows under a deleted parent (#876)
+      const [dbInUse] = await pool.query<RowDataPacket[]>(
+        `SELECT 1 FROM op_shift_name WHERE shift_category_id=? AND delete_shift=false LIMIT 1`,
+        [categoryId]
+      );
+      if (dbInUse.length > 0) {
+        return res.status(409).json({
+          statusCode: 409,
+          message:
+            "This category still has shift types. Move or delete them first.",
+        });
+      }
       // delete shift category
       await pool.query<RowDataPacket[]>(
         `UPDATE op_shift_category

@@ -110,6 +110,19 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
     // delete
     // ------------------------------------------------------------
     case "DELETE": {
+      // the dialog blocks this; same check server-side so a direct call
+      // can't orphan live rows under a deleted parent (#876)
+      const [dbInUse] = await pool.query<RowDataPacket[]>(
+        `SELECT 1 FROM op_shift_time_position AS stp JOIN op_shift_times AS st ON st.shift_times_id=stp.shift_times_id AND st.remove_shift_time=false JOIN op_shift_name AS sn ON sn.shift_name_id=st.shift_name_id AND sn.delete_shift=false WHERE stp.position_type_id=? AND stp.remove_time_position=false LIMIT 1`,
+        [positionId]
+      );
+      if (dbInUse.length > 0) {
+        return res.status(409).json({
+          statusCode: 409,
+          message:
+            "This position is still used by shift types. Remove it from them first.",
+        });
+      }
       // delete shift position
       await pool.query<RowDataPacket[]>(
         `UPDATE op_position_type

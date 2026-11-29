@@ -82,6 +82,7 @@ const SHIFT_CONTEXT_QUERY = `
     ON d.date_id = st.start_date_id
   LEFT JOIN op_volunteers v
     ON v.shiftboard_id = vs.shiftboard_id
+    AND v.delete_volunteer = false -- no email (null is skipped)
   WHERE vs.shiftboard_id = ?
     AND vs.time_position_id = ?
     AND ${SHIFT_NOT_PAST_SQL}

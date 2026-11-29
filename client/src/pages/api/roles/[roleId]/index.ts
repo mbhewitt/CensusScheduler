@@ -62,6 +62,19 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
     // delete
     // ------------------------------------------------------------
     case "DELETE": {
+      // the dialog blocks this; same check server-side so a direct call
+      // can't orphan live rows under a deleted parent (#876)
+      const [dbInUse] = await pool.query<RowDataPacket[]>(
+        `SELECT 1 FROM op_volunteer_roles WHERE role_id=? AND remove_role=false LIMIT 1`,
+        [roleId]
+      );
+      if (dbInUse.length > 0) {
+        return res.status(409).json({
+          statusCode: 409,
+          message:
+            "Volunteers still have this role. Remove it from them first.",
+        });
+      }
       // delete role
       await pool.query<RowDataPacket[]>(
         `UPDATE op_roles

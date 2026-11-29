@@ -31,7 +31,7 @@ export const autoSetArrival = async (
         AND vs.remove_shift = false
         AND stp.remove_time_position = false
         AND st.remove_shift_time = false
-        AND d.date <= (SELECT date FROM op_dates WHERE datename = 'OpenSun' LIMIT 1)`,
+        AND d.date <= (SELECT date FROM op_dates WHERE datename = 'OpenSun' AND delete_date = false LIMIT 1)`,
     [shiftboardId]
   );
   const firstDate = firstRows[0]?.first_date;
@@ -44,6 +44,7 @@ export const autoSetArrival = async (
   const [targetRows] = await pool.query<RowDataPacket[]>(
     `SELECT date_id, date FROM op_dates
       WHERE date IN (DATE_SUB(?, INTERVAL 1 DAY), ?)
+        AND delete_date = false
       ORDER BY date ASC
       LIMIT 1`,
     [firstDate, firstDate]
