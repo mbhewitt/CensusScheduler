@@ -242,8 +242,8 @@ test.describe("Yearly forms (#844)", () => {
     const { formId } = await made.json();
     const patched = await request.patch(`/api/forms/${formId}`, {
       data: JSON.stringify({
-        hiddenRoleId: HIDE_ROLE_ID,
-        inviteRoleId: INVITE_ROLE_ID,
+        hiddenRoleIds: [9_000_524, HIDE_ROLE_ID],
+        inviteRoleIds: [9_000_525, INVITE_ROLE_ID],
         questions: QUESTIONS,
         status: "published",
       }),

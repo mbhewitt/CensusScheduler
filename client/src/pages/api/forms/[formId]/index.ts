@@ -28,7 +28,7 @@ const DATETIME_RE = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/;
 // PUT   { answers } → save the signed-in volunteer's answers; open forms only.
 //         Editable until the form closes.
 // PATCH (SuperAdmin / FormEditor) { title?, intro?, questions?, status?,
-//         opensAt?, closesAt?, inviteRoleId?, hiddenRoleId? }; then sends any
+//         opensAt?, closesAt?, inviteRoleIds?, hiddenRoleIds? }; then sends any
 //         invite emails now due (lib/formInvites)
 const form = async (
   req: NextApiRequest,
@@ -136,15 +136,15 @@ const form = async (
         params.push(v === null ? null : v.replace("T", " "));
       }
       for (const [key, col] of [
-        ["inviteRoleId", "invite_role_id"],
-        ["hiddenRoleId", "hidden_role_id"],
+        ["inviteRoleIds", "invite_role_ids"],
+        ["hiddenRoleIds", "hidden_role_ids"],
       ] as const) {
         const v = body[key];
         if (v === undefined) continue;
-        if (v !== null && !Number.isSafeInteger(v))
-          return bad("Pick a role, or none.");
+        if (!Array.isArray(v) || !v.every((id) => Number.isSafeInteger(id)))
+          return bad("Roles must be a list of role ids.");
         sets.push(`${col} = ?`);
-        params.push(v || null);
+        params.push(v.length ? JSON.stringify([...new Set(v)]) : null);
       }
       if (!sets.length) return bad("Nothing to change.");
       await pool.query(

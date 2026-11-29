@@ -77,9 +77,9 @@ export const FormEdit = ({ formId }: { formId: number }) => {
         arg: {
           body: {
             closesAt: form.closesAt || null,
-            hiddenRoleId: form.hiddenRoleId,
+            hiddenRoleIds: form.hiddenRoleIds,
             intro: form.intro,
-            inviteRoleId: form.inviteRoleId,
+            inviteRoleIds: form.inviteRoleIds,
             opensAt: form.opensAt || null,
             questions: form.questions,
             status,
@@ -148,14 +148,14 @@ export const FormEdit = ({ formId }: { formId: number }) => {
             {(
               [
                 [
-                  "inviteRoleId",
-                  "Only for role",
-                  "Blank = everyone. Invite people by giving them this role; they get the invite email.",
+                  "inviteRoleIds",
+                  "Only for roles",
+                  "Blank = everyone. Invite people by giving them any of these roles; they get the invite email.",
                 ],
                 [
-                  "hiddenRoleId",
-                  "Hidden from role",
-                  "e.g. NoCamping: never shown to them, even if invited.",
+                  "hiddenRoleIds",
+                  "Hidden from roles",
+                  "e.g. NoCamping: anyone with one of these never sees it, even if invited.",
                 ],
               ] as const
             ).map(([key, label, help]) => (
@@ -165,12 +165,21 @@ export const FormEdit = ({ formId }: { formId: number }) => {
                 key={key}
                 label={label}
                 onChange={(e) =>
-                  setForm({ ...form, [key]: Number(e.target.value) || null })
+                  setForm({
+                    ...form,
+                    [key]: (e.target.value as unknown as number[]).map(Number),
+                  })
                 }
                 select
-                value={form[key] ?? ""}
+                SelectProps={{
+                  multiple: true,
+                  renderValue: (ids) =>
+                    (ids as number[])
+                      .map((id) => roles?.find((r) => r.id === id)?.name ?? id)
+                      .join(", "),
+                }}
+                value={form[key]}
               >
-                <MenuItem value="">None</MenuItem>
                 {(roles ?? []).map((r) => (
                   <MenuItem key={r.id} value={r.id}>
                     {r.name}

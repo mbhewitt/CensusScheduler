@@ -2,7 +2,7 @@ import type { RowDataPacket } from "mysql2";
 
 import { NOW_PT } from "@/lib/content";
 import { emailBody } from "@/lib/emailTemplates";
-import { holds } from "@/lib/exclusions";
+import { holdsAnySql } from "@/lib/formsDb";
 import { pool } from "lib/database";
 import { enqueueEmail } from "lib/mail";
 
@@ -23,25 +23,25 @@ export const sendFormInvites = async (scope: {
 }) => {
   const filters = [
     ["f.form_id", scope.formId],
-    ["f.invite_role_id", scope.roleId],
+    ["ivr.role_id", scope.roleId],
     ["v.shiftboard_id", scope.shiftboardId],
   ] as const;
   const where = filters.filter(([, v]) => v).map(([col]) => `AND ${col} = ?`);
   const params = filters.flatMap(([, v]) => (v ? [v] : []));
   try {
     const [due] = await pool.query<RowDataPacket[]>(
-      `SELECT f.form_id, f.title, f.opens_at, (f.opens_at > ${NOW_PT}) AS not_yet,
+      `SELECT DISTINCT f.form_id, f.title, f.opens_at, (f.opens_at > ${NOW_PT}) AS not_yet,
         v.shiftboard_id, v.email, v.playa_name, v.world_name
       FROM op_forms f
       JOIN op_volunteer_roles ivr
-        ON ivr.role_id = f.invite_role_id AND ivr.remove_role = false
+        ON JSON_CONTAINS(f.invite_role_ids, CAST(ivr.role_id AS CHAR))
+        AND ivr.remove_role = false
       JOIN op_volunteers v
         ON v.shiftboard_id = ivr.shiftboard_id AND v.delete_volunteer = false
       WHERE f.status = 'published'
         AND (f.closes_at IS NULL OR f.closes_at > ${NOW_PT})
         AND COALESCE(v.email, '') <> ''
-        AND (f.hidden_role_id IS NULL
-          OR NOT ${holds("f.hidden_role_id", "v.shiftboard_id")})
+        AND NOT ${holdsAnySql("f.hidden_role_ids", "v.shiftboard_id")}
         AND NOT EXISTS (SELECT 1 FROM op_email_queue q
           WHERE q.category = CONCAT('form-invite:', f.form_id) AND q.\`to\` = v.email)
         ${where.join(" ")}`,

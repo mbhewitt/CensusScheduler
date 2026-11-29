@@ -1,22 +1,29 @@
 import type { RowDataPacket } from "mysql2";
 
 import { NOW_PT } from "@/lib/content";
-import { holds } from "@/lib/exclusions";
 import type { IForm } from "@/lib/forms";
 
 export const FORM_COLS = `f.form_id, f.slug, f.year, f.title, f.intro, f.questions,
-  f.status, f.opens_at, f.closes_at, f.invite_role_id, f.hidden_role_id,
+  f.status, f.opens_at, f.closes_at, f.invite_role_ids, f.hidden_role_ids,
   (f.status = 'published'
     AND (f.opens_at IS NULL OR f.opens_at <= ${NOW_PT})
     AND (f.closes_at IS NULL OR f.closes_at > ${NOW_PT})) AS is_open`;
 
 // MariaDB JSON is LONGTEXT, so mysql2 hands it back as a string
+// SQL: does `who` (a column or integer) hold any role in JSON list `listCol`?
+// NULL / [] lists count as "no limit" in canSeeSql, not here.
+export const holdsAnySql = (listCol: string, who: string) =>
+  `EXISTS (SELECT 1 FROM op_volunteer_roles lvr
+     WHERE lvr.shiftboard_id = ${who} AND lvr.remove_role = false
+       AND JSON_CONTAINS(${listCol}, CAST(lvr.role_id AS CHAR)))`;
+const noLimit = (listCol: string) => `COALESCE(JSON_LENGTH(${listCol}), 0) = 0`;
+
 // SQL: may volunteer `who` (an integer) see form `f`? Invite-only forms need
-// the invite role; the hidden role (e.g. NoCamping) always wins (#848).
+// any invite role; any hidden role (e.g. NoCamping) always wins (#848).
 export const canSeeSql = (who: number) => {
   const id = String(Math.trunc(who));
-  return `((f.invite_role_id IS NULL OR ${holds("f.invite_role_id", id)})
-    AND (f.hidden_role_id IS NULL OR NOT ${holds("f.hidden_role_id", id)}))`;
+  return `((${noLimit("f.invite_role_ids")} OR ${holdsAnySql("f.invite_role_ids", id)})
+    AND (${noLimit("f.hidden_role_ids")} OR NOT ${holdsAnySql("f.hidden_role_ids", id)}))`;
 };
 
 export const parseJson = <T>(v: unknown, fallback: T): T =>
@@ -25,8 +32,8 @@ export const parseJson = <T>(v: unknown, fallback: T): T =>
 export const toForm = (r: RowDataPacket): IForm => ({
   closesAt: r.closes_at,
   formId: r.form_id,
-  hiddenRoleId: r.hidden_role_id ?? null,
-  inviteRoleId: r.invite_role_id ?? null,
+  hiddenRoleIds: parseJson<number[] | null>(r.hidden_role_ids, null) ?? [],
+  inviteRoleIds: parseJson<number[] | null>(r.invite_role_ids, null) ?? [],
   intro: r.intro ?? "",
   isOpen: Boolean(r.is_open),
   opensAt: r.opens_at,
