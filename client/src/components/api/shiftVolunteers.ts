@@ -15,6 +15,7 @@ import {
   type RemovalCause,
 } from "@/components/api/assignmentNotify";
 import { actor } from "@/lib/actor";
+import { emailText } from "@/lib/emailTemplates";
 
 // #313 — when a volunteer (self) or admin removes someone from a
 // position with `critical=1`, notify the VC list so they can move on
@@ -96,19 +97,22 @@ async function notifyCriticalDrop(
     ? `${removedByLabel} (via pumpkin)`
     : removedByLabel;
 
+  const { bodyText, subject } = await emailText(
+    pool,
+    "email.critical-opening",
+    {
+      by: removedBy,
+      day: dayLabel,
+      link: `${APP_BASE_URL}/shifts/${ctx.shift_times_id}/volunteers`,
+      position: ctx.position,
+      time: timeLabel.trim(),
+      volunteer: volunteerLabel,
+    }
+  );
   await enqueueEmail({
     to: VC_LIST_EMAIL,
-    subject: `[Census] CRITICAL OPENING: ${ctx.position} on ${dayLabel}`,
-    bodyText: [
-      "A critical position is now open and needs to be refilled.",
-      "",
-      `Position: ${ctx.position}`,
-      `Shift: ${dayLabel}${timeLabel}`,
-      `Volunteer: ${volunteerLabel}`,
-      `Removed by: ${removedBy}`,
-      "",
-      `Manage this shift's volunteers: ${APP_BASE_URL}/shifts/${ctx.shift_times_id}/volunteers`,
-    ].join("\n"),
+    subject,
+    bodyText,
     category: "critical-drop",
   });
 }

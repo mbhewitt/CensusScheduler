@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 import { enqueueEmail } from "lib/mail";
+import { emailText } from "@/lib/emailTemplates";
 
 // POST /api/offline-link — #643 (folds in #630).
 //
@@ -55,16 +56,16 @@ const offlineLink = async (
       .json({ statusCode: 200, queued: false, hasEmail: false });
   }
 
+  const { bodyText, subject } = await emailText(pool, "email.offline-link", {
+    label: linkLabel,
+    url,
+  });
   const { id } = await enqueueEmail({
     to: email,
     // no recipientShiftboardId: the volunteer asked for this one email, so it
     // sends even when they've unsubscribed (Chipper 2026-11-27)
-    subject: `Census: ${linkLabel}`,
-    bodyText:
-      `You asked the Census Lab tablet to send you this link:\n\n` +
-      `${linkLabel}\n${url}\n\n` +
-      `The tablets on playa have no internet, so open this once you're back ` +
-      `online.`,
+    subject,
+    bodyText,
     category: "offline-link",
   });
 

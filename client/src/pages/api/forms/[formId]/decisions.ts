@@ -2,7 +2,7 @@ import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { isFormEditor } from "@/lib/authz";
-import { emailBody } from "@/lib/emailTemplates";
+import { emailText } from "@/lib/emailTemplates";
 import { sendFormInvites } from "@/lib/formInvites";
 import { FORM_COLS, parseBody, toForm } from "@/lib/formsDb";
 import { withAuth } from "@/lib/withAuth";
@@ -103,17 +103,21 @@ const decisions = async (
       [category, person[0].email]
     );
     if (!sent.length) {
-      const bodyText = await emailBody(pool, "email.form-decision", {
-        decision: option.label,
-        form: form!.title,
-        link: APP_BASE_URL,
-        name: person[0].playa_name || person[0].world_name || "",
-      });
+      const { bodyText, subject } = await emailText(
+        pool,
+        "email.form-decision",
+        {
+          decision: option.label,
+          form: form!.title,
+          link: APP_BASE_URL,
+          name: person[0].playa_name || person[0].world_name || "",
+        }
+      );
       await enqueueEmail({
         bodyText,
         category,
         recipientShiftboardId: who,
-        subject: `Census: ${form!.title}: ${option.label}`,
+        subject,
         to: person[0].email,
       });
     }

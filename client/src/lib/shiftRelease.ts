@@ -3,6 +3,7 @@ import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import { enqueueEmail } from "lib/mail";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
+import { emailText } from "@/lib/emailTemplates";
 
 // Shift release date (#869). Times are Pacific wall clock; the DB clock is UTC.
 const NOW_PT = "CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles')";
@@ -51,9 +52,16 @@ async function announceDueReleases() {
       [id]
     );
     if (claim.affectedRows !== 1) continue;
-    // ponytail: copy awaits Chipper's review (#869)
-    const what = name ? `${name} shifts` : "volunteer shifts";
-    const text = `${year} Black Rock City Census ${what} are open for sign-up: ${APP_BASE_URL}/shifts`;
+    // the same text goes to Discord and the list (editable on /emails, #795)
+    const { bodyText: text, subject } = await emailText(
+      pool,
+      "email.shift-release",
+      {
+        link: `${APP_BASE_URL}/shifts`,
+        what: name ? `${name} shifts` : "volunteer shifts",
+        year: String(year),
+      }
+    );
     if (DISCORD_WEBHOOK_URL) {
       try {
         await fetch(DISCORD_WEBHOOK_URL, {
@@ -70,7 +78,7 @@ async function announceDueReleases() {
         await enqueueEmail({
           bodyText: text,
           category: "shift-release",
-          subject: `${year} Census ${what} are open`,
+          subject,
           to: LIST_EMAIL,
         });
       } catch (err) {
