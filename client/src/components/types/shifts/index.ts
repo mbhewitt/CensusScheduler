@@ -47,6 +47,8 @@ export interface IResShiftPositionCountItem {
   // take it. The signup dialog warns (allow-proceed) when over/under.
   maxPerVolunteer: number | null;
   minScheduledCsp: number | null;
+  // #882: notices tagged on this position (beyond the shift's own)
+  notices: { html: string; tag: string }[];
   positionDetails: string;
   positionId: number;
   positionName: string;
@@ -80,6 +82,8 @@ export interface IResShiftVolunteerInformation {
     endTime: string;
     meal: string;
     notes: string;
+    // #882: notices tagged on this shift time, its type or its category
+    notices: { html: string; tag: string }[];
     startTime: string;
     typeName: string;
   };

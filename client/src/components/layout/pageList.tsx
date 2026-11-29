@@ -1,6 +1,7 @@
 import {
   BarChart as BarChartIcon,
   CalendarMonth as CalendarMonthIcon,
+  Campaign as CampaignIcon,
   ConfirmationNumber as ConfirmationNumberIcon,
   EventNote as EventNoteIcon,
   Group as GroupIcon,
@@ -117,6 +118,11 @@ export const pageListSuperAdmin = [
         icon: <ViewListIcon />,
         label: "Categories",
         path: "/shifts/categories",
+      },
+      {
+        icon: <CampaignIcon />,
+        label: "Notices",
+        path: "/shifts/notices",
       },
       {
         icon: <GroupIcon />,

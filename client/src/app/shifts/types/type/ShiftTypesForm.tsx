@@ -55,6 +55,7 @@ import { ShiftTypesPositionDialogAdd } from "@/app/shifts/types/type/ShiftTypesP
 import { ShiftTypesTimeDialogAdd } from "@/app/shifts/types/type/ShiftTypesTimeDialogAdd";
 import { ShiftTypesTimeDialogUpdate } from "@/app/shifts/types/type/ShiftTypesTimeDialogUpdate";
 import { DescriptionField } from "@/components/content/DescriptionField";
+import { NoticeTagsField } from "@/components/content/NoticeTagsField";
 import { FormattedText } from "@/components/general/FormattedText";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { IResDateRowItem } from "@/components/types/dates";
@@ -503,6 +504,9 @@ export const ShiftTypesForm = ({
                   )}
                 />
               </Grid>
+              <Grid size={12}>
+                <NoticeTagsField id={historyId ?? 0} kind="type" />
+              </Grid>
               <Grid size={6}>
                 <FormGroup row>
                   <Controller
@@ -949,6 +953,12 @@ export const ShiftTypesForm = ({
                             variant="standard"
                           />
                         )}
+                      />
+                    </Grid>
+                    <Grid size={12}>
+                      <NoticeTagsField
+                        id={historyId ? timeItem.timeId : 0}
+                        kind="time"
                       />
                     </Grid>
                   </Grid>

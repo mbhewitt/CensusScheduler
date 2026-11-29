@@ -25,6 +25,7 @@ import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 
+import { NoticeList } from "@/components/content/NoticeList";
 import { DialogContainer } from "@/components/general/DialogContainer";
 import { ErrorAlert } from "@/components/general/ErrorAlert";
 import { FormattedText } from "@/components/general/FormattedText";
@@ -68,6 +69,7 @@ interface IShiftVolunteersDialogAddProps {
       dateName: string;
       details: string;
       endTime: string;
+      notices: { html: string; tag: string }[];
       startTime: string;
       typeName: string;
     };
@@ -88,7 +90,7 @@ export const ShiftVolunteersDialogAdd = ({
   isDialogOpen,
   shiftVolunteersItem: {
     positionList,
-    shift: { date, dateName, details, endTime, startTime, typeName },
+    shift: { date, dateName, details, endTime, notices, startTime, typeName },
     timeId: timeIdShift,
     volunteerList,
   },
@@ -917,6 +919,20 @@ export const ShiftVolunteersDialogAdd = ({
                 </Grid>
               );
             })()}
+
+          {/* #882 notices: the shift's, plus the chosen position's */}
+          <Grid size={12}>
+            <NoticeList
+              notices={[
+                ...(notices ?? []),
+                ...(positionList.find(
+                  (shiftPositionItem) =>
+                    shiftPositionItem.timePositionId ===
+                    timePositionIdShiftWatch
+                )?.notices ?? []),
+              ]}
+            />
+          </Grid>
         </Grid>
         <DialogActions>
           <Button

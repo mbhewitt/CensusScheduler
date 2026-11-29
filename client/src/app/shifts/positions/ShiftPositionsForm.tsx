@@ -16,6 +16,7 @@ import {
 import { Control, Controller, FieldErrors } from "react-hook-form";
 
 import { DescriptionField } from "@/components/content/DescriptionField";
+import { NoticeTagsField } from "@/components/content/NoticeTagsField";
 import type { IResShiftPositionDefaults } from "@/components/types/shifts/positions";
 import { COLOR_BURNING_MAN_BROWN } from "@/constants";
 import { ensure } from "@/utils/ensure";
@@ -268,6 +269,9 @@ export const ShiftPositionsForm = ({
                     />
                   )}
                 />
+              </Grid>
+              <Grid size={12}>
+                <NoticeTagsField id={historyId ?? 0} kind="position" />
               </Grid>
             </Grid>
           </CardContent>

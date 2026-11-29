@@ -29,9 +29,45 @@ import { extractActingAsToken } from "@/lib/actingAs";
 import { actor, actorStore } from "@/lib/actor";
 import { isAdmin } from "@/lib/authz";
 import { isProvisionedDevice } from "@/lib/device";
+import { type INotice, NOTICE_TEXT_JOIN, noticeMatchSql } from "@/lib/notices";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { readSessionFromRequest } from "@/lib/session";
 import { pool } from "lib/database";
+
+// One shift time's notices: the shift's own (time, type, category) and, per
+// position type, the extra ones tagged on that position.
+const getShiftNotices = async (timeId: number) => {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `SELECT t.kind, t.target_id, t.tag, c.html
+     FROM op_shift_times st
+     JOIN op_shift_name sn ON sn.shift_name_id = st.shift_name_id
+     JOIN op_notice_tags t ON ${noticeMatchSql(
+       "st.shift_times_id",
+       "sn.shift_name_id",
+       "sn.shift_category_id",
+       `ANY (SELECT stp.position_type_id FROM op_shift_time_position stp
+          WHERE stp.shift_times_id = st.shift_times_id
+          AND stp.remove_time_position = false)`
+     )}
+     ${NOTICE_TEXT_JOIN}
+     WHERE st.shift_times_id = ?
+     ORDER BY t.tag`,
+    [timeId]
+  );
+  const shift: INotice[] = [];
+  const byPosition: Record<number, INotice[]> = {};
+  for (const { html, kind, tag } of rows) {
+    if (kind !== "position" && !shift.some((n) => n.tag === tag)) {
+      shift.push({ html, tag });
+    }
+  }
+  for (const { html, kind, tag, target_id } of rows) {
+    if (kind === "position" && !shift.some((n) => n.tag === tag)) {
+      (byPosition[target_id] ??= []).push({ html, tag });
+    }
+  }
+  return { byPosition, shift };
+};
 
 // On-playa (walk-up) mode lets whoever is running the shift check people in and
 // add volunteers without an admin login. Off-playa (cloud) those are admin-only.
@@ -156,6 +192,7 @@ const shiftVolunteers = async (
           .status(404)
           .json({ statusCode: 404, message: "Shift not found." });
       }
+      const notices = await getShiftNotices(Number(timeId));
       const resShiftPositionList = dbShiftPositionList.map(
         ({
           max_per_volunteer,
@@ -175,6 +212,7 @@ const shiftVolunteers = async (
               max_per_volunteer == null ? null : Number(max_per_volunteer),
             minScheduledCsp:
               min_scheduled_csp == null ? null : Number(min_scheduled_csp),
+            notices: notices.byPosition[position_type_id] ?? [],
             positionDetails: position_details,
             positionId: position_type_id,
             positionName: position,
@@ -238,6 +276,7 @@ const shiftVolunteers = async (
             resShiftPositionFirst.end_time_text,
           meal: resShiftPositionFirst.meal,
           notes: resShiftPositionFirst.notes,
+          notices: notices.shift,
           startTime:
             resShiftPositionFirst.start_time ??
             resShiftPositionFirst.start_time_text,
