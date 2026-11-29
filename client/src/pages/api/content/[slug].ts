@@ -1,6 +1,7 @@
 import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
+import { actorLabel } from "@/lib/actor";
 import { NOW_PT, sanitizeContent, SLUG_RE, touchEditing } from "@/lib/content";
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { pool } from "lib/database";
@@ -9,7 +10,8 @@ const HISTORY_SQL = `SELECT c.id, c.html, c.valid_from, c.changed_by, v.playa_na
   FROM op_content c LEFT JOIN op_volunteers v ON v.shiftboard_id = c.changed_by
   WHERE c.slug = ?`;
 const toVersion = (r: RowDataPacket) => ({
-  changedBy: r.playa_name ?? (r.changed_by ? `#${r.changed_by}` : null),
+  changedBy:
+    r.changed_by == null ? null : actorLabel(r.changed_by, r.playa_name),
   html: r.html,
   id: r.id,
   savedAt: r.valid_from,
