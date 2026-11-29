@@ -67,6 +67,9 @@ export interface IResShiftVolunteerRowItem {
   positionName: string;
   rating: number;
   shiftboardId: number;
+  // admins only: when / by whom the current signup was made, from row
+  // history (#876); null before history (11/28/2026) or for non-admins
+  signedUp?: { at: string; by: string } | null;
   timePositionId: number;
   worldName: string;
 }

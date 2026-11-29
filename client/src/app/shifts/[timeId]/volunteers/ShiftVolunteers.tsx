@@ -433,10 +433,7 @@ export const ShiftVolunteers = ({
     isOnPlaya &&
     !isAuthenticated &&
     !isShiftCanceled &&
-    isCheckInWindowOpen(
-      dayjs(dataShiftVolunteersItem.shift.startTime),
-      now
-    )
+    isCheckInWindowOpen(dayjs(dataShiftVolunteersItem.shift.startTime), now)
   ) {
     isCheckInAvailable = true;
   }
@@ -516,6 +513,10 @@ export const ShiftVolunteers = ({
       options: { filter: false, sortThirdClickReset: true },
     });
     columnListVolunteers.push({
+      name: "Signed up",
+      options: { filter: false, sortThirdClickReset: true },
+    });
+    columnListVolunteers.push({
       name: "Admin review",
       options: {
         filter: false,
@@ -554,6 +555,7 @@ export const ShiftVolunteers = ({
       positionName,
       rating,
       shiftboardId,
+      signedUp,
       timePositionId,
       worldName,
     }: IResShiftVolunteerRowItem) => {
@@ -591,6 +593,10 @@ export const ShiftVolunteers = ({
       ];
       if (isAdmin) {
         row.push(bsSigned ? "" : BS_UNSIGNED_TEXT);
+        // "2026-11-30 16:12 · Name"; sorts by time. "" = before history.
+        row.push(
+          signedUp ? `${signedUp.at.slice(0, 16)} · ${signedUp.by}` : ""
+        );
         // Reviews are available to admins/leads AT ANY TIME — especially AFTER
         // the shift, which is exactly when the lead nudge email asks for them.
         // NOT tied to isCheckInAvailable / the check-in clock: a stale or frozen
