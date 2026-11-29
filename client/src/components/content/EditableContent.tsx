@@ -2,6 +2,7 @@
 
 import { Edit as EditIcon, History as HistoryIcon } from "@mui/icons-material";
 import {
+  Alert,
   Box,
   Button,
   Dialog,
@@ -11,7 +12,10 @@ import {
   List,
   ListItemButton,
   ListItemText,
+  MenuItem,
   Stack,
+  TextField,
+  Typography,
 } from "@mui/material";
 import dynamic from "next/dynamic";
 import { useSnackbar } from "notistack";
@@ -23,8 +27,10 @@ import { ContentHtml, FormattedText } from "@/components/general/FormattedText";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
-import { checkIsSuperAdmin } from "@/utils/checkIsRoleExist";
+import { checkIsContentEditor } from "@/utils/checkIsRoleExist";
 import { fetcherGet } from "@/utils/fetcher";
+import { htmlDiff } from "@/utils/htmlDiff";
+import { textToHtml } from "@/utils/richText";
 
 const ContentEditor = dynamic(
   () => import("@/components/content/ContentEditor"),
@@ -34,13 +40,22 @@ const ContentEditor = dynamic(
 );
 
 interface IEditableContentProps {
-  // the copy as built into the app; shown until someone saves a version
+  // the copy as built into the app; shown until someone publishes a version
   fallbackHtml: string;
   slug: string;
 }
 
-// One editable block of app copy (#795 / #873). Everyone sees the text;
-// SuperAdmins also get Edit and History.
+const when = (v: IContentVersion) => v.savedAt.slice(0, 16);
+const post = (slug: string, body: object) =>
+  fetch(`/api/content/${slug}`, {
+    body: JSON.stringify(body),
+    method: "POST",
+  });
+
+// One editable block of app copy (#795 / #873). Everyone sees the live text;
+// SuperAdmins and ContentEditors also get Edit and History. Edits save as a
+// draft; the live text stays until someone reviews the diff and publishes
+// (Mew 2026-11-29).
 export const EditableContent = ({
   fallbackHtml,
   slug,
@@ -53,24 +68,56 @@ export const EditableContent = ({
       user: { roleList },
     },
   } = useContext(SessionContext);
-  const isSuperAdmin = checkIsSuperAdmin(accountType, roleList);
+  const isEditor = checkIsContentEditor(accountType, roleList);
+  const { enqueueSnackbar } = useSnackbar();
   const { data, mutate } = useSWR<Record<string, { html: string; id: number }>>(
     "/api/content",
     fetcherGet
   );
-  const [mode, setMode] = useState<"edit" | "history" | "view">("view");
-  const row = data?.[slug];
-  const html = row?.html ?? fallbackHtml;
+  const { data: versions, mutate: mutateVersions } = useSWR<IContentVersion[]>(
+    isEditor ? `/api/content/${slug}` : null,
+    fetcherGet
+  );
+  const [mode, setMode] = useState<"edit" | "history" | "review" | "view">(
+    "view"
+  );
+  const html = data?.[slug]?.html ?? fallbackHtml;
+  const draft = versions?.find((v) => v.isDraft && v.isCurrent);
+  const live = versions?.find((v) => !v.isDraft && v.isCurrent);
+  const refresh = () => {
+    mutate();
+    mutateVersions();
+  };
+  const act = async (body: object, done: string) => {
+    const res = await post(slug, body);
+    const json = await res.json().catch(() => null);
+    refresh();
+    if (!res.ok) {
+      enqueueSnackbar(
+        <SnackbarText>
+          {res.status === 409
+            ? "Someone changed this section in the meantime. Have a look and try again."
+            : (json?.message ?? "That didn't work")}
+        </SnackbarText>,
+        { variant: "error" }
+      );
+      return;
+    }
+    setMode("view");
+    enqueueSnackbar(<SnackbarText>{done}</SnackbarText>, {
+      variant: "success",
+    });
+  };
 
   return (
     <Box data-content-slug={slug}>
       {mode === "edit" ? (
         <ContentEditor
-          baseId={row?.id ?? null}
-          initialHtml={html}
+          baseId={draft?.id ?? live?.id ?? null}
+          initialHtml={draft?.html ?? html}
           onCancel={() => setMode("view")}
           onSaved={() => {
-            mutate();
+            refresh();
             setMode("view");
           }}
           slug={slug}
@@ -78,7 +125,25 @@ export const EditableContent = ({
       ) : (
         <ContentHtml html={html} />
       )}
-      {isSuperAdmin && mode !== "edit" && (
+      {isEditor && mode !== "edit" && draft && (
+        <Alert
+          action={
+            <Button
+              color="inherit"
+              onClick={() => setMode("review")}
+              size="small"
+            >
+              Review &amp; publish
+            </Button>
+          }
+          severity="info"
+          sx={{ mt: 1 }}
+        >
+          Draft saved {when(draft)} by {draft.changedBy ?? "someone"}, not live
+          yet.
+        </Alert>
+      )}
+      {isEditor && mode !== "edit" && (
         <Stack
           direction="row"
           justifyContent="flex-end"
@@ -86,14 +151,15 @@ export const EditableContent = ({
           sx={{ mt: 1 }}
         >
           <Button
-            disabled={!data}
+            disabled={!data || !versions}
             onClick={() => setMode("edit")}
             size="small"
             startIcon={<EditIcon />}
           >
-            Edit
+            {draft ? "Edit draft" : "Edit"}
           </Button>
           <Button
+            disabled={!versions}
             onClick={() => setMode("history")}
             size="small"
             startIcon={<HistoryIcon />}
@@ -102,16 +168,44 @@ export const EditableContent = ({
           </Button>
         </Stack>
       )}
-      {mode === "history" && (
+      {mode === "review" && draft && (
+        <Dialog fullWidth maxWidth="md" onClose={() => setMode("view")} open>
+          <DialogTitle>Review changes</DialogTitle>
+          <DialogContent dividers>
+            <Typography color="text.secondary" sx={{ mb: 2 }} variant="body2">
+              Live text → draft by {draft.changedBy ?? "someone"} ({when(draft)}
+              ). <ins>Added</ins> and <del>removed</del> words are marked.
+            </Typography>
+            <ContentHtml html={htmlDiff(html, draft.html)} />
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setMode("view")}>Close</Button>
+            <Button
+              color="error"
+              onClick={() => act({ discard: draft.id }, "Draft discarded")}
+            >
+              Discard draft
+            </Button>
+            <Button
+              onClick={() => act({ publish: draft.id }, "Published")}
+              variant="contained"
+            >
+              Publish
+            </Button>
+          </DialogActions>
+        </Dialog>
+      )}
+      {mode === "history" && versions && (
         <ContentHistory
-          currentId={row?.id ?? null}
           fallbackHtml={fallbackHtml}
+          headId={draft?.id ?? live?.id ?? null}
           onClose={() => setMode("view")}
           onRestored={() => {
-            mutate();
-            setMode("view");
+            refresh();
+            setMode("review");
           }}
           slug={slug}
+          versions={versions}
         />
       )}
     </Box>
@@ -119,38 +213,40 @@ export const EditableContent = ({
 };
 
 interface IContentHistoryProps {
-  currentId: number | null;
   fallbackHtml: string;
+  headId: number | null;
   onClose: () => void;
   onRestored: () => void;
   slug: string;
+  versions: IContentVersion[];
 }
 
-// Saved versions, newest first, with who + when; restoring saves the old
-// text as a new version so nothing is ever lost.
+// Every version, newest first, with who + when, live / draft marked.
+// Restoring saves the old text as the draft, so it's reviewed and published
+// like any edit and nothing is ever lost.
 const ContentHistory = ({
-  currentId,
   fallbackHtml,
+  headId,
   onClose,
   onRestored,
   slug,
+  versions,
 }: IContentHistoryProps) => {
   const { enqueueSnackbar } = useSnackbar();
-  const { data: versions } = useSWR<IContentVersion[]>(
-    `/api/content/${slug}`,
-    fetcherGet
-  );
   const builtIn: IContentVersion = {
     changedBy: null,
     html: fallbackHtml,
     id: 0,
+    isCurrent: !versions.some((v) => !v.isDraft && v.isCurrent),
+    isDraft: false,
+    publishedBy: null,
     savedAt: "",
   };
-  const list = [...(versions ?? []), builtIn];
+  const list = [...versions, builtIn];
 
   const restore = async (selected: IContentVersion) => {
     const res = await fetch(`/api/content/${slug}`, {
-      body: JSON.stringify({ baseId: currentId, html: selected.html }),
+      body: JSON.stringify({ baseId: headId, html: selected.html }),
       method: "PUT",
     });
     const body = await res.json().catch(() => null);
@@ -170,20 +266,28 @@ const ContentHistory = ({
 
   return (
     <VersionHistoryDialog
-      isPickDisabled={(v) =>
-        v.id === currentId || (v.id === 0 && currentId === null)
-      }
-      label={(v) =>
-        v.id === 0
-          ? { primary: "Built-in text", secondary: "as shipped in the app" }
-          : {
-              primary: `${v.savedAt.slice(0, 16)}${v.id === currentId ? " (current)" : ""}`,
-              secondary: v.changedBy ?? "unknown",
+      isPickDisabled={(v) => v.isCurrent === true && v.isDraft === true}
+      label={(v) => {
+        const tag = v.isCurrent
+          ? v.isDraft
+            ? " (draft)"
+            : " (live)"
+          : v.isDraft
+            ? " (unpublished draft)"
+            : "";
+        return v.id === 0
+          ? {
+              primary: `Built-in text${tag}`,
+              secondary: "as shipped in the app",
             }
-      }
+          : {
+              primary: `${when(v)}${tag}`,
+              secondary: `${v.changedBy ?? "unknown"}${v.publishedBy ? `, published by ${v.publishedBy}` : ""}`,
+            };
+      }}
       onClose={onClose}
       onPick={restore}
-      pickLabel="Restore this version"
+      pickLabel="Restore as draft"
       versions={list}
     />
   );
@@ -210,6 +314,13 @@ export const VersionHistoryDialog = ({
 }: IVersionHistoryDialogProps) => {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const selected = versions.find((v) => v.id === selectedId) ?? versions[0];
+  // visual diff against another version; "" = the one before it, -1 = none
+  const [compareId, setCompareId] = useState<"" | number>("");
+  const at = versions.indexOf(selected);
+  const compare =
+    compareId === ""
+      ? versions[at + 1]
+      : versions.find((v) => v.id === compareId);
 
   return (
     <Dialog fullWidth maxWidth="lg" onClose={onClose} open>
@@ -227,7 +338,37 @@ export const VersionHistoryDialog = ({
           ))}
         </List>
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          {selected && <FormattedText text={selected.html} />}
+          <TextField
+            label="Show changes since"
+            onChange={(e) =>
+              setCompareId(e.target.value === "" ? "" : Number(e.target.value))
+            }
+            select
+            size="small"
+            sx={{ mb: 2, minWidth: 260 }}
+            value={compareId}
+          >
+            <MenuItem value="">The version before it</MenuItem>
+            <MenuItem value={-1}>Don&apos;t compare</MenuItem>
+            {versions
+              .filter((v) => v !== selected)
+              .map((v) => (
+                <MenuItem key={v.id} value={v.id}>
+                  {label(v).primary}
+                </MenuItem>
+              ))}
+          </TextField>
+          {selected &&
+            (compare ? (
+              <ContentHtml
+                html={htmlDiff(
+                  textToHtml(compare.html),
+                  textToHtml(selected.html)
+                )}
+              />
+            ) : (
+              <FormattedText text={selected.html} />
+            ))}
         </Box>
       </DialogContent>
       <DialogActions>

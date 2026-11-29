@@ -35,7 +35,8 @@ export const Emails = () => {
         <Typography sx={{ mb: 2 }}>
           The text of the emails volunteers get about their shifts and forms.
           Words in double curly brackets are filled in when the email is sent;
-          keep them as typed.
+          keep them as typed. Edits are saved as a draft; the email keeps its
+          current text until someone publishes the draft.
         </Typography>
         {EMAIL_TEMPLATES.map((t) => (
           <Card key={t.slug} sx={{ mb: 2 }}>

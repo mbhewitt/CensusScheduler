@@ -81,7 +81,7 @@ export const emailBody = async (
   vars: Record<string, string>
 ) => {
   const [rows] = await pool.query<RowDataPacket[]>(
-    "SELECT html FROM op_content WHERE slug = ? AND valid_to IS NULL",
+    "SELECT html FROM op_content WHERE slug = ? AND valid_to IS NULL AND NOT is_draft",
     [slug]
   );
   const html =

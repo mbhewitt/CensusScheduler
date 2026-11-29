@@ -2,6 +2,7 @@ import type { RowDataPacket } from "mysql2";
 
 import {
   ROLE_ADMIN_ID,
+  ROLE_CONTENT_EDITOR_ID,
   ROLE_FORM_EDITOR_ID,
   ROLE_SUPER_ADMIN_ID,
 } from "@/constants";
@@ -62,6 +63,15 @@ export async function isFormEditor(shiftboardId: number): Promise<boolean> {
   return (
     (await isSuperAdmin(shiftboardId)) ||
     (await hasRole(shiftboardId, ROLE_FORM_EDITOR_ID))
+  );
+}
+
+// #795 (Mew 2026-11-29): SuperAdmin or ContentEditor may draft and publish
+// app copy and email text.
+export async function isContentEditor(shiftboardId: number): Promise<boolean> {
+  return (
+    (await isSuperAdmin(shiftboardId)) ||
+    (await hasRole(shiftboardId, ROLE_CONTENT_EDITOR_ID))
   );
 }
 

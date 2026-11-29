@@ -4,6 +4,7 @@ import {
   ACCOUNT_TYPE_AUTHENTICATED,
   ROLE_ADMIN_ID,
   ROLE_BEHAVIORAL_STANDARDS_ID,
+  ROLE_CONTENT_EDITOR_ID,
   ROLE_FORM_EDITOR_ID,
   ROLE_SUPER_ADMIN_ID,
 } from "@/constants";
@@ -49,6 +50,14 @@ export const checkIsFormEditor = (
 ) =>
   checkIsSuperAdmin(accountType, roleList) ||
   (!accountType.isEnabled && checkIsRoleExist(ROLE_FORM_EDITOR_ID, roleList));
+// #795: SuperAdmin or ContentEditor may edit app copy and email text
+export const checkIsContentEditor = (
+  accountType: IAccountTypePayload,
+  roleList: IResVolunteerRoleItem[]
+) =>
+  checkIsSuperAdmin(accountType, roleList) ||
+  (!accountType.isEnabled &&
+    checkIsRoleExist(ROLE_CONTENT_EDITOR_ID, roleList));
 // check for super admin role, including when dev mode is on
 export const checkIsSuperAdmin = (
   { isEnabled }: IAccountTypePayload,
