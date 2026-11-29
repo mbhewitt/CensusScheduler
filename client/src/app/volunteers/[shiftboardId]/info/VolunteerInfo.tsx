@@ -52,6 +52,7 @@ import { PasscodeDialogUpdate } from "@/app/volunteers/[shiftboardId]/account/Pa
 import { PasscodeReveal } from "@/app/volunteers/[shiftboardId]/account/PasscodeReveal";
 import { VolunteerShifts } from "@/app/volunteers/[shiftboardId]/account/VolunteerShifts";
 import { GetInvolved } from "@/app/volunteers/[shiftboardId]/info/GetInvolved";
+import { LifetimeStats } from "@/app/volunteers/[shiftboardId]/info/LifetimeStats";
 import { OfflineLink } from "@/components/general/OfflineLink";
 import { BreadcrumbsNav } from "@/components/general/BreadcrumbsNav";
 import { ErrorPage } from "@/components/general/ErrorPage";
@@ -1757,6 +1758,7 @@ export const VolunteerInfo = ({
               into "email this to me" actions, so the sidebar now shows
               on-playa too (#643, #630). */}
           <Grid size={{ xs: 12, md: 4 }}>
+            <LifetimeStats shiftboardId={shiftboardId} />
             <GetInvolved />
           </Grid>
         </Grid>
