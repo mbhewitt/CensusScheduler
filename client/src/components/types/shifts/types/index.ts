@@ -3,6 +3,7 @@
 export interface IResShiftTypeDefaults {
   categoryList: IResShiftTypeCategoryItem[];
   positionList: IResShiftTypePositionItem[];
+  roleList: IResShiftTypeCategoryItem[];
   typeList: IResShiftTypeRowItem[];
 }
 export interface IResShiftTypeCategoryItem {
@@ -32,6 +33,8 @@ export interface IResShiftTypeCurrent {
 export interface IResShiftTypeInformation {
   category: { name: string };
   details: string;
+  // #848: hidden from whoever holds this role
+  hiddenRole: { name: string };
   isCheckInDefault: boolean;
   isCore: boolean;
   isOffPlaya: boolean;
@@ -77,6 +80,7 @@ export interface IReqShiftTypeInformation {
     id: number;
   };
   details: string;
+  hiddenRole: { id: number | null };
   isCheckInDefault: boolean;
   isCore: boolean;
   isOffPlaya: boolean;

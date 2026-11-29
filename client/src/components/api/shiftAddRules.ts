@@ -3,6 +3,7 @@ import type { Pool, PoolConnection } from "mysql2/promise";
 
 import { CHECK_IN_BEFORE_HOURS } from "@/constants";
 import { isAdmin } from "@/lib/authz";
+import { hiddenFromSql } from "@/lib/exclusions";
 import { EMBARGOED_UNTIL_SQL } from "@/lib/shiftRelease";
 
 // The ONE copy of the "can this volunteer take this position" rules (C-863 A2).
@@ -19,6 +20,7 @@ export interface IShiftAddBlocker {
   code:
     | "admin-only"
     | "canceled"
+    | "excluded"
     | "role-required"
     | "full"
     | "time-conflict"
@@ -109,6 +111,7 @@ export async function checkShiftAdd(
            AND vr.remove_role = false)) AS missing_role,
        (CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles')
          < DATE_SUB(st.start_time, INTERVAL ? HOUR)) AS is_future,
+       ${hiddenFromSql("?")} AS is_hidden,
        ${EMBARGOED_UNTIL_SQL} AS embargoed_until
      FROM op_shift_time_position stp
      JOIN op_shift_times st
@@ -122,7 +125,14 @@ export async function checkShiftAdd(
        ON r.role_id = pt.role_id
      WHERE stp.time_position_id = ?
        AND stp.remove_time_position = false`,
-    [shiftboardId, shiftboardId, CHECK_IN_BEFORE_HOURS, timePositionId]
+    [
+      shiftboardId,
+      shiftboardId,
+      CHECK_IN_BEFORE_HOURS,
+      shiftboardId,
+      shiftboardId,
+      timePositionId,
+    ]
   );
   if (!position) {
     result.notFound = "position";
@@ -150,6 +160,16 @@ export async function checkShiftAdd(
     result.blockers.push({
       code: "canceled",
       message: "Shift is canceled; cannot add volunteers.",
+    });
+    return result;
+  }
+
+  // #848: hidden from this volunteer by an exclusion role. A hard block, like
+  // canceled: an admin can't override it (lift the role instead).
+  if (position.is_hidden) {
+    result.blockers.push({
+      code: "excluded",
+      message: "This volunteer is excluded from this shift.",
     });
     return result;
   }

@@ -5,6 +5,8 @@ import type { IReqSignIn } from "@/components/types/sign-in";
 import type { IResVolunteerAccount } from "@/components/types/volunteers";
 import { isProvisionedDevice } from "@/lib/device";
 import { buildSessionCookie } from "@/lib/session";
+import { hasRole } from "@/lib/authz";
+import { ROLE_NO_LOGIN_ID } from "@/constants";
 import { pool } from "lib/database";
 
 const signIn = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -52,6 +54,14 @@ const signIn = async (req: NextApiRequest, res: NextApiResponse) => {
         return res.status(404).json({
           statusCode: 404,
           message: "Name / passcode combination is incorrect",
+        });
+      }
+
+      // #848: excluded from logging in
+      if (await hasRole(Number(shiftboardId), ROLE_NO_LOGIN_ID)) {
+        return res.status(403).json({
+          statusCode: 403,
+          message: "Please contact Census",
         });
       }
 

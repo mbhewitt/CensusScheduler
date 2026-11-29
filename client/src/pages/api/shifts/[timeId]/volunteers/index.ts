@@ -28,6 +28,7 @@ import {
 import { extractActingAsToken } from "@/lib/actingAs";
 import { actor, actorStore } from "@/lib/actor";
 import { isAdmin } from "@/lib/authz";
+import { hiddenFilterSql, hiddenFromSql } from "@/lib/exclusions";
 import { isProvisionedDevice } from "@/lib/device";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { readSessionFromRequest } from "@/lib/session";
@@ -99,6 +100,7 @@ const shiftVolunteers = async (
         AND pt.position_type_id=stp.position_type_id
         WHERE st.remove_shift_time=false
         AND st.shift_times_id=?
+        ${hiddenFilterSql(sessionGet?.shiftboardId)}
         ORDER BY
           CASE
             WHEN pt.\`lead\`=1 THEN 0
@@ -126,7 +128,15 @@ const shiftVolunteers = async (
             WHERE bs.shiftboard_id=vs.shiftboard_id
             AND bs.role_id=?
             AND bs.remove_role=false
-          ) AS bs_signed
+          ) AS bs_signed,
+          EXISTS(
+            SELECT 1
+            FROM op_shift_times AS xst
+            JOIN op_shift_name AS sn
+            ON sn.shift_name_id=xst.shift_name_id
+            WHERE xst.shift_times_id=stp.shift_times_id
+            AND ${hiddenFromSql("vs.shiftboard_id")}
+          ) AS is_excluded
         FROM op_volunteer_shifts AS vs
         JOIN op_shift_time_position AS stp
         ON stp.remove_time_position=false
@@ -189,34 +199,46 @@ const shiftVolunteers = async (
           return resShiftPositionItem;
         }
       );
-      const resShiftVolunteerList = dbShiftVolunteerList.map(
-        ({
-          bs_signed,
-          checked_in,
-          critical,
-          notes,
-          playa_name,
-          position,
-          rating,
-          shiftboard_id,
-          time_position_id,
-          world_name,
-        }) => {
-          const resShiftVolunteerItem: IResShiftVolunteerRowItem = {
-            bsSigned: !isAdminViewer || Boolean(bs_signed),
-            critical: Boolean(critical),
-            isCheckedIn: Boolean(checked_in),
-            notes: isAdminViewer ? (notes ?? "") : "",
-            playaName: playa_name,
-            positionName: position,
-            rating: isAdminViewer ? rating : null,
-            shiftboardId: shiftboard_id,
-            timePositionId: time_position_id,
-            worldName: world_name,
-          };
-          return resShiftVolunteerItem;
-        }
-      );
+      const resShiftVolunteerList = dbShiftVolunteerList
+        // #848: nobody else's roster on a position hidden from this viewer
+        .filter(
+          ({ time_position_id }) =>
+            isAdminViewer ||
+            resShiftPositionList.some(
+              (p) => p.timePositionId === time_position_id
+            )
+        )
+        .map(
+          ({
+            bs_signed,
+            checked_in,
+            is_excluded,
+            critical,
+            notes,
+            playa_name,
+            position,
+            rating,
+            shiftboard_id,
+            time_position_id,
+            world_name,
+          }) => {
+            const resShiftVolunteerItem: IResShiftVolunteerRowItem = {
+              bsSigned: !isAdminViewer || Boolean(bs_signed),
+              critical: Boolean(critical),
+              isCheckedIn: Boolean(checked_in),
+              // #848: on a shift type/position hidden from them (admins only)
+              isExcluded: isAdminViewer && Boolean(is_excluded),
+              notes: isAdminViewer ? (notes ?? "") : "",
+              playaName: playa_name,
+              positionName: position,
+              rating: isAdminViewer ? rating : null,
+              shiftboardId: shiftboard_id,
+              timePositionId: time_position_id,
+              worldName: world_name,
+            };
+            return resShiftVolunteerItem;
+          }
+        );
 
       resShiftVolunteerList.forEach((shiftVolunteerItem) => {
         const positionFound = resShiftPositionList.find(

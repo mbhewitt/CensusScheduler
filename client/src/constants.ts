@@ -101,6 +101,11 @@ export const ROLE_ADMIN_ID = 2;
 export const ROLE_BEHAVIORAL_STANDARDS_ID = 1000012;
 export const ROLE_CORE_CREW_ID = 13184;
 export const ROLE_EMAIL_UNSUBSCRIBED_ID = 2000020;
+// exclusions (#848, migration 031)
+export const ROLE_NO_LOGIN_ID = 2000040;
+export const ROLE_NO_CAMPING_ID = 2000041;
+export const ROLE_NO_TICKET_HELP_ID = 2000042;
+export const ROLE_DO_NOT_CONTACT_ID = 2000043;
 export const ROLE_PUMPKIN_USER_ID = 2000030;
 export const ROLE_SUPER_ADMIN_ID = 1;
 

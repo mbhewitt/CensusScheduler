@@ -96,6 +96,7 @@ export const ShiftPositionsUpdate = ({
         name,
         prerequisite: { name: prerequisiteName },
         role: { name: roleName },
+        hiddenRole: { name: hiddenRoleName },
         startTimeOffset,
       } = dataCurrent;
 
@@ -107,6 +108,7 @@ export const ShiftPositionsUpdate = ({
         name,
         prerequisite: { name: prerequisiteName },
         role: { name: roleName },
+        hiddenRole: { name: hiddenRoleName },
         startTimeOffset,
       });
     }
@@ -121,7 +123,7 @@ export const ShiftPositionsUpdate = ({
   // ------------------------------------------------------------
   const onSubmit: SubmitHandler<IFormValues> = async (formValues) => {
     try {
-      const [prerequisiteIdFound, roleIdFound] = findList(
+      const [prerequisiteIdFound, roleIdFound, hiddenRoleIdFound] = findList(
         dataDefaults,
         formValues
       );
@@ -136,6 +138,9 @@ export const ShiftPositionsUpdate = ({
         },
         role: {
           id: roleIdFound,
+        },
+        hiddenRole: {
+          id: hiddenRoleIdFound,
         },
         startTimeOffset: formValues.startTimeOffset,
       };

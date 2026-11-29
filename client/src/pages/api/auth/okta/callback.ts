@@ -3,6 +3,8 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import { generateNewUserShiftboardId } from "@/lib/newUserId";
 import { buildSessionCookie } from "@/lib/session";
+import { hasRole } from "@/lib/authz";
+import { ROLE_NO_LOGIN_ID } from "@/constants";
 import { generatePasscode } from "@/utils/generatePasscode";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
@@ -489,6 +491,11 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
         "off-book SAP link skipped:",
         offbookErr instanceof Error ? offbookErr.message : offbookErr
       );
+    }
+
+    // #848: excluded from logging in
+    if (await hasRole(shiftboardId, ROLE_NO_LOGIN_ID)) {
+      return res.redirect("/sign-in?error=please_contact_Census");
     }
 
     // build the account response (same shape as passcode sign-in)

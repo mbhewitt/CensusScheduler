@@ -2,6 +2,7 @@ import { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { isOwnerOrAdmin } from "@/lib/authz";
+import { hiddenFromSql } from "@/lib/exclusions";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
@@ -35,6 +36,7 @@ const shiftEligibility = async (
         `SELECT
           st.shift_times_id AS timeId,
           r.role AS roleName,
+          ${hiddenFromSql("?")} AS hidden,
           (CASE
              WHEN pt.role_id IS NULL OR pt.role_id = 0 THEN 1
              WHEN vr.shiftboard_id IS NOT NULL THEN 1
@@ -47,6 +49,8 @@ const shiftEligibility = async (
         JOIN op_position_type AS pt
           ON pt.position_type_id = stp.position_type_id
           AND pt.delete_position = false
+        JOIN op_shift_name AS sn
+          ON sn.shift_name_id = st.shift_name_id
         LEFT JOIN op_roles AS r
           ON r.role_id = pt.role_id
         LEFT JOIN op_volunteer_roles AS vr
@@ -55,7 +59,7 @@ const shiftEligibility = async (
           AND vr.remove_role = false
         WHERE st.remove_shift_time = false
           AND st.canceled = false`,
-        [Number(shiftboardId)]
+        [Number(shiftboardId), Number(shiftboardId), Number(shiftboardId)]
       );
 
       // A shift is takeable if ANY of its positions is takeable. Collect the
@@ -69,7 +73,9 @@ const shiftEligibility = async (
           takeable: false,
           roles: new Set<string>(),
         };
-        if (row.takeable) {
+        if (row.hidden) {
+          entry.roles.add("excluded"); // #848
+        } else if (row.takeable) {
           entry.takeable = true;
         } else if (row.roleName) {
           entry.roles.add(row.roleName);

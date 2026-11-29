@@ -12,6 +12,10 @@ export interface IReqShiftPositionItem {
   role: {
     id: number;
   };
+  // #848: hidden from whoever holds this role
+  hiddenRole: {
+    id: number;
+  };
   startTimeOffset: number;
 }
 export interface IResShiftPositionItem {
@@ -24,6 +28,9 @@ export interface IResShiftPositionItem {
     name: string;
   };
   role: {
+    name: string;
+  };
+  hiddenRole: {
     name: string;
   };
   startTimeOffset: number;

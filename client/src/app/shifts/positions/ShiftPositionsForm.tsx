@@ -31,6 +31,7 @@ export interface IFormValues {
     name: string;
   };
   role: { name: string };
+  hiddenRole: { name: string };
   startTimeOffset: number;
 }
 interface IShiftPositionsFormProps {
@@ -63,7 +64,15 @@ export const findList = (
       ).id
     : null;
 
-  return [prerequisiteIdFound, roleIdFound];
+  const hiddenRoleIdFound = formValues.hiddenRole.name
+    ? ensure(
+        dataDefaults.roleList.find(({ name }: { name: string }) => {
+          return name === formValues.hiddenRole.name;
+        })
+      ).id
+    : null;
+
+  return [prerequisiteIdFound, roleIdFound, hiddenRoleIdFound];
 };
 
 export const defaultValues: IFormValues = {
@@ -77,6 +86,7 @@ export const defaultValues: IFormValues = {
     name: "",
   },
   role: { name: "" },
+  hiddenRole: { name: "" },
   startTimeOffset: 0,
 };
 export const ShiftPositionsForm = ({
@@ -183,6 +193,31 @@ export const ShiftPositionsForm = ({
                         error={Boolean(errors.role?.name)}
                         label="Role"
                         labelId="role"
+                      >
+                        <MenuItem key={0} value="">
+                          <em>None</em>
+                        </MenuItem>
+                        {dataDefaults.roleList.map(({ id, name }) => (
+                          <MenuItem key={id} value={name}>
+                            {name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  )}
+                />
+              </Grid>
+              <Grid size={6}>
+                <Controller
+                  control={control}
+                  name="hiddenRole.name"
+                  render={({ field }) => (
+                    <FormControl fullWidth variant="standard">
+                      <InputLabel id="hiddenRole">Hidden from role</InputLabel>
+                      <Select
+                        {...field}
+                        label="Hidden from role"
+                        labelId="hiddenRole"
                       >
                         <MenuItem key={0} value="">
                           <em>None</em>
