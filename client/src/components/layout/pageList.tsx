@@ -2,6 +2,7 @@ import {
   BarChart as BarChartIcon,
   CalendarMonth as CalendarMonthIcon,
   ConfirmationNumber as ConfirmationNumberIcon,
+  Email as EmailIcon,
   EventNote as EventNoteIcon,
   Group as GroupIcon,
   Groups3 as Groups3Icon,
@@ -80,6 +81,12 @@ export const pageListSuperAdmin = [
     icon: <CalendarMonthIcon />,
     label: "Dates",
     path: "/dates",
+  },
+  {
+    // shift-email text (#795)
+    icon: <EmailIcon />,
+    label: "Emails",
+    path: "/emails",
   },
   {
     icon: <ConfirmationNumberIcon />,
