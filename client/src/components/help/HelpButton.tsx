@@ -10,16 +10,32 @@ import {
   IconButton,
   SxProps,
   Theme,
-  Typography,
 } from "@mui/material";
 import { useState } from "react";
 
-import type { IHelpPage } from "@/components/help/helpContent";
+import { EditableContent } from "@/components/content/EditableContent";
+import type { IHelpPage, IHelpSection } from "@/components/help/helpContent";
 
 interface IHelpButtonProps {
   help: IHelpPage;
   sx?: SxProps<Theme>;
 }
+
+const esc = (t: string) =>
+  t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const slugify = (t: string) =>
+  t
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40);
+// The built-in help text as HTML: the starting point for the editor (#795).
+const sectionHtml = ({ heading, intro, items }: IHelpSection) =>
+  `<h3>${esc(heading)}</h3>${intro ? `<p>${esc(intro)}</p>` : ""}${items
+    .map(
+      ({ name, text }) => `<p><strong>${esc(name)}</strong>: ${esc(text)}</p>`
+    )
+    .join("")}`;
 
 // "?" in a page's or pop-up's top-right corner: opens a pop-up naming and
 // explaining every section, field, link and button on it (Chipper, #814).
@@ -51,17 +67,12 @@ export const HelpButton = ({ help, sx }: IHelpButtonProps) => {
           <CloseIcon />
         </IconButton>
         <DialogContent dividers>
-          {help.sections.map(({ heading, intro, items }) => (
-            <Box component="section" key={heading} sx={{ mb: 3 }}>
-              <Typography component="h3" sx={{ mb: 1 }} variant="h6">
-                {heading}
-              </Typography>
-              {intro && <Typography sx={{ mb: 1 }}>{intro}</Typography>}
-              {items.map(({ name, text }) => (
-                <Typography key={name} sx={{ mb: 1 }}>
-                  <strong>{name}</strong>: {text}
-                </Typography>
-              ))}
+          {help.sections.map((section) => (
+            <Box component="section" key={section.heading} sx={{ mb: 3 }}>
+              <EditableContent
+                fallbackHtml={sectionHtml(section)}
+                slug={`help.${slugify(help.title)}.${slugify(section.heading)}`}
+              />
             </Box>
           ))}
         </DialogContent>
