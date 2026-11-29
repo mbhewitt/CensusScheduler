@@ -220,7 +220,7 @@ const Question = ({
 
 // /forms/[formId] (#844): a volunteer fills in a yearly form. Signed-in only,
 // so no identity questions. Answers can be changed until the form closes.
-// Admins can open a draft here to review it; saving is off until it's open.
+// Form editors can open a draft here to review it; saving is off until it's open.
 export const FormFill = ({ formId }: { formId: number }) => {
   const { data, error, mutate } = useSWR<{
     answers: FormAnswers | null;

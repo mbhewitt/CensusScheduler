@@ -30,8 +30,8 @@ import { SessionContext } from "@/state/session/context";
 import { checkIsFormEditor } from "@/utils/checkIsRoleExist";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
-// /forms (#844): every yearly form. Admins preview drafts (the leadership
-// review) and see answers; SuperAdmins and FormEditors also create and edit.
+// /forms (#844), SuperAdmin / FormEditor (the API enforces it): every yearly
+// form; preview drafts (the leadership review), edit, see answers.
 export const Forms = () => {
   const {
     developerModeState: { accountType },

@@ -58,7 +58,7 @@ const matches = (
 };
 const csvCell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
 
-// /forms/[formId]/answers (#844), admins: per-question totals, every answer,
+// /forms/[formId]/answers (#844), SuperAdmin / FormEditor: per-question totals, every answer,
 // a CSV, and "Add role" for the people ticked (always a person's call, never
 // automatic). Filter by an answer to pick, e.g., everyone who said Gate.
 export const FormAnswers = ({ formId }: { formId: number }) => {

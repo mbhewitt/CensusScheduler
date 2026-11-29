@@ -1,7 +1,7 @@
 import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
-import { isAdmin, isFormEditor, isOwnerOrAdmin } from "@/lib/authz";
+import { isFormEditor, isOwnerOrAdmin } from "@/lib/authz";
 import { FORM_COLS, parseBody, toForm } from "@/lib/formsDb";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
@@ -9,7 +9,7 @@ import { pool } from "lib/database";
 // /api/forms (#844)
 // GET              → the open forms for the signed-in volunteer, with
 //                    submittedAt (checklist). ?for=<id>: that volunteer's
-//                    (owner or admin). ?all=1 (admin): every form, every year.
+//                    (owner or admin). ?all=1 (FormEditor): every form, every year.
 // POST (SuperAdmin / FormEditor) { slug, year, title } → new draft. Questions and intro are
 //                    copied from the latest earlier year of the same slug.
 const forms = async (
@@ -20,7 +20,7 @@ const forms = async (
   switch (req.method) {
     case "GET": {
       if (req.query.all) {
-        if (!(await isAdmin(session.shiftboardId)))
+        if (!(await isFormEditor(session.shiftboardId)))
           return res
             .status(403)
             .json({ statusCode: 403, message: "Forbidden" });

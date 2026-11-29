@@ -1,7 +1,7 @@
 import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
-import { isAdmin, isFormEditor } from "@/lib/authz";
+import { isFormEditor } from "@/lib/authz";
 import { sanitizeContent } from "@/lib/content";
 import {
   checkAnswers,
@@ -17,7 +17,7 @@ const DATETIME_RE = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/;
 
 // /api/forms/[formId] (#844)
 // GET   → { form, answers } — answers = the signed-in volunteer's, or null.
-//         Drafts are admins / form editors only (the preview is the leadership review step).
+//         Drafts are FormEditor only (the preview is the leadership review step).
 // PUT   { answers } → save the signed-in volunteer's answers; open forms only.
 //         Editable until the form closes.
 // PATCH (SuperAdmin / FormEditor) { title?, intro?, questions?, status?, opensAt?, closesAt? }
@@ -40,7 +40,6 @@ const form = async (
     case "GET": {
       if (
         found.status !== "published" &&
-        !(await isAdmin(session.shiftboardId)) &&
         !(await isFormEditor(session.shiftboardId))
       )
         return notFound();
@@ -49,12 +48,10 @@ const form = async (
         WHERE form_id = ? AND shiftboard_id = ?`,
         [formId, session.shiftboardId]
       );
-      return res
-        .status(200)
-        .json({
-          answers: mine[0] ? parseJson(mine[0].answers, {}) : null,
-          form: found,
-        });
+      return res.status(200).json({
+        answers: mine[0] ? parseJson(mine[0].answers, {}) : null,
+        form: found,
+      });
     }
     case "PUT": {
       if (!found.isOpen)

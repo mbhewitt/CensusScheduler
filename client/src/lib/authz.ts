@@ -56,7 +56,8 @@ export async function isSuperAdmin(shiftboardId: number): Promise<boolean> {
   return rows.length > 0;
 }
 
-// #844: SuperAdmin or FormEditor may create and edit forms.
+// #844: SuperAdmin or FormEditor may create, edit and preview forms and see
+// the answers (Mew 2026-11-29: the same group, for now).
 export async function isFormEditor(shiftboardId: number): Promise<boolean> {
   return (
     (await isSuperAdmin(shiftboardId)) ||

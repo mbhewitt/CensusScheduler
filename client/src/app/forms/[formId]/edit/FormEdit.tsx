@@ -42,7 +42,7 @@ const toInput = (v: string | null) =>
   v ? v.slice(0, 16).replace(" ", "T") : "";
 
 // /forms/[formId]/edit (#844), SuperAdmin / FormEditor (the API enforces it): the form's text, questions, dates
-// and status. Draft → admins review it via Preview → Publish.
+// and status. Draft → the form editors review it via Preview → Publish.
 export const FormEdit = ({ formId }: { formId: number }) => {
   const { data, error, mutate } = useSWR<{ form: IForm }>(
     `/api/forms/${formId}`,
@@ -267,7 +267,7 @@ export const FormEdit = ({ formId }: { formId: number }) => {
 
         <Typography color="text.secondary" sx={{ mb: 2 }} variant="body2">
           {form.status === "draft"
-            ? "Draft: only admins can see it, from Preview. Publish when leadership has reviewed it."
+            ? "Draft: only form editors can see it, from Preview. Publish when leadership has reviewed it."
             : "Published: volunteers see it while it's open. Changes show up right away."}
         </Typography>
         <Stack direction="row" gap={2} flexWrap="wrap">

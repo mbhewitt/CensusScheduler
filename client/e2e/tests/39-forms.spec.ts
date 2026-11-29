@@ -10,13 +10,12 @@ import {
 import { buildSessionCookieHeader } from "../helpers/session";
 import {
   makeTestVolunteer,
-  ROLE_ADMIN_ID,
   signInAs,
   ROLE_BEHAVIORAL_STANDARDS_ID,
 } from "../fixtures/test-data";
 
 // #844: yearly forms authored in the app. Draft → publish; volunteers answer
-// while it's open; FormEditor edits; admins see the answers.
+// while it's open; FormEditor edits and sees the answers (no Admin needed).
 const ROLE_FORM_EDITOR_ID = 2000044;
 const SLUG = "e2e-vis";
 const editor = makeTestVolunteer({
@@ -71,7 +70,6 @@ test.describe("Yearly forms (#844)", () => {
       await assignRole(v.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
     }
     await assignRole(editor.shiftboardId, ROLE_FORM_EDITOR_ID);
-    await assignRole(editor.shiftboardId, ROLE_ADMIN_ID);
   });
 
   test.afterAll(async () => {

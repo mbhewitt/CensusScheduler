@@ -1,12 +1,12 @@
 import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
-import { isAdmin } from "@/lib/authz";
+import { isFormEditor } from "@/lib/authz";
 import { parseJson } from "@/lib/formsDb";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
-// GET /api/forms/[formId]/responses (#844), admins only: every answer to one
+// GET /api/forms/[formId]/responses (#844), SuperAdmin / FormEditor only (Mew 2026-11-29): every answer to one
 // form, with who gave it. Totals and the CSV are worked out on the page.
 const responses = async (
   req: NextApiRequest,
@@ -17,7 +17,7 @@ const responses = async (
     return res
       .status(405)
       .json({ statusCode: 405, message: "Method not allowed" });
-  if (!(await isAdmin(session.shiftboardId)))
+  if (!(await isFormEditor(session.shiftboardId)))
     return res.status(403).json({ statusCode: 403, message: "Forbidden" });
   const [rows] = await pool.query<RowDataPacket[]>(
     `SELECT r.shiftboard_id, r.answers, r.submitted_at, v.playa_name, v.world_name
