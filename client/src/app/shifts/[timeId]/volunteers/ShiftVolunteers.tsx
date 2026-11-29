@@ -231,7 +231,7 @@ export const ShiftVolunteers = ({
                   volunteerItem.shiftboardId === shiftboardId
               );
               if (shiftVolunteerItemUpdate) {
-                shiftVolunteerItemUpdate.isCheckedIn = checked ? "" : "Yes";
+                shiftVolunteerItemUpdate.isCheckedIn = checked;
               }
 
               mutateShiftVolunteersItem(dataMutate);
@@ -568,7 +568,7 @@ export const ShiftVolunteers = ({
         // (getCheckInType !== SHIFT_FUTURE); before that it's meaningless.
         isCheckInAvailable ? (
           <Switch
-            checked={isCheckedIn === ""}
+            checked={isCheckedIn}
             onChange={(event) =>
               handleCheckInToggle({
                 shift: {
@@ -972,7 +972,7 @@ export const ShiftVolunteers = ({
                       <Stack alignItems="center" direction="row">
                         {isCheckInAvailable && (
                           <Switch
-                            checked={isCheckedIn === ""}
+                            checked={isCheckedIn}
                             onChange={(event) =>
                               handleCheckInToggle({
                                 shift: {

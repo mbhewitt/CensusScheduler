@@ -38,18 +38,16 @@ test.describe("Check-In", () => {
     await insertFullShift(CURRENT_SHIFT);
     await insertFullShift(FUTURE_SHIFT);
 
-    // Add volunteer to the current shift (noshow="X" means not yet checked in)
+    // Add volunteer to the current shift (not checked in yet)
     await insertVolunteerShift(
       SHIFT_VOLUNTEER.shiftboardId,
-      CURRENT_SHIFT.timePositionId,
-      "X"
+      CURRENT_SHIFT.timePositionId
     );
 
     // Add volunteer to the future shift
     await insertVolunteerShift(
       SHIFT_VOLUNTEER.shiftboardId,
-      FUTURE_SHIFT.timePositionId,
-      "X"
+      FUTURE_SHIFT.timePositionId
     );
   });
 
@@ -108,6 +106,42 @@ test.describe("Check-In", () => {
     await expect(page.getByText(/has checked out/i)).toBeVisible({
       timeout: 5_000,
     });
+  });
+
+  // #840 (Mew 3.7): a "check in by default" shift type starts new signups
+  // checked in, even on a future shift.
+  test("check-in-by-default shift type pre-checks new signups", async ({
+    page,
+  }) => {
+    const db = getPool();
+    await db.execute(
+      `UPDATE op_shift_name SET default_checked_in=1 WHERE shift_name_id=?`,
+      [FUTURE_SHIFT.shiftNameId]
+    );
+    try {
+      await signInAsBuiltinAdmin(page);
+      const res = await page.request.post(
+        `/api/shifts/${FUTURE_SHIFT.shiftTimesId}/volunteers`,
+        {
+          data: JSON.stringify({
+            shiftboardId: ADMIN_VOLUNTEER.shiftboardId,
+            timePositionId: FUTURE_SHIFT.timePositionId,
+          }),
+        }
+      );
+      expect(res.status()).toBe(201);
+      const [rows] = await db.query(
+        `SELECT checked_in FROM op_volunteer_shifts
+         WHERE shiftboard_id=? AND time_position_id=?`,
+        [ADMIN_VOLUNTEER.shiftboardId, FUTURE_SHIFT.timePositionId]
+      );
+      expect((rows as { checked_in: number }[])[0]?.checked_in).toBe(1);
+    } finally {
+      await db.execute(
+        `UPDATE op_shift_name SET default_checked_in=0 WHERE shift_name_id=?`,
+        [FUTURE_SHIFT.shiftNameId]
+      );
+    }
   });
 
   test("check-in should be unavailable for future shifts", async ({ page }) => {

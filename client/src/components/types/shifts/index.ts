@@ -61,7 +61,7 @@ export interface IResShiftVolunteerRowItem {
   bsSigned: boolean;
   // position is critical=1 — drives the #308 acknowledge-the-gap warning
   critical: boolean;
-  isCheckedIn: string;
+  isCheckedIn: boolean;
   notes: string;
   playaName: string;
   positionName: string;

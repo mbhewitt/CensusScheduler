@@ -234,6 +234,7 @@ DROP TABLE IF EXISTS `op_shift_name`;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `op_shift_name` (
   `core` tinyint(1) DEFAULT NULL,
+  `default_checked_in` tinyint(1) NOT NULL DEFAULT 0,
   `off_playa` tinyint(1) DEFAULT NULL,
   `shift_category_id` bigint(20) DEFAULT NULL,
   `shift_name_id` bigint(20) NOT NULL AUTO_INCREMENT,
@@ -360,7 +361,7 @@ DROP TABLE IF EXISTS `op_volunteer_shifts`;
 CREATE TABLE `op_volunteer_shifts` (
   `shiftboard_id` bigint(20) NOT NULL,
   `shiftboard_shift_id` bigint(20) NOT NULL DEFAULT 0,
-  `noshow` varchar(10) DEFAULT NULL,
+  `checked_in` tinyint(4) NOT NULL DEFAULT 0,
   `add_shift` tinyint(1) DEFAULT 0,
   `remove_shift` tinyint(1) DEFAULT 0,
   `update_shift` tinyint(1) DEFAULT 0,

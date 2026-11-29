@@ -119,7 +119,7 @@ test.describe("VIP Page", () => {
     await insertVolunteerShift(
       vipVolunteer.shiftboardId,
       VIP_SHIFT.timePositionId,
-      ""
+      1
     );
   });
 

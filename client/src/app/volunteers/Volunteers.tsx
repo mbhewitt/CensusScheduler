@@ -182,10 +182,10 @@ export const Volunteers = () => {
   ];
   const dataTable = data.map(
     ({
+      absentCount,
       attendedCount,
       csp,
       isNotes,
-      noShowCount,
       playaName,
       remainingCount,
       shiftboardId,
@@ -207,8 +207,8 @@ export const Volunteers = () => {
         ) : (
           <Typography sx={{ color: grey[500], fontSize: "14px" }}>0</Typography>
         ),
-        noShowCount > 0 ? (
-          <Chip label={noShowCount} sx={{ background: red[100] }} />
+        absentCount > 0 ? (
+          <Chip label={absentCount} sx={{ background: red[100] }} />
         ) : (
           <Typography sx={{ color: grey[500], fontSize: "14px" }}>0</Typography>
         ),

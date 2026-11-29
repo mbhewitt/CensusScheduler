@@ -1,9 +1,7 @@
 // Pure decision + content logic for the shift-lead nudge. NO db/mail imports so
 // it's trivially unit-testable. See shiftLeadNudge.ts for the I/O runner.
 //
-// noshow semantics (per database/README.md): '' = checked in, 'Yes' = no-show,
-// 'X'/NULL = not yet checked in (pending). "checked in" means noshow === ''
-// EXACTLY; everything else counts as "not checked in".
+// checked_in (#840): 1 = checked in, 0 = not checked in.
 
 const NOT_CHECKED_IN_RATE = 0.3; // >30% of non-leads not checked in fires (B)
 const COORDINATOR_EMAIL =
@@ -41,8 +39,6 @@ export interface ShiftEval {
   pctCheckedIn: number;
 }
 
-// checked in = noshow '' only; not checked in = anything else.
-//
 // Only non-leads in a csp>0 position count (Mew 2026-10-01: "this email should
 // only apply to csp>0"). A 0-point position earns nothing, so chasing its
 // check-in/review is pure noise: off-playa meetings and trainings, and the big

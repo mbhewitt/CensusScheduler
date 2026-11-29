@@ -29,7 +29,15 @@ const volunteers = async (
           v.playa_name,
           v.shiftboard_id,
           v.world_name,
-          vs.noshow,
+          -- #840: not checked in counts as Absent once the shift has ended,
+          -- Remaining before that; NULL = volunteer with no shifts.
+          CASE
+            WHEN vs.shiftboard_id IS NULL THEN NULL
+            WHEN vs.checked_in=1 THEN 'attended'
+            WHEN st.end_time < CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles')
+              THEN 'absent'
+            ELSE 'remaining'
+          END AS attendance,
           stp.sap_points
         FROM op_volunteers AS v
         LEFT JOIN op_volunteer_shifts AS vs
@@ -42,6 +50,8 @@ const volunteers = async (
         LEFT JOIN op_shift_time_position AS stp
         ON stp.time_position_id=vs.time_position_id
         AND stp.remove_time_position=false
+        LEFT JOIN op_shift_times AS st
+        ON st.shift_times_id=stp.shift_times_id
         WHERE v.delete_volunteer=false
         ORDER BY
           v.playa_name COLLATE utf8mb4_general_ci,
@@ -51,62 +61,33 @@ const volunteers = async (
 
       dbVolunteerList.forEach(
         ({
-          noshow,
+          attendance,
           notes,
           playa_name,
           sap_points,
           shiftboard_id,
           world_name,
         }) => {
-          const resVolunteerLast = resVolunteerList.at(-1);
+          let item = resVolunteerList.at(-1);
 
-          // if volunteer in last row is same as this row
-          // then add shift count
-          if (
-            resVolunteerLast &&
-            resVolunteerLast.shiftboardId === shiftboard_id
-          ) {
-            resVolunteerLast.csp += Number(sap_points ?? 0);
-            switch (noshow) {
-              case "":
-                resVolunteerLast.attendedCount += 1;
-                break;
-              case "Yes":
-                resVolunteerLast.noShowCount += 1;
-                break;
-              case "X":
-                resVolunteerLast.remainingCount += 1;
-                break;
-              default:
-            }
-            // else add new shift count item
-          } else {
-            const resVolunteerNew = {
+          // rows are one per signup; start a new item per volunteer
+          if (!item || item.shiftboardId !== shiftboard_id) {
+            item = {
+              absentCount: 0,
               attendedCount: 0,
-              csp: Number(sap_points ?? 0),
+              csp: 0,
               isNotes: Boolean(notes),
-              noShowCount: 0,
               playaName: playa_name,
               remainingCount: 0,
               shiftboardId: shiftboard_id,
               worldName: world_name,
             };
-
-            switch (noshow) {
-              case "":
-                resVolunteerNew.attendedCount += 1;
-                break;
-              case "Yes":
-                resVolunteerNew.noShowCount += 1;
-                break;
-              case "X":
-                resVolunteerNew.remainingCount += 1;
-                break;
-              default:
-            }
-
-            resVolunteerList.push(resVolunteerNew);
+            resVolunteerList.push(item);
           }
+          item.csp += Number(sap_points ?? 0);
+          if (attendance === "attended") item.attendedCount += 1;
+          if (attendance === "absent") item.absentCount += 1;
+          if (attendance === "remaining") item.remainingCount += 1;
         }
       );
 
