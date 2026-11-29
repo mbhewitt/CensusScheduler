@@ -5,6 +5,7 @@ import type { IResRoleRowItem } from "@/components/types/roles";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { generateId } from "@/utils/generateId";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 const roles = async (req: NextApiRequest, res: NextApiResponse) => {
   switch (req.method) {
@@ -39,7 +40,7 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
     case "POST": {
       // create role
       const { name } = JSON.parse(req.body);
-      const roleIdNew = generateId(
+      const roleIdNew = await generateId(
         `SELECT role_id
         FROM op_roles
         WHERE role_id=?`
@@ -47,13 +48,13 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
 
       await pool.query(
         `INSERT INTO op_roles (
-          create_role,
+          changed_by, create_role,
           delete_role,
           display,
           role,
           role_id
         )
-        VALUES (true, false, true, ?, ?)`,
+        VALUES (${actor()}, true, false, true, ?, ?)`,
         [name, roleIdNew]
       );
 

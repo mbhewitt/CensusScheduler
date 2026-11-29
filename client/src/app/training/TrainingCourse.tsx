@@ -2,12 +2,14 @@
 
 import {
   ExpandMore as ExpandMoreIcon,
+  OpenInNew as OpenInNewIcon,
   PictureAsPdf as PictureAsPdfIcon,
 } from "@mui/icons-material";
 import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
+  Alert,
   Box,
   Button,
   Card,
@@ -27,9 +29,14 @@ import {
 } from "@mui/material";
 
 import NextLink from "next/link";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import useSWR from "swr";
 
 import { Hero } from "@/components/layout/Hero";
+import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
+import { slugToTrainingCode } from "@/lib/training";
+import { SessionContext } from "@/state/session/context";
+import { fetcherGet } from "@/utils/fetcher";
 
 // Renders a course exported from Burning Man Hive. Everything referenced here
 // lives under /training, so it renders with no network access.
@@ -294,12 +301,96 @@ const CompletionCta = ({ code, courseTitle }: { code: string; courseTitle: strin
   </Card>
 );
 
+// These pages are public and indexed, so someone can land on any course from a
+// search, and on playa a walk-up can pick any course at the Lab. Point them at
+// the order: Welcome, then Basics, then their shift's course (per Chipper
+// 2026-10-30). Off playa that's on Hive; on playa it's these offline copies.
+// A nudge only: nothing is hidden or blocked, since signed-in volunteers may
+// have done Basics already.
+const CourseOrderBanner = ({
+  hiveUrl,
+  basicsHiveUrl,
+  isRoleCourse,
+}: {
+  hiveUrl: string;
+  basicsHiveUrl?: string | null;
+  isRoleCourse: boolean;
+}) => {
+  const isOnPlaya = useIsOnPlaya();
+  const {
+    sessionState: {
+      settings: { isAuthenticated },
+    },
+  } = useContext(SessionContext);
+  // Signed in: skip the Basics nudge once they've completed it (same check the
+  // completion page uses). Signed out or on error, keep nudging.
+  const basicsCode = slugToTrainingCode("basics");
+  const { data: basics } = useSWR<{ alreadyConfirmed: boolean }>(
+    isRoleCourse && isAuthenticated && basicsCode
+      ? `/api/training/confirmation/${basicsCode}`
+      : null,
+    fetcherGet
+  );
+  const showBasics = isRoleCourse && !basics?.alreadyConfirmed;
+
+  if (isOnPlaya === undefined || (isOnPlaya && !showBasics)) return null;
+
+  return (
+    <Alert severity="info" sx={{ mb: 3 }}>
+      <Typography sx={{ mb: 1.5 }}>
+        <strong>Doing Census training?</strong>{" "}
+        {!isOnPlaya && "Please take it on Burning Man Hive. "}
+        {(showBasics || !isRoleCourse) && (
+          <>
+            If you&apos;re new, start with Census Welcome and Overview, then
+            Basics, then the course for the shifts you signed up for. Your
+            account checklist shows which ones you&apos;ve already done.
+          </>
+        )}
+      </Typography>
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+        {showBasics && (
+          <Button
+            component={isOnPlaya ? NextLink : "a"}
+            endIcon={isOnPlaya ? undefined : <OpenInNewIcon />}
+            href={isOnPlaya ? "/training/basics" : basicsHiveUrl ?? hiveUrl}
+            size="large"
+            variant="contained"
+            {...(isOnPlaya
+              ? {}
+              : { rel: "noopener noreferrer", target: "_blank" })}
+          >
+            {isOnPlaya ? "Start with Basics" : "Start with Basics on Hive"}
+          </Button>
+        )}
+        {!isOnPlaya && (
+          <Button
+            component="a"
+            endIcon={<OpenInNewIcon />}
+            href={hiveUrl}
+            rel="noopener noreferrer"
+            size={showBasics ? "medium" : "large"}
+            target="_blank"
+            variant={showBasics ? "outlined" : "contained"}
+          >
+            Open this course on Hive
+          </Button>
+        )}
+      </Stack>
+    </Alert>
+  );
+};
+
 export const TrainingCourse = ({
   course,
   confirmationCode,
+  basicsHiveUrl,
+  isRoleCourse = false,
 }: {
   course: Course;
   confirmationCode?: string;
+  basicsHiveUrl?: string | null;
+  isRoleCourse?: boolean;
 }) => (
   <>
     <Hero
@@ -308,6 +399,14 @@ export const TrainingCourse = ({
     />
 
     <Container component="main">
+      {course.sourceUrl && (
+        <CourseOrderBanner
+          hiveUrl={course.sourceUrl}
+          basicsHiveUrl={basicsHiveUrl}
+          isRoleCourse={isRoleCourse}
+        />
+      )}
+
       {course.overview && (
         <Box component="section" sx={{ mb: 3 }}>
           <Card>
@@ -347,6 +446,23 @@ export const TrainingCourse = ({
             </AccordionSummary>
             <AccordionDetails>
               <Blocks blocks={lesson.blocks} />
+            </AccordionDetails>
+          </Accordion>
+        ))}
+
+        {/* Quizzes hung off the course overview rather than a section — both
+            DataBeast quizzes are authored that way in Hive. Without this they
+            sit in the JSON and never reach the page. */}
+        {course.ungroupedQuizzes?.map((quiz) => (
+          <Accordion key={quiz.id} disableGutters>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+              <Stack direction="row" spacing={1} alignItems="center">
+                <Typography sx={{ fontWeight: 700 }}>{quiz.title}</Typography>
+                <Chip size="small" label={`${quiz.questions.length} questions`} />
+              </Stack>
+            </AccordionSummary>
+            <AccordionDetails>
+              <QuizView quiz={quiz} />
             </AccordionDetails>
           </Accordion>
         ))}

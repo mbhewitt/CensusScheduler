@@ -32,6 +32,7 @@ export interface IResShiftTypeCurrent {
 export interface IResShiftTypeInformation {
   category: { name: string };
   details: string;
+  isCheckInDefault: boolean;
   isCore: boolean;
   isOffPlaya: boolean;
   name: string;
@@ -76,6 +77,7 @@ export interface IReqShiftTypeInformation {
     id: number;
   };
   details: string;
+  isCheckInDefault: boolean;
   isCore: boolean;
   isOffPlaya: boolean;
   name: string;

@@ -316,7 +316,11 @@ export const ShiftTypesTimeDialogForm = ({
             render={({ field: { value, ...field } }) => (
               <FormControlLabel
                 control={
-                  <Checkbox {...field} checked={Boolean(value)} color="secondary" />
+                  <Checkbox
+                    {...field}
+                    checked={Boolean(value)}
+                    color="secondary"
+                  />
                 }
                 label="Cancel this shift (notifies all assigned volunteers)"
               />
@@ -470,14 +474,14 @@ export const ShiftTypesTimeDialogForm = ({
                         errors.timeAdd.positionList[timePositionAddIndex]
                           ?.sapPoints?.message
                       }
-                      label="SAP points"
+                      label="CSP"
                       onBlur={(event) => {
                         if (event.target.value === "") {
                           setError(
                             `timeAdd.positionList.${timePositionAddIndex}.sapPoints`,
                             {
                               type: "required",
-                              message: "SAP points is required",
+                              message: "CSP is required",
                             }
                           );
                         }
@@ -499,7 +503,7 @@ export const ShiftTypesTimeDialogForm = ({
                     />
                   )}
                   rules={{
-                    required: "SAP points is required",
+                    required: "CSP is required",
                   }}
                 />
               </Grid>

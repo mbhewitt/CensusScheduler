@@ -14,8 +14,11 @@ export interface IResShiftRowItem {
   department: {
     name: string;
   };
+  // #869: set (Pacific) only for admins, when the shift is still embargoed
+  embargoedUntil: string | null;
   endTime: string;
   id: number;
+  isOffPlaya: boolean;
   slotsFilled: number;
   slotsTotal: number;
   startTime: string;
@@ -23,9 +26,13 @@ export interface IResShiftRowItem {
 }
 export interface IReqShiftVolunteerItem {
   id: number;
-  noShow: string;
   shiftboardId: number;
   timePositionId: number | string;
+}
+// POST /api/shifts/[timeId]/volunteers/preflight (C-863 A2)
+export interface IResShiftAddPreflight {
+  blockers: { code: string; message: string }[];
+  warnings: string[];
 }
 
 // details
@@ -50,9 +57,11 @@ export interface IResShiftPositionCountItem {
   timePositionId: number;
 }
 export interface IResShiftVolunteerRowItem {
+  // signed the Behavioral Standards; the UI shows it to admins/leads only
+  bsSigned: boolean;
   // position is critical=1 — drives the #308 acknowledge-the-gap warning
   critical: boolean;
-  isCheckedIn: string;
+  isCheckedIn: boolean;
   notes: string;
   playaName: string;
   positionName: string;

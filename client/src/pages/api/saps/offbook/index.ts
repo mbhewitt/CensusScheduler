@@ -3,6 +3,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 // POST /api/saps/offbook — add (or rename) an off-book person managed by email.
 // They appear in the people list and get linked to a volunteer on first login.
@@ -27,8 +28,8 @@ const offbook = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   await pool.execute<ResultSetHeader>(
-    `INSERT INTO op_sap_offbook (email, name) VALUES (?, ?)
-       ON DUPLICATE KEY UPDATE name = VALUES(name)`,
+    `INSERT INTO op_sap_offbook (changed_by, email, name) VALUES (${actor()}, ?, ?)
+       ON DUPLICATE KEY UPDATE changed_by = VALUES(changed_by), name = VALUES(name)`,
     [email, name],
   );
 

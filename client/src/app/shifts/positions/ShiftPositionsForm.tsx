@@ -15,6 +15,7 @@ import {
 } from "@mui/material";
 import { Control, Controller, FieldErrors } from "react-hook-form";
 
+import { DescriptionField } from "@/components/content/DescriptionField";
 import type { IResShiftPositionDefaults } from "@/components/types/shifts/positions";
 import { COLOR_BURNING_MAN_BROWN } from "@/constants";
 import { ensure } from "@/utils/ensure";
@@ -37,6 +38,7 @@ interface IShiftPositionsFormProps {
   control: Control<IFormValues, any>;
   dataDefaults: IResShiftPositionDefaults;
   errors: FieldErrors<IFormValues>;
+  historyId?: number; // set when updating: enables the details History
   positionName: string;
 }
 
@@ -81,6 +83,7 @@ export const ShiftPositionsForm = ({
   control,
   dataDefaults,
   errors,
+  historyId,
   positionName,
 }: IShiftPositionsFormProps) => {
   // render
@@ -253,12 +256,15 @@ export const ShiftPositionsForm = ({
                   control={control}
                   name="details"
                   render={({ field }) => (
-                    <TextField
-                      {...field}
-                      fullWidth
+                    <DescriptionField
+                      history={
+                        historyId
+                          ? { id: historyId, kind: "position" }
+                          : undefined
+                      }
                       label="Details"
-                      multiline
-                      variant="standard"
+                      onChange={field.onChange}
+                      value={field.value}
                     />
                   )}
                 />

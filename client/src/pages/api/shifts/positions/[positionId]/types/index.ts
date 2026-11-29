@@ -2,6 +2,7 @@ import { RowDataPacket } from "mysql2";
 import { NextApiRequest, NextApiResponse } from "next";
 
 import type { IResShiftPositionTypeItem } from "@/components/types/shifts/positions";
+import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
 const shiftPositionTypes = async (
@@ -22,8 +23,10 @@ const shiftPositionTypes = async (
         FROM op_shift_name AS sn
         JOIN op_shift_times as st
         ON st.shift_name_id=sn.shift_name_id
+        AND st.remove_shift_time=false
         JOIN op_shift_time_position AS stp
         ON stp.shift_times_id=st.shift_times_id
+        AND stp.remove_time_position=false
         AND sn.delete_shift=false
         WHERE stp.position_type_id=?
         ORDER BY sn.shift_name COLLATE utf8mb4_general_ci`,
@@ -53,4 +56,4 @@ const shiftPositionTypes = async (
   }
 };
 
-export default shiftPositionTypes;
+export default withAuth(shiftPositionTypes);

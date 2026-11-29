@@ -5,6 +5,8 @@ import {
   CheckBoxOutlineBlank as CheckBoxOutlineBlankIcon,
   Download as DownloadIcon,
   ExpandMore as ExpandMoreIcon,
+  Link as LinkIcon,
+  LinkOff as LinkOffIcon,
   LockReset as LockResetIcon,
   OpenInNew as OpenInNewIcon,
   RateReview as RateReviewIcon,
@@ -38,9 +40,10 @@ import {
 import { useTheme } from "@mui/material/styles";
 import Link from "next/link";
 
+import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
 import { trainingMaterialHref, WELCOME_HIVE_URL } from "@/lib/training";
 import { useSnackbar } from "notistack";
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
@@ -54,6 +57,7 @@ import { BreadcrumbsNav } from "@/components/general/BreadcrumbsNav";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
+import { helpChecklistPage } from "@/components/help/helpContent";
 import { Hero } from "@/components/layout/Hero";
 import type { IResVolunteerInfo } from "@/components/types/volunteer-info";
 import type { IResRoleRowItem } from "@/components/types/roles";
@@ -63,6 +67,7 @@ import type {
 } from "@/components/types/volunteers";
 import {
   ROLE_ADMIN_ID,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
   ROLE_SUPER_ADMIN_ID,
 } from "@/constants";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
@@ -119,6 +124,8 @@ const formatDateDisplay = (isoDate: string): string => {
 };
 
 interface IVolunteerInfoProps {
+  // set when rendered inside the avatar-menu pop-ups (Header)
+  section?: "profile" | "settings";
   shiftboardId: number;
 }
 
@@ -136,7 +143,10 @@ const PRE_OPEN_DATENAMES = [
   "PreSat",
 ];
 
-export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
+export const VolunteerInfo = ({
+  section,
+  shiftboardId,
+}: IVolunteerInfoProps) => {
   // context
   // ------------------------------------------------------------
   const {
@@ -144,10 +154,7 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
   } = useContext(DeveloperModeContext);
   const {
     sessionState: {
-      user: {
-        roleList: roleListSession,
-        shiftboardId: shiftboardIdSession,
-      },
+      user: { roleList: roleListSession, shiftboardId: shiftboardIdSession },
     },
   } = useContext(SessionContext);
 
@@ -157,14 +164,9 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
   // dialog, just can't read existing values). Per Mew 2026-05-25.
   const isSelfView = shiftboardIdSession === shiftboardId;
 
-  // Off-playa only: the "Get more involved" sidebar links don't work on the
-  // offline on-playa tablets, and volunteers aren't signed into those
-  // accounts there (#335).
-  const isOnPlaya = process.env.NEXT_PUBLIC_PIN_ENABLED !== "false";
-
-  // refs
-  // ------------------------------------------------------------
-  const passcodeRef = useRef<HTMLDivElement>(null);
+  // On-playa build OR a provisioned Lab tablet: Hive links don't load out
+  // there, so training links point at the bundled copies instead (#335).
+  const isOnPlaya = useIsOnPlaya() === true;
 
   // state
   // ------------------------------------------------------------
@@ -210,10 +212,7 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
     mutate: any;
   } = useSWR(`/api/volunteers/${shiftboardId}/account`, fetcherGet);
   const { isMutating: isAccountMutating, trigger: triggerAccount } =
-    useSWRMutation(
-      `/api/volunteers/${shiftboardId}/account`,
-      fetcherTrigger
-    );
+    useSWRMutation(`/api/volunteers/${shiftboardId}/account`, fetcherTrigger);
 
   // all roles (for admin role toggle)
   const {
@@ -237,9 +236,45 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
       reset({ notes: accountData.notes ?? "" });
     }
   }, [accountData, reset]);
+  // result of "Connect Discord" (?discord= set by /api/auth/discord/callback)
+  useEffect(() => {
+    const result = new URLSearchParams(window.location.search).get("discord");
+    if (!result) return;
+    const [text, variant] =
+      result === "linked"
+        ? ["Discord account connected", "success"]
+        : result === "taken"
+          ? [
+              "That Discord account is already connected to another Census account",
+              "error",
+            ]
+          : [
+              "Discord account could not be connected. Please try again.",
+              "error",
+            ];
+    enqueueSnackbar(<SnackbarText>{text}</SnackbarText>, {
+      variant: variant as "success" | "error",
+    });
+    window.history.replaceState(null, "", window.location.pathname);
+  }, [enqueueSnackbar]);
 
   // handlers
   // ------------------------------------------------------------
+  const handleDiscordDisconnect = async () => {
+    const res = await fetch(`/api/volunteers/${shiftboardId}/discord`, {
+      method: "PUT",
+      body: JSON.stringify({ discordUserId: null }),
+    });
+    enqueueSnackbar(
+      <SnackbarText>
+        {res.ok
+          ? "Discord account disconnected"
+          : "Discord account could not be disconnected"}
+      </SnackbarText>,
+      { variant: res.ok ? "success" : "error" }
+    );
+    mutateAccount();
+  };
   const handleArrivalDateChange = useCallback(
     async (dateId: number | string) => {
       try {
@@ -423,7 +458,9 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
   );
 
   // notes form submission
-  const onNotesSubmit: SubmitHandler<{ notes: string }> = async (formValues) => {
+  const onNotesSubmit: SubmitHandler<{ notes: string }> = async (
+    formValues
+  ) => {
     try {
       await triggerAccount({
         body: { ...accountData, notes: formValues.notes },
@@ -459,6 +496,7 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
     burnerProfileUpdated,
     dates,
     emailUnsubscribed,
+    hasPasscode,
     roles,
     roleThresholds,
     sapStatus,
@@ -482,6 +520,18 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
   const hasOtherSap = roles.includes("OtherSAP");
   const isStaff = roles.includes("Staff");
 
+  // SAP download, shared by the SAP box and the SAP checklist item (#656).
+  const sapDownloadButton = sapStatus.sapFile && (
+    <Button
+      href={`/api/volunteers/${shiftboardId}/sap/${sapStatus.sapFile.sapId}`}
+      startIcon={<DownloadIcon />}
+      variant="contained"
+      size="small"
+    >
+      Download your SAP for {sapDateLabel}
+    </Button>
+  );
+
   // determine which checklist items are complete vs incomplete
   const checklistItems: {
     id: string;
@@ -500,40 +550,42 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
   // back up. Fields save on change; the item is expanded by default.
   const onPlayaFields = (
     <Box>
-      {/* arrival date */}
-      <Box sx={{ mb: 2 }}>
-        <Typography sx={{ mb: 0.5 }} variant="subtitle2">
-          Desired / Expected Arrival Date
-        </Typography>
-        {arrivalAutoSet && (
-          <Alert severity="info" sx={{ mb: 1, fontWeight: "bold" }}>
-            We set your arrival to the day before your first shift &mdash;
-            change it below if you&rsquo;re arriving earlier.
-          </Alert>
-        )}
-        <Select
-          aria-label="Desired / Expected Arrival Date"
-          displayEmpty
-          onChange={(e) => handleArrivalDateChange(e.target.value)}
-          size="small"
-          sx={{ minWidth: { xs: "100%", sm: 300 } }}
-          value={arrivalDate?.dateId ?? ""}
-        >
-          <MenuItem value="">
-            <em>&mdash; Select &mdash;</em>
-          </MenuItem>
-          {dates
-            .filter((d) => ARRIVAL_DATENAMES.includes(d.datename))
-            .map((d) => (
-              <MenuItem key={d.dateId} value={d.dateId}>
-                {d.datename} &mdash; {formatDateDisplay(d.date)}
-              </MenuItem>
-            ))}
-        </Select>
-      </Box>
+      {/* arrival date (off-playa only: moot once you're on playa, #646) */}
+      {!isOnPlaya && (
+        <Box sx={{ mb: 2 }}>
+          <Typography sx={{ mb: 0.5 }} variant="subtitle2">
+            Desired / Expected Arrival Date
+          </Typography>
+          {arrivalAutoSet && (
+            <Alert severity="info" sx={{ mb: 1, fontWeight: "bold" }}>
+              We set your arrival to the day before your first shift &mdash;
+              change it below if you&rsquo;re arriving earlier.
+            </Alert>
+          )}
+          <Select
+            aria-label="Desired / Expected Arrival Date"
+            displayEmpty
+            onChange={(e) => handleArrivalDateChange(e.target.value)}
+            size="small"
+            sx={{ minWidth: { xs: "100%", sm: 300 } }}
+            value={arrivalDate?.dateId ?? ""}
+          >
+            <MenuItem value="">
+              <em>&mdash; Select &mdash;</em>
+            </MenuItem>
+            {dates
+              .filter((d) => ARRIVAL_DATENAMES.includes(d.datename))
+              .map((d) => (
+                <MenuItem key={d.dateId} value={d.dateId}>
+                  {d.datename} &mdash; {formatDateDisplay(d.date)}
+                </MenuItem>
+              ))}
+          </Select>
+        </Box>
+      )}
 
-      {/* early entry question (only for pre-open dates) */}
-      {isPreOpen && (
+      {/* early entry question (only for pre-open dates, off-playa only) */}
+      {!isOnPlaya && isPreOpen && (
         <Box
           sx={{
             backgroundColor: theme.palette.action.hover,
@@ -588,20 +640,20 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
       </Box>
     </Box>
   );
-  const plansDone =
-    arrivalDate !== null && (volunteer.location ?? "").trim().length > 0;
+  const hasLocation = (volunteer.location ?? "").trim().length > 0;
+  const plansDone = isOnPlaya
+    ? hasLocation
+    : arrivalDate !== null && hasLocation;
   checklistItems.push({
     id: "plans",
-    label: plansDone
-      ? "On-playa plans provided"
-      : "Tell us your plans for this year\u2019s event",
+    label: "Tell us your plans for this year\u2019s event",
     done: plansDone,
     content: (
       <Box>
         <Typography color="text.secondary" sx={{ mb: 2 }}>
-          As a Census volunteer, you may be eligible for early entry to the
-          event. Tell us your arrival date, early-entry needs, and where
-          you&apos;ll be camping.
+          {isOnPlaya
+            ? "Tell us where you\u2019ll be camping."
+            : "As a Census volunteer, you may be eligible for early entry to the event. Tell us your arrival date, early-entry needs, and where you\u2019ll be camping."}
         </Typography>
         {onPlayaFields}
       </Box>
@@ -611,15 +663,13 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
   // Behavioral Standards
   checklistItems.push({
     id: "behavioral-standards",
-    label: behavioralStandardsSigned
-      ? "Behavioral Standards Agreement \u2014 Signed"
-      : "Review and sign the Behavioral Standards Agreement",
+    label: "Review and sign the Behavioral Standards Agreement",
     done: behavioralStandardsSigned,
     content: (
       <Box>
         <Typography sx={{ mb: 1 }}>
-          All volunteers must review and agree to the Census Behavioral Standards
-          before participating.
+          All volunteers must review and agree to the Census Behavioral
+          Standards before participating.
         </Typography>
         <Link
           href={`/roles/behavioral-standards/${shiftboardId}`}
@@ -641,9 +691,7 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
   // hiding the step (#643, folds in #630; was #628 hide-behavior).
   checklistItems.push({
     id: "burner-profile",
-    label: burnerProfileUpdated
-      ? "Burner Profile \u2014 Updated"
-      : "Review and update your Burner Profile",
+    label: "Review and update your Burner Profile",
     done: burnerProfileUpdated,
     content: (
       <Box>
@@ -671,15 +719,40 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
     ),
   });
 
+  // Passcode — tablets on-playa sign in with it; done once one is set (the info
+  // API exposes only the boolean, never the passcode).
+  checklistItems.push({
+    id: "passcode",
+    label: "Record your passcode for on-playa access",
+    done: hasPasscode,
+    content: (
+      <Box>
+        <Typography sx={{ mb: 1 }}>
+          You sign in on tablets on-playa with a passcode. Set one and write it
+          down. Don&apos;t use a passcode you use anywhere else.
+        </Typography>
+        <Button
+          onClick={() => {
+            window.location.hash = "profile";
+          }}
+          startIcon={<LockResetIcon />}
+          type="button"
+          variant="contained"
+        >
+          {hasPasscode ? "Update passcode" : "Set passcode"}
+        </Button>
+      </Box>
+    ),
+  });
+
   // SAP Requirements (only for pre-open, non-staff, non-other-SAP)
   if (isPreOpen && !isStaff && !hasOtherSap) {
     const allDaysFulfilled = sapStatus.requiredDays.every((d) => d.fulfilled);
     const sapDone = sapStatus.cspFulfilled && allDaysFulfilled;
     checklistItems.push({
       id: "sap-requirements",
-      label: sapDone
-        ? "SAP shift requirements met"
-        : "Sign up for pre-event shifts to earn a Census SAP for early entry",
+      label:
+        "Sign up for pre-event shifts to earn a Census SAP for early entry",
       done: sapDone,
       content: (
         <Box>
@@ -689,6 +762,14 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
             also need one Census shift per day beginning the day after your
             planned arrival.
           </Typography>
+          {sapDownloadButton && (
+            <Stack alignItems="flex-start" spacing={1} sx={{ mb: 2 }}>
+              <Typography>
+                Your SAP is ready. Please print it before you come to playa.
+              </Typography>
+              {sapDownloadButton}
+            </Stack>
+          )}
           <Stack spacing={0.5}>
             <Stack alignItems="center" direction="row" spacing={1}>
               {sapStatus.cspFulfilled ? (
@@ -721,9 +802,7 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
                     fontSize="small"
                   />
                 )}
-                <Typography variant="body2">
-                  Shift on {day.label}
-                </Typography>
+                <Typography variant="body2">Shift on {day.label}</Typography>
                 <Typography color="text.secondary" variant="body2">
                   {day.fulfilled ? "Fulfilled" : "Still needed"}
                 </Typography>
@@ -755,83 +834,88 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
     });
   }
 
+  // Census Lab campers are expected to take a Census Lab Steward shift (#429).
+  // It is part of the "Camping with Census Lab" item below, so camping isn't
+  // met until the shift is signed up for (#612). ("Camp Steward" is the
+  // front-facing wording per Chipper; the underlying position is Census Lab
+  // Steward.)
+  const hasLabStewardShift = shifts.some(
+    (shiftItem) => shiftItem.position === "Census Lab Steward"
+  );
+  const stewardContent = (
+    <Box sx={{ mt: 2 }}>
+      <Typography sx={{ mb: 1 }}>
+        As a Census Lab camper, please sign up for one or two{" "}
+        <strong>Census Lab Steward</strong> shifts (your Camp Steward shifts) to
+        help keep the Lab running during the event.
+      </Typography>
+      <Link
+        href="/shifts"
+        style={{
+          color: theme.palette.primary.main,
+          fontWeight: 500,
+          textDecoration: "underline",
+        }}
+      >
+        Browse and sign up for shifts
+      </Link>
+    </Box>
+  );
+
   // Role-based thresholds (Counter Culture, Census Lab, Census Ticket).
-  // Staff short-circuit: emit a "Requirements met" item with the no-CSP
-  // copy, regardless of actual currentCsp/requiredCsp.
+  // Staff short-circuit: the CSP gauge is replaced by the no-CSP copy,
+  // regardless of actual currentCsp/requiredCsp.
   for (const rt of roleThresholds) {
     const displayRole = ROLE_DISPLAY_NAMES[rt.role] ?? rt.role;
-    if (isStaff) {
-      checklistItems.push({
-        id: `role-${rt.role}`,
-        label: `${displayRole} \u2014 Requirements met`,
-        done: true,
-        content: staffNoCspCopy,
-      });
-      continue;
-    }
-    const pct = Math.min(100, Math.round((rt.currentCsp / rt.requiredCsp) * 100));
+    const withSteward = rt.role === "CensusLabCamp";
+    const pct = Math.min(
+      100,
+      Math.round((rt.currentCsp / rt.requiredCsp) * 100)
+    );
     checklistItems.push({
       id: `role-${rt.role}`,
-      label: rt.fulfilled
-        ? `${displayRole} \u2014 Requirements met`
-        : `Meet shift requirements for ${displayRole}`,
-      done: rt.fulfilled,
+      label: `Meet shift requirements for ${displayRole}`,
+      done: (isStaff || rt.fulfilled) && (!withSteward || hasLabStewardShift),
       content: (
         <Box>
-          <Typography sx={{ mb: 1 }}>
-            Sign up for shifts worth at least {rt.requiredCsp} CSP.
-          </Typography>
-          <Stack alignItems="center" direction="row" spacing={2}>
-            <LinearProgress
-              sx={{ flexGrow: 1, height: 8, borderRadius: 4 }}
-              value={pct}
-              variant="determinate"
-            />
-            <Typography variant="body2">
-              {rt.fulfilled
-                ? "Requirement fulfilled"
-                : `${rt.currentCsp} / ${rt.requiredCsp} CSP`}
-            </Typography>
-          </Stack>
+          {isStaff ? (
+            staffNoCspCopy
+          ) : (
+            <>
+              <Typography sx={{ mb: 1 }}>
+                Sign up for shifts worth at least {rt.requiredCsp} CSP.
+              </Typography>
+              <Stack alignItems="center" direction="row" spacing={2}>
+                <LinearProgress
+                  sx={{ flexGrow: 1, height: 8, borderRadius: 4 }}
+                  value={pct}
+                  variant="determinate"
+                />
+                <Typography variant="body2">
+                  {rt.fulfilled
+                    ? "Requirement fulfilled"
+                    : `${rt.currentCsp} / ${rt.requiredCsp} CSP`}
+                </Typography>
+              </Stack>
+            </>
+          )}
+          {withSteward && stewardContent}
         </Box>
       ),
     });
   }
 
-  // Census Lab campers are expected to take a Census Lab Steward shift (#429).
-  // Only shown to volunteers carrying the CensusLabCamp role; complete once
-  // they hold an active Census Lab Steward shift. ("Camp Steward" is the
-  // front-facing wording per Chipper; the underlying position is Census Lab
-  // Steward.)
-  if (roles.includes("CensusLabCamp")) {
-    const hasLabStewardShift = shifts.some(
-      (shiftItem) => shiftItem.position === "Census Lab Steward"
-    );
+  // Fallback: a Lab camper with no CSP threshold row has no item above to
+  // carry the steward requirement, so keep it as its own item.
+  if (
+    roles.includes("CensusLabCamp") &&
+    !roleThresholds.some((rt) => rt.role === "CensusLabCamp")
+  ) {
     checklistItems.push({
       id: "camp-steward-shift",
-      label: hasLabStewardShift
-        ? "Camp Steward shift — done"
-        : "Sign up for one or two Camp Steward shifts",
+      label: "Sign up for one or two Camp Steward shifts",
       done: hasLabStewardShift,
-      content: (
-        <Box>
-          <Typography sx={{ mb: 1 }}>
-            As a Census Lab camper, please sign up for one or two{" "}
-            <strong>Census Lab Steward</strong> shifts (your Camp Steward
-            shifts) to help keep the Lab running during the event.
-          </Typography>
-          <Link
-            href="/shifts"
-            style={{
-              color: theme.palette.primary.main,
-              fontWeight: 500,
-              textDecoration: "underline",
-            }}
-          >
-            Browse and sign up for shifts
-          </Link>
-        </Box>
-      ),
+      content: stewardContent,
     });
   }
 
@@ -842,9 +926,7 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
     const allTrainingDone = trainings.every((t) => t.completed);
     checklistItems.push({
       id: "training",
-      label: allTrainingDone
-        ? "Required training courses completed"
-        : "Complete required training courses",
+      label: "Complete required training courses",
       done: allTrainingDone,
       content: (
         <Box>
@@ -872,9 +954,15 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
               {(() => {
                 // On-playa the Hive URL can't load, so point at the bundled
                 // copy of the course instead. Off-playa nothing changes.
-                const href = trainingMaterialHref(t.code, t.url || null);
+                const href = trainingMaterialHref(
+                  t.code,
+                  t.url || null,
+                  isOnPlaya
+                );
                 if (!href) {
-                  return <Typography variant="body2">{t.trainingName}</Typography>;
+                  return (
+                    <Typography variant="body2">{t.trainingName}</Typography>
+                  );
                 }
                 const isLocal = href.startsWith("/");
                 return (
@@ -882,7 +970,9 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
                     component={isLocal ? Link : "a"}
                     href={href}
                     variant="body2"
-                    {...(isLocal ? {} : { rel: "noopener noreferrer", target: "_blank" })}
+                    {...(isLocal
+                      ? {}
+                      : { rel: "noopener noreferrer", target: "_blank" })}
                     sx={{
                       color: theme.palette.secondary.main,
                       fontWeight: 500,
@@ -893,10 +983,7 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
                   </Typography>
                 );
               })()}
-              <Typography
-                color="text.secondary"
-                variant="body2"
-              >
+              <Typography color="text.secondary" variant="body2">
                 {t.completed ? "Completed" : "Not yet completed"}
               </Typography>
             </Stack>
@@ -927,7 +1014,11 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
               Review the Census Welcome and Overview course
             </Link>
           ) : (
-            <a href={WELCOME_HIVE_URL} rel="noopener noreferrer" target="_blank">
+            <a
+              href={WELCOME_HIVE_URL}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
               Review the Census community on Hive
             </a>
           )}
@@ -953,6 +1044,15 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
   // item — a standing prompt to view/add shifts no matter the volunteer's
   // role or dates. Checks off once they've signed up for 6+ CSP (per Mew
   // 2026-08-21). unshift() so it leads the list.
+  // Your shifts, as their own item (Chipper 2026-11-27): never checks off,
+  // since you come back to them for other reasons (calendar export, etc.).
+  checklistItems.unshift({
+    id: "view-my-shifts",
+    label: "View my current shifts",
+    done: false,
+    content: <VolunteerShifts shiftboardId={shiftboardId} />,
+  });
+
   checklistItems.unshift({
     id: "view-add-census-shifts",
     label: "View/Add Census shifts",
@@ -986,6 +1086,52 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
     checklistItems.unshift(welcomeItem);
   }
 
+  // Connect Discord (optional): Discord's own sign-in proves the account is
+  // theirs, then pumpkin and other Census Discord helpers can recognize them.
+  // Self connects; self or admin can disconnect. Hidden on playa, where
+  // Discord's sign-in has no internet.
+  if (!isOnPlaya && accountData) {
+    const isDiscordLinked = Boolean(accountData.isDiscordLinked);
+    checklistItems.push({
+      id: "discord",
+      label: isDiscordLinked
+        ? "Discord \u2014 Connected"
+        : "Connect your Discord account (optional)",
+      done: isDiscordLinked,
+      content: isDiscordLinked ? (
+        <Box>
+          <Typography sx={{ mb: 1 }}>
+            Your Discord account is connected.
+          </Typography>
+          <Button
+            onClick={handleDiscordDisconnect}
+            startIcon={<LinkOffIcon />}
+            type="button"
+            variant="outlined"
+          >
+            Disconnect Discord
+          </Button>
+        </Box>
+      ) : (
+        <Box>
+          <Typography sx={{ mb: 1 }}>
+            Already on the Census Discord? Connect your account so Census can
+            recognize you there.
+          </Typography>
+          {isSelfView && (
+            <Button
+              href="/api/auth/discord"
+              startIcon={<LinkIcon />}
+              variant="contained"
+            >
+              Connect Discord
+            </Button>
+          )}
+        </Box>
+      ),
+    });
+  }
+
   const incompleteItems = checklistItems.filter((item) => !item.done);
   const completedItems = checklistItems.filter((item) => item.done);
 
@@ -994,13 +1140,215 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
   // so the global gauge should not appear at all for them — even if they
   // happen to have a role threshold attached.
   const showCspBar =
-    !isStaff &&
-    ((isPreOpen && !hasOtherSap) || roleThresholds.length > 0);
+    !isStaff && ((isPreOpen && !hasOtherSap) || roleThresholds.length > 0);
 
   // render
   // ------------------------------------------------------------
-  return (
+  // The Behavioral Standards sign-off is stored as a role but isn't one.
+  const selfRoleNames = roleListSession
+    .filter(({ id }) => id !== ROLE_BEHAVIORAL_STANDARDS_ID)
+    .map(({ name }) => name)
+    .join(", ");
+  const welcomeCard = (
     <>
+      {/* welcome header */}
+      <Card sx={{ mb: 3 }}>
+        <CardContent>
+          <Typography component="h2" sx={{ mb: 1 }} variant="h5">
+            {section === "profile"
+              ? "My profile"
+              : `Welcome, ${volunteer.playaName}!`}
+          </Typography>
+          {section !== "profile" && (
+            <Typography color="text.secondary" sx={{ mb: 2 }}>
+              Complete the checklist items below to get ready for the event.
+            </Typography>
+          )}
+
+          <Stack direction="row" flexWrap="wrap" spacing={3} useFlexGap>
+            <Box>
+              <Typography color="text.secondary" variant="body2">
+                Playa Name
+              </Typography>
+              <Typography>{volunteer.playaName || "\u2014"}</Typography>
+            </Box>
+            <Box>
+              <Typography color="text.secondary" variant="body2">
+                World Name
+              </Typography>
+              <Typography>{volunteer.worldName || "\u2014"}</Typography>
+            </Box>
+            <Box>
+              <Typography color="text.secondary" variant="body2">
+                Email
+              </Typography>
+              <Typography>{volunteer.email || "\u2014"}</Typography>
+            </Box>
+            {isSelfView && selfRoleNames && (
+              <Box>
+                <Typography color="text.secondary" variant="body2">
+                  Roles
+                </Typography>
+                <Typography>{selfRoleNames}</Typography>
+              </Box>
+            )}
+          </Stack>
+          {/* Burner Profile link — dead offline on playa, so OfflineLink
+                offers to email it instead of hiding it (#643, #630; was #628
+                hide-behavior). */}
+          <Typography color="text.secondary" sx={{ mt: 1 }} variant="body2">
+            Need to update your info?{" "}
+            {/* De-emphasized on purpose (Chipper 2026-07-02): reads as
+                  supporting subtext, not a primary action — the primary
+                  "update your Burner Profile" step lives in the checklist
+                  below. Still a working link, just not blue/underlined. */}
+            <OfflineLink
+              href="https://profiles.burningman.org/my-profile"
+              label="Visit your Burner Profile"
+              style={{
+                color: "inherit",
+                textDecoration: "none",
+                fontStyle: "italic",
+              }}
+            />
+            .
+          </Typography>
+        </CardContent>
+      </Card>
+    </>
+  );
+  const securitySection = (
+    <>
+      {/* security — available to all users */}
+      <Box component="section" sx={{ mt: 3 }}>
+        <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
+          Security
+        </Typography>
+        <Card>
+          <CardContent>
+            <Grid container alignItems="center">
+              <Grid size={4}>
+                <Typography component="h3" variant="h6">
+                  Passcode
+                </Typography>
+                <Typography color="text.secondary" variant="body2">
+                  This passcode is for signing in on tablets on-playa only.
+                </Typography>
+              </Grid>
+              <Grid size={8}>
+                <Stack direction="row" justifyContent="flex-end" spacing={1}>
+                  {/* Reveal is self-only — admins can reset (below) but not
+                        see existing values. */}
+                  {isSelfView && <PasscodeReveal shiftboardId={shiftboardId} />}
+                  <Button
+                    onClick={() => setIsPasscodeDialogOpen(true)}
+                    startIcon={<LockResetIcon />}
+                    type="button"
+                    variant="contained"
+                  >
+                    Update passcode
+                  </Button>
+                </Stack>
+              </Grid>
+            </Grid>
+          </CardContent>
+        </Card>
+      </Box>
+    </>
+  );
+  const settingsSection = (
+    <>
+      {/* settings — available to all users (email-footer #settings anchor) */}
+      <Box component="section" id="settings" sx={{ mt: 3 }}>
+        <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
+          Settings
+        </Typography>
+        <Card>
+          <CardContent>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={!emailUnsubscribed}
+                  onChange={(e) =>
+                    handleEmailUnsubscribedToggle(!e.target.checked)
+                  }
+                />
+              }
+              label={
+                <Box>
+                  <Typography component="span" variant="body1">
+                    Receive emails from Census
+                  </Typography>
+                  <Typography
+                    color="text.secondary"
+                    component="div"
+                    variant="body2"
+                  >
+                    Uncheck to stop receiving automated emails (shift
+                    assignments, cancellations, calendar invites). You can
+                    re-subscribe here at any time.
+                  </Typography>
+                </Box>
+              }
+              sx={{ alignItems: "flex-start", m: 0 }}
+            />
+          </CardContent>
+        </Card>
+      </Box>
+    </>
+  );
+  const passcodeDialog = (
+    <>
+      {/* passcode update dialog */}
+      <PasscodeDialogUpdate
+        handleDialogClose={() => setIsPasscodeDialogOpen(false)}
+        isDialogOpen={isPasscodeDialogOpen}
+        playaName={volunteer.playaName}
+        shiftboardId={shiftboardId}
+        worldName={volunteer.worldName}
+      />
+    </>
+  );
+
+  // Pop-up versions opened from the avatar menu (Header).
+  if (section === "profile") {
+    return (
+      <>
+        {welcomeCard}
+        {securitySection}
+        {passcodeDialog}
+      </>
+    );
+  }
+  if (section === "settings") {
+    return settingsSection;
+  }
+
+  // Admin viewing someone else's page: hard-to-miss colored top border plus a
+  // banner, so edits don't land on the wrong account (#331). Deliberately no
+  // link back to the admin's own account (tablet handoff to non-admins).
+  const isAdminViewingOther = isAdmin && !isSelfView;
+  return (
+    <Box
+      sx={
+        isAdminViewingOther
+          ? { borderTop: `8px solid ${theme.palette.warning.main}` }
+          : undefined
+      }
+    >
+      {isAdminViewingOther && (
+        <Container maxWidth="lg" sx={{ mt: 2 }}>
+          <Alert severity="warning">
+            <strong>Admin view</strong> &mdash; you are viewing and editing the
+            profile of{" "}
+            <strong>
+              {volunteer.playaName}
+              {volunteer.worldName ? ` "${volunteer.worldName}"` : ""}
+            </strong>
+            . Changes you make here affect their account, not yours.
+          </Alert>
+        </Container>
+      )}
       {/* hero — reuse the account-page banner since the info page is now
           the canonical volunteer page (per @mbhewitt 2026-05-23). The
           previous `banner-volunteers.jpg` reference didn't resolve to a
@@ -1010,490 +1358,363 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
           backgroundImage: "url(/banners/man-at-night.jpg)",
           backgroundSize: "cover",
         }}
-        text="Account"
+        help={isSelfView ? helpChecklistPage : undefined}
+        text={isSelfView ? "Census Volunteer Checklist" : "Account"}
       />
       <Container maxWidth="lg">
+        {/* your own page is Home (#814), so it carries Home's banner */}
+        {isSelfView && (
+          <Alert severity="info" sx={{ mb: 3 }}>
+            2027 Black Rock City Census volunteer shifts will be released in
+            June.
+          </Alert>
+        )}
         {/* Header (breadcrumbs + welcome + on-playa/SAP) spans full width.
             The two-column split with the "get more involved" sidebar
             begins lower, at the checklist, so the sidebar aligns with the
             checklist row rather than the page header. */}
         {/* breadcrumbs */}
-        <Box sx={{ mb: 3 }}>
-          <BreadcrumbsNav>
-            {/* Volunteers list is admin-only — don't show the link to
+        {!isSelfView && (
+          <Box sx={{ mb: 3 }}>
+            <BreadcrumbsNav>
+              {/* Volunteers list is admin-only — don't show the link to
                 non-admins (they'd hit "no permission"). MUI Breadcrumbs
                 drops the falsy child, so no stray separator. */}
-            {isAdmin && <Link href="/volunteers">Volunteers</Link>}
-            <Typography>{volunteer.playaName}</Typography>
-          </BreadcrumbsNav>
-        </Box>
+              {isAdmin && <Link href="/volunteers">Volunteers</Link>}
+              <Typography>{volunteer.playaName}</Typography>
+            </BreadcrumbsNav>
+          </Box>
+        )}
 
-        {/* welcome header */}
-        <Card sx={{ mb: 3 }}>
-          <CardContent>
-            <Typography component="h2" sx={{ mb: 1 }} variant="h5">
-              Welcome, {volunteer.playaName}!
-            </Typography>
-            <Typography color="text.secondary" sx={{ mb: 2 }}>
-              Review your account and complete the checklist items below to
-              get ready for the event.
-            </Typography>
-            <Stack direction="row" spacing={3}>
-              <Box>
-                <Typography color="text.secondary" variant="body2">
-                  Playa Name
-                </Typography>
-                <Typography>{volunteer.playaName || "\u2014"}</Typography>
-              </Box>
-              <Box>
-                <Typography color="text.secondary" variant="body2">
-                  World Name
-                </Typography>
-                <Typography>{volunteer.worldName || "\u2014"}</Typography>
-              </Box>
-              <Box>
-                <Typography color="text.secondary" variant="body2">
-                  Email
-                </Typography>
-                <Typography>{volunteer.email || "\u2014"}</Typography>
-              </Box>
-            </Stack>
-            {/* Burner Profile link — dead offline on playa, so OfflineLink
-                offers to email it instead of hiding it (#643, #630; was #628
-                hide-behavior). */}
-            <Typography color="text.secondary" sx={{ mt: 1 }} variant="body2">
-              Need to update your info?{" "}
-              {/* De-emphasized on purpose (Chipper 2026-07-02): reads as
-                  supporting subtext, not a primary action — the primary
-                  "update your Burner Profile" step lives in the checklist
-                  below. Still a working link, just not blue/underlined. */}
-              <OfflineLink
-                href="https://profiles.burningman.org/my-profile"
-                label="Visit your Burner Profile"
-                style={{
-                  color: "inherit",
-                  textDecoration: "none",
-                  fontStyle: "italic",
-                }}
-              />
-              .
-            </Typography>
-          </CardContent>
-        </Card>
+        {/* your own Home is just the checklist (Chipper); profile is a pop-up */}
+        {!isSelfView && welcomeCard}
 
         {/* main content (checklist and everything below) shares a row with
             the get-involved sidebar, so the sidebar starts at the checklist */}
         <Grid container spacing={3}>
           <Grid size={{ xs: 12, md: 8 }}>
-        {/* checklist */}
-        <Card sx={{ mb: 3 }}>
-          <CardContent>
-            <Typography component="h2" sx={{ mb: 1 }} variant="h5">
-              Census Volunteer Pre-playa Checklist
-            </Typography>
-
-            {/* color/status legend */}
-            <Stack
-              direction="row"
-              spacing={3}
-              sx={{
-                mb: 2,
-                py: 1,
-                px: 2,
-                bgcolor: "rgba(0,0,0,0.02)",
-                borderRadius: 1,
-                fontSize: "0.875rem",
-                color: "text.secondary",
-              }}
-            >
-              <Stack alignItems="center" direction="row" spacing={0.5}>
-                <CheckBoxOutlineBlankIcon
-                  sx={{ color: theme.palette.secondary.main }}
-                  fontSize="small"
-                />
-                <Typography variant="caption">Action needed</Typography>
-              </Stack>
-              <Stack alignItems="center" direction="row" spacing={0.5}>
-                <CheckBoxIcon color="success" fontSize="small" />
-                <Typography variant="caption">Completed</Typography>
-              </Stack>
-            </Stack>
-
-            {/* CSP bar */}
-            {showCspBar && (
-              <Alert severity="info" sx={{ mb: 2 }}>
-                Your current total:{" "}
-                <strong>{sapStatus.totalCsp}</strong> Census Shift Points (CSP)
-                scheduled
-              </Alert>
-            )}
-
-            {/* SAP status — its own box, only once earned or assigned, never
-                buried in the completed-items accordion (per Mew 2026-07-27). */}
-            {sapStatus.earnedSapDate && (
-              <Alert severity="success" sx={{ mb: 2 }}>
-                {sapStatus.sapFile ? (
-                  <Stack spacing={1} alignItems="flex-start">
-                    <span>
-                      Your <strong>Setup Access Pass (SAP)</strong> for{" "}
-                      <strong>{sapDateLabel}</strong> is ready.
-                    </span>
-                    <Button
-                      href={`/api/volunteers/${shiftboardId}/sap/${sapStatus.sapFile.sapId}`}
-                      startIcon={<DownloadIcon />}
-                      variant="contained"
-                      size="small"
-                    >
-                      Download your SAP for {sapDateLabel}
-                    </Button>
-                  </Stack>
-                ) : (
-                  <span>
-                    You have <strong>earned a SAP</strong> for{" "}
-                    <strong>{sapDateLabel}</strong>.
-                  </span>
-                )}
-              </Alert>
-            )}
-
-            {/* incomplete items */}
-            {incompleteItems.length === 0 ? (
-              <Alert severity="success" sx={{ mb: 2 }}>
-                All items complete!
-              </Alert>
-            ) : (
-              incompleteItems.map((item) => (
-                <Accordion
-                  key={item.id}
-                  defaultExpanded
-                  sx={{
-                    "&:before": { display: "none" },
-                    boxShadow: "none",
-                    border: `1px solid ${theme.palette.divider}`,
-                    mb: 1,
-                  }}
-                >
-                  <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                    <Stack alignItems="center" direction="row" spacing={1}>
-                      <CheckBoxOutlineBlankIcon
-                        sx={{ color: theme.palette.secondary.main }}
-                        fontSize="small"
-                      />
-                      <Typography>{item.label}</Typography>
-                    </Stack>
-                  </AccordionSummary>
-                  <AccordionDetails>{item.content}</AccordionDetails>
-                </Accordion>
-              ))
-            )}
-
-            {/* completed items toggle */}
-            {completedItems.length > 0 && (
-              <Box sx={{ mt: 1 }}>
-                <Accordion
-                  onChange={() => setShowCompleted(!showCompleted)}
-                  expanded={showCompleted}
-                  sx={{
-                    "&:before": { display: "none" },
-                    boxShadow: "none",
-                    border: `1px solid ${theme.palette.divider}`,
-                    mb: 1,
-                  }}
-                >
-                  <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                    <Stack alignItems="center" direction="row" spacing={1}>
-                      <CheckBoxIcon color="success" fontSize="small" />
-                      <Typography>
-                        View {completedItems.length} completed item
-                        {completedItems.length > 1 ? "s" : ""}
-                      </Typography>
-                    </Stack>
-                  </AccordionSummary>
-                  <AccordionDetails sx={{ p: 0 }}>
-                    {completedItems.map((item) => (
-                      <Accordion
-                        key={item.id}
-                        sx={{
-                          "&:before": { display: "none" },
-                          boxShadow: "none",
-                          borderTop: `1px solid ${theme.palette.divider}`,
-                        }}
-                      >
-                        <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                          <Stack
-                            alignItems="center"
-                            direction="row"
-                            spacing={1}
-                          >
-                            <CheckBoxIcon color="success" fontSize="small" />
-                            <Typography>{item.label}</Typography>
-                          </Stack>
-                        </AccordionSummary>
-                        <AccordionDetails>{item.content}</AccordionDetails>
-                      </Accordion>
-                    ))}
-                  </AccordionDetails>
-                </Accordion>
-              </Box>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* shifts — reuse existing VolunteerShifts component */}
-        <Box component="section" ref={passcodeRef}>
-          <VolunteerShifts shiftboardId={shiftboardId} />
-        </Box>
-
-        {/* security — available to all users */}
-        <Box component="section" sx={{ mt: 3 }}>
-          <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
-            Security
-          </Typography>
-          <Card>
-            <CardContent>
-              <Grid container alignItems="center">
-                <Grid size={4}>
-                  <Typography component="h3" variant="h6">
-                    Passcode
-                  </Typography>
-                  <Typography color="text.secondary" variant="body2">
-                    This passcode is for signing in on tablets on-playa
-                    only.
-                  </Typography>
-                </Grid>
-                <Grid size={8}>
-                  <Stack
-                    direction="row"
-                    justifyContent="flex-end"
-                    spacing={1}
-                  >
-                    {/* Reveal is self-only — admins can reset (below) but not
-                        see existing values. */}
-                    {isSelfView && (
-                      <PasscodeReveal shiftboardId={shiftboardId} />
-                    )}
-                    <Button
-                      onClick={() => setIsPasscodeDialogOpen(true)}
-                      startIcon={<LockResetIcon />}
-                      type="button"
-                      variant="contained"
-                    >
-                      Update passcode
-                    </Button>
-                  </Stack>
-                </Grid>
-              </Grid>
-            </CardContent>
-          </Card>
-        </Box>
-
-        {/* settings — available to all users (email-footer #settings anchor) */}
-        <Box component="section" id="settings" sx={{ mt: 3 }}>
-          <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
-            Settings
-          </Typography>
-          <Card>
-            <CardContent>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={!emailUnsubscribed}
-                    onChange={(e) =>
-                      handleEmailUnsubscribedToggle(!e.target.checked)
-                    }
-                  />
-                }
-                label={
-                  <Box>
-                    <Typography component="span" variant="body1">
-                      Receive emails from Census
-                    </Typography>
-                    <Typography
-                      color="text.secondary"
-                      component="div"
-                      variant="body2"
-                    >
-                      Uncheck to stop receiving automated emails (shift
-                      assignments, cancellations, calendar invites). You can
-                      re-subscribe here at any time.
-                    </Typography>
-                  </Box>
-                }
-                sx={{ alignItems: "flex-start", m: 0 }}
-              />
-            </CardContent>
-          </Card>
-        </Box>
-
-        {/* admin sections */}
-        {isAdmin && accountData && (
-          <Box component="section" sx={{ mt: 3 }}>
-            <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
-              Admin
-            </Typography>
-
-            {/* roles */}
-            <Card sx={{ mb: 2 }}>
+            {/* checklist */}
+            <Card sx={{ mb: 3 }}>
               <CardContent>
-                <Typography component="h3" variant="h6" sx={{ mb: 2 }}>
-                  Roles
+                <Typography component="h2" sx={{ mb: 1 }} variant="h5">
+                  Census Volunteer Pre-playa Checklist
                 </Typography>
-                {(() => {
-                  const activeRoleIds = new Set(
-                    accountData.roleList.map(
-                      (r: IResVolunteerRoleItem) => r.id
-                    )
-                  );
-                  const protectedRoleIds = new Set([
-                    ROLE_ADMIN_ID,
-                    ROLE_SUPER_ADMIN_ID,
-                  ]);
-                  const displayRoles = (allRolesData ?? []).filter(
-                    (r: IResRoleRowItem) => r.display
-                  );
-                  const activeRoles = displayRoles.filter(
-                    (r: IResRoleRowItem) => activeRoleIds.has(r.id)
-                  );
-                  const inactiveRoles = displayRoles.filter(
-                    (r: IResRoleRowItem) => !activeRoleIds.has(r.id)
-                  );
 
-                  return (
-                    <>
-                      {/* active roles */}
-                      <List disablePadding>
-                        {activeRoles.map((r: IResRoleRowItem) => {
-                          const isProtected = protectedRoleIds.has(r.id);
-                          return (
-                            <ListItem
-                              disablePadding
-                              key={r.id}
-                              sx={{
-                                cursor: isProtected
-                                  ? "default"
-                                  : "pointer",
-                                py: 0.5,
-                                "&:hover": isProtected
-                                  ? {}
-                                  : {
+                {/* color/status legend */}
+                <Stack
+                  direction="row"
+                  spacing={3}
+                  sx={{
+                    mb: 2,
+                    py: 1,
+                    px: 2,
+                    bgcolor: "rgba(0,0,0,0.02)",
+                    borderRadius: 1,
+                    fontSize: "0.875rem",
+                    color: "text.secondary",
+                  }}
+                >
+                  <Stack alignItems="center" direction="row" spacing={0.5}>
+                    <CheckBoxOutlineBlankIcon
+                      sx={{ color: theme.palette.secondary.main }}
+                      fontSize="small"
+                    />
+                    <Typography variant="caption">Action needed</Typography>
+                  </Stack>
+                  <Stack alignItems="center" direction="row" spacing={0.5}>
+                    <CheckBoxIcon color="success" fontSize="small" />
+                    <Typography variant="caption">Completed</Typography>
+                  </Stack>
+                </Stack>
+
+                {/* CSP bar */}
+                {showCspBar && (
+                  <Alert severity="info" sx={{ mb: 2 }}>
+                    Your current total: <strong>{sapStatus.totalCsp}</strong>{" "}
+                    Census Shift Points (CSP) scheduled
+                  </Alert>
+                )}
+
+                {/* SAP status — its own box, only once earned or assigned, never
+                buried in the completed-items accordion (per Mew 2026-07-27). */}
+                {sapStatus.earnedSapDate && (
+                  <Alert severity="success" sx={{ mb: 2 }}>
+                    {sapStatus.sapFile ? (
+                      <Stack spacing={1} alignItems="flex-start">
+                        <span>
+                          Your <strong>Setup Access Pass (SAP)</strong> for{" "}
+                          <strong>{sapDateLabel}</strong> is ready. Please print
+                          it before you come to playa.
+                        </span>
+                        {sapDownloadButton}
+                      </Stack>
+                    ) : (
+                      <span>
+                        You have <strong>earned a SAP</strong> for{" "}
+                        <strong>{sapDateLabel}</strong>.
+                      </span>
+                    )}
+                  </Alert>
+                )}
+
+                {/* incomplete items */}
+                {incompleteItems.length === 0 ? (
+                  <Alert severity="success" sx={{ mb: 2 }}>
+                    All items complete!
+                  </Alert>
+                ) : (
+                  incompleteItems.map((item) => (
+                    <Accordion
+                      key={item.id}
+                      defaultExpanded
+                      sx={{
+                        "&:before": { display: "none" },
+                        boxShadow: "none",
+                        border: `1px solid ${theme.palette.divider}`,
+                        mb: 1,
+                      }}
+                    >
+                      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                        <Stack alignItems="center" direction="row" spacing={1}>
+                          <CheckBoxOutlineBlankIcon
+                            sx={{ color: theme.palette.secondary.main }}
+                            fontSize="small"
+                          />
+                          <Typography>{item.label}</Typography>
+                        </Stack>
+                      </AccordionSummary>
+                      <AccordionDetails>{item.content}</AccordionDetails>
+                    </Accordion>
+                  ))
+                )}
+
+                {/* completed items toggle */}
+                {completedItems.length > 0 && (
+                  <Box sx={{ mt: 1 }}>
+                    <Accordion
+                      onChange={() => setShowCompleted(!showCompleted)}
+                      expanded={showCompleted}
+                      sx={{
+                        "&:before": { display: "none" },
+                        boxShadow: "none",
+                        border: `1px solid ${theme.palette.divider}`,
+                        mb: 1,
+                      }}
+                    >
+                      <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                        <Stack alignItems="center" direction="row" spacing={1}>
+                          <CheckBoxIcon color="success" fontSize="small" />
+                          <Typography>
+                            View {completedItems.length} completed item
+                            {completedItems.length > 1 ? "s" : ""}
+                          </Typography>
+                        </Stack>
+                      </AccordionSummary>
+                      <AccordionDetails sx={{ p: 0 }}>
+                        {completedItems.map((item) => (
+                          <Accordion
+                            key={item.id}
+                            sx={{
+                              "&:before": { display: "none" },
+                              boxShadow: "none",
+                              borderTop: `1px solid ${theme.palette.divider}`,
+                            }}
+                          >
+                            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                              <Stack
+                                alignItems="center"
+                                direction="row"
+                                spacing={1}
+                              >
+                                <CheckBoxIcon
+                                  color="success"
+                                  fontSize="small"
+                                />
+                                <Typography>{item.label}</Typography>
+                              </Stack>
+                            </AccordionSummary>
+                            <AccordionDetails>{item.content}</AccordionDetails>
+                          </Accordion>
+                        ))}
+                      </AccordionDetails>
+                    </Accordion>
+                  </Box>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* yours are in the My profile / App settings pop-ups (Chipper);
+                admins still reset passcodes and email settings here */}
+            {!isSelfView && securitySection}
+            {!isSelfView && settingsSection}
+
+            {/* admin sections */}
+            {isAdmin && accountData && (
+              <Box component="section" sx={{ mt: 3 }}>
+                <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
+                  Admin
+                </Typography>
+
+                {/* roles */}
+                <Card sx={{ mb: 2 }}>
+                  <CardContent>
+                    <Typography component="h3" variant="h6" sx={{ mb: 2 }}>
+                      Roles
+                    </Typography>
+                    {(() => {
+                      const activeRoleIds = new Set(
+                        accountData.roleList.map(
+                          (r: IResVolunteerRoleItem) => r.id
+                        )
+                      );
+                      const protectedRoleIds = new Set([
+                        ROLE_ADMIN_ID,
+                        ROLE_SUPER_ADMIN_ID,
+                      ]);
+                      const displayRoles = (allRolesData ?? []).filter(
+                        (r: IResRoleRowItem) => r.display
+                      );
+                      const activeRoles = displayRoles.filter(
+                        (r: IResRoleRowItem) => activeRoleIds.has(r.id)
+                      );
+                      const inactiveRoles = displayRoles.filter(
+                        (r: IResRoleRowItem) => !activeRoleIds.has(r.id)
+                      );
+
+                      return (
+                        <>
+                          {/* active roles */}
+                          <List disablePadding>
+                            {activeRoles.map((r: IResRoleRowItem) => {
+                              const isProtected = protectedRoleIds.has(r.id);
+                              return (
+                                <ListItem
+                                  disablePadding
+                                  key={r.id}
+                                  sx={{
+                                    cursor: isProtected ? "default" : "pointer",
+                                    py: 0.5,
+                                    "&:hover": isProtected
+                                      ? {}
+                                      : {
+                                          backgroundColor:
+                                            theme.palette.action.hover,
+                                        },
+                                  }}
+                                  onClick={() => {
+                                    if (!isProtected) {
+                                      handleRoleToggle(r.id, r.name, true);
+                                    }
+                                  }}
+                                >
+                                  <ListItemIcon sx={{ minWidth: 36 }}>
+                                    <VerifiedUserIcon color="secondary" />
+                                  </ListItemIcon>
+                                  <ListItemText>
+                                    {ROLE_DISPLAY_NAMES[r.name] ?? r.name}
+                                  </ListItemText>
+                                  {isProtected && (
+                                    <Typography
+                                      color="text.secondary"
+                                      variant="caption"
+                                    >
+                                      protected
+                                    </Typography>
+                                  )}
+                                </ListItem>
+                              );
+                            })}
+                          </List>
+
+                          {/* inactive roles */}
+                          {inactiveRoles.length > 0 && (
+                            <List disablePadding sx={{ mt: 1 }}>
+                              {inactiveRoles.map((r: IResRoleRowItem) => (
+                                <ListItem
+                                  disablePadding
+                                  key={r.id}
+                                  sx={{
+                                    cursor: "pointer",
+                                    py: 0.5,
+                                    opacity: 0.5,
+                                    "&:hover": {
                                       backgroundColor:
                                         theme.palette.action.hover,
+                                      opacity: 1,
                                     },
-                              }}
-                              onClick={() => {
-                                if (!isProtected) {
-                                  handleRoleToggle(r.id, r.name, true);
-                                }
-                              }}
-                            >
-                              <ListItemIcon sx={{ minWidth: 36 }}>
-                                <VerifiedUserIcon color="secondary" />
-                              </ListItemIcon>
-                              <ListItemText>
-                                {ROLE_DISPLAY_NAMES[r.name] ?? r.name}
-                              </ListItemText>
-                              {isProtected && (
-                                <Typography
-                                  color="text.secondary"
-                                  variant="caption"
+                                  }}
+                                  onClick={() =>
+                                    handleRoleToggle(r.id, r.name, false)
+                                  }
                                 >
-                                  protected
-                                </Typography>
-                              )}
-                            </ListItem>
-                          );
-                        })}
-                      </List>
+                                  <ListItemIcon sx={{ minWidth: 36 }}>
+                                    <VerifiedUserIcon color="disabled" />
+                                  </ListItemIcon>
+                                  <ListItemText>
+                                    <Typography color="text.secondary">
+                                      {ROLE_DISPLAY_NAMES[r.name] ?? r.name}
+                                    </Typography>
+                                  </ListItemText>
+                                </ListItem>
+                              ))}
+                            </List>
+                          )}
+                        </>
+                      );
+                    })()}
+                  </CardContent>
+                </Card>
 
-                      {/* inactive roles */}
-                      {inactiveRoles.length > 0 && (
-                        <List disablePadding sx={{ mt: 1 }}>
-                          {inactiveRoles.map((r: IResRoleRowItem) => (
-                            <ListItem
-                              disablePadding
-                              key={r.id}
-                              sx={{
-                                cursor: "pointer",
-                                py: 0.5,
-                                opacity: 0.5,
-                                "&:hover": {
-                                  backgroundColor:
-                                    theme.palette.action.hover,
-                                  opacity: 1,
-                                },
-                              }}
-                              onClick={() =>
-                                handleRoleToggle(r.id, r.name, false)
-                              }
-                            >
-                              <ListItemIcon sx={{ minWidth: 36 }}>
-                                <VerifiedUserIcon color="disabled" />
-                              </ListItemIcon>
-                              <ListItemText>
-                                <Typography color="text.secondary">
-                                  {ROLE_DISPLAY_NAMES[r.name] ?? r.name}
-                                </Typography>
-                              </ListItemText>
-                            </ListItem>
-                          ))}
-                        </List>
-                      )}
-                    </>
-                  );
-                })()}
-              </CardContent>
-            </Card>
-
-            {/* notes */}
-            <Card sx={{ mb: 2 }}>
-              <CardContent>
-                <Grid container>
-                  <Grid size={4}>
-                    <Typography component="h3" variant="h6">
-                      Notes
-                    </Typography>
-                  </Grid>
-                  <Grid size={8}>
-                    <form
-                      autoComplete="off"
-                      onSubmit={handleSubmit(onNotesSubmit)}
-                    >
-                      <Controller
-                        control={control}
-                        name="notes"
-                        render={({ field }) => (
-                          <TextField
-                            {...field}
-                            fullWidth
-                            multiline
-                            variant="standard"
-                          />
-                        )}
-                      />
-                      <Stack direction="row" justifyContent="flex-end">
-                        <Button
-                          disabled={isAccountMutating}
-                          startIcon={
-                            isAccountMutating ? (
-                              <CircularProgress size="1rem" />
-                            ) : (
-                              <RateReviewIcon />
-                            )
-                          }
-                          sx={{ mt: 2 }}
-                          type="submit"
-                          variant="contained"
+                {/* notes */}
+                <Card sx={{ mb: 2 }}>
+                  <CardContent>
+                    <Grid container>
+                      <Grid size={4}>
+                        <Typography component="h3" variant="h6">
+                          Notes
+                        </Typography>
+                      </Grid>
+                      <Grid size={8}>
+                        <form
+                          autoComplete="off"
+                          onSubmit={handleSubmit(onNotesSubmit)}
                         >
-                          Update notes
-                        </Button>
-                      </Stack>
-                    </form>
-                  </Grid>
-                </Grid>
-              </CardContent>
-            </Card>
-          </Box>
-        )}
+                          <Controller
+                            control={control}
+                            name="notes"
+                            render={({ field }) => (
+                              <TextField
+                                {...field}
+                                fullWidth
+                                multiline
+                                variant="standard"
+                              />
+                            )}
+                          />
+                          <Stack direction="row" justifyContent="flex-end">
+                            <Button
+                              disabled={isAccountMutating}
+                              startIcon={
+                                isAccountMutating ? (
+                                  <CircularProgress size="1rem" />
+                                ) : (
+                                  <RateReviewIcon />
+                                )
+                              }
+                              sx={{ mt: 2 }}
+                              type="submit"
+                              variant="contained"
+                            >
+                              Update notes
+                            </Button>
+                          </Stack>
+                        </form>
+                      </Grid>
+                    </Grid>
+                  </CardContent>
+                </Card>
+              </Box>
+            )}
           </Grid>
           {/* GetInvolved links are dead offline, but OfflineLink turns them
               into "email this to me" actions, so the sidebar now shows
@@ -1504,14 +1725,7 @@ export const VolunteerInfo = ({ shiftboardId }: IVolunteerInfoProps) => {
         </Grid>
       </Container>
 
-      {/* passcode update dialog */}
-      <PasscodeDialogUpdate
-        handleDialogClose={() => setIsPasscodeDialogOpen(false)}
-        isDialogOpen={isPasscodeDialogOpen}
-        playaName={volunteer.playaName}
-        shiftboardId={shiftboardId}
-        worldName={volunteer.worldName}
-      />
-    </>
+      {passcodeDialog}
+    </Box>
   );
 };

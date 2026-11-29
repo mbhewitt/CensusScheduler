@@ -5,6 +5,7 @@ import type { IReqPasscode } from "@/components/types/volunteers";
 import { pool } from "lib/database";
 import { withAuth } from "@/lib/withAuth";
 import { isOwnerOrAdmin } from "@/lib/authz";
+import { actor } from "@/lib/actor";
 
 const volunteers = async (
   req: NextApiRequest,
@@ -62,7 +63,7 @@ const volunteers = async (
       await pool.query<RowDataPacket[]>(
         `UPDATE op_volunteers
         SET
-          passcode=?,
+          changed_by = ${actor()}, passcode=?,
           update_volunteer=true
         WHERE shiftboard_id=?`,
         [passcode, shiftboardId]

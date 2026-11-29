@@ -9,6 +9,7 @@ import { ROLE_SUPER_ADMIN_ID } from "@/constants";
 import { isAdmin, isSuperAdmin } from "@/lib/authz";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 const roleVolunteers = async (req: NextApiRequest, res: NextApiResponse) => {
   const { roleId } = req.query;
@@ -26,6 +27,7 @@ const roleVolunteers = async (req: NextApiRequest, res: NextApiResponse) => {
         FROM op_volunteer_roles AS vr
         JOIN op_volunteers AS v
         ON vr.shiftboard_id=v.shiftboard_id
+        AND v.delete_volunteer=false
         JOIN op_roles AS r
         ON r.role_id=vr.role_id
         AND r.role_id=?
@@ -68,7 +70,7 @@ const roleVolunteers = async (req: NextApiRequest, res: NextApiResponse) => {
         await pool.query<RowDataPacket[]>(
           `UPDATE op_volunteer_roles
           SET
-            add_role=true,
+            changed_by = ${actor()}, add_role=true,
             remove_role=false
           WHERE role_id=?
           AND shiftboard_id=?`,
@@ -78,12 +80,12 @@ const roleVolunteers = async (req: NextApiRequest, res: NextApiResponse) => {
       } else {
         await pool.query(
           `INSERT INTO op_volunteer_roles (
-            add_role,
+            changed_by, add_role,
             remove_role,
             role_id,
             shiftboard_id
           )
-          VALUES (true, false, ?, ?)`,
+          VALUES (${actor()}, true, false, ?, ?)`,
           [roleId, shiftboardId]
         );
       }
@@ -103,7 +105,7 @@ const roleVolunteers = async (req: NextApiRequest, res: NextApiResponse) => {
       await pool.query<RowDataPacket[]>(
         `UPDATE op_volunteer_roles
         SET
-          add_role=false,
+          changed_by = ${actor()}, add_role=false,
           remove_role=true
         WHERE role_id=?
         AND shiftboard_id=?`,

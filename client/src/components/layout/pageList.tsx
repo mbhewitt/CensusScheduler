@@ -1,12 +1,14 @@
 import {
   BarChart as BarChartIcon,
   CalendarMonth as CalendarMonthIcon,
+  ConfirmationNumber as ConfirmationNumberIcon,
+  Email as EmailIcon,
   EventNote as EventNoteIcon,
   Group as GroupIcon,
   Groups3 as Groups3Icon,
-  ConfirmationNumber as ConfirmationNumberIcon,
   Help as HelpIcon,
   Home as HomeIcon,
+  Inventory2 as Inventory2Icon,
   Print as PrintIcon,
   QrCode2 as QrCode2Icon,
   QuestionAnswer as QuestionAnswerIcon,
@@ -69,14 +71,33 @@ export const pageListAdmin = [
 ];
 export const pageListSuperAdmin = [
   {
+    // signed-in Home is the checklist; this shows the signed-out Home so its
+    // copy can be edited (#795)
+    icon: <HomeIcon />,
+    label: "Public Home page",
+    path: "/home",
+  },
+  {
     icon: <CalendarMonthIcon />,
     label: "Dates",
     path: "/dates",
   },
   {
+    // shift-email text (#795)
+    icon: <EmailIcon />,
+    label: "Emails",
+    path: "/emails",
+  },
+  {
     icon: <ConfirmationNumberIcon />,
     label: "SAPs",
     path: "/saps",
+  },
+  {
+    // opens the separate Census planning app, already signed in
+    icon: <Inventory2Icon />,
+    label: "Planning",
+    path: "/planning",
   },
   {
     // label + shift-roster PDF downloads live on this page

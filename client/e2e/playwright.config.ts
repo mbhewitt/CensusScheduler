@@ -1,4 +1,5 @@
 import path from "path";
+
 import { defineConfig, devices } from "@playwright/test";
 
 const clientDir = path.resolve(__dirname, "..");
@@ -42,10 +43,8 @@ export default defineConfig({
     // never hit a real Okta tenant — they only assert that /api/auth/okta
     // builds the correct 302 against whatever issuer is configured.
     env: {
-      NEXT_PUBLIC_OKTA_ENABLED:
-        process.env.NEXT_PUBLIC_OKTA_ENABLED ?? "true",
-      NEXT_PUBLIC_PIN_ENABLED:
-        process.env.NEXT_PUBLIC_PIN_ENABLED ?? "true",
+      NEXT_PUBLIC_OKTA_ENABLED: process.env.NEXT_PUBLIC_OKTA_ENABLED ?? "true",
+      NEXT_PUBLIC_PIN_ENABLED: process.env.NEXT_PUBLIC_PIN_ENABLED ?? "true",
       OKTA_CLIENT_ID: process.env.OKTA_CLIENT_ID ?? "test-client-id",
       OKTA_ISSUER:
         process.env.OKTA_ISSUER ??
@@ -58,6 +57,8 @@ export default defineConfig({
       // which signs a cookie with this same value.
       SESSION_SECRET:
         process.env.SESSION_SECRET ?? "e2e-test-session-secret-not-for-prod",
+      // Bearer for the machine routes under /api/cron (#875 spec 36)
+      CRON_SECRET: process.env.CRON_SECRET ?? "e2e-cron-secret-not-for-prod",
     },
   },
 });

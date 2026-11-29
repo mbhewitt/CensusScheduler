@@ -53,6 +53,7 @@ import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { checkIsAdmin } from "@/utils/checkIsRoleExist";
+import { confirmUncheckIn } from "@/utils/confirmUncheckIn";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
 import { getCheckInType } from "@/utils/getCheckInType";
@@ -82,7 +83,7 @@ interface IState {
     timePositionId: number;
   };
   volunteer: {
-    noShow: string;
+    isCheckedIn: boolean;
     notes: string;
     rating: null | number;
   };
@@ -123,7 +124,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
       timePositionId: 0,
     },
     volunteer: {
-      noShow: "",
+      isCheckedIn: false,
       notes: "",
       rating: null,
     },
@@ -180,7 +181,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                   volunteerShiftItem.shift.timePositionId === timePositionId
               );
               if (volunteerShiftItemFound) {
-                volunteerShiftItemFound.volunteer.noShow = checked ? "" : "Yes";
+                volunteerShiftItemFound.volunteer.isCheckedIn = checked;
               }
 
               mutate(dataMutate);
@@ -248,7 +249,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
     return (
       <>
         <Typography component="h2" sx={{ mb: 1 }} variant="h4">
-          Shifts
+          My Shifts
         </Typography>
         <ErrorAlert />
       </>
@@ -257,7 +258,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
     return (
       <>
         <Typography component="h2" sx={{ mb: 1 }} variant="h4">
-          Shifts
+          My Shifts
         </Typography>
         <Loading />
       </>
@@ -268,6 +269,9 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
     shift: { positionName, timePositionId },
     volunteer: { isCheckedIn, playaName, shiftboardId, worldName },
   }: ISwitchValues) => {
+    if (!confirmUncheckIn(isCheckedIn, playaName, worldName, positionName)) {
+      return;
+    }
     try {
       const body: IReqSwitchValues = {
         isCheckedIn,
@@ -385,7 +389,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
         timeId,
         timePositionId,
       },
-      volunteer: { noShow, notes, rating },
+      volunteer: { isCheckedIn, notes, rating },
     }: IResVolunteerShiftItem) => {
       // evaluate the check-in type and available features
       const checkInType = getCheckInType({
@@ -445,7 +449,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                       timePositionId,
                     },
                     volunteer: {
-                      noShow: "",
+                      isCheckedIn: false,
                       notes: "",
                       rating: null,
                     },
@@ -496,7 +500,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
         positionName,
         positionCell,
         <Switch
-          checked={noShow === ""}
+          checked={isCheckedIn}
           disabled={!isCheckInAvailable}
           onChange={(event) =>
             handleCheckInToggle({
@@ -533,7 +537,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                   timePositionId,
                 },
                 volunteer: {
-                  noShow: "",
+                  isCheckedIn: false,
                   notes,
                   rating,
                 },
@@ -587,7 +591,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
         sx={{ mb: 2 }}
       >
         <Typography component="h2" variant="h4">
-          Shifts
+          My Shifts
         </Typography>
         <Button
           onClick={() => {
@@ -616,7 +620,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                 timeId,
                 timePositionId,
               },
-              volunteer: { noShow, notes, rating },
+              volunteer: { isCheckedIn, notes, rating },
             }: IResVolunteerShiftItem) => {
               // evaluate the check-in type and available features
               const checkInType = getCheckInType({
@@ -696,7 +700,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                     <Stack alignItems="center" direction="row">
                       {isOnPlaya && (
                         <Switch
-                          checked={noShow === ""}
+                          checked={isCheckedIn}
                           disabled={!isCheckInAvailable}
                           onChange={(event) =>
                             handleCheckInToggle({
@@ -730,7 +734,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                                 timePositionId,
                               },
                               volunteer: {
-                                noShow: "",
+                                isCheckedIn: false,
                                 notes,
                                 rating,
                               },
@@ -773,7 +777,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                                     timePositionId,
                                   },
                                   volunteer: {
-                                    noShow: "",
+                                    isCheckedIn: false,
                                     notes: "",
                                     rating: null,
                                   },

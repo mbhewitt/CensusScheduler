@@ -6,6 +6,7 @@ import {
   IResShiftTypeItem,
   IResShiftTypePositionItem,
 } from "@/components/types/shifts/types";
+import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
 const shiftTypeDefaults = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -35,6 +36,7 @@ const shiftTypeDefaults = async (req: NextApiRequest, res: NextApiResponse) => {
           shift_category,
           shift_category_id
         FROM op_shift_category
+        WHERE delete_category=false
         ORDER BY shift_category COLLATE utf8mb4_general_ci`
       );
       const resCategoryList: IResShiftTypeCategoryItem[] = dbCategoryList.map(
@@ -113,4 +115,4 @@ const shiftTypeDefaults = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 };
 
-export default shiftTypeDefaults;
+export default withAuth(shiftTypeDefaults);

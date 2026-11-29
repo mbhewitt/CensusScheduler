@@ -29,9 +29,11 @@ const volunteers = async (req: NextApiRequest, res: NextApiResponse) => {
             FROM op_volunteers AS v
             JOIN op_volunteer_roles AS vr
             ON vr.shiftboard_id=v.shiftboard_id
+            AND vr.remove_role=false
             JOIN op_roles AS r
             ON r.role_id=vr.role_id
             AND r.role_id=?
+            WHERE v.delete_volunteer=false
             ORDER BY playa_name COLLATE utf8mb4_general_ci`,
             [ROLE_CORE_CREW_ID]
           );
@@ -47,10 +49,13 @@ const volunteers = async (req: NextApiRequest, res: NextApiResponse) => {
               v.shiftboard_id,
               v.world_name
             FROM op_volunteers AS v
-            LEFT JOIN op_volunteer_roles AS vr
+            LEFT JOIN (op_volunteer_roles AS vr
+              JOIN op_roles AS r
+              ON r.role_id=vr.role_id
+              AND r.delete_role=false)
             ON vr.shiftboard_id=v.shiftboard_id
-            LEFT JOIN op_roles AS r
-            ON r.role_id=vr.role_id
+            AND vr.remove_role=false
+            WHERE v.delete_volunteer=false
             ORDER BY playa_name COLLATE utf8mb4_general_ci`
           );
           break;

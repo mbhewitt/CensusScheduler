@@ -30,10 +30,10 @@ const ROLE_OTHER_SAP_ID = 2000007;
 const DATE_ID_PRE_WED = 8;
 const DATE_ID_MON = 13; // post-opening
 
-// Blank location so the "on-playa plans" checklist item stays INCOMPLETE and
-// therefore expanded by default (plansDone = arrivalDate && location). That
-// keeps the arrival-date / early-entry fields visible without having to open
-// the "completed items" accordion in every UI test.
+// Blank location so the "plans" checklist item stays INCOMPLETE and
+// therefore expanded by default (plansDone needs a location). That keeps its
+// fields visible without having to open the "completed items" accordion in
+// every UI test.
 const vipVolunteer = makeTestVolunteer({
   shiftboardId: IDS.vipVolunteer,
   playaName: "E2E VipVol",
@@ -112,17 +112,14 @@ test.describe("VIP Page", () => {
     // Set up VIP volunteer with pre-event arrival and a shift
     await insertVolunteer(vipVolunteer);
     await setArrivalDate(vipVolunteer.shiftboardId, DATE_ID_PRE_WED);
-    await assignRole(
-      vipVolunteer.shiftboardId,
-      ROLE_BEHAVIORAL_STANDARDS_ID
-    );
+    await assignRole(vipVolunteer.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
     // Ensure OtherSAP is not set (clean state)
     await removeRole(vipVolunteer.shiftboardId, ROLE_OTHER_SAP_ID);
     await insertFullShift(VIP_SHIFT);
     await insertVolunteerShift(
       vipVolunteer.shiftboardId,
       VIP_SHIFT.timePositionId,
-      ""
+      1
     );
   });
 
@@ -138,16 +135,35 @@ test.describe("VIP Page", () => {
 
     await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
 
-    // Volunteer name should appear in the hero heading
     // Longer timeout for first page load (cold start)
     await expect(
-      page.getByRole("heading", { name: new RegExp(vipVolunteer.playaName) }).first()
+      // own page is Home = the checklist (#814)
+      page.getByRole("heading", { name: /Pre-playa Checklist/ })
     ).toBeVisible({ timeout: 20_000 });
   });
 
-  test("VIP page shows on-playa plans (arrival + early entry)", async ({
-    page,
-  }) => {
+  // The e2e build runs on-playa (NEXT_PUBLIC_PIN_ENABLED defaults to "true"),
+  // where the plans item is camping-only (#646). Arrival/early-entry UI exists
+  // only off-playa, so those tests skip on-playa.
+  const isOnPlayaBuild = process.env.NEXT_PUBLIC_PIN_ENABLED !== "false";
+
+  test("on-playa plans item is camping only", async ({ page }) => {
+    test.skip(!isOnPlayaBuild, "off-playa build shows arrival + early entry");
+    await signInAs(page, vipVolunteer);
+
+    await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
+
+    await expect(
+      page.getByText(/Tell us about where you will be camping/i).first()
+    ).toBeVisible({ timeout: 10_000 });
+    await expect(
+      page.getByText(/Desired \/ Expected Arrival Date/i)
+    ).toHaveCount(0);
+    await expect(page.getByText(/^Early Entry$/)).toHaveCount(0);
+  });
+
+  test("VIP page shows plans (arrival + early entry)", async ({ page }) => {
+    test.skip(isOnPlayaBuild, "on-playa plans item is camping only (#646)");
     await signInAs(page, vipVolunteer);
 
     await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
@@ -164,6 +180,7 @@ test.describe("VIP Page", () => {
   // ── Arrival date ─────────────────────────────────────────
 
   test("arrival date dropdown shows selected date", async ({ page }) => {
+    test.skip(isOnPlayaBuild, "arrival UI is off-playa only (#646)");
     await signInAs(page, vipVolunteer);
 
     await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
@@ -176,9 +193,7 @@ test.describe("VIP Page", () => {
 
   // ── Checklist ────────────────────────────────────────────
 
-  test("checklist shows behavioral standards as complete", async ({
-    page,
-  }) => {
+  test("checklist shows behavioral standards as complete", async ({ page }) => {
     await signInAs(page, vipVolunteer);
 
     await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
@@ -188,9 +203,7 @@ test.describe("VIP Page", () => {
     const completedAccordion = page.getByText(/view \d+ completed item/i);
     await expect(completedAccordion).toBeVisible({ timeout: 10_000 });
     await completedAccordion.click();
-    await expect(
-      page.getByText(/behavioral standards/i).first()
-    ).toBeVisible();
+    await expect(page.getByText(/behavioral standards/i).first()).toBeVisible();
   });
 
   test("checklist shows SAP requirements for pre-event arrival", async ({
@@ -209,6 +222,7 @@ test.describe("VIP Page", () => {
   // ── Early entry question ─────────────────────────────────
 
   test("early entry dropdown defaults to Census", async ({ page }) => {
+    test.skip(isOnPlayaBuild, "early entry UI is off-playa only (#646)");
     await signInAs(page, vipVolunteer);
 
     await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
@@ -222,6 +236,7 @@ test.describe("VIP Page", () => {
   test("toggling Other SAP updates the early entry dropdown", async ({
     page,
   }) => {
+    test.skip(isOnPlayaBuild, "early entry UI is off-playa only (#646)");
     // Reset OtherSAP state via API first
     await removeRole(vipVolunteer.shiftboardId, ROLE_OTHER_SAP_ID);
 
@@ -265,13 +280,14 @@ test.describe("VIP Page", () => {
   test("Burner Profile link is present", async ({ page }) => {
     await signInAs(page, vipVolunteer);
 
-    await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
+    // lives in the My profile pop-up (#814)
+    await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info#profile`);
 
     // On the offline on-playa build (NEXT_PUBLIC_PIN_ENABLED="true", the mode
     // these e2e tests run in), external links become an OfflineLink — a button
     // that opens the "email this to me" dialog instead of a dead <a href>
     // (#643, #630). So the Burner Profile step is a button, not a link.
-    const burnerProfile = page.getByRole("button", {
+    const burnerProfile = page.getByRole("dialog").getByRole("button", {
       name: /burner profile/i,
     });
     await expect(burnerProfile.first()).toBeVisible({ timeout: 10_000 });
@@ -282,9 +298,7 @@ test.describe("VIP Page", () => {
     await expect(
       page.getByText("These tablets have no internet")
     ).toBeVisible();
-    await expect(
-      page.getByText(/profiles\.burningman\.org/)
-    ).toBeVisible();
+    await expect(page.getByText(/profiles\.burningman\.org/)).toBeVisible();
   });
 
   // ── Shifts section ───────────────────────────────────────
@@ -295,9 +309,9 @@ test.describe("VIP Page", () => {
     await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
 
     // The shift we assigned should appear
-    await expect(
-      page.getByText("E2E VIP Position").first()
-    ).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText("E2E VIP Position").first()).toBeVisible({
+      timeout: 10_000,
+    });
   });
 
   // ── Admin sections ───────────────────────────────────────
@@ -308,9 +322,9 @@ test.describe("VIP Page", () => {
     await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
 
     // Admin sections should be visible
-    await expect(
-      page.getByText(/^Roles$/i).first()
-    ).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(/^Roles$/i).first()).toBeVisible({
+      timeout: 10_000,
+    });
 
     // Should see the behavioral standards role as active
     await expect(
@@ -324,9 +338,9 @@ test.describe("VIP Page", () => {
     await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
 
     // Wait for roles to load
-    await expect(
-      page.getByText(/^Roles$/i).first()
-    ).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(/^Roles$/i).first()).toBeVisible({
+      timeout: 10_000,
+    });
 
     // Find an inactive role and click to add it
     const coreCrewText = page.getByText("Core Crew");
@@ -334,16 +348,16 @@ test.describe("VIP Page", () => {
     await coreCrewText.first().click();
 
     // Should see success snackbar
-    await expect(
-      page.getByText(/has been added/i)
-    ).toBeVisible({ timeout: 5_000 });
+    await expect(page.getByText(/has been added/i)).toBeVisible({
+      timeout: 5_000,
+    });
 
     // Now remove it
     await page.getByText("Core Crew").first().click();
 
-    await expect(
-      page.getByText(/has been removed/i)
-    ).toBeVisible({ timeout: 5_000 });
+    await expect(page.getByText(/has been removed/i)).toBeVisible({
+      timeout: 5_000,
+    });
   });
 
   test("admin cannot remove Admin or SuperAdmin roles", async ({ page }) => {
@@ -353,14 +367,12 @@ test.describe("VIP Page", () => {
     await page.goto("/volunteers/1/info");
 
     // Wait for roles to load
-    await expect(
-      page.getByText(/^Roles$/i).first()
-    ).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(/^Roles$/i).first()).toBeVisible({
+      timeout: 10_000,
+    });
 
     // Admin and SuperAdmin should show "protected" label
-    await expect(
-      page.getByText("protected").first()
-    ).toBeVisible();
+    await expect(page.getByText("protected").first()).toBeVisible();
   });
 
   // ── Non-admin restrictions ───────────────────────────────
@@ -372,7 +384,8 @@ test.describe("VIP Page", () => {
 
     // Wait for page to load
     await expect(
-      page.getByRole("heading", { name: new RegExp(vipVolunteer.playaName) }).first()
+      // own page is Home = the checklist (#814)
+      page.getByRole("heading", { name: /Pre-playa Checklist/ })
     ).toBeVisible({ timeout: 10_000 });
 
     // Admin-only sections should NOT be visible
@@ -435,12 +448,9 @@ test.describe("VIP Page", () => {
     expect(body.sapStatus.bypassReason).toBe("post_opening");
 
     // Reset arrival date back
-    await ctx.patch(
-      `/api/volunteers/${vipVolunteer.shiftboardId}/info`,
-      {
-        data: JSON.stringify({ arrivalDateId: DATE_ID_PRE_WED }),
-      }
-    );
+    await ctx.patch(`/api/volunteers/${vipVolunteer.shiftboardId}/info`, {
+      data: JSON.stringify({ arrivalDateId: DATE_ID_PRE_WED }),
+    });
     await ctx.dispose();
   });
 
@@ -502,9 +512,7 @@ test.describe("VIP Page", () => {
     // updated:false DELETEs the role row and returns 200 (not 201).
     expect(offRes.status()).toBe(200);
 
-    getRes = await ctx.get(
-      `/api/volunteers/${vipVolunteer.shiftboardId}/info`
-    );
+    getRes = await ctx.get(`/api/volunteers/${vipVolunteer.shiftboardId}/info`);
     body = await getRes.json();
     expect(body.burnerProfileUpdated).toBe(false);
 
@@ -536,9 +544,7 @@ test.describe("VIP Page", () => {
       { data: JSON.stringify({ hasOtherSap: false }) }
     );
 
-    getRes = await ctx.get(
-      `/api/volunteers/${vipVolunteer.shiftboardId}/info`
-    );
+    getRes = await ctx.get(`/api/volunteers/${vipVolunteer.shiftboardId}/info`);
     body = await getRes.json();
     expect(body.sapStatus.bypass).toBe(false);
 

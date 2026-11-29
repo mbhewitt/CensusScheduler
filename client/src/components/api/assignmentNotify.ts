@@ -1,6 +1,8 @@
-import type { Pool } from "mysql2/promise";
 import type { RowDataPacket } from "mysql2";
+import type { Pool } from "mysql2/promise";
 
+import { emailBody } from "@/lib/emailTemplates";
+import { htmlToText } from "@/utils/richText";
 import { enqueueEmail } from "lib/mail";
 
 // #309 — when a volunteer is assigned to a shift (admin or self),
@@ -42,6 +44,13 @@ interface ShiftContext extends RowDataPacket {
   world_name: string | null;
 }
 
+// Mew 2026-10-01 (#768): changes to a shift whose date has passed (recording
+// meeting attendance after the fact, cleanup) email nobody. Every assignment,
+// removal, cancel and restore notice reads its context through a query with
+// this clause, so a past shift returns no row and nothing is sent.
+// op_dates.date is playa-local; the DB clock is UTC.
+export const SHIFT_NOT_PAST_SQL = `(d.date IS NULL OR d.date >= DATE(CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles')))`;
+
 const SHIFT_CONTEXT_QUERY = `
   SELECT
     pt.position,
@@ -74,8 +83,10 @@ const SHIFT_CONTEXT_QUERY = `
     ON d.date_id = st.start_date_id
   LEFT JOIN op_volunteers v
     ON v.shiftboard_id = vs.shiftboard_id
+    AND v.delete_volunteer = false -- no email (null is skipped)
   WHERE vs.shiftboard_id = ?
     AND vs.time_position_id = ?
+    AND ${SHIFT_NOT_PAST_SQL}
   LIMIT 1
 `;
 
@@ -132,7 +143,11 @@ function buildIcs(args: {
   sequence?: number;
 }): string {
   const escape = (s: string) =>
-    s.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
+    s
+      .replace(/\\/g, "\\\\")
+      .replace(/\n/g, "\\n")
+      .replace(/,/g, "\\,")
+      .replace(/;/g, "\\;");
   const status = args.method === "CANCEL" ? "CANCELLED" : "CONFIRMED";
   const lines = [
     "BEGIN:VCALENDAR",
@@ -207,13 +222,21 @@ function renderShiftBody(
     );
   }
   if (notBlank(ctx.shift_details)) {
-    lines.push("", "About this shift type:", `  ${ctx.shift_details.trim()}`);
+    lines.push(
+      "",
+      "About this shift type:",
+      `  ${htmlToText(ctx.shift_details)}`
+    );
   }
   if (notBlank(ctx.position_details)) {
-    lines.push("", "About this position:", `  ${ctx.position_details.trim()}`);
+    lines.push(
+      "",
+      "About this position:",
+      `  ${htmlToText(ctx.position_details)}`
+    );
   }
   if (notBlank(ctx.shift_notes)) {
-    lines.push("", "Shift notes:", `  ${ctx.shift_notes.trim()}`);
+    lines.push("", "Shift notes:", `  ${htmlToText(ctx.shift_notes)}`);
   }
   if (notBlank(ctx.meal)) {
     lines.push("", `Meal: ${ctx.meal.trim()}`);
@@ -227,10 +250,10 @@ function renderShiftBody(
   return lines.join("\n");
 }
 
-function greetingFor(ctx: ShiftContext): string {
-  if (notBlank(ctx.playa_name)) return `Hi ${ctx.playa_name.trim()},`;
-  if (notBlank(ctx.world_name)) return `Hi ${ctx.world_name.trim()},`;
-  return "Hi,";
+function nameFor(ctx: ShiftContext): string {
+  if (notBlank(ctx.playa_name)) return ctx.playa_name.trim();
+  if (notBlank(ctx.world_name)) return ctx.world_name.trim();
+  return "";
 }
 
 function timeLabelFor(ctx: ShiftContext): string | null {
@@ -244,7 +267,9 @@ export async function notifyAssignment(
   pool: Pool,
   shiftboardId: number,
   timePositionId: number | string,
-  actorShiftboardId: number | null = null
+  actorShiftboardId: number | null = null,
+  // C-863 A4: the add came through the pumpkin ops bot.
+  viaPumpkin = false
 ): Promise<void> {
   const [rows] = await pool.query<ShiftContext[]>(SHIFT_CONTEXT_QUERY, [
     shiftboardId,
@@ -267,21 +292,22 @@ export async function notifyAssignment(
     ? null
     : await lookupActorDisplayName(pool, actorShiftboardId);
 
-  const opener = isSelfAction
-    ? "You're assigned to the following Census shift:"
-    : `You were assigned to the following Census shift by ${actorName ?? "an administrator"}:`;
-
-  const bodyText = [
-    greetingFor(ctx),
-    "",
-    opener,
-    "",
-    renderShiftBody(ctx, dayLabel, timeLabel),
-    "",
-    "A calendar invite is attached.",
-    "",
-    `Manage your shifts: ${APP_BASE_URL}/`,
-  ].join("\n");
+  const shift = renderShiftBody(ctx, dayLabel, timeLabel);
+  const name = nameFor(ctx);
+  const link = `${APP_BASE_URL}/`;
+  const bodyText = isSelfAction
+    ? await emailBody(pool, "email.assignment.self", {
+        link,
+        name,
+        shift,
+        via: viaPumpkin ? " (added via pumpkin at your request)" : "",
+      })
+    : await emailBody(pool, "email.assignment.by-other", {
+        by: `${viaPumpkin ? "via pumpkin for" : "by"} ${actorName ?? "an administrator"}`,
+        link,
+        name,
+        shift,
+      });
 
   const icsDate = dateToIcs(ctx.date);
   const icsStart = timeToIcs(ctx.start_time);
@@ -332,7 +358,9 @@ export async function notifyRemoval(
   pool: Pool,
   shiftboardId: number,
   timePositionId: number | string,
-  cause: RemovalCause
+  cause: RemovalCause,
+  // C-863 A4: the removal came through the pumpkin ops bot.
+  viaPumpkin = false
 ): Promise<void> {
   const [rows] = await pool.query<ShiftContext[]>(SHIFT_CONTEXT_QUERY, [
     shiftboardId,
@@ -350,46 +378,39 @@ export async function notifyRemoval(
   const dayLabel = ctx.datename ? `${ctx.datename} ${ctx.date}` : ctx.date;
   const timeLabel = timeLabelFor(ctx);
 
-  let opener: string;
+  const shift = renderShiftBody(ctx, dayLabel, timeLabel);
+  const name = nameFor(ctx);
+  const link = `${APP_BASE_URL}/`;
   let subject: string;
-  let calendarLine: string;
+  let bodyText: string;
   if (cause.kind === "self") {
-    opener = "You've removed yourself from the following Census shift:";
     subject = `Census: you dropped ${ctx.position} on ${dayLabel}`;
-    calendarLine =
-      "A calendar cancellation is attached — your calendar should drop the event automatically.";
+    bodyText = await emailBody(pool, "email.removal.self", {
+      link,
+      name,
+      shift,
+      via: viaPumpkin ? " (via pumpkin)" : "",
+    });
   } else if (cause.kind === "shift-canceled") {
-    opener = "The following Census shift has been canceled:";
     subject = `Census: ${ctx.shift_name} on ${dayLabel} canceled`;
-    calendarLine =
-      "A calendar cancellation is attached — your calendar should drop the event automatically.";
+    bodyText = await emailBody(pool, "email.shift-canceled", {
+      link,
+      name,
+      shift,
+    });
   } else {
     const actorName = await lookupActorDisplayName(
       pool,
       cause.actorShiftboardId
     );
-    opener = `You were removed from the following Census shift by ${actorName ?? "an administrator"}:`;
     subject = `Census: removed from ${ctx.position} on ${dayLabel}`;
-    calendarLine =
-      "A calendar cancellation is attached — your calendar should drop the event automatically.";
+    bodyText = await emailBody(pool, "email.removal.by-other", {
+      by: `${viaPumpkin ? "via pumpkin for" : "by"} ${actorName ?? "an administrator"}`,
+      link,
+      name,
+      shift,
+    });
   }
-
-  const closingLine =
-    cause.kind === "shift-canceled"
-      ? `Manage your shifts: ${APP_BASE_URL}/`
-      : `If this was a mistake, you can re-add yourself: ${APP_BASE_URL}/`;
-
-  const bodyText = [
-    greetingFor(ctx),
-    "",
-    opener,
-    "",
-    renderShiftBody(ctx, dayLabel, timeLabel),
-    "",
-    calendarLine,
-    "",
-    closingLine,
-  ].join("\n");
 
   const icsDate = dateToIcs(ctx.date);
   const icsStart = timeToIcs(ctx.start_time);
@@ -418,8 +439,7 @@ export async function notifyRemoval(
           content: Buffer.from(icsContent, "utf8"),
         }
       : undefined,
-    category:
-      cause.kind === "shift-canceled" ? "shift-canceled" : "removal",
+    category: cause.kind === "shift-canceled" ? "shift-canceled" : "removal",
   });
 }
 
@@ -456,17 +476,11 @@ export async function notifyRestoration(
   const dayLabel = ctx.datename ? `${ctx.datename} ${ctx.date}` : ctx.date;
   const timeLabel = timeLabelFor(ctx);
 
-  const bodyText = [
-    greetingFor(ctx),
-    "",
-    "Good news — a Census shift you were on has been un-canceled. Your assignment is back on:",
-    "",
-    renderShiftBody(ctx, dayLabel, timeLabel),
-    "",
-    "A calendar invite is attached — your calendar should pick the event back up automatically.",
-    "",
-    `Manage your shifts: ${APP_BASE_URL}/`,
-  ].join("\n");
+  const bodyText = await emailBody(pool, "email.shift-restored", {
+    link: `${APP_BASE_URL}/`,
+    name: nameFor(ctx),
+    shift: renderShiftBody(ctx, dayLabel, timeLabel),
+  });
 
   const icsDate = dateToIcs(ctx.date);
   const icsStart = timeToIcs(ctx.start_time);
@@ -498,4 +512,49 @@ export async function notifyRestoration(
       : undefined,
     category: "shift-restored",
   });
+}
+
+// A shift time flipped canceled (true) or back (false): email every volunteer
+// still on it. Shared by the shift-type form save and the single-time PATCH
+// (/api/shifts/types/[typeId]/times/[timeId]). Best-effort: enqueue failures
+// log and the caller still succeeds. Past shifts send nothing
+// (SHIFT_NOT_PAST_SQL).
+export async function notifyCancelFlip(
+  pool: Pool,
+  timeId: number,
+  isCanceled: boolean
+): Promise<void> {
+  const tag = isCanceled ? "shift-canceled" : "shift-restored";
+  try {
+    const [rows] = await pool.query<RowDataPacket[]>(
+      `SELECT DISTINCT vs.shiftboard_id, vs.time_position_id
+       FROM op_volunteer_shifts vs
+       JOIN op_shift_time_position stp
+         ON stp.time_position_id = vs.time_position_id
+       WHERE stp.shift_times_id = ?
+         AND vs.remove_shift = false`,
+      [timeId]
+    );
+    for (const v of rows) {
+      try {
+        if (isCanceled) {
+          await notifyRemoval(pool, v.shiftboard_id, v.time_position_id, {
+            kind: "shift-canceled",
+          });
+        } else {
+          await notifyRestoration(pool, v.shiftboard_id, v.time_position_id);
+        }
+      } catch (err) {
+        console.error(
+          `[${tag}-notify] enqueue failed for shiftboard_id=${v.shiftboard_id} time_position_id=${v.time_position_id}:`,
+          err
+        );
+      }
+    }
+  } catch (err) {
+    console.error(
+      `[${tag}-notify] fan-out failed for shift_times_id=${timeId}:`,
+      err
+    );
+  }
 }

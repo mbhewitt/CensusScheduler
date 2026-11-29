@@ -4,6 +4,7 @@ import { NextApiRequest, NextApiResponse } from "next";
 import type { IReqRoleItem, IResRoleRowItem } from "@/components/types/roles";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 const roles = async (req: NextApiRequest, res: NextApiResponse) => {
   const { roleId } = req.query;
@@ -46,7 +47,7 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
       await pool.query<RowDataPacket[]>(
         `UPDATE op_roles
         SET
-          role=?,
+          changed_by = ${actor()}, role=?,
           update_role=true
         WHERE role_id=?`,
         [name, roleId]
@@ -61,10 +62,23 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
     // delete
     // ------------------------------------------------------------
     case "DELETE": {
+      // the dialog blocks this; same check server-side so a direct call
+      // can't orphan live rows under a deleted parent (#876)
+      const [dbInUse] = await pool.query<RowDataPacket[]>(
+        `SELECT 1 FROM op_volunteer_roles WHERE role_id=? AND remove_role=false LIMIT 1`,
+        [roleId]
+      );
+      if (dbInUse.length > 0) {
+        return res.status(409).json({
+          statusCode: 409,
+          message:
+            "Volunteers still have this role. Remove it from them first.",
+        });
+      }
       // delete role
       await pool.query<RowDataPacket[]>(
         `UPDATE op_roles
-        SET delete_role=true
+        SET changed_by = ${actor()}, delete_role=true
         WHERE role_id=?`,
         [roleId]
       );

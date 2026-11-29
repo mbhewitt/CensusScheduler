@@ -18,6 +18,7 @@ import {
   ROLE_STAFF_ID,
 } from "lib/sapStatus";
 import { autoTargetDay } from "lib/sap";
+import { actor } from "@/lib/actor";
 
 // Role IDs for VIP-specific roles
 const ROLE_BURNER_PROFILE_UPDATED_ID = 2000010;
@@ -51,7 +52,8 @@ const volunteerInfo = async (
           email,
           location,
           arrival_date_id,
-          arrival_auto_set
+          arrival_auto_set,
+          (passcode IS NOT NULL AND passcode<>'') AS has_passcode
         FROM op_volunteers
         WHERE delete_volunteer=false
         AND shiftboard_id=?`,
@@ -99,7 +101,7 @@ const volunteerInfo = async (
       const [dbRoleList] = await pool.query<RowDataPacket[]>(
         `SELECT r.role, r.role_id, r.census_shift_points
         FROM op_volunteer_roles vr
-        JOIN op_roles r ON vr.role_id=r.role_id
+        JOIN op_roles r ON vr.role_id=r.role_id AND r.delete_role=false
         WHERE vr.shiftboard_id=?
         AND vr.remove_role=false`,
         [shiftboardId]
@@ -191,9 +193,12 @@ const volunteerInfo = async (
 
       // 9. all dates (for arrival date dropdown)
       const [dbDateList] = await pool.query<RowDataPacket[]>(
+        // keep the volunteer's current pick even if that date was deleted
         `SELECT date_id, datename, date
         FROM op_dates
-        ORDER BY date`
+        WHERE delete_date=false OR date_id=?
+        ORDER BY date`,
+        [dbVolunteer.arrival_date_id ?? 0]
       );
 
       // 10. compute SAP status
@@ -394,6 +399,7 @@ const volunteerInfo = async (
         welcomeComplete,
         behavioralStandardsSigned,
         emailUnsubscribed,
+        hasPasscode: Boolean(dbVolunteer.has_passcode),
       };
 
       return res.status(200).json(resVolunteerInfo);
@@ -411,7 +417,7 @@ const volunteerInfo = async (
         // "we set this for you" warning header no longer shows.
         await pool.query<RowDataPacket[]>(
           `UPDATE op_volunteers
-          SET arrival_date_id=?, arrival_auto_set=0, update_volunteer=true
+          SET changed_by = ${actor()}, arrival_date_id=?, arrival_auto_set=0, update_volunteer=true
           WHERE shiftboard_id=?`,
           [arrivalDateId, shiftboardId]
         );
@@ -420,7 +426,7 @@ const volunteerInfo = async (
       if (location !== undefined) {
         await pool.query<RowDataPacket[]>(
           `UPDATE op_volunteers
-          SET location=?, update_volunteer=true
+          SET changed_by = ${actor()}, location=?, update_volunteer=true
           WHERE shiftboard_id=?`,
           [location, shiftboardId]
         );

@@ -39,7 +39,7 @@ test.describe("Admin Volunteer Management", () => {
     await insertVolunteerShift(
       managedVolunteer.shiftboardId,
       CURRENT_SHIFT.timePositionId,
-      ""
+      1
     );
   });
 

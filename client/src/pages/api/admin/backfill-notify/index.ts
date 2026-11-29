@@ -2,8 +2,8 @@ import { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { notifyAssignment } from "@/components/api/assignmentNotify";
+import { isAdmin } from "@/lib/authz";
 import { withAuth } from "@/lib/withAuth";
-import { ROLE_ADMIN_ID, ROLE_SUPER_ADMIN_ID } from "@/constants";
 import { pool } from "lib/database";
 
 // One-off admin tool used to backfill assignment emails for shifts
@@ -32,13 +32,8 @@ const backfillNotify = async (
     return res.status(405).json({ statusCode: 405, message: "Method not allowed" });
   }
 
-  const [roleRows] = await pool.query<RowDataPacket[]>(
-    `SELECT role_id FROM op_volunteer_roles
-     WHERE shiftboard_id = ?
-       AND role_id IN (?, ?)`,
-    [session.shiftboardId, ROLE_SUPER_ADMIN_ID, ROLE_ADMIN_ID]
-  );
-  if (roleRows.length === 0) {
+  // shared check: a removed Admin role no longer counts (#876 audit)
+  if (!(await isAdmin(session.shiftboardId))) {
     return res
       .status(403)
       .json({ statusCode: 403, message: "Admin role required" });

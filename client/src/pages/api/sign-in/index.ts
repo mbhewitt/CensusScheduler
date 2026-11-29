@@ -26,7 +26,9 @@ const signIn = async (req: NextApiRequest, res: NextApiResponse) => {
     // ------------------------------------------------------------
     case "POST": {
       // check email and passcode credentials
-      const { passcode, shiftboardId }: IReqSignIn = JSON.parse(req.body);
+      const body =
+        typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body ?? {};
+      const { passcode, shiftboardId }: IReqSignIn = body;
       const [dbVolunteerList] = await pool.query<RowDataPacket[]>(
         `SELECT
           core_crew,
@@ -36,7 +38,8 @@ const signIn = async (req: NextApiRequest, res: NextApiResponse) => {
           world_name
         FROM op_volunteers
         WHERE passcode=?
-        AND shiftboard_id=?`,
+        AND shiftboard_id=?
+        AND delete_volunteer=false`,
         [passcode, shiftboardId]
       );
       const [volunteerFirst] = dbVolunteerList;
@@ -61,6 +64,7 @@ const signIn = async (req: NextApiRequest, res: NextApiResponse) => {
         JOIN op_roles AS r
         ON vr.role_id=r.role_id
         AND vr.remove_role=false
+        AND r.delete_role=false
         WHERE vr.shiftboard_id=?`,
         [shiftboardId]
       );

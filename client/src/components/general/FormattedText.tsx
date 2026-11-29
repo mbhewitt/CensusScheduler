@@ -1,6 +1,19 @@
 import { Box, Divider, Typography } from "@mui/material";
+import parse, {
+  type DOMNode,
+  domToReact,
+  Element,
+  type HTMLReactParserOptions,
+} from "html-react-parser";
+import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 
+import { OfflineLink } from "@/components/general/OfflineLink";
+import { isHtml } from "@/utils/richText";
+
+// Renders a description: editor HTML (#795 a2) via ContentHtml, or a legacy
+// plain-text one as below.
+//
 // Renders a plain-text description (shift_details / position_details /
 // shift notes) with real paragraph spacing, bullet lists, inline **bold**,
 // and horizontal dividers.
@@ -28,7 +41,62 @@ const renderInline = (text: string): ReactNode => {
   });
 };
 
+const textOf = (nodes: DOMNode[]): string =>
+  nodes
+    .map((n) =>
+      n.type === "text"
+        ? (n as unknown as { data: string }).data
+        : n instanceof Element
+          ? textOf(n.children as DOMNode[])
+          : ""
+    )
+    .join("");
+
+// External links go through OfflineLink (new tab + icon off playa, "email me
+// this link" on the offline tablets); in-app links use next/link.
+const parseOptions: HTMLReactParserOptions = {
+  replace: (node) => {
+    if (!(node instanceof Element) || node.name !== "a") return;
+    const href = node.attribs.href ?? "";
+    if (/^https?:\/\//i.test(href)) {
+      return (
+        <OfflineLink
+          asMuiLink
+          href={href}
+          label={textOf(node.children as DOMNode[])}
+        />
+      );
+    }
+    if (href.startsWith("/")) {
+      return (
+        <Link href={href}>
+          {domToReact(node.children as DOMNode[], parseOptions)}
+        </Link>
+      );
+    }
+  },
+};
+
+// Stored HTML was sanitized on save (lib/content.ts).
+export const ContentHtml = ({ html }: { html: string }) => (
+  <Box
+    sx={{
+      "& > :first-of-type": { mt: 0 },
+      "& > :last-child": { mb: 0 },
+      "& h2": { mb: 1, mt: 2, typography: "h5" },
+      "& h3": { mb: 1, mt: 2, typography: "h6" },
+      "& img": { height: "auto", maxWidth: "100%" },
+      "& p": { mb: 1, mt: 0 },
+      "& table": { borderCollapse: "collapse" },
+      "& td, & th": { border: 1, borderColor: "divider", p: 0.5 },
+    }}
+  >
+    {parse(html, parseOptions)}
+  </Box>
+);
+
 export const FormattedText = ({ text }: IFormattedTextProps) => {
+  if (isHtml(text)) return <ContentHtml html={text} />;
   const lines = (text ?? "").replace(/\r\n/g, "\n").split("\n");
   const blocks: ReactNode[] = [];
   let bullets: string[] = [];
@@ -36,7 +104,11 @@ export const FormattedText = ({ text }: IFormattedTextProps) => {
   const flushBullets = (key: string) => {
     if (bullets.length === 0) return;
     blocks.push(
-      <Box component="ul" key={key} sx={{ my: 0.5, pl: 3, "& li": { mb: 0.5 } }}>
+      <Box
+        component="ul"
+        key={key}
+        sx={{ my: 0.5, pl: 3, "& li": { mb: 0.5 } }}
+      >
         {bullets.map((bullet, index) => (
           <Typography component="li" key={index} variant="body2">
             {renderInline(bullet)}

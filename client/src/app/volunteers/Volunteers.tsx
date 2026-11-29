@@ -85,6 +85,16 @@ export const Volunteers = () => {
       },
     },
     {
+      name: "CSP",
+      options: {
+        filter: false,
+        setCellHeaderProps: setCellHeaderPropsCenter,
+        setCellProps: setCellPropsCenter,
+        sortCompare: sortCompareShiftCount,
+        sortThirdClickReset: true,
+      },
+    },
+    {
       name: "Absent",
       options: {
         customFilterListOptions: {
@@ -172,9 +182,10 @@ export const Volunteers = () => {
   ];
   const dataTable = data.map(
     ({
+      absentCount,
       attendedCount,
+      csp,
       isNotes,
-      noShowCount,
       playaName,
       remainingCount,
       shiftboardId,
@@ -189,8 +200,15 @@ export const Volunteers = () => {
         ) : (
           <Typography sx={{ color: grey[500], fontSize: "14px" }}>0</Typography>
         ),
-        noShowCount > 0 ? (
-          <Chip label={noShowCount} sx={{ background: red[100] }} />
+        csp > 0 ? (
+          <Typography sx={{ fontSize: "14px", fontWeight: 600 }}>
+            {csp}
+          </Typography>
+        ) : (
+          <Typography sx={{ color: grey[500], fontSize: "14px" }}>0</Typography>
+        ),
+        absentCount > 0 ? (
+          <Chip label={absentCount} sx={{ background: red[100] }} />
         ) : (
           <Typography sx={{ color: grey[500], fontSize: "14px" }}>0</Typography>
         ),

@@ -1,10 +1,11 @@
 import { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
+import { generateNewUserShiftboardId } from "@/lib/newUserId";
 import { buildSessionCookie } from "@/lib/session";
-import { generateId } from "@/utils/generateId";
 import { generatePasscode } from "@/utils/generatePasscode";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 interface OktaTokenResponse {
   access_token: string;
@@ -158,7 +159,8 @@ async function buildAccountResponse(shiftboardId: number) {
       shiftboard_id,
       world_name
     FROM op_volunteers
-    WHERE shiftboard_id=?`,
+    WHERE shiftboard_id=?
+    AND delete_volunteer=false`,
     [shiftboardId]
   );
   const volunteer = dbVolunteerList[0];
@@ -168,6 +170,7 @@ async function buildAccountResponse(shiftboardId: number) {
     `SELECT r.role, r.role_id
     FROM op_volunteer_roles AS vr
     JOIN op_roles AS r ON vr.role_id=r.role_id AND vr.remove_role=false
+      AND r.delete_role=false
     WHERE vr.shiftboard_id=?`,
     [shiftboardId]
   );
@@ -292,7 +295,7 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
       // sync profile data from Okta
       await pool.query(
         `UPDATE op_volunteers
-        SET playa_name=?, world_name=?,
+        SET changed_by = ${actor()}, playa_name=?, world_name=?,
             email_bounced_at=IF(email <=> ?, email_bounced_at, NULL), email=?
         WHERE shiftboard_id=?`,
         [playaName, worldName, email, email, shiftboardId]
@@ -311,7 +314,7 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
         // link okta_id and sync profile
         await pool.query(
           `UPDATE op_volunteers
-          SET okta_id=?, playa_name=?, world_name=?
+          SET changed_by = ${actor()}, okta_id=?, playa_name=?, world_name=?
           WHERE shiftboard_id=?`,
           [oktaId, playaName, worldName, shiftboardId]
         );
@@ -350,7 +353,7 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
             shiftboardId = canonicalId;
             await pool.query(
               `UPDATE op_volunteers
-              SET okta_id=?, playa_name=?, world_name=?,
+              SET changed_by = ${actor()}, okta_id=?, playa_name=?, world_name=?,
                   email_bounced_at=IF(email <=> ?, email_bounced_at, NULL), email=?
               WHERE shiftboard_id=?`,
               [oktaId, playaName, worldName, email, email, shiftboardId]
@@ -365,8 +368,8 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
             const passcode = generatePasscode();
             await pool.query<RowDataPacket[]>(
               `INSERT INTO op_volunteers (
-                shiftboard_id, playa_name, world_name, email, okta_id, passcode, create_volunteer
-              ) VALUES (?, ?, ?, ?, ?, ?, true)`,
+                changed_by, shiftboard_id, playa_name, world_name, email, okta_id, passcode, create_volunteer
+              ) VALUES (${actor()}, ?, ?, ?, ?, ?, ?, true)`,
               [canonicalId, playaName, worldName, email, oktaId, passcode]
             );
             shiftboardId = canonicalId;
@@ -384,11 +387,8 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
 
     // 4. create new volunteer with a generated id
     if (!shiftboardId) {
-      const newId = generateId(`
-        SELECT shiftboard_id
-        FROM op_volunteers
-        WHERE shiftboard_id=?
-      `);
+      // 10M+ range: never a real Shiftboard id (#226).
+      const newId = await generateNewUserShiftboardId();
       // Auto-generate a 4-digit passcode so the volunteer can sign in
       // on-playa via the tablet PIN UI without an admin having to set
       // one for them. The volunteer can see and update it from /info.
@@ -396,8 +396,8 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
 
       await pool.query<RowDataPacket[]>(
         `INSERT INTO op_volunteers (
-          shiftboard_id, playa_name, world_name, email, okta_id, passcode, create_volunteer
-        ) VALUES (?, ?, ?, ?, ?, ?, true)`,
+          changed_by, shiftboard_id, playa_name, world_name, email, okta_id, passcode, create_volunteer
+        ) VALUES (${actor()}, ?, ?, ?, ?, ?, ?, true)`,
         [newId, playaName, worldName, email, oktaId, passcode]
       );
       shiftboardId = newId;
@@ -409,7 +409,7 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
     try {
       await pool.query(
         `UPDATE op_volunteers
-        SET bpguid=COALESCE(?, bpguid), first_name=COALESCE(?, first_name), last_name=COALESCE(?, last_name)
+        SET changed_by = ${actor()}, bpguid=COALESCE(?, bpguid), first_name=COALESCE(?, first_name), last_name=COALESCE(?, last_name)
         WHERE shiftboard_id=?`,
         [
           userInfo.bpguid || null,
@@ -436,12 +436,22 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
         [email]
       );
       for (const { role_id } of rosterRows) {
-        await pool.query(
-          `INSERT INTO op_volunteer_roles (shiftboard_id, role_id, add_role, remove_role)
-           VALUES (?, ?, true, false)
-           ON DUPLICATE KEY UPDATE add_role=true, remove_role=false`,
-          [shiftboardId, role_id]
-        );
+        // per-row: one bad roster row (e.g. a role_id missing from op_roles)
+        // only skips itself, not the user's remaining roles (#454)
+        try {
+          await pool.query(
+            `INSERT INTO op_volunteer_roles (changed_by, shiftboard_id, role_id, add_role, remove_role)
+             VALUES (${actor()}, ?, ?, true, false)
+             ON DUPLICATE KEY UPDATE changed_by=VALUES(changed_by), add_role=true, remove_role=false`,
+            [shiftboardId, role_id]
+          );
+        } catch (rowErr) {
+          console.warn(
+            "roster role grant skipped for role",
+            role_id,
+            rowErr instanceof Error ? rowErr.message : rowErr
+          );
+        }
       }
     } catch (rosterErr) {
       console.warn(
@@ -465,12 +475,12 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
         // stranding email-assigned SAPs behind an already-set flag).
         await pool.query(
           `UPDATE op_saps
-              SET shiftboard_id=?, assigned_email=NULL
+              SET changed_by = ${actor()}, shiftboard_id=?, assigned_email=NULL
             WHERE LOWER(assigned_email)=LOWER(?) AND shiftboard_id IS NULL`,
           [shiftboardId, email]
         );
         await pool.query(
-          "UPDATE op_sap_offbook SET linked_shiftboard_id=? WHERE LOWER(email)=LOWER(?)",
+          `UPDATE op_sap_offbook SET changed_by = ${actor()}, linked_shiftboard_id=? WHERE LOWER(email)=LOWER(?)`,
           [shiftboardId, email]
         );
       }

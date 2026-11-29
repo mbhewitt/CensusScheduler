@@ -6,7 +6,9 @@ import type {
   IResShiftCategoryItem,
 } from "@/components/types/shifts/categories";
 import { generateId } from "@/utils/generateId";
+import { withWriteGuard } from "@/lib/withWriteGuard";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
   switch (req.method) {
@@ -46,7 +48,7 @@ const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
         department: { name: departmentName },
         name: categoryName,
       }: IReqShiftCategoryItem = JSON.parse(req.body);
-      const shiftCategoryIdNew = generateId(
+      const shiftCategoryIdNew = await generateId(
         `SELECT shift_category_id
         FROM op_shift_category
         WHERE shift_category_id=?`
@@ -54,12 +56,12 @@ const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
 
       await pool.query(
         `INSERT INTO op_shift_category (
-          department,
+          changed_by, department,
           create_category,
           shift_category,
           shift_category_id
         )
-        VALUES (?, true, ?, ?)`,
+        VALUES (${actor()}, ?, true, ?, ?)`,
         [departmentName, categoryName, shiftCategoryIdNew]
       );
 
@@ -81,4 +83,5 @@ const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 };
 
-export default shiftCategories;
+// Super admin only, like the setup pages' AuthGate (#535, #687).
+export default withWriteGuard(shiftCategories, "superadmin");

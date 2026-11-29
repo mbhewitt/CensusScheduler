@@ -41,7 +41,7 @@ const volunteerShifts = async (
           st.start_time,
           st.start_time_text,
           stp.shift_times_id,
-          vs.noshow,
+          vs.checked_in,
           vs.notes,
           vs.rating,
           vs.time_position_id
@@ -66,13 +66,13 @@ const volunteerShifts = async (
       const resVolunteerShiftList = dbVolunteerShiftList.map(
         ({
           canceled,
+          checked_in,
           critical,
           date,
           datename,
           department,
           end_time,
           end_time_text,
-          noshow,
           notes,
           position,
           position_type_id,
@@ -101,7 +101,7 @@ const volunteerShifts = async (
               timePositionId: time_position_id,
             },
             volunteer: {
-              noShow: noshow,
+              isCheckedIn: Boolean(checked_in),
               notes: notes ?? "",
               rating,
             },
@@ -118,7 +118,7 @@ const volunteerShifts = async (
     // ------------------------------------------------------------
     case "PATCH": {
       // update volunteer in shift
-      return shiftVolunteerUpdate(pool, req, res);
+      return shiftVolunteerUpdate(pool, req, res, session);
     }
 
     // delete

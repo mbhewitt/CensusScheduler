@@ -4,13 +4,17 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import type { IReqReviewValues, IReqSwitchValues } from "@/components/types";
 import { UPDATE_TYPE_CHECK_IN, UPDATE_TYPE_REVIEW } from "@/constants";
+import { extractActingAsToken } from "@/lib/actingAs";
 import { isAdmin, isOwnerOrAdmin } from "@/lib/authz";
+import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { enqueueEmail } from "lib/mail";
 import {
   lookupActorDisplayName,
   notifyRemoval,
+  SHIFT_NOT_PAST_SQL,
   type RemovalCause,
 } from "@/components/api/assignmentNotify";
+import { actor } from "@/lib/actor";
 
 // #313 — when a volunteer (self) or admin removes someone from a
 // position with `critical=1`, notify the VC list so they can move on
@@ -36,7 +40,8 @@ async function notifyCriticalDrop(
   pool: Pool,
   shiftboardId: number,
   timePositionId: number,
-  actorShiftboardId: number | null
+  actorShiftboardId: number | null,
+  viaPumpkin = false
 ): Promise<void> {
   const [rows] = await pool.query<CriticalDropContext[]>(
     `SELECT
@@ -61,6 +66,7 @@ async function notifyCriticalDrop(
        ON v.shiftboard_id = vs.shiftboard_id
      WHERE vs.shiftboard_id = ?
        AND vs.time_position_id = ?
+       AND ${SHIFT_NOT_PAST_SQL}
      LIMIT 1`,
     [shiftboardId, timePositionId]
   );
@@ -86,6 +92,9 @@ async function notifyCriticalDrop(
   const removedByLabel = isSelfDrop
     ? "themselves (self-drop)"
     : (actorName ?? "an administrator");
+  const removedBy = viaPumpkin
+    ? `${removedByLabel} (via pumpkin)`
+    : removedByLabel;
 
   await enqueueEmail({
     to: VC_LIST_EMAIL,
@@ -96,7 +105,7 @@ async function notifyCriticalDrop(
       `Position: ${ctx.position}`,
       `Shift: ${dayLabel}${timeLabel}`,
       `Volunteer: ${volunteerLabel}`,
-      `Removed by: ${removedByLabel}`,
+      `Removed by: ${removedBy}`,
       "",
       `Manage this shift's volunteers: ${APP_BASE_URL}/shifts/${ctx.shift_times_id}/volunteers`,
     ].join("\n"),
@@ -107,8 +116,22 @@ async function notifyCriticalDrop(
 export const shiftVolunteerUpdate = async (
   pool: Pool,
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
+  session: { shiftboardId: number }
 ) => {
+  // Off-playa: check-in and review are admin-only. Guarded here (not per-route)
+  // so both mounts are covered — /api/volunteers/[shiftboardId]/shifts only
+  // checks the URL's id, not the body's shiftboardId being written.
+  if (
+    !isOnPlayaRequest(req.cookies) &&
+    !(await isAdmin(session.shiftboardId))
+  ) {
+    return res.status(403).json({
+      statusCode: 403,
+      message: "Check-in is restricted to admins.",
+    });
+  }
+
   const { updateType } = JSON.parse(req.body);
 
   switch (updateType) {
@@ -120,11 +143,11 @@ export const shiftVolunteerUpdate = async (
       await pool.query<RowDataPacket[]>(
         `UPDATE op_volunteer_shifts
         SET
-          noshow=?,
+          changed_by = ${actor()}, checked_in=?,
           update_shift=true
         WHERE shiftboard_id=?
         AND time_position_id=?`,
-        [isCheckedIn ? "" : "Yes", shiftboardId, timePositionId]
+        [isCheckedIn ? 1 : 0, shiftboardId, timePositionId]
       );
 
       return res.status(200).json({
@@ -141,7 +164,7 @@ export const shiftVolunteerUpdate = async (
       await pool.query<RowDataPacket[]>(
         `UPDATE op_volunteer_shifts
         SET
-          notes=?,
+          changed_by = ${actor()}, notes=?,
           rating=?,
           update_shift=true
         WHERE shiftboard_id=?
@@ -207,13 +230,17 @@ export const shiftVolunteerRemove = async (
   await pool.query<RowDataPacket[]>(
     `UPDATE op_volunteer_shifts
     SET
-      add_shift=false,
+      changed_by = ${actor()}, add_shift=false,
       remove_shift=true,
       removed_at=NOW()
     WHERE shiftboard_id=?
     AND time_position_id=?`,
     [shiftboardId, timePositionId]
   );
+
+  const viaPumpkin = Boolean(extractActingAsToken(req.headers.authorization));
+  // C-863 A4: failures are reported in warnings[] instead of plain success.
+  const warnings: string[] = [];
 
   // Best-effort notifications. Wrapped so an enqueue failure doesn't
   // bubble up and 500 the remove request — the DB write is the
@@ -234,9 +261,13 @@ export const shiftVolunteerRemove = async (
       pool,
       shiftboardId,
       timePositionId,
-      session.shiftboardId
+      session.shiftboardId,
+      viaPumpkin
     );
   } catch (err) {
+    warnings.push(
+      "Removed, but the critical-opening email could not be queued."
+    );
     console.error(
       `[critical-drop] notifyCriticalDrop failed for shiftboard_id=${shiftboardId} time_position_id=${timePositionId}:`,
       err
@@ -247,8 +278,9 @@ export const shiftVolunteerRemove = async (
       session.shiftboardId === shiftboardId
         ? { kind: "self" }
         : { kind: "by-other", actorShiftboardId: session.shiftboardId };
-    await notifyRemoval(pool, shiftboardId, timePositionId, cause);
+    await notifyRemoval(pool, shiftboardId, timePositionId, cause, viaPumpkin);
   } catch (err) {
+    warnings.push("Removed, but the removal email could not be queued.");
     console.error(
       `[removal-notify] notifyRemoval failed for shiftboard_id=${shiftboardId} time_position_id=${timePositionId}:`,
       err
@@ -258,5 +290,6 @@ export const shiftVolunteerRemove = async (
   return res.status(200).json({
     statusCode: 200,
     message: "OK",
+    warnings,
   });
 };

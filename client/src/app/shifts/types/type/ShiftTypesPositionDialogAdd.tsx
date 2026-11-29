@@ -3,6 +3,7 @@ import {
   GroupAdd as GroupAddIcon,
 } from "@mui/icons-material";
 import {
+  Box,
   Button,
   Checkbox,
   DialogActions,
@@ -30,6 +31,7 @@ import {
 
 import { IFormValues, IPositionAddValues } from "@/app/shifts/types/type";
 import { DialogContainer } from "@/components/general/DialogContainer";
+import { FormattedText } from "@/components/general/FormattedText";
 import type { IResShiftTypePositionItem } from "@/components/types/shifts/types";
 
 interface IShiftTypesPositionDialogAddProps {
@@ -250,13 +252,13 @@ export const ShiftTypesPositionDialogAdd = ({
             control={control}
             name="positionAdd.details"
             render={({ field }) => (
-              <TextField
-                {...field}
-                disabled
-                fullWidth
-                label="Details"
-                variant="standard"
-              />
+              // read-only here; edited on the position's own page
+              <Box>
+                <Typography color="text.secondary" variant="caption">
+                  Details
+                </Typography>
+                <FormattedText text={field.value} />
+              </Box>
             )}
           />
         </Grid>
@@ -316,14 +318,14 @@ export const ShiftTypesPositionDialogAdd = ({
                 error={Boolean(errors.positionAdd?.sapPoints)}
                 fullWidth
                 helperText={errors.positionAdd?.sapPoints?.message}
-                label="SAP points"
+                label="CSP"
                 required
                 type="number"
                 variant="standard"
               />
             )}
             rules={{
-              required: "SAP points is required",
+              required: "CSP is required",
             }}
           />
         </Grid>

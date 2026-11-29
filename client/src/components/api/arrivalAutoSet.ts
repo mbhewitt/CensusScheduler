@@ -1,5 +1,6 @@
 import { ResultSetHeader, RowDataPacket } from "mysql2";
 import { Pool } from "mysql2/promise";
+import { actor } from "@/lib/actor";
 
 // A SAP only fires once op_volunteers.arrival_date_id is set, but that column is
 // otherwise written only by the manual "arrival day" form. When a volunteer has
@@ -30,7 +31,7 @@ export const autoSetArrival = async (
         AND vs.remove_shift = false
         AND stp.remove_time_position = false
         AND st.remove_shift_time = false
-        AND d.date <= (SELECT date FROM op_dates WHERE datename = 'OpenSun' LIMIT 1)`,
+        AND d.date <= (SELECT date FROM op_dates WHERE datename = 'OpenSun' AND delete_date = false LIMIT 1)`,
     [shiftboardId]
   );
   const firstDate = firstRows[0]?.first_date;
@@ -43,6 +44,7 @@ export const autoSetArrival = async (
   const [targetRows] = await pool.query<RowDataPacket[]>(
     `SELECT date_id, date FROM op_dates
       WHERE date IN (DATE_SUB(?, INTERVAL 1 DAY), ?)
+        AND delete_date = false
       ORDER BY date ASC
       LIMIT 1`,
     [firstDate, firstDate]
@@ -67,7 +69,7 @@ export const autoSetArrival = async (
 
   await pool.query<ResultSetHeader>(
     `UPDATE op_volunteers
-        SET arrival_date_id = ?, arrival_auto_set = 1, update_volunteer = true
+        SET changed_by = ${actor()}, arrival_date_id = ?, arrival_auto_set = 1, update_volunteer = true
       WHERE shiftboard_id = ?`,
     [target.date_id, shiftboardId]
   );

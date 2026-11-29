@@ -5,6 +5,7 @@ import {
   useEffect,
   useMemo,
   useReducer,
+  useState,
 } from "react";
 
 import { SESSION_STATE_STORAGE } from "@/constants";
@@ -15,6 +16,10 @@ import {
 } from "@/state/session/reducer";
 
 interface ISessionProviderValue {
+  // false until the persisted session is restored: child effects run before
+  // the provider's, so on a full page load a signed-in user reads signed-out
+  // for one pass. Redirect-when-signed-out code waits for this.
+  isHydrated: boolean;
   sessionState: ISessionState;
   sessionDispatch: Dispatch<ISessionAction>;
 }
@@ -50,12 +55,14 @@ export const SessionProvider = ({ children }: ISessionProviderProps) => {
 
   // other hooks
   // ------------------------------------------------------------
+  const [isHydrated, setIsHydrated] = useState(false);
   const sessionProviderValue = useMemo(
     () => ({
+      isHydrated,
       sessionState,
       sessionDispatch,
     }),
-    [sessionState, sessionDispatch]
+    [isHydrated, sessionState, sessionDispatch]
   );
 
   // side effects
@@ -86,8 +93,15 @@ export const SessionProvider = ({ children }: ISessionProviderProps) => {
         type: SESSION_STATE_STORAGE,
       });
     }
+    setIsHydrated(true); // batched with the restore: one render sees both
   }, []);
   useEffect(() => {
+    // Mount-time render still holds the untouched initial state: writing it
+    // would clobber the persisted session before rehydration lands, and a page
+    // that redirects on mount (e.g. /account → #profile) unloads in that gap
+    // and comes back signed out. sessionInitial isn't exported, so the reducer
+    // never returns it — sign-out still persists.
+    if (sessionState === sessionInitial) return;
     // Guarded: setItem throws in Safari private mode / when storage is disabled,
     // and this runs on every session change — an unguarded throw would break the
     // app. Persistence is best-effort; the cookie is the source of truth.

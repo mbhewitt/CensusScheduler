@@ -66,9 +66,11 @@ import {
   UPDATE_TYPE_CHECK_IN,
 } from "@/constants";
 import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
+import { useNow } from "@/hooks/useNow";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { checkIsAdmin, checkIsAuthenticated } from "@/utils/checkIsRoleExist";
+import { confirmUncheckIn } from "@/utils/confirmUncheckIn";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
 import { getCheckInType, isCheckInWindowOpen } from "@/utils/getCheckInType";
@@ -101,6 +103,8 @@ interface IDialogCurrentState {
   };
 }
 
+const BS_UNSIGNED_TEXT = "Has not signed Behavioral Standards";
+
 const socket = io();
 export const ShiftVolunteers = ({
   timeId: timeIdParam,
@@ -108,11 +112,12 @@ export const ShiftVolunteers = ({
   // context
   // ------------------------------------------------------------
   const {
-    developerModeState: {
-      accountType,
-      dateTime: { value: dateTimeValue },
-    },
+    developerModeState: { accountType },
   } = useContext(DeveloperModeContext);
+  // Live, ticking "now" (respects the dev-mode clock override). Reading the
+  // frozen developer-mode dateTime directly left the check-in window stuck at
+  // page-load time, so boxes never appeared until a reload (Chipper 2026-09-08).
+  const now = useNow();
   const {
     sessionState: {
       settings: { isAuthenticated: isAuthenticatedSession },
@@ -179,6 +184,7 @@ export const ShiftVolunteers = ({
         socket.on(
           ADD_SHIFT_VOLUNTEER_RES,
           ({
+            bsSigned,
             isCheckedIn,
             notes,
             playaName,
@@ -191,6 +197,7 @@ export const ShiftVolunteers = ({
             if (dataShiftVolunteersItem) {
               const dataMutate = structuredClone(dataShiftVolunteersItem);
               dataMutate.volunteerList.push({
+                bsSigned,
                 // socket payload has no critical flag; mutate() revalidates
                 // right after, which fills in the real value
                 critical: false,
@@ -224,7 +231,7 @@ export const ShiftVolunteers = ({
                   volunteerItem.shiftboardId === shiftboardId
               );
               if (shiftVolunteerItemUpdate) {
-                shiftVolunteerItemUpdate.isCheckedIn = checked ? "" : "Yes";
+                shiftVolunteerItemUpdate.isCheckedIn = checked;
               }
 
               mutateShiftVolunteersItem(dataMutate);
@@ -302,6 +309,9 @@ export const ShiftVolunteers = ({
     shift: { positionName, timePositionId },
     volunteer: { isCheckedIn, playaName, shiftboardId, worldName },
   }: ISwitchValues) => {
+    if (!confirmUncheckIn(isCheckedIn, playaName, worldName, positionName)) {
+      return;
+    }
     const body: IReqSwitchValues = {
       isCheckedIn,
       shiftboardId,
@@ -351,7 +361,7 @@ export const ShiftVolunteers = ({
 
   // evaluate the check-in type and available features
   const checkInType = getCheckInType({
-    dateTime: dayjs(dateTimeValue),
+    dateTime: now,
     endTime: dayjs(dataShiftVolunteersItem.shift.endTime),
     startTime: dayjs(dataShiftVolunteersItem.shift.startTime),
   });
@@ -404,9 +414,17 @@ export const ShiftVolunteers = ({
   // row-level remove buttons) are intentionally still available so
   // already-assigned volunteers can drop themselves, which fires
   // the cancellation .ics if they hadn't already gotten one.
+  //
+  // Check-in is NOT blocked here (Mew 2026-10-02: a canceled shift earns CSP
+  // for ticket purposes only if the volunteer is marked as having shown up).
+  // A shift can be canceled after people have already travelled to it, and the
+  // lead still needs to record who turned up before sending them home —
+  // otherwise that credit can never be awarded. The server already permits it:
+  // the PATCH check-in path never consults st.canceled, only the POST add path
+  // does (api/shifts/[timeId]/volunteers/index.ts: "Block adds on canceled
+  // shifts"). Walk-up NO-login check-in stays blocked below.
   if (isShiftCanceled) {
     isVolunteerAddAvailable = false;
-    isCheckInAvailable = false;
   }
   // Walk-up, NO-login check-in on a provisioned tablet: allowed only inside the
   // ±30-min-of-start window (the server enforces the same window). Authed users
@@ -417,7 +435,7 @@ export const ShiftVolunteers = ({
     !isShiftCanceled &&
     isCheckInWindowOpen(
       dayjs(dataShiftVolunteersItem.shift.startTime),
-      dayjs(dateTimeValue)
+      now
     )
   ) {
     isCheckInAvailable = true;
@@ -494,6 +512,10 @@ export const ShiftVolunteers = ({
   ];
   if (isAdmin) {
     columnListVolunteers.push({
+      name: "Behavioral Standards",
+      options: { filter: false, sortThirdClickReset: true },
+    });
+    columnListVolunteers.push({
       name: "Admin review",
       options: {
         filter: false,
@@ -524,6 +546,7 @@ export const ShiftVolunteers = ({
   }
   const dataTableVolunteers = dataShiftVolunteersItem.volunteerList.map(
     ({
+      bsSigned,
       critical,
       isCheckedIn,
       notes,
@@ -545,7 +568,7 @@ export const ShiftVolunteers = ({
         // (getCheckInType !== SHIFT_FUTURE); before that it's meaningless.
         isCheckInAvailable ? (
           <Switch
-            checked={isCheckedIn === ""}
+            checked={isCheckedIn}
             onChange={(event) =>
               handleCheckInToggle({
                 shift: {
@@ -567,36 +590,40 @@ export const ShiftVolunteers = ({
         ),
       ];
       if (isAdmin) {
-        // review cell appears once check-in is open
+        row.push(bsSigned ? "" : BS_UNSIGNED_TEXT);
+        // Reviews are available to admins/leads AT ANY TIME — especially AFTER
+        // the shift, which is exactly when the lead nudge email asks for them.
+        // NOT tied to isCheckInAvailable / the check-in clock: a stale or frozen
+        // clock (#739) must never hide the review control, and reviewing has no
+        // walk-up window the way check-in does. See #749.
         row.push(
-          isCheckInAvailable && (
-            <IconButton
-              onClick={() => {
-                setDialogCurrent({
-                  dialogItem: DialogList.Review,
-                  shift: {
-                    critical,
-                    positionName,
-                    timePositionId,
-                  },
-                  volunteer: {
-                    notes,
-                    playaName,
-                    rating,
-                    shiftboardId,
-                    worldName,
-                  },
-                });
-                setIsDialogOpen(true);
-              }}
-            >
-              {rating ? (
-                <ChatIcon color="primary" />
-              ) : (
-                <ChatIcon color="disabled" />
-              )}
-            </IconButton>
-          )
+          <IconButton
+            aria-label="Review"
+            onClick={() => {
+              setDialogCurrent({
+                dialogItem: DialogList.Review,
+                shift: {
+                  critical,
+                  positionName,
+                  timePositionId,
+                },
+                volunteer: {
+                  notes,
+                  playaName,
+                  rating,
+                  shiftboardId,
+                  worldName,
+                },
+              });
+              setIsDialogOpen(true);
+            }}
+          >
+            {rating ? (
+              <ChatIcon color="primary" />
+            ) : (
+              <ChatIcon color="disabled" />
+            )}
+          </IconButton>
         );
       }
       if (hasActionsColumn) {
@@ -705,7 +732,7 @@ export const ShiftVolunteers = ({
             >
               CANCELED — this shift has been canceled. New assignments are
               disabled. Volunteers already on the shift can still remove
-              themselves.
+              themselves, and leads can still check in anyone who turned up.
             </Alert>
           )}
           <Box>
@@ -890,6 +917,7 @@ export const ShiftVolunteers = ({
             <Stack spacing={1}>
               {dataShiftVolunteersItem.volunteerList.map(
                 ({
+                  bsSigned,
                   critical,
                   isCheckedIn,
                   notes,
@@ -924,6 +952,11 @@ export const ShiftVolunteers = ({
                         </Typography>
                       )}
                     </Typography>
+                    {isAdmin && !bsSigned && (
+                      <Typography color="warning.main" variant="caption">
+                        {BS_UNSIGNED_TEXT}
+                      </Typography>
+                    )}
                     {/* line 2: position (secondary) + inline controls */}
                     <Stack
                       alignItems="center"
@@ -939,7 +972,7 @@ export const ShiftVolunteers = ({
                       <Stack alignItems="center" direction="row">
                         {isCheckInAvailable && (
                           <Switch
-                            checked={isCheckedIn === ""}
+                            checked={isCheckedIn}
                             onChange={(event) =>
                               handleCheckInToggle({
                                 shift: {
@@ -956,8 +989,12 @@ export const ShiftVolunteers = ({
                             }
                           />
                         )}
-                        {isAdmin && isCheckInAvailable && (
+                        {/* Reviews available any time (see #749) — not gated on
+                            the check-in clock, so tablets can review after a
+                            shift / when the clock is stale. */}
+                        {isAdmin && (
                           <IconButton
+                            aria-label="Review"
                             onClick={() => {
                               setDialogCurrent({
                                 dialogItem: DialogList.Review,

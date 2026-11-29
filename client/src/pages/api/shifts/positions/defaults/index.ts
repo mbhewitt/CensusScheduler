@@ -6,6 +6,7 @@ import {
   IResShiftPositionRoleItem,
   IResShiftPositionRowItem,
 } from "@/components/types/shifts/positions";
+import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
 const shiftPositionDefaults = async (
@@ -40,6 +41,8 @@ const shiftPositionDefaults = async (
           shift_category,
           shift_category_id
         FROM op_shift_category
+        WHERE department="Training"
+          AND delete_category=false
         ORDER BY shift_category COLLATE utf8mb4_general_ci`
       );
       const resPrerequisiteList = dbPrerequisiteList.map(
@@ -59,6 +62,7 @@ const shiftPositionDefaults = async (
           role_id
         FROM op_roles
         WHERE display=true
+        AND delete_role=false
         ORDER BY role COLLATE utf8mb4_general_ci`
       );
       const resRoleList = dbRoleList.map(({ role, role_id }) => {
@@ -89,4 +93,4 @@ const shiftPositionDefaults = async (
   }
 };
 
-export default shiftPositionDefaults;
+export default withAuth(shiftPositionDefaults);

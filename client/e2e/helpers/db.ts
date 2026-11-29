@@ -169,6 +169,7 @@ export interface TestShiftSetup {
   positionName: string;
   timePositionId: number;
   slots: number;
+  offPlaya?: boolean;
 }
 
 export async function insertFullShift(s: TestShiftSetup): Promise<void> {
@@ -194,8 +195,8 @@ export async function insertFullShift(s: TestShiftSetup): Promise<void> {
   await db.execute(
     `INSERT IGNORE INTO op_shift_name
        (shift_name_id, shift_name, shift_category_id, off_playa, delete_shift, create_shift)
-     VALUES (?, ?, ?, 0, 0, 1)`,
-    [s.shiftNameId, s.shiftName, s.categoryId]
+     VALUES (?, ?, ?, ?, 0, 1)`,
+    [s.shiftNameId, s.shiftName, s.categoryId, s.offPlaya ? 1 : 0]
   );
 
   // Shift time (remove_shift_time must be false)
@@ -246,14 +247,14 @@ export async function deleteFullShift(s: TestShiftSetup): Promise<void> {
 export async function insertVolunteerShift(
   shiftboardId: number,
   timePositionId: number,
-  noshow: string = "X"
+  checkedIn = 0
 ): Promise<void> {
   const db = getPool();
   await db.execute(
     `INSERT IGNORE INTO op_volunteer_shifts
-       (shiftboard_id, time_position_id, noshow, add_shift)
+       (shiftboard_id, time_position_id, checked_in, add_shift)
      VALUES (?, ?, ?, 1)`,
-    [shiftboardId, timePositionId, noshow]
+    [shiftboardId, timePositionId, checkedIn]
   );
 }
 

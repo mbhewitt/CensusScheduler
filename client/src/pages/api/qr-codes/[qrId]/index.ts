@@ -4,6 +4,7 @@ import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { pool } from "lib/database";
 import { buildPayload, type QrSettings, type QrType } from "lib/qr";
 import { deriveListFields, getQrById } from "lib/qrDb";
+import { actor } from "@/lib/actor";
 
 // PUT    /api/qr-codes/[qrId] — save edits (re-decoded uploads round-trip here too).
 // DELETE /api/qr-codes/[qrId] — remove from the registry.
@@ -14,6 +15,11 @@ const qrCode = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   if (req.method === "DELETE") {
+    // stamp who, so the row's last version in history names the deleter
+    await pool.execute(
+      `UPDATE op_qr_codes SET changed_by = ${actor()} WHERE qr_id = ?`,
+      [qrId]
+    );
     await pool.execute(`DELETE FROM op_qr_codes WHERE qr_id = ?`, [qrId]);
     return res.status(200).json({ statusCode: 200 });
   }
@@ -50,7 +56,7 @@ const qrCode = async (req: NextApiRequest, res: NextApiResponse) => {
     try {
       await pool.execute(
         `UPDATE op_qr_codes
-            SET qr_type = ?, filename = ?, subject = ?, payload = ?, settings = ?,
+            SET changed_by = ${actor()}, qr_type = ?, filename = ?, subject = ?, payload = ?, settings = ?,
                 burn_year = ?, event_date = ?, event_time = ?
           WHERE qr_id = ?`,
         [

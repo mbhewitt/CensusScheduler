@@ -8,6 +8,7 @@ import type {
 import { pool } from "lib/database";
 import { withAuth } from "@/lib/withAuth";
 import { isAdmin, isOwnerOrAdmin } from "@/lib/authz";
+import { actor } from "@/lib/actor";
 
 const volunteers = async (
   req: NextApiRequest,
@@ -35,12 +36,14 @@ const volunteers = async (
         AND vr.remove_role=false
         AND vr.shiftboard_id=?
         WHERE r.display=true
+        AND r.delete_role=false
         ORDER BY r.role COLLATE utf8mb4_general_ci`,
         [shiftboardId]
       );
       const [dbVolunteerList] = await pool.query<RowDataPacket[]>(
         `SELECT
           create_volunteer,
+          discord_user_id,
           email,
           email_bounced_at,
           location,
@@ -67,6 +70,7 @@ const volunteers = async (
       }
       const resVolunteerItem: IResVolunteerAccount = {
         email: dbVolunteerFirst.email ?? "",
+        isDiscordLinked: Boolean(dbVolunteerFirst.discord_user_id),
         emailBouncedAt: dbVolunteerFirst.email_bounced_at ?? null,
         isCreated: Boolean(dbVolunteerFirst.create_volunteer),
         location: dbVolunteerFirst.location ?? "",
@@ -101,7 +105,7 @@ const volunteers = async (
       await pool.query<RowDataPacket[]>(
         `UPDATE op_volunteers
         SET
-          -- must precede email=? (MySQL assigns left to right): a changed
+          changed_by = ${actor()}, -- must precede email=? (MySQL assigns left to right): a changed
           -- email always clears the flag, otherwise the admin's choice applies
           email_bounced_at=CASE
             WHEN NOT (email <=> ?) THEN NULL

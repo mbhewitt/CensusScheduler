@@ -18,6 +18,7 @@ export interface IResVolunteerAccount {
   email: string;
   emailBouncedAt?: string | null;
   isCreated: boolean;
+  isDiscordLinked?: boolean;
   location: string;
   notes: string;
   playaName: string;
@@ -40,8 +41,9 @@ export interface IResVolunteerRoleItem {
 // ------------------------------------------------------------
 export interface IResVolunteerShiftCountItem {
   attendedCount: number;
+  csp: number;
+  absentCount: number;
   isNotes: boolean;
-  noShowCount: number;
   playaName: string;
   remainingCount: number;
   shiftboardId: string;
@@ -69,7 +71,7 @@ export interface IResVolunteerShiftItem {
     timePositionId: number;
   };
   volunteer: {
-    noShow: string;
+    isCheckedIn: boolean;
     notes: string;
     rating: null | number;
   };
