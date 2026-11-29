@@ -6,6 +6,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { PDFDocument, PDFFont, PDFPage, StandardFonts, rgb } from "pdf-lib";
 
 import { pool } from "lib/database";
+import { CHECKLISTS, loadChecklists } from "@/lib/sheetChecklists";
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { ROLE_BEHAVIORAL_STANDARDS_ID } from "@/constants";
 import { drawBusMarker } from "@/utils/pdfMarkers";
@@ -52,107 +53,6 @@ const SMALL_MAX_CSP_SLOTS = 4;
 // open slots print as blank sign-up lines, but some positions carry huge
 // aspirational slot counts; cap the blanks per position per shift
 const MAX_BLANK_ROWS = 20;
-
-// legacy: bm_randomtext version=0 (*Checklist rows), 2025 wording
-const CHECKLISTS: Record<string, string[]> = {
-  "Gate Sampling": [
-    "Verify sufficient supplies",
-    "Check out radios",
-    "Check volunteers in",
-    "Verify all volunteers have Census badges (plus water, sunblock, etc.)",
-    "Go over script and forms with volunteers en route",
-    "Radio lighthouse at greeters",
-    "Radio Gate that samplers will be on the road for 1.5 hours",
-    "Turn light towers on (if night shift)",
-    "Deploy delineators and signs (if needed)",
-    "Calculate interval number",
-    "Pass out sampling bags by lane number",
-    "Coach volunteers, give breaks and self-care reminders",
-    "Assist in organizing data as needed at end of shift",
-    "Collect and double label data envelopes",
-    "Zero counters after recording counts on labels & page 1",
-    "Collect sampling bags (ensuring no completed forms are inside)",
-    "Turn off light towers (if night shift)",
-    "Radio lighthouse before returning to greeters",
-    "Return to Census Lab",
-    "Thank your volunteers!",
-    "Note volunteer performance on shift roster",
-    "Straighten DataBeast for next shift",
-    "Return data envelopes, and Shift Lead binder to office",
-    "Check in radios",
-  ],
-  "Airport Sampling": [
-    "Verify sufficient supplies",
-    "Check out radio",
-    "Check volunteers in with tablet",
-    "Upon arrival to Airport 'terminal area' introduce the Census team to Airport staff (Say: Slayer knows we are here for surveying at our desks, we'll be here approx. 1.5 hours)",
-    "Obtain wristbands, if required (see notes)",
-    "Begin sampling",
-    "Coach volunteers, give breaks and self-care reminders",
-    "End sampling - collect all sampling forms",
-    "Double-label data collection envelope",
-    "Reorder index cards for the next shift",
-    "Zero counter if used after recording counts on roster and envelope",
-    "Return to Census Lab",
-    "Thank your volunteers!",
-    "De-MOOP and unload transport vehicle",
-    "Note volunteer performance on shift roster",
-    "Return data envelope, sampling bag, and Shift Lead Binder to office",
-    "Check in radio",
-  ],
-  "Data Entry": [
-    "Check volunteers in",
-    "Explain the four critical rules",
-    "Train your wizzes",
-    "Initial spot-checks",
-    "Self-care reminders",
-    "Additional spot-checks",
-    "Take notes on Wiz performance",
-    "Take notes on any form anomalies",
-    "Collect & check completed envelopes",
-    "Label and store completed envelopes",
-    "Distribute swag and thank volunteers",
-  ],
-  "Lab Host": [
-    "Verify sufficient meal pogs",
-    "Verify sufficient supplies & Gather materials in office container or Lockers",
-    "TABLET, Stickers, Information resources, Umbrellas, ID stamp",
-    "Check out RADIO",
-    "Radio Outreach Coordinator.",
-    "Check volunteers in",
-    "Confirm minimum number of Hosts. (2)",
-    "Introductions, Review plan for your shift, Assign roles.",
-    "Verify all volunteers have Lab coat, water, sunblock, umbrella, etc.",
-    "Give Tour of Lab",
-    "Coach volunteers, give breaks, rotate roles and give self-care reminders",
-    "3-5PM DATA BASH",
-    "5:30PM De-MOOP, Clean-up and Organize Lab",
-    "6:00PM Commissary",
-    "Thank your volunteers!",
-    "Note volunteer performance on roster",
-    "Return Shift Lead binder & Tablet(s) to office",
-    "Check in radio",
-  ],
-  "Pop Up Lab Host": [
-    "Verify sufficient supplies & Gather materials in DataBeast drawers",
-    "TABLET, Stickers, Information resources, Umbrellas, ID Stamp",
-    "Check out RADIO",
-    "Radio Outreach Coordinator.",
-    "Check volunteers in",
-    "Confirm minimum number of Hosts (3).",
-    "Introductions, Review plan for your shift, Assign roles.",
-    "Verify all volunteers have Lab coat, water, sunblock, umbrella, etc.",
-    "Assign volunteer to ride with Driver as the spotter & radio communicator",
-    "Coach volunteers, give breaks, rotate roles and give self-care reminders",
-    "Return to Lab 30min before shift end",
-    "De-MOOP",
-    "Organize & Store supplies on DataBeast for next shift",
-    "Thank your volunteers!",
-    "Note volunteer performance on shift roster",
-    "Return Shift Lead binder to office",
-    "Check in radio",
-  ],
-};
 
 const SAMPLING_CATEGORIES = [
   "Gate Sampling",
@@ -563,6 +463,8 @@ interface Fonts {
 }
 
 class Pdf {
+  // #795 4d: built-in checklists with the published edits laid over them
+  checklists: Record<string, string[]> = CHECKLISTS;
   doc: PDFDocument;
   fonts: Fonts;
   page!: PDFPage;
@@ -868,7 +770,9 @@ const openPdf = async (title: string) => {
     boldItal: await doc.embedFont(StandardFonts.HelveticaBoldOblique),
     zapf: await doc.embedFont(StandardFonts.ZapfDingbats),
   };
-  return new Pdf(doc, fonts);
+  const pdf = new Pdf(doc, fonts);
+  pdf.checklists = await loadChecklists(pool);
+  return pdf;
 };
 
 // --- gate sampling -------------------------------------------------------
@@ -979,7 +883,7 @@ const gatePage2 = (pdf: Pdf, sheet: Sheet) => {
   const top = pdf.y;
   pdf.text("Checklist(check when complete):", M, pdf.y - 14, 14, pdf.fonts.bold);
   pdf.y -= 20;
-  pdf.checkTable(M, half, CHECKLISTS["Gate Sampling"], 10);
+  pdf.checkTable(M, half, pdf.checklists["Gate Sampling"], 10);
   pdf.text("Notes:", M + half + 10, top - 12, 11, pdf.fonts.bold);
   pdf.footer();
 };
@@ -1049,7 +953,7 @@ const rosterPage = (pdf: Pdf, sheet: Sheet) => {
   pdf.text("Checklist(check when complete):", M, pdf.y - 14, 14, pdf.fonts.bold);
   pdf.y -= 20;
   const checklist =
-    CHECKLISTS[sheet.category] ?? CHECKLISTS["Airport Sampling"];
+    pdf.checklists[sheet.category] ?? pdf.checklists["Airport Sampling"];
   pdf.checkTable(M, half, checklist);
   const checklistBottom = pdf.y;
 
