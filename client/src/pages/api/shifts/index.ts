@@ -1,6 +1,9 @@
 import { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
+import { isAdmin } from "@/lib/authz";
+import { readSessionFromRequest } from "@/lib/session";
+import { EMBARGOED_UNTIL_SQL } from "@/lib/shiftRelease";
 import { getShiftList } from "@/utils/getShiftList";
 import { pool } from "lib/database";
 
@@ -12,6 +15,12 @@ const shifts = async (req: NextApiRequest, res: NextApiResponse) => {
     // ------------------------------------------------------------
     case "GET": {
       let dbShiftList = [];
+      // #869: embargoed shifts (release date not reached) are admin-only
+      const session = await readSessionFromRequest(req);
+      const embargoFilter =
+        session && (await isAdmin(session.shiftboardId))
+          ? ""
+          : `AND ${EMBARGOED_UNTIL_SQL} IS NULL`;
 
       // get all training shifts
       if (filter === "trainings") {
@@ -22,6 +31,7 @@ const shifts = async (req: NextApiRequest, res: NextApiResponse) => {
             sc.department,
             sc.shift_category_id,
             sn.shift_name,
+            ${EMBARGOED_UNTIL_SQL} AS embargoed_until,
             st.end_time,
             st.end_time_text,
             st.shift_times_id,
@@ -51,9 +61,13 @@ const shifts = async (req: NextApiRequest, res: NextApiResponse) => {
           WHERE st.remove_shift_time=false
           AND st.canceled=false
           AND sc.department="Training"
+          ${embargoFilter}
           ORDER BY d.date, st.start_time_text`
         );
       } else {
+        // filter=all (C-914) also returns off-playa shift types (meetings),
+        // flagged isOffPlaya; the plain call stays playa-only
+        const offPlayaFilter = filter === "all" ? "" : "AND sn.off_playa=false";
         // get all shifts (including canceled — UI strikes them through
         // and prevents adds; volunteers still need to see them so they
         // know they were canceled and can self-remove)
@@ -63,7 +77,9 @@ const shifts = async (req: NextApiRequest, res: NextApiResponse) => {
             d.datename,
             sc.department,
             sc.shift_category_id,
+            sn.off_playa,
             sn.shift_name,
+            ${EMBARGOED_UNTIL_SQL} AS embargoed_until,
             st.canceled,
             st.end_time,
             st.end_time_text,
@@ -77,7 +93,7 @@ const shifts = async (req: NextApiRequest, res: NextApiResponse) => {
           FROM op_shift_times AS st
           JOIN op_shift_name AS sn
           ON sn.delete_shift=false
-          AND sn.off_playa=false
+          ${offPlayaFilter}
           AND sn.shift_name_id=st.shift_name_id
           LEFT JOIN op_shift_category AS sc
           ON sc.delete_category=false
@@ -91,6 +107,7 @@ const shifts = async (req: NextApiRequest, res: NextApiResponse) => {
           ON vs.remove_shift=false
           AND vs.time_position_id=stp.time_position_id
           WHERE st.remove_shift_time=false
+          ${embargoFilter}
           ORDER BY d.date, st.start_time_text`
         );
       }

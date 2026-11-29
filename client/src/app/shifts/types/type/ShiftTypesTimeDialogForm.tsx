@@ -316,7 +316,11 @@ export const ShiftTypesTimeDialogForm = ({
             render={({ field: { value, ...field } }) => (
               <FormControlLabel
                 control={
-                  <Checkbox {...field} checked={Boolean(value)} color="secondary" />
+                  <Checkbox
+                    {...field}
+                    checked={Boolean(value)}
+                    color="secondary"
+                  />
                 }
                 label="Cancel this shift (notifies all assigned volunteers)"
               />

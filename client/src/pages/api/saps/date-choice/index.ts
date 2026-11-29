@@ -3,6 +3,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 interface DateChoiceBody {
   shiftboardId?: number;
@@ -33,12 +34,12 @@ const dateChoice = async (req: NextApiRequest, res: NextApiResponse) => {
   let result: ResultSetHeader;
   if (body.shiftboardId != null && !body.email) {
     [result] = await pool.execute<ResultSetHeader>(
-      `UPDATE op_volunteers SET sap_date_override=? WHERE shiftboard_id=?`,
+      `UPDATE op_volunteers SET changed_by = ${actor()}, sap_date_override=? WHERE shiftboard_id=?`,
       [date, body.shiftboardId],
     );
   } else if (body.email && body.shiftboardId == null) {
     [result] = await pool.execute<ResultSetHeader>(
-      `UPDATE op_sap_offbook SET sap_date_override=? WHERE email=?`,
+      `UPDATE op_sap_offbook SET changed_by = ${actor()}, sap_date_override=? WHERE email=?`,
       [date, body.email.toLowerCase()],
     );
   } else {

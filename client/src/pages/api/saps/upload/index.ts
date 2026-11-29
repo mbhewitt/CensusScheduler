@@ -9,6 +9,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { pool } from "lib/database";
 import { splitSapPdf } from "lib/sapPdf";
+import { actor } from "@/lib/actor";
 
 // formidable streams the multipart body itself, so disable Next's JSON parser.
 export const config = { api: { bodyParser: false } };
@@ -89,8 +90,8 @@ const uploadHandler = async (
 
       await pool.execute<ResultSetHeader>(
         `INSERT INTO op_saps
-           (filename, date_id, ticket_id, sap_date, burn_year, status, uploaded_by)
-         VALUES (?, ?, ?, ?, ?, 'available', ?)`,
+           (changed_by, filename, date_id, ticket_id, sap_date, burn_year, status, uploaded_by)
+         VALUES (${actor()}, ?, ?, ?, ?, ?, 'available', ?)`,
         [filename, dateId, p.ticketId, p.sapDate, p.burnYear, session.shiftboardId],
       );
       ingested += 1;

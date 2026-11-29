@@ -362,6 +362,7 @@ export const ShiftTypesUpdate = ({ typeId }: IShiftTypesUpdateProps) => {
               dataDefaults={dataDefaults}
               errors={errors}
               getValues={getValues}
+              historyId={Number(typeId)}
               handlePositionRemove={handlePositionRemove}
               handleTimeRemove={handleTimeRemove}
               positionFields={positionFields}

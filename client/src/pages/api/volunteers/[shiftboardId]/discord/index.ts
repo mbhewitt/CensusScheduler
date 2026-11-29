@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { pool } from "lib/database";
 import { isAdmin } from "@/lib/authz";
 import { withAuth } from "@/lib/withAuth";
+import { actor } from "@/lib/actor";
 
 // PUT /api/volunteers/[shiftboardId]/discord  {discordUserId: string | null}
 // Sets or clears a volunteer's Discord link (C-863 A7). Setting is admin only
@@ -51,7 +52,7 @@ const volunteerDiscord = async (
   try {
     const [result] = await pool.query<ResultSetHeader>(
       `UPDATE op_volunteers
-       SET discord_user_id = ?
+       SET changed_by = ${actor()}, discord_user_id = ?
        WHERE delete_volunteer = false
          AND shiftboard_id = ?`,
       [discordUserId, shiftboardId]

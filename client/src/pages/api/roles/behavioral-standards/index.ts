@@ -6,6 +6,7 @@ import { ROLE_BEHAVIORAL_STANDARDS_ID } from "@/constants";
 import { isOwnerOrAdmin } from "@/lib/authz";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 const contact = async (
   req: NextApiRequest,
@@ -46,7 +47,7 @@ const contact = async (
         await pool.query<RowDataPacket[]>(
           `UPDATE op_volunteer_roles
           SET
-            add_role=?,
+            changed_by = ${actor()}, add_role=?,
             remove_role=?
           WHERE role_id=?
           AND shiftboard_id=?`,
@@ -56,12 +57,12 @@ const contact = async (
       } else {
         await pool.query<RowDataPacket[]>(
           `INSERT INTO op_volunteer_roles (
-            add_role,
+            changed_by, add_role,
             remove_role,
             role_id,
             shiftboard_id
           )
-          VALUES (?, ?, ?, ?)`,
+          VALUES (${actor()}, ?, ?, ?, ?)`,
           [addRole, removeRole, ROLE_BEHAVIORAL_STANDARDS_ID, shiftboardId]
         );
       }

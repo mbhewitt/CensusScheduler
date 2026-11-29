@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { DISCORD_STATE_COOKIE, discordRedirectUri } from "@/lib/discordOAuth";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 // GET /api/auth/discord/callback — Discord sends the volunteer back here.
 // Exchanges the code, reads their Discord user id, and links it to the
@@ -69,7 +70,7 @@ const discordCallback = async (
   try {
     await pool.query(
       `UPDATE op_volunteers
-       SET discord_user_id = ?
+       SET changed_by = ${actor()}, discord_user_id = ?
        WHERE delete_volunteer = false
          AND shiftboard_id = ?`,
       [discordUserId, session.shiftboardId]

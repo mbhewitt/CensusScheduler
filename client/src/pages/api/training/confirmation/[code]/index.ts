@@ -7,6 +7,7 @@ import type {
 } from "@/components/types/confirm";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 // /api/training/confirmation/[code]
 // GET reads training + shifts that require it.
@@ -163,7 +164,7 @@ const trainingConfirmation = async (
       if (dbExistingList.length > 0) {
         await pool.query(
           `UPDATE op_volunteer_roles
-          SET add_role = true, remove_role = false
+          SET changed_by = ${actor()}, add_role = true, remove_role = false
           WHERE role_id = ? AND shiftboard_id = ?`,
           [dbTraining.role_id, session.shiftboardId]
         );
@@ -172,8 +173,8 @@ const trainingConfirmation = async (
 
       await pool.query(
         `INSERT INTO op_volunteer_roles
-          (shiftboard_id, role_id, add_role, remove_role)
-        VALUES (?, ?, true, false)`,
+          (changed_by, shiftboard_id, role_id, add_role, remove_role)
+        VALUES (${actor()}, ?, ?, true, false)`,
         [session.shiftboardId, dbTraining.role_id]
       );
       return res.status(201).json({ statusCode: 201, message: "Created" });

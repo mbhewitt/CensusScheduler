@@ -1,6 +1,7 @@
-import type { Pool } from "mysql2/promise";
 import type { RowDataPacket } from "mysql2";
+import type { Pool } from "mysql2/promise";
 
+import { htmlToText } from "@/utils/richText";
 import { enqueueEmail } from "lib/mail";
 
 // #309 — when a volunteer is assigned to a shift (admin or self),
@@ -42,6 +43,13 @@ interface ShiftContext extends RowDataPacket {
   world_name: string | null;
 }
 
+// Mew 2026-10-01 (#768): changes to a shift whose date has passed (recording
+// meeting attendance after the fact, cleanup) email nobody. Every assignment,
+// removal, cancel and restore notice reads its context through a query with
+// this clause, so a past shift returns no row and nothing is sent.
+// op_dates.date is playa-local; the DB clock is UTC.
+export const SHIFT_NOT_PAST_SQL = `(d.date IS NULL OR d.date >= DATE(CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles')))`;
+
 const SHIFT_CONTEXT_QUERY = `
   SELECT
     pt.position,
@@ -76,6 +84,7 @@ const SHIFT_CONTEXT_QUERY = `
     ON v.shiftboard_id = vs.shiftboard_id
   WHERE vs.shiftboard_id = ?
     AND vs.time_position_id = ?
+    AND ${SHIFT_NOT_PAST_SQL}
   LIMIT 1
 `;
 
@@ -189,25 +198,6 @@ export async function lookupActorDisplayName(
 
 function notBlank(s: string | null | undefined): s is string {
   return typeof s === "string" && s.trim().length > 0;
-}
-
-// #406 — the description columns are editor HTML; the email body is
-// plaintext, so flatten tags to readable text (ponytail: regex, not a
-// full HTML parser; the editor only emits simple p/br/li/inline tags).
-function htmlToText(html: string): string {
-  return html
-    .replace(/<\s*br\s*\/?>/gi, "\n")
-    .replace(/<\s*li[^>]*>/gi, "- ")
-    .replace(/<\/\s*(p|div|li|h[1-6]|ul|ol)\s*>/gi, "\n")
-    .replace(/<[^>]*>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&amp;/g, "&")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
 }
 
 // Renders the shared "what's the shift" body section used by both
@@ -538,4 +528,49 @@ export async function notifyRestoration(
       : undefined,
     category: "shift-restored",
   });
+}
+
+// A shift time flipped canceled (true) or back (false): email every volunteer
+// still on it. Shared by the shift-type form save and the single-time PATCH
+// (/api/shifts/types/[typeId]/times/[timeId]). Best-effort: enqueue failures
+// log and the caller still succeeds. Past shifts send nothing
+// (SHIFT_NOT_PAST_SQL).
+export async function notifyCancelFlip(
+  pool: Pool,
+  timeId: number,
+  isCanceled: boolean
+): Promise<void> {
+  const tag = isCanceled ? "shift-canceled" : "shift-restored";
+  try {
+    const [rows] = await pool.query<RowDataPacket[]>(
+      `SELECT DISTINCT vs.shiftboard_id, vs.time_position_id
+       FROM op_volunteer_shifts vs
+       JOIN op_shift_time_position stp
+         ON stp.time_position_id = vs.time_position_id
+       WHERE stp.shift_times_id = ?
+         AND vs.remove_shift = false`,
+      [timeId]
+    );
+    for (const v of rows) {
+      try {
+        if (isCanceled) {
+          await notifyRemoval(pool, v.shiftboard_id, v.time_position_id, {
+            kind: "shift-canceled",
+          });
+        } else {
+          await notifyRestoration(pool, v.shiftboard_id, v.time_position_id);
+        }
+      } catch (err) {
+        console.error(
+          `[${tag}-notify] enqueue failed for shiftboard_id=${v.shiftboard_id} time_position_id=${v.time_position_id}:`,
+          err
+        );
+      }
+    }
+  } catch (err) {
+    console.error(
+      `[${tag}-notify] fan-out failed for shift_times_id=${timeId}:`,
+      err
+    );
+  }
 }

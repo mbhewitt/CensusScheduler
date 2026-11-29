@@ -2,6 +2,7 @@ import { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { readScopedToken } from "@/lib/session";
+import { htmlToText } from "@/utils/richText";
 import { pool } from "lib/database";
 
 // Dust shift import (#798). Same contract as Volunteeripate's
@@ -70,6 +71,7 @@ const shiftData = async (req: NextApiRequest, res: NextApiResponse) => {
       department_title: "BRC Census",
       shift_description: [row.shift_details, row.position_details]
         .filter(Boolean)
+        .map(htmlToText)
         .join("\n\n"),
       shift_location: "",
       dust_id: "",

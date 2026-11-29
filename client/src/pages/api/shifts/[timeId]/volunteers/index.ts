@@ -1,29 +1,9 @@
 import { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
-
-import type {
-  IReqShiftVolunteerItem,
-  IResShiftPositionCountItem,
-  IResShiftVolunteerInformation,
-  IResShiftVolunteerRowItem,
-} from "@/components/types/shifts";
 import type { Server as IOServer } from "socket.io";
 
-import {
-  ADD_SHIFT_VOLUNTEER_RES,
-  CHECK_IN_WINDOW_AFTER_MIN,
-  CHECK_IN_WINDOW_BEFORE_MIN,
-  ROLE_BEHAVIORAL_STANDARDS_ID,
-  UPDATE_TYPE_CHECK_IN,
-} from "@/constants";
-import { extractActingAsToken } from "@/lib/actingAs";
-import { isAdmin } from "@/lib/authz";
-import { isProvisionedDevice } from "@/lib/device";
-import { isOnPlayaRequest } from "@/lib/onPlaya";
-import { readSessionFromRequest } from "@/lib/session";
-import { pool } from "lib/database";
-import { notifyAssignment } from "@/components/api/assignmentNotify";
 import { autoSetArrival } from "@/components/api/arrivalAutoSet";
+import { notifyAssignment } from "@/components/api/assignmentNotify";
 import {
   checkShiftAdd,
   type IShiftAddCheck,
@@ -32,6 +12,26 @@ import {
   shiftVolunteerRemove,
   shiftVolunteerUpdate,
 } from "@/components/api/shiftVolunteers";
+import type {
+  IReqShiftVolunteerItem,
+  IResShiftPositionCountItem,
+  IResShiftVolunteerInformation,
+  IResShiftVolunteerRowItem,
+} from "@/components/types/shifts";
+import {
+  ADD_SHIFT_VOLUNTEER_RES,
+  CHECK_IN_WINDOW_AFTER_MIN,
+  CHECK_IN_WINDOW_BEFORE_MIN,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
+  UPDATE_TYPE_CHECK_IN,
+} from "@/constants";
+import { extractActingAsToken } from "@/lib/actingAs";
+import { actor, actorStore } from "@/lib/actor";
+import { isAdmin } from "@/lib/authz";
+import { isProvisionedDevice } from "@/lib/device";
+import { isOnPlayaRequest } from "@/lib/onPlaya";
+import { readSessionFromRequest } from "@/lib/session";
+import { pool } from "lib/database";
 
 // On-playa (walk-up) mode lets whoever is running the shift check people in and
 // add volunteers without an admin login. Off-playa (cloud) those are admin-only.
@@ -315,13 +315,15 @@ const shiftVolunteers = async (
         await conn.query(
           `INSERT INTO op_volunteer_shifts (
             add_shift,
+            changed_by,
             signed_up_at,
             noshow,
             shiftboard_id,
             time_position_id
           )
-          VALUES (true, NOW(), ?, ?, ?)
+          VALUES (true, ${actor()}, NOW(), ?, ?, ?)
           ON DUPLICATE KEY UPDATE
+            changed_by=VALUES(changed_by),
             noshow=VALUES(noshow),
             add_shift=true,
             remove_shift=false,
@@ -464,7 +466,10 @@ const GUEST_SESSION = { shiftboardId: -1 };
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   const session = await readSessionFromRequest(req);
   if (session) {
-    return shiftVolunteers(req, res, session);
+    // stamps changed_by on this request's writes (#620); guest tablets: NULL
+    return actorStore.run({ shiftboardId: session.shiftboardId }, () =>
+      shiftVolunteers(req, res, session)
+    );
   }
   // A pumpkin Bearer that failed verification never falls back to the guest
   // (device-cookie) path.

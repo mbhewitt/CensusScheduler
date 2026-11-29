@@ -217,6 +217,7 @@ export const ShiftPositionsUpdate = ({
               control={control}
               dataDefaults={dataDefaults}
               errors={errors}
+              historyId={Number(positionId)}
               positionName={dataCurrent.name}
             />
 

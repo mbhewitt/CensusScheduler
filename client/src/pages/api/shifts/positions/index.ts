@@ -5,8 +5,10 @@ import type {
   IReqShiftPositionItem,
   IResShiftPositionRowItem,
 } from "@/components/types/shifts/positions";
-import { generateId } from "@/utils/generateId";
+import { actor } from "@/lib/actor";
+import { toDescriptionHtml } from "@/lib/content";
 import { withWriteGuard } from "@/lib/withWriteGuard";
+import { generateId } from "@/utils/generateId";
 import { pool } from "lib/database";
 
 const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -59,12 +61,12 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
 
       await pool.query(
         // must use backticks for "lead" keyword
-        "INSERT INTO op_position_type (create_position, critical, end_time_offset, `lead`, position_details, position_type_id, position, prerequisite_id, role_id, start_time_offset) VALUES (true, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        `INSERT INTO op_position_type (changed_by, create_position, critical, end_time_offset, \`lead\`, position_details, position_type_id, position, prerequisite_id, role_id, start_time_offset) VALUES (${actor()}, true, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           critical,
           endTimeOffset,
           lead,
-          details,
+          toDescriptionHtml(details),
           positionIdNew,
           positionName,
           prerequisiteId,

@@ -18,6 +18,7 @@ import {
   ROLE_STAFF_ID,
 } from "lib/sapStatus";
 import { autoTargetDay } from "lib/sap";
+import { actor } from "@/lib/actor";
 
 // Role IDs for VIP-specific roles
 const ROLE_BURNER_PROFILE_UPDATED_ID = 2000010;
@@ -413,7 +414,7 @@ const volunteerInfo = async (
         // "we set this for you" warning header no longer shows.
         await pool.query<RowDataPacket[]>(
           `UPDATE op_volunteers
-          SET arrival_date_id=?, arrival_auto_set=0, update_volunteer=true
+          SET changed_by = ${actor()}, arrival_date_id=?, arrival_auto_set=0, update_volunteer=true
           WHERE shiftboard_id=?`,
           [arrivalDateId, shiftboardId]
         );
@@ -422,7 +423,7 @@ const volunteerInfo = async (
       if (location !== undefined) {
         await pool.query<RowDataPacket[]>(
           `UPDATE op_volunteers
-          SET location=?, update_volunteer=true
+          SET changed_by = ${actor()}, location=?, update_volunteer=true
           WHERE shiftboard_id=?`,
           [location, shiftboardId]
         );

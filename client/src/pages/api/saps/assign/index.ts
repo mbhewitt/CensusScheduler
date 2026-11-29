@@ -7,6 +7,7 @@ import { pool } from "lib/database";
 import { autoTargetDay, pickAutoSap } from "lib/sap";
 import { getCurrentBurnYear, getFirstCspShiftDate } from "lib/sapDb";
 import { isPreOpenShift, ROLE_OTHER_SAP_ID } from "lib/sapStatus";
+import { actor } from "@/lib/actor";
 
 interface AssignBody {
   shiftboardId?: number;
@@ -74,7 +75,7 @@ async function unassign(
   // 'received' SAP is locked — reassigning it requires issuing a new one.
   const [result] = await pool.execute(
     `UPDATE op_saps
-        SET status='available', shiftboard_id=NULL, assigned_email=NULL, assigned_at=NULL
+        SET changed_by = ${actor()}, status='available', shiftboard_id=NULL, assigned_email=NULL, assigned_at=NULL
       WHERE burn_year=? AND status='assigned' AND ${target.col}=?`,
     [burnYear, target.value],
   );
@@ -183,7 +184,7 @@ async function doAssign(
     if (current && current.status === "assigned") {
       await conn.execute(
         `UPDATE op_saps
-            SET status='available', shiftboard_id=NULL, assigned_email=NULL, assigned_at=NULL
+            SET changed_by = ${actor()}, status='available', shiftboard_id=NULL, assigned_email=NULL, assigned_at=NULL
           WHERE sap_id=?`,
         [current.sap_id],
       );
@@ -207,7 +208,7 @@ async function doAssign(
     const newSapId = lockRows[0].sap_id;
     await conn.execute(
       `UPDATE op_saps
-          SET status='assigned', ${target.col}=?, assigned_at=NOW()
+          SET changed_by = ${actor()}, status='assigned', ${target.col}=?, assigned_at=NOW()
         WHERE sap_id=?`,
       [target.value, newSapId],
     );
@@ -215,7 +216,7 @@ async function doAssign(
     // A previously RECEIVED SAP is burned and points at its replacement.
     if (current && current.status === "received") {
       await conn.execute(
-        `UPDATE op_saps SET status='burned', superseded_by_sap_id=?, updated_at=NOW()
+        `UPDATE op_saps SET changed_by = ${actor()}, status='burned', superseded_by_sap_id=?, updated_at=NOW()
           WHERE sap_id=?`,
         [newSapId, current.sap_id],
       );

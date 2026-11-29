@@ -11,8 +11,10 @@ import { enqueueEmail } from "lib/mail";
 import {
   lookupActorDisplayName,
   notifyRemoval,
+  SHIFT_NOT_PAST_SQL,
   type RemovalCause,
 } from "@/components/api/assignmentNotify";
+import { actor } from "@/lib/actor";
 
 // #313 — when a volunteer (self) or admin removes someone from a
 // position with `critical=1`, notify the VC list so they can move on
@@ -64,6 +66,7 @@ async function notifyCriticalDrop(
        ON v.shiftboard_id = vs.shiftboard_id
      WHERE vs.shiftboard_id = ?
        AND vs.time_position_id = ?
+       AND ${SHIFT_NOT_PAST_SQL}
      LIMIT 1`,
     [shiftboardId, timePositionId]
   );
@@ -140,7 +143,7 @@ export const shiftVolunteerUpdate = async (
       await pool.query<RowDataPacket[]>(
         `UPDATE op_volunteer_shifts
         SET
-          noshow=?,
+          changed_by = ${actor()}, noshow=?,
           update_shift=true
         WHERE shiftboard_id=?
         AND time_position_id=?`,
@@ -161,7 +164,7 @@ export const shiftVolunteerUpdate = async (
       await pool.query<RowDataPacket[]>(
         `UPDATE op_volunteer_shifts
         SET
-          notes=?,
+          changed_by = ${actor()}, notes=?,
           rating=?,
           update_shift=true
         WHERE shiftboard_id=?
@@ -227,7 +230,7 @@ export const shiftVolunteerRemove = async (
   await pool.query<RowDataPacket[]>(
     `UPDATE op_volunteer_shifts
     SET
-      add_shift=false,
+      changed_by = ${actor()}, add_shift=false,
       remove_shift=true,
       removed_at=NOW()
     WHERE shiftboard_id=?

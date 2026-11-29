@@ -5,6 +5,8 @@ import type {
   IReqShiftPositionItem,
   IResShiftPositionItem,
 } from "@/components/types/shifts/positions";
+import { actor } from "@/lib/actor";
+import { toDescriptionHtml } from "@/lib/content";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { pool } from "lib/database";
 
@@ -85,12 +87,12 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
 
       await pool.query<RowDataPacket[]>(
         // must use backticks for "lead" keyword
-        "UPDATE op_position_type SET critical=?, end_time_offset=?, `lead`=?, position_details=?, position=?, prerequisite_id=?, role_id=?, start_time_offset=?, update_position=true WHERE position_type_id=?",
+        `UPDATE op_position_type SET changed_by=${actor()}, critical=?, end_time_offset=?, \`lead\`=?, position_details=?, position=?, prerequisite_id=?, role_id=?, start_time_offset=?, update_position=true WHERE position_type_id=?`,
         [
           critical,
           endTimeOffset,
           lead,
-          details,
+          toDescriptionHtml(details),
           positionName,
           prerequisiteId,
           roleId,
@@ -111,7 +113,7 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
       // delete shift position
       await pool.query<RowDataPacket[]>(
         `UPDATE op_position_type
-        SET delete_position=true
+        SET changed_by = ${actor()}, delete_position=true
         WHERE position_type_id=?`,
         [positionId]
       );
