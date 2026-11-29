@@ -1,7 +1,10 @@
 import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
-import { notifyCancelFlip } from "@/components/api/assignmentNotify";
+import {
+  notifyCancelFlip,
+  notifyRescheduled,
+} from "@/components/api/assignmentNotify";
 import { actor } from "@/lib/actor";
 import { ensureDateId, isDate, isDupEntry, isTime } from "@/lib/shiftTimes";
 import { withWriteGuard } from "@/lib/withWriteGuard";
@@ -12,7 +15,8 @@ import { pool } from "lib/database";
 // { date: "YYYY-MM-DD", startTime: "HH:mm", endTime: "HH:mm", notes,
 //   canceled, dateName, positionList: [{ timePositionId, slots?, sapPoints? }] }
 // Canceling or restoring emails the volunteers on it (notifyCancelFlip), the
-// same as the Shift Types form. Like the form, a date/time change sends no email.
+// same as the Shift Types form. A date/time change is a reschedule (#731):
+// rescheduled_at is stamped and the volunteers on it are emailed the new time.
 const updateShiftTime = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method !== "PATCH") {
     return res
@@ -104,6 +108,10 @@ const updateShiftTime = async (req: NextApiRequest, res: NextApiResponse) => {
     canceled === undefined ? Boolean(current.canceled) : canceled;
   const startValue = `${newDate} ${newStart}`;
   const endValue = `${newDate} ${newEnd}`;
+  const isMoved =
+    newDate !== curDate ||
+    newStart !== curStart.slice(0, 5) ||
+    newEnd !== curEnd.slice(0, 5);
   await pool.query(
     `UPDATE op_shift_times
      SET
@@ -115,6 +123,7 @@ const updateShiftTime = async (req: NextApiRequest, res: NextApiResponse) => {
        start_date_id = (SELECT date_id FROM op_dates WHERE date = DATE(?) AND delete_date = false LIMIT 1),
        start_time = ?,
        start_time_text = ?,
+       rescheduled_at = IF(?, NOW(), rescheduled_at),
        update_shift_time = true
      WHERE shift_times_id = ?`,
     [
@@ -126,6 +135,7 @@ const updateShiftTime = async (req: NextApiRequest, res: NextApiResponse) => {
       startValue,
       startValue,
       newStart,
+      isMoved,
       timeId,
     ]
   );
@@ -146,6 +156,12 @@ const updateShiftTime = async (req: NextApiRequest, res: NextApiResponse) => {
   }
   if (isCanceled !== Boolean(current.canceled)) {
     await notifyCancelFlip(pool, timeId, isCanceled);
+  } else if (isMoved && !isCanceled) {
+    await notifyRescheduled(
+      pool,
+      timeId,
+      `${curDate} ${curStart.slice(0, 5)}–${curEnd.slice(0, 5)}`
+    );
   }
 
   return res.status(200).json({ statusCode: 200, message: "OK" });

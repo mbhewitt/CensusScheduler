@@ -45,6 +45,12 @@ export const EMAIL_TEMPLATES = [
     slug: "email.shift-restored",
   },
   {
+    fields: ["name", "shift", "before", "link"],
+    html: "<p>Hi {{name}},</p><p>A Census shift you're on has moved. It was {{before}}; it's now:</p><p>{{shift}}</p><p>An updated calendar invite is attached. If the new time doesn't work for you, you can remove yourself from this shift without penalty: {{link}}</p>",
+    label: "Shift rescheduled",
+    slug: "email.shift-rescheduled",
+  },
+  {
     fields: ["name", "form", "opens", "link"],
     html: "<p>Hi {{name}},</p><p>You're invited to fill in {{form}}.{{opens}}</p><p>You'll find it on your Census checklist: {{link}}</p>",
     label: "Invited to fill in a form",

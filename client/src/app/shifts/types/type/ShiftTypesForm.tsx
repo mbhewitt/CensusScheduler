@@ -361,7 +361,9 @@ export const ShiftTypesForm = ({
       notes,
       positionList,
       startTime: `${dateNew} ${startTimeNew}`,
-      timeId: 0,
+      // a unique temporary id (#533): with every new time at 0, editing one
+      // new time overwrote all of them; the API treats <= 0 as new
+      timeId: -Date.now(),
     };
     const timeFieldsMutate = structuredClone(timeFields);
 

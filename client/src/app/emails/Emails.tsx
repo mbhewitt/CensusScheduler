@@ -7,6 +7,7 @@ import { Hero } from "@/components/layout/Hero";
 import { EMAIL_TEMPLATES } from "@/lib/emailTemplates";
 
 const FIELD_HELP: Record<string, string> = {
+  before: 'the old day and time, e.g. "2027-08-28 09:00–12:00"',
   by: 'who did it, e.g. "by Chipper"',
   decision: 'the choice made, e.g. "Census Lab"',
   form: "the form's title",

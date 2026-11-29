@@ -2,6 +2,7 @@
 
 import {
   Chat as ChatIcon,
+  Edit as EditIcon,
   Groups3 as Groups3Icon,
   ManageAccounts as ManageAccountsIcon,
   MoreHoriz as MoreHorizIcon,
@@ -38,6 +39,7 @@ import useSWRMutation from "swr/mutation";
 
 import { FormattedText } from "@/components/general/FormattedText";
 import { ShiftVolunteersDialogAdd } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogAdd";
+import { ShiftVolunteersDialogEdit } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogEdit";
 import { ShiftVolunteersDialogRemove } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogRemove";
 import { ShiftVolunteersDialogReview } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogReview";
 import { BreadcrumbsNav } from "@/components/general/BreadcrumbsNav";
@@ -69,7 +71,11 @@ import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
 import { useNow } from "@/hooks/useNow";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
-import { checkIsAdmin, checkIsAuthenticated } from "@/utils/checkIsRoleExist";
+import {
+  checkIsAdmin,
+  checkIsAuthenticated,
+  checkIsSuperAdmin,
+} from "@/utils/checkIsRoleExist";
 import { confirmUncheckIn } from "@/utils/confirmUncheckIn";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
@@ -151,6 +157,7 @@ export const ShiftVolunteers = ({
     },
   });
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
 
   // fetching, mutation, and revalidation
   // ------------------------------------------------------------
@@ -307,6 +314,7 @@ export const ShiftVolunteers = ({
     isAuthenticatedSession
   );
   const isAdmin = checkIsAdmin(accountType, roleList);
+  const isSuperAdmin = checkIsSuperAdmin(accountType, roleList);
 
   const handleCheckInToggle = async ({
     shift: { positionName, timePositionId },
@@ -763,6 +771,26 @@ export const ShiftVolunteers = ({
               <br />
               {dataShiftVolunteersItem.shift.typeName}
             </Typography>
+            {isSuperAdmin && (
+              <>
+                <Button
+                  onClick={() => setIsEditOpen(true)}
+                  size="small"
+                  startIcon={<EditIcon />}
+                  sx={{ mb: 2 }}
+                  variant="outlined"
+                >
+                  Edit this shift
+                </Button>
+                <ShiftVolunteersDialogEdit
+                  data={dataShiftVolunteersItem}
+                  handleDialogClose={() => setIsEditOpen(false)}
+                  handleSaved={() => mutateShiftVolunteersItem()}
+                  isDialogOpen={isEditOpen}
+                  timeId={Number(timeIdParam)}
+                />
+              </>
+            )}
           </Box>
           {!isShiftCanceled && (
             // Add-this-shift is the primary action and sits on top (Chipper

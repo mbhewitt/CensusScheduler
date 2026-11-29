@@ -89,7 +89,7 @@ COLUMNS = (
     "name_is_current", "date", "day_name", "start_time", "end_time", "hours",
     "department", "shift_category", "shift_name", "alias", "position", "instance",
     "shift_key", "is_lead", "is_critical", "is_core", "off_playa", "csp", "canceled",
-    "checked_in", "raw_score", "score_scale", "score", "review_notes", "details",
+    "checked_in", "penalty_exempt", "raw_score", "score_scale", "score", "review_notes", "details",
     "is_placeholder", "category_guessed", "signed_up_at", "linked_from_id",
 )
 STATS_COLUMNS = (
@@ -273,6 +273,7 @@ def load_legacy(db, extra_rows=()) -> tuple[dict, list[dict]]:
             "is_lead": bool(cat and cat["lead"]), "is_critical": bool(cat and cat["critical"]),
             "is_core": bool(cat and cat["core"]), "off_playa": off_playa, "csp": csp,
             "canceled": False, "checked_in": (r["noshow"] or "").strip() != "Yes",
+            "penalty_exempt": False,
             "raw_score": rev.get("score"),
             "score_scale": "legacy0-10" if rev.get("score") is not None else None,
             "score": legacy_score(rev.get("score")), "review_notes": notes or None,
@@ -319,6 +320,9 @@ def load_app_dump(db, year: int) -> list[dict]:
         source_id = "st.shift_times_id * 1000 + sp.shift_position_id"
         points = "COALESCE(stp.sap_points, sp.wap_points)"
     canceled = "st.canceled" if has_column(db, "op_shift_times", "canceled") else "0"
+    # migration 037: a rescheduled shift's not-checked-in costs nothing
+    moved = ("st.rescheduled_at IS NOT NULL"
+             if has_column(db, "op_shift_times", "rescheduled_at") else "0")
     # noshow '' = checked in until migration 029 replaced it with checked_in
     checked = ("vs.checked_in" if has_column(db, "op_volunteer_shifts", "checked_in")
                else "COALESCE(vs.noshow, 'X') = ''")
@@ -327,6 +331,7 @@ def load_app_dump(db, year: int) -> list[dict]:
         SELECT {source_id} AS source_id, vs.shiftboard_id, vs.shiftboard_shift_id,
                vs.add_shift, {checked} AS checked_in, vs.rating, vs.notes, {signed} AS signed_up_at,
                {points} AS points, {canceled} AS canceled,
+               {moved} AS penalty_exempt,
                NULLIF(stp.position_alias, '') AS alias, pt.position, pt.`lead`, pt.critical,
                pt.position_details, st.shift_times_id, st.shift_instance,
                CAST(st.start_time AS DATETIME) AS start_time,
@@ -370,6 +375,7 @@ def load_app_dump(db, year: int) -> list[dict]:
             "is_lead": bool(r["lead"]), "is_critical": bool(r["critical"]),
             "is_core": bool(r["core"]), "off_playa": off_playa, "csp": csp,
             "canceled": bool(r["canceled"]), "checked_in": bool(r["checked_in"]),
+            "penalty_exempt": bool(r["penalty_exempt"]),
             "raw_score": r["rating"] or None,
             "score_scale": "app1-5" if r["rating"] else None, "score": app_score(r["rating"]),
             "review_notes": fix_text(r["notes"]), "details": details or None,
@@ -424,6 +430,7 @@ def merge_app(signups: dict, app_rows: list[dict], year: int, people) -> Counter
             if a["checked_in"] and not match["checked_in"]:
                 match["checked_in"] = True  # disagree -> credit (Mew)
                 tally["credit given"] += 1
+            match["penalty_exempt"] = match["penalty_exempt"] or a["penalty_exempt"]
             if match["raw_score"] is None and a["raw_score"]:
                 for k in ("raw_score", "score_scale", "score"):
                     match[k] = a[k]
