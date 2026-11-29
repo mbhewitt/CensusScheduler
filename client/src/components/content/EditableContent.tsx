@@ -19,7 +19,7 @@ import {
 } from "@mui/material";
 import dynamic from "next/dynamic";
 import { useSnackbar } from "notistack";
-import { useContext, useState } from "react";
+import { type ReactNode, useContext, useState } from "react";
 import useSWR from "swr";
 
 import type { IContentVersion } from "@/components/content/ContentEditor";
@@ -40,6 +40,9 @@ const ContentEditor = dynamic(
 );
 
 interface IEditableContentProps {
+  // shown instead of fallbackHtml until a version is published, for copy
+  // that renders richer than its HTML (training, #795 4e)
+  children?: ReactNode;
   // the copy as built into the app; shown until someone publishes a version
   fallbackHtml: string;
   slug: string;
@@ -57,6 +60,7 @@ const post = (slug: string, body: object) =>
 // draft; the live text stays until someone reviews the diff and publishes
 // (Mew 2026-11-29).
 export const EditableContent = ({
+  children,
   fallbackHtml,
   slug,
 }: IEditableContentProps) => {
@@ -122,6 +126,8 @@ export const EditableContent = ({
           }}
           slug={slug}
         />
+      ) : children && !data?.[slug] ? (
+        children
       ) : (
         <ContentHtml html={html} />
       )}
