@@ -26,11 +26,12 @@ export const SharedText = () => (
       <Card sx={{ mb: 2 }}>
         <CardContent>
           <Typography component="h2" sx={{ mb: 1 }} variant="h6">
-            Shared links
+            Shared links and addresses
           </Typography>
           <Typography color="text.secondary" sx={{ mb: 2 }} variant="body2">
             Used in more than one place. Publish one of the specific links empty
-            and it uses the general survey link.
+            and it uses the general survey link. Publish a contact form address
+            empty and that option stops emailing.
           </Typography>
           {FACTS.map((f) => (
             <Box key={f.slug} sx={{ mb: 2 }}>
