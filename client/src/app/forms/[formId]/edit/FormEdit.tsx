@@ -1,0 +1,297 @@
+"use client";
+
+import {
+  ArrowDownward as ArrowDownwardIcon,
+  ArrowUpward as ArrowUpwardIcon,
+  Delete as DeleteIcon,
+} from "@mui/icons-material";
+import {
+  Box,
+  Button,
+  Card,
+  CardContent,
+  Checkbox,
+  Container,
+  FormControlLabel,
+  IconButton,
+  MenuItem,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
+import Link from "next/link";
+import { useSnackbar } from "notistack";
+import { useEffect, useState } from "react";
+import useSWR from "swr";
+
+import { DescriptionField } from "@/components/content/DescriptionField";
+import { ErrorPage } from "@/components/general/ErrorPage";
+import { Loading } from "@/components/general/Loading";
+import { SnackbarText } from "@/components/general/SnackbarText";
+import { Hero } from "@/components/layout/Hero";
+import {
+  type IForm,
+  type IFormQuestion,
+  QUESTION_TYPES,
+  type QuestionType,
+} from "@/lib/forms";
+import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+
+const newId = () => `q${Date.now().toString(36)}`;
+const toInput = (v: string | null) =>
+  v ? v.slice(0, 16).replace(" ", "T") : "";
+
+// /forms/[formId]/edit (#844), SuperAdmin / FormEditor (the API enforces it): the form's text, questions, dates
+// and status. Draft → admins review it via Preview → Publish.
+export const FormEdit = ({ formId }: { formId: number }) => {
+  const { data, error, mutate } = useSWR<{ form: IForm }>(
+    `/api/forms/${formId}`,
+    fetcherGet
+  );
+  const { enqueueSnackbar } = useSnackbar();
+  const [form, setForm] = useState<IForm | null>(null);
+  useEffect(() => {
+    if (data) setForm(data.form);
+  }, [data]);
+
+  if (error) return <ErrorPage />;
+  if (!form) return <Loading />;
+
+  const setQ = (i: number, patch: Partial<IFormQuestion>) =>
+    setForm({
+      ...form,
+      questions: form.questions.map((q, j) =>
+        j === i ? { ...q, ...patch } : q
+      ),
+    });
+  const move = (i: number, by: number) => {
+    const qs = [...form.questions];
+    [qs[i], qs[i + by]] = [qs[i + by], qs[i]];
+    setForm({ ...form, questions: qs });
+  };
+  const save = async (status = form.status) => {
+    try {
+      await fetcherTrigger(`/api/forms/${formId}`, {
+        arg: {
+          body: {
+            closesAt: form.closesAt || null,
+            intro: form.intro,
+            opensAt: form.opensAt || null,
+            questions: form.questions,
+            status,
+            title: form.title,
+          },
+          method: "PATCH",
+        },
+      });
+      await mutate();
+      enqueueSnackbar(
+        <SnackbarText>
+          {status === "published" && form.status === "draft"
+            ? "Published"
+            : "Saved"}
+        </SnackbarText>,
+        { variant: "success" }
+      );
+    } catch (err) {
+      enqueueSnackbar(<SnackbarText>{(err as Error).message}</SnackbarText>, {
+        persist: true,
+        variant: "error",
+      });
+    }
+  };
+
+  return (
+    <>
+      <Hero
+        imageStyles={{
+          backgroundImage: "url(/banners/desk-group.jpg)",
+          backgroundSize: "cover",
+        }}
+        text={`Edit: ${form.title}`}
+      />
+      <Container component="main" maxWidth="md" sx={{ mb: 6 }}>
+        <Stack gap={2} sx={{ mb: 3 }}>
+          <TextField
+            label="Title"
+            onChange={(e) => setForm({ ...form, title: e.target.value })}
+            value={form.title}
+          />
+          <DescriptionField
+            label="Introduction (shown above the questions)"
+            onChange={(intro) => setForm({ ...form, intro })}
+            value={form.intro}
+          />
+          <Stack direction={{ xs: "column", sm: "row" }} gap={2}>
+            <TextField
+              helperText="Pacific time. Blank = open as soon as it's published."
+              InputLabelProps={{ shrink: true }}
+              label="Opens"
+              onChange={(e) => setForm({ ...form, opensAt: e.target.value })}
+              type="datetime-local"
+              value={toInput(form.opensAt)}
+            />
+            <TextField
+              helperText="Pacific time. Blank = stays open."
+              InputLabelProps={{ shrink: true }}
+              label="Closes"
+              onChange={(e) => setForm({ ...form, closesAt: e.target.value })}
+              type="datetime-local"
+              value={toInput(form.closesAt)}
+            />
+          </Stack>
+        </Stack>
+
+        {form.questions.map((q, i) => (
+          <Card key={q.id} sx={{ mb: 2 }} variant="outlined">
+            <CardContent>
+              <Stack gap={2}>
+                <Stack direction="row" gap={1}>
+                  <TextField
+                    fullWidth
+                    label={`Question ${i + 1}`}
+                    onChange={(e) => setQ(i, { label: e.target.value })}
+                    value={q.label}
+                  />
+                  <TextField
+                    label="Type"
+                    onChange={(e) =>
+                      setQ(i, { type: e.target.value as QuestionType })
+                    }
+                    select
+                    sx={{ minWidth: 150 }}
+                    value={q.type}
+                  >
+                    {Object.entries(QUESTION_TYPES).map(([k, v]) => (
+                      <MenuItem key={k} value={k}>
+                        {v}
+                      </MenuItem>
+                    ))}
+                  </TextField>
+                </Stack>
+                <TextField
+                  label={q.type === "info" ? "Text" : "Help text (optional)"}
+                  minRows={q.type === "info" ? 3 : undefined}
+                  multiline={q.type === "info"}
+                  onChange={(e) => setQ(i, { help: e.target.value })}
+                  size="small"
+                  value={q.help ?? ""}
+                />
+                {(q.type === "choice" ||
+                  q.type === "checkboxes" ||
+                  q.type === "ranking") && (
+                  <TextField
+                    helperText="One choice per line"
+                    label="Choices"
+                    minRows={3}
+                    multiline
+                    onChange={(e) =>
+                      setQ(i, { options: e.target.value.split("\n") })
+                    }
+                    value={(q.options ?? []).join("\n")}
+                  />
+                )}
+                <Stack alignItems="center" direction="row">
+                  <Box sx={{ flexGrow: 1 }}>
+                    {q.type !== "info" && (
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={Boolean(q.required)}
+                            onChange={(e) =>
+                              setQ(i, { required: e.target.checked })
+                            }
+                          />
+                        }
+                        label="Required"
+                      />
+                    )}
+                    {(q.type === "choice" || q.type === "checkboxes") && (
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            checked={Boolean(q.other)}
+                            onChange={(e) =>
+                              setQ(i, { other: e.target.checked })
+                            }
+                          />
+                        }
+                        label={'Offer "Other: ___"'}
+                      />
+                    )}
+                  </Box>
+                  <IconButton
+                    aria-label="Move up"
+                    disabled={i === 0}
+                    onClick={() => move(i, -1)}
+                  >
+                    <ArrowUpwardIcon />
+                  </IconButton>
+                  <IconButton
+                    aria-label="Move down"
+                    disabled={i === form.questions.length - 1}
+                    onClick={() => move(i, 1)}
+                  >
+                    <ArrowDownwardIcon />
+                  </IconButton>
+                  <IconButton
+                    aria-label="Remove question"
+                    onClick={() =>
+                      setForm({
+                        ...form,
+                        questions: form.questions.filter((_, j) => j !== i),
+                      })
+                    }
+                  >
+                    <DeleteIcon />
+                  </IconButton>
+                </Stack>
+              </Stack>
+            </CardContent>
+          </Card>
+        ))}
+        <Button
+          onClick={() =>
+            setForm({
+              ...form,
+              questions: [
+                ...form.questions,
+                { id: newId(), label: "", type: "text" },
+              ],
+            })
+          }
+          sx={{ mb: 3 }}
+        >
+          Add a question
+        </Button>
+
+        <Typography color="text.secondary" sx={{ mb: 2 }} variant="body2">
+          {form.status === "draft"
+            ? "Draft: only admins can see it, from Preview. Publish when leadership has reviewed it."
+            : "Published: volunteers see it while it's open. Changes show up right away."}
+        </Typography>
+        <Stack direction="row" gap={2} flexWrap="wrap">
+          <Button onClick={() => save()} variant="contained">
+            Save
+          </Button>
+          <Button component={Link} href={`/forms/${formId}`}>
+            Preview
+          </Button>
+          {form.status === "draft" ? (
+            <Button
+              color="secondary"
+              onClick={() => save("published")}
+              variant="outlined"
+            >
+              Publish
+            </Button>
+          ) : (
+            <Button onClick={() => save("draft")} variant="outlined">
+              Back to draft
+            </Button>
+          )}
+        </Stack>
+      </Container>
+    </>
+  );
+};

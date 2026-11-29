@@ -1,0 +1,312 @@
+"use client";
+
+import {
+  ArrowDownward as ArrowDownwardIcon,
+  ArrowUpward as ArrowUpwardIcon,
+} from "@mui/icons-material";
+import {
+  Alert,
+  Button,
+  Checkbox,
+  Container,
+  FormControl,
+  FormControlLabel,
+  FormGroup,
+  FormLabel,
+  IconButton,
+  List,
+  ListItem,
+  ListItemText,
+  Radio,
+  RadioGroup,
+  Stack,
+  TextField,
+  Typography,
+} from "@mui/material";
+import { useSnackbar } from "notistack";
+import { useEffect, useState } from "react";
+import useSWR from "swr";
+
+import { ErrorPage } from "@/components/general/ErrorPage";
+import { ContentHtml } from "@/components/general/FormattedText";
+import { Loading } from "@/components/general/Loading";
+import { SnackbarText } from "@/components/general/SnackbarText";
+import { Hero } from "@/components/layout/Hero";
+import {
+  choicesOf,
+  type FormAnswers,
+  type IForm,
+  type IFormQuestion,
+  OTHER,
+} from "@/lib/forms";
+import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+
+const Question = ({
+  onChange,
+  q,
+  value,
+}: {
+  onChange: (v: string | string[]) => void;
+  q: IFormQuestion;
+  value: string | string[] | undefined;
+}) => {
+  const choices = choicesOf(q);
+  const label = `${q.label}${q.required ? " *" : ""}`;
+  if (q.type === "info")
+    return (
+      <>
+        <Typography sx={{ whiteSpace: "pre-line" }} variant="subtitle1">
+          {q.label}
+        </Typography>
+        {q.help && (
+          <Typography color="text.secondary" sx={{ whiteSpace: "pre-line" }}>
+            {q.help}
+          </Typography>
+        )}
+      </>
+    );
+  if (!choices)
+    return (
+      <TextField
+        fullWidth
+        helperText={q.help}
+        label={label}
+        minRows={q.type === "textarea" ? 3 : undefined}
+        multiline={q.type === "textarea"}
+        onChange={(e) => onChange(e.target.value)}
+        value={value ?? ""}
+      />
+    );
+  const picked = Array.isArray(value) ? value : [];
+  // "Other: ___": the typed text rides in the answer after OTHER
+  const otherOf = (v: string | undefined) =>
+    v?.startsWith(OTHER) ? v.slice(OTHER.length) : undefined;
+  const pickedOther = picked.map(otherOf).find((x) => x !== undefined);
+  const single = typeof value === "string" ? value : "";
+  const order = picked.length ? picked : choices;
+  return (
+    <FormControl component="fieldset" fullWidth>
+      <FormLabel component="legend" sx={{ whiteSpace: "pre-line" }}>
+        {label}
+      </FormLabel>
+      {q.help && (
+        <Typography color="text.secondary" variant="body2">
+          {q.help}
+        </Typography>
+      )}
+      {q.type === "ranking" ? (
+        <List dense>
+          {order.map((c, i) => (
+            <ListItem
+              key={c}
+              secondaryAction={
+                <>
+                  <IconButton
+                    aria-label={`Move ${c} up`}
+                    disabled={i === 0}
+                    onClick={() => {
+                      const next = [...order];
+                      [next[i - 1], next[i]] = [next[i], next[i - 1]];
+                      onChange(next);
+                    }}
+                  >
+                    <ArrowUpwardIcon />
+                  </IconButton>
+                  <IconButton
+                    aria-label={`Move ${c} down`}
+                    disabled={i === order.length - 1}
+                    onClick={() => {
+                      const next = [...order];
+                      [next[i + 1], next[i]] = [next[i], next[i + 1]];
+                      onChange(next);
+                    }}
+                  >
+                    <ArrowDownwardIcon />
+                  </IconButton>
+                </>
+              }
+            >
+              <ListItemText primary={`${i + 1}. ${c}`} />
+            </ListItem>
+          ))}
+          {!picked.length && (
+            <Button onClick={() => onChange(choices)} size="small">
+              Keep this order
+            </Button>
+          )}
+        </List>
+      ) : q.type === "checkboxes" ? (
+        <FormGroup>
+          {choices.map((c) => (
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={picked.includes(c)}
+                  onChange={(e) =>
+                    onChange(
+                      e.target.checked
+                        ? [...picked, c]
+                        : picked.filter((x) => x !== c)
+                    )
+                  }
+                />
+              }
+              key={c}
+              label={c}
+            />
+          ))}
+          {q.other && (
+            <Stack alignItems="center" direction="row">
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    checked={pickedOther !== undefined}
+                    onChange={(e) =>
+                      onChange(
+                        e.target.checked
+                          ? [...picked, OTHER]
+                          : picked.filter((x) => otherOf(x) === undefined)
+                      )
+                    }
+                  />
+                }
+                label="Other:"
+              />
+              <TextField
+                inputProps={{ "aria-label": `${q.label}: other` }}
+                onChange={(e) =>
+                  onChange([
+                    ...picked.filter((x) => otherOf(x) === undefined),
+                    OTHER + e.target.value,
+                  ])
+                }
+                size="small"
+                value={pickedOther ?? ""}
+                variant="standard"
+              />
+            </Stack>
+          )}
+        </FormGroup>
+      ) : (
+        <RadioGroup
+          onChange={(e) => onChange(e.target.value)}
+          row={q.type !== "choice"}
+          value={otherOf(single) !== undefined ? OTHER : single}
+        >
+          {choices.map((c) => (
+            <FormControlLabel control={<Radio />} key={c} label={c} value={c} />
+          ))}
+          {q.other && (
+            <Stack alignItems="center" direction="row">
+              <FormControlLabel
+                control={<Radio />}
+                label="Other:"
+                value={OTHER}
+              />
+              <TextField
+                inputProps={{ "aria-label": `${q.label}: other` }}
+                onChange={(e) => onChange(OTHER + e.target.value)}
+                size="small"
+                value={otherOf(single) ?? ""}
+                variant="standard"
+              />
+            </Stack>
+          )}
+        </RadioGroup>
+      )}
+    </FormControl>
+  );
+};
+
+// /forms/[formId] (#844): a volunteer fills in a yearly form. Signed-in only,
+// so no identity questions. Answers can be changed until the form closes.
+// Admins can open a draft here to review it; saving is off until it's open.
+export const FormFill = ({ formId }: { formId: number }) => {
+  const { data, error, mutate } = useSWR<{
+    answers: FormAnswers | null;
+    form: IForm;
+  }>(`/api/forms/${formId}`, fetcherGet);
+  const { enqueueSnackbar } = useSnackbar();
+  const [answers, setAnswers] = useState<FormAnswers>({});
+  const [isSaving, setIsSaving] = useState(false);
+  useEffect(() => {
+    if (data?.answers) setAnswers(data.answers);
+  }, [data?.answers]);
+
+  if (error) return <ErrorPage />;
+  if (!data) return <Loading />;
+  const { form } = data;
+
+  const save = async () => {
+    setIsSaving(true);
+    try {
+      await fetcherTrigger(`/api/forms/${formId}`, {
+        arg: { body: { answers }, method: "PUT" },
+      });
+      await mutate();
+      enqueueSnackbar(
+        <SnackbarText>Thanks, your answers are saved.</SnackbarText>,
+        {
+          variant: "success",
+        }
+      );
+    } catch (err) {
+      enqueueSnackbar(<SnackbarText>{(err as Error).message}</SnackbarText>, {
+        variant: "error",
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <>
+      <Hero
+        imageStyles={{
+          backgroundImage: "url(/banners/desk-group.jpg)",
+          backgroundSize: "cover",
+        }}
+        text={form.title}
+      />
+      <Container component="main" maxWidth="md" sx={{ mb: 6 }}>
+        {form.status === "draft" && (
+          <Alert severity="info" sx={{ mb: 2 }}>
+            Draft preview: volunteers can&apos;t see this yet.
+          </Alert>
+        )}
+        {form.status === "published" && !form.isOpen && (
+          <Alert severity="warning" sx={{ mb: 2 }}>
+            This form isn&apos;t open right now.
+          </Alert>
+        )}
+        {data.answers && form.isOpen && (
+          <Alert severity="success" sx={{ mb: 2 }}>
+            You&apos;ve filled this in. You can change your answers until it
+            closes{form.closesAt ? ` (${form.closesAt.slice(0, 10)})` : ""}.
+          </Alert>
+        )}
+        {form.intro && (
+          <Typography component="div" sx={{ mb: 3 }}>
+            <ContentHtml html={form.intro} />
+          </Typography>
+        )}
+        {form.questions.map((q) => (
+          <Container disableGutters key={q.id} sx={{ mb: 3 }}>
+            <Question
+              onChange={(v) => setAnswers({ ...answers, [q.id]: v })}
+              q={q}
+              value={answers[q.id]}
+            />
+          </Container>
+        ))}
+        <Button
+          disabled={!form.isOpen || isSaving}
+          onClick={save}
+          variant="contained"
+        >
+          {data.answers ? "Save changes" : "Submit"}
+        </Button>
+      </Container>
+    </>
+  );
+};
