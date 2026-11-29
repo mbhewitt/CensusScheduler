@@ -18,6 +18,7 @@ import {
 } from "@mui/material";
 import { enqueueSnackbar } from "notistack";
 
+import { EditableContent } from "@/components/content/EditableContent";
 import { Hero } from "@/components/layout/Hero";
 
 const BASE = "/census-reminders/";
@@ -79,12 +80,11 @@ export const CensusSurveyReminders = () => {
         <Box component="section" sx={{ mb: 3 }}>
           <Card>
             <CardContent>
-              <Typography sx={{ mb: 2 }}>
-                Help us count Black Rock City! Add a calendar reminder now so you
-                don&apos;t forget to fill out the <strong>2026 BRC Census
-                survey</strong> after the event. You can add these to any
-                calendar app — no login needed — and share this page with other
-                Burners.
+              <Typography component="div" sx={{ mb: 2 }}>
+                <EditableContent
+                  fallbackHtml={"<p>Help us count Black Rock City! Add a calendar reminder now so you don't forget to fill out the <strong>2026 BRC Census survey</strong> after the event. You can add these to any calendar app — no login needed — and share this page with other Burners.</p>"}
+                  slug="reminders.intro"
+                />
               </Typography>
 
               {/* Primary CTA */}
@@ -99,9 +99,11 @@ export const CensusSurveyReminders = () => {
               >
                 Add the recommended reminders
               </Button>
-              <Typography color="text.secondary" variant="body2" sx={{ mb: 2 }}>
-                Three well-timed nudges: Tue Sep 8 (noon), Sun Sep 13 (3 PM), and
-                Tue Oct 6 (noon).
+              <Typography color="text.secondary" component="div" sx={{ mb: 2 }} variant="body2">
+                <EditableContent
+                  fallbackHtml={"<p>Three well-timed nudges: Tue Sep 8 (noon), Sun Sep 13 (3 PM), and Tue Oct 6 (noon).</p>"}
+                  slug="reminders.recommended"
+                />
               </Typography>
 
               <Button
@@ -153,10 +155,11 @@ export const CensusSurveyReminders = () => {
               <Typography variant="h6" sx={{ mb: 1 }}>
                 Add a reminder offline (QR code)
               </Typography>
-              <Typography color="text.secondary" variant="body2" sx={{ mb: 2 }}>
-                Scan this QR code to add a Census reminder directly to a supported
-                phone. The event can be added <strong>offline</strong> — the
-                survey link inside it will work once you&apos;re back online.
+              <Typography color="text.secondary" component="div" sx={{ mb: 2 }} variant="body2">
+                <EditableContent
+                  fallbackHtml={"<p>Scan this QR code to add a Census reminder directly to a supported phone. The event can be added <strong>offline</strong> — the survey link inside it will work once you're back online.</p>"}
+                  slug="reminders.qr"
+                />
               </Typography>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -185,13 +188,11 @@ export const CensusSurveyReminders = () => {
               <Typography variant="h6" sx={{ mb: 1 }}>
                 Reminder didn&apos;t open?
               </Typography>
-              <Typography color="text.secondary" variant="body2">
-                Tapping a link above downloads a small <code>.ics</code> calendar
-                file. On most phones it opens your calendar app automatically —
-                just tap <strong>Add</strong>. If it doesn&apos;t open on its own,
-                open the downloaded file from your Downloads or Files app, or try a
-                different calendar app. On a computer, open the downloaded file
-                with Apple Calendar, Google Calendar (import), or Outlook.
+              <Typography color="text.secondary" component="div" variant="body2">
+                <EditableContent
+                  fallbackHtml={"<p>Tapping a link above downloads a small <code>.ics</code> calendar file. On most phones it opens your calendar app automatically — just tap <strong>Add</strong>. If it doesn't open on its own, open the downloaded file from your Downloads or Files app, or try a different calendar app. On a computer, open the downloaded file with Apple Calendar, Google Calendar (import), or Outlook.</p>"}
+                  slug="reminders.fallback"
+                />
               </Typography>
             </CardContent>
           </Card>

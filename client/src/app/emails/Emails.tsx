@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardContent, Container, Typography } from "@mui/material";
+import { Box, Card, CardContent, Container, Typography } from "@mui/material";
 
 import { EditableContent } from "@/components/content/EditableContent";
 import { Hero } from "@/components/layout/Hero";

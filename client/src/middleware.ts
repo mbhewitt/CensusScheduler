@@ -109,6 +109,8 @@ const ALLOWLIST = [
   // extension exclusion — so the asset dir needs allowlisting too.)
   "/census-survey-reminders",
   "/census-reminders",
+  // ...served by this route with the published survey link (#795 4c)
+  "/api/census-reminders",
 
   // Public perm-link to QR images (/api/qr/<id>.png) — embeddable anywhere.
   "/api/qr",

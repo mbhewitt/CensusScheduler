@@ -11,6 +11,7 @@ import {
   Help as HelpIcon,
   Home as HomeIcon,
   Inventory2 as Inventory2Icon,
+  Notes as NotesIcon,
   Print as PrintIcon,
   QrCode2 as QrCode2Icon,
   QuestionAnswer as QuestionAnswerIcon,
@@ -83,6 +84,12 @@ export const pageListAdmin = [
     icon: <EmailIcon />,
     label: "Emails",
     path: "/emails",
+  },
+  {
+    // shared links + printed checklists (#795)
+    icon: <NotesIcon />,
+    label: "Shared text",
+    path: "/shared-text",
   },
   {
     icon: <SettingsIcon />,

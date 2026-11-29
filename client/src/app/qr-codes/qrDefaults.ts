@@ -47,7 +47,12 @@ export function firstThursdayAfterBurn(year: number): string {
   return `${thursday.getUTCFullYear()}-${m}-${d}`;
 }
 
-export function defaultSettings(type: QrType, year: number): QrSettings {
+// surveyLink: the published "Survey link on new QR codes" fact (#795 4c)
+export function defaultSettings(
+  type: QrType,
+  year: number,
+  surveyLink: string = CENSUS_URL
+): QrSettings {
   const base = { fgColor: "#000000", bgColor: "#FFFFFF", border: true, logo: true };
   if (type === "calendar") {
     return {
@@ -58,7 +63,7 @@ export function defaultSettings(type: QrType, year: number): QrSettings {
         time: "11:00",
         durationMinutes: 30,
         reminderMinutes: 5,
-        location: CENSUS_URL,
+        location: surveyLink,
         description: "",
       },
     };
@@ -69,7 +74,7 @@ export function defaultSettings(type: QrType, year: number): QrSettings {
   if (type === "text") {
     return { ...base, text: "" };
   }
-  return { ...base, link: CENSUS_URL };
+  return { ...base, link: surveyLink };
 }
 
 // Default download filename: year + a defining characteristic.

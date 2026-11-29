@@ -36,6 +36,18 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return {
+      // the reminder .ics files go through an API route so their survey link
+      // is the published one (#795 4c); before the public/ file would win
+      beforeFiles: [
+        {
+          destination: "/api/census-reminders/:file",
+          source: "/census-reminders/:file(.+\\.ics)",
+        },
+      ],
+    };
+  },
   async redirects() {
     return [
       {
