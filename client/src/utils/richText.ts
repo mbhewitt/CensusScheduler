@@ -1,4 +1,4 @@
-// Descriptions (shift_details / position_details / category description) were
+// Descriptions (shift_details / position_details) were
 // plain text with a mini-markup (FormattedText: "- " bullets, **bold**, "---"
 // dividers). The rich editor (#795 a2) saves HTML; old rows stay plain text
 // until someone edits them, so readers handle both.

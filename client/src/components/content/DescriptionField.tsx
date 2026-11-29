@@ -18,13 +18,13 @@ const RichTextField = dynamic(
 
 interface IDescriptionFieldProps {
   // omit while creating: nothing to show yet
-  history?: { id: number; kind: "category" | "position" | "type" };
+  history?: { id: number; kind: "position" | "type" };
   label: string;
   onChange: (html: string) => void;
   value: string;
 }
 
-// Rich-text description on the shift type / position / category forms
+// Rich-text description on the shift type / position forms
 // (#795 a2). Saved with the form; History lists past versions (who + when)
 // and "Use this version" puts one back in the field to save.
 export const DescriptionField = ({

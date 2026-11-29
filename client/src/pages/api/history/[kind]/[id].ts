@@ -6,11 +6,6 @@ import { pool } from "lib/database";
 
 // Fixed map, never user input, so the names are safe to interpolate.
 const KINDS: Record<string, { col: string; idCol: string; table: string }> = {
-  category: {
-    col: "description",
-    idCol: "shift_category_id",
-    table: "op_shift_category",
-  },
   position: {
     col: "position_details",
     idCol: "position_type_id",
@@ -29,7 +24,7 @@ const toPacific = (unixSeconds: number) =>
   });
 
 // GET /api/history/[kind]/[id] (#795 a2), SuperAdmin only: past versions of a
-// shift type / position / category description, newest first, from the
+// shift type / position description, newest first, from the
 // system-versioned row history (#620). [{ id, html, savedAt, changedBy }]
 // The oldest version predates history (024 snapshot): savedAt "" for it.
 const history = async (req: NextApiRequest, res: NextApiResponse) => {

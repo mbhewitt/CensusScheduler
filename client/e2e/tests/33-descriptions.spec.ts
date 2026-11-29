@@ -17,7 +17,7 @@ import {
 } from "../helpers/db";
 import { buildSessionCookieHeader } from "../helpers/session";
 
-// #795 a2: rich-text shift type / position / category descriptions, with
+// #795 a2: rich-text shift type / position descriptions, with
 // History from the system-versioned rows (#620).
 const volunteer = makeTestVolunteer({
   shiftboardId: 9_000_610,
@@ -26,26 +26,24 @@ const volunteer = makeTestVolunteer({
   email: "e2e-desc@test.local",
   passcode: "6161",
 });
-const NAME = "E2E Desc Category";
+const NAME = "E2E Desc Position";
 const POSITION_ID = 3; // "Sampler"
 const as = (id: number) => ({ cookie: buildSessionCookieHeader(id) });
 const admin = () => as(ADMIN_VOLUNTEER.shiftboardId);
-const categoryRow = async () => {
+const positionRow = async () => {
   const [rows] = await getPool().query(
-    "SELECT shift_category_id AS id, description FROM op_shift_category WHERE shift_category = ?",
+    "SELECT position_type_id AS id, position_details AS description FROM op_position_type WHERE position = ?",
     [NAME]
   );
   return (rows as { description: string; id: number }[])[0];
 };
-const dropCategory = () =>
-  getPool().execute("DELETE FROM op_shift_category WHERE shift_category = ?", [
-    NAME,
-  ]);
+const dropPosition = () =>
+  getPool().execute("DELETE FROM op_position_type WHERE position = ?", [NAME]);
 
 test.describe("descriptions (#795 a2)", () => {
   test.beforeAll(async () => {
     await cleanupAllTestData();
-    await dropCategory();
+    await dropPosition();
     await insertVolunteer(volunteer);
     await insertVolunteer(ADMIN_VOLUNTEER);
     await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_SUPER_ADMIN_ID);
@@ -56,7 +54,7 @@ test.describe("descriptions (#795 a2)", () => {
   });
 
   test.afterAll(async () => {
-    await dropCategory();
+    await dropPosition();
     await cleanupAllTestData();
     await closePool();
   });
@@ -73,14 +71,22 @@ test.describe("descriptions (#795 a2)", () => {
   test("API: saved as clean HTML, history with who + when", async ({
     request,
   }) => {
-    const department = { name: "Census" };
     const write = (
       method: "PATCH" | "POST",
       id: number | null,
-      description: string
+      details: string
     ) =>
-      request.fetch(`/api/shifts/categories${id ? `/${id}` : ""}`, {
-        data: JSON.stringify({ department, description, name: NAME }),
+      request.fetch(`/api/shifts/positions${id ? `/${id}` : ""}`, {
+        data: JSON.stringify({
+          critical: false,
+          details,
+          endTimeOffset: 0,
+          lead: false,
+          name: NAME,
+          prerequisite: { id: null },
+          role: { id: null },
+          startTimeOffset: 0,
+        }),
         headers: admin(),
         method,
       });
@@ -88,19 +94,19 @@ test.describe("descriptions (#795 a2)", () => {
     expect((await write("POST", null, "Line one\n- a **b**")).status()).toBe(
       201
     );
-    const { id, description: first } = await categoryRow();
+    const { id, description: first } = await positionRow();
     expect(first).toBe(
       "<p>Line one</p><ul><li><p>a <strong>b</strong></p></li></ul>"
     );
 
     await write("PATCH", id, '<p onclick="x()">v2<script>bad()</script></p>');
-    expect((await categoryRow()).description).toBe("<p>v2</p>");
+    expect((await positionRow()).description).toBe("<p>v2</p>");
     // a save that doesn't touch the description adds no description version
     await write("PATCH", id, "<p>v2</p>");
     await write("PATCH", id, "<p></p>"); // emptied editor
-    expect((await categoryRow()).description).toBe("");
+    expect((await positionRow()).description).toBe("");
 
-    const denied = await request.get(`/api/history/category/${id}`, {
+    const denied = await request.get(`/api/history/position/${id}`, {
       headers: as(volunteer.shiftboardId),
     });
     expect(denied.status()).toBe(403);
@@ -108,7 +114,7 @@ test.describe("descriptions (#795 a2)", () => {
       (await request.get("/api/history/nope/1", { headers: admin() })).status()
     ).toBe(400);
 
-    const res = await request.get(`/api/history/category/${id}`, {
+    const res = await request.get(`/api/history/position/${id}`, {
       headers: admin(),
     });
     expect(res.status()).toBe(200);
