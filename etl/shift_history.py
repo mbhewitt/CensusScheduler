@@ -11,6 +11,8 @@ Sources, all on one MySQL/MariaDB server (SRC_MYSQL_* in secrets/etl.env):
                 Adds what sb2 lacks: on-playa signups Shiftboard never had
                 (made-up ids linked to the real person where possible), and
                 check-in/review evidence.
+  --sb-shifts DB  prod's sb_shifts mirror: Shiftboard signups newer than the
+                legacy dump (2026 off-playa meetings), read like shiftboard2.
 
 Rules (Mew 2026-11-29):
   - unfilled slots (shiftboard_id 0, qty = open slots) are not signups; they
@@ -25,7 +27,8 @@ Rules (Mew 2026-11-29):
 
 Run:
     python shift_history.py build --legacy-db legacy \
-        --app-dump 2024=app2024 --app-dump 2025=app2025 --out-db hist [--dry-run]
+        --app-dump 2024=app2024 --app-dump 2025=app2025 --app-dump 2026=prod \
+        --sb-shifts prod --out-db hist [--max-year 2026] [--dry-run]
     python shift_history.py selftest
 """
 
@@ -199,7 +202,7 @@ def hours_of(start: dt.datetime, end: dt.datetime | None, full_day: bool) -> flo
 # ---------------------------------------------------------------- legacy
 
 
-def load_legacy(db) -> tuple[dict, list[dict]]:
+def load_legacy(db, extra_rows=()) -> tuple[dict, list[dict]]:
     """-> (signups keyed (burn_year, signup id, shiftboard_id), unfilled slots)."""
     cats = {r["subject"].strip().lower(): r for r in query(db, "SELECT * FROM subject_category")}
     reviews = {
@@ -217,6 +220,8 @@ def load_legacy(db) -> tuple[dict, list[dict]]:
                   noshow, event_code, details, qty
            FROM shiftboard2 WHERE date > '1000-01-01'""",
     )
+    seen = {r["id"] for r in rows}
+    rows += [r for r in extra_rows if r["id"] not in seen]
     signups, unfilled = {}, []
     unmatched = Counter()
     for r in rows:
@@ -314,10 +319,13 @@ def load_app_dump(db, year: int) -> list[dict]:
         source_id = "st.shift_times_id * 1000 + sp.shift_position_id"
         points = "COALESCE(stp.sap_points, sp.wap_points)"
     canceled = "st.canceled" if has_column(db, "op_shift_times", "canceled") else "0"
+    # noshow '' = checked in until migration 029 replaced it with checked_in
+    checked = ("vs.checked_in" if has_column(db, "op_volunteer_shifts", "checked_in")
+               else "COALESCE(vs.noshow, 'X') = ''")
     signed = "vs.signed_up_at" if has_column(db, "op_volunteer_shifts", "signed_up_at") else "NULL"
     rows = query(db, f"""
         SELECT {source_id} AS source_id, vs.shiftboard_id, vs.shiftboard_shift_id,
-               vs.add_shift, vs.noshow, vs.rating, vs.notes, {signed} AS signed_up_at,
+               vs.add_shift, {checked} AS checked_in, vs.rating, vs.notes, {signed} AS signed_up_at,
                {points} AS points, {canceled} AS canceled,
                NULLIF(stp.position_alias, '') AS alias, pt.position, pt.`lead`, pt.critical,
                pt.position_details, st.shift_times_id, st.shift_instance,
@@ -335,6 +343,8 @@ def load_app_dump(db, year: int) -> list[dict]:
     out = []
     for r in rows:
         start, end = r["start_time"], r["end_time"]
+        if burn_year(start.date()) != year:
+            continue  # a live copy also holds the next season
         full_day = bool(end) and start.time() == end.time() == dt.time() and end > start
         off_playa = bool(r["off_playa"])
         hours = hours_of(start, end, full_day)
@@ -359,7 +369,7 @@ def load_app_dump(db, year: int) -> list[dict]:
             "instance": r["shift_instance"], "shift_key": f"A{year}|{r['shift_times_id']}",
             "is_lead": bool(r["lead"]), "is_critical": bool(r["critical"]),
             "is_core": bool(r["core"]), "off_playa": off_playa, "csp": csp,
-            "canceled": bool(r["canceled"]), "checked_in": (r["noshow"] or "") == "",
+            "canceled": bool(r["canceled"]), "checked_in": bool(r["checked_in"]),
             "raw_score": r["rating"] or None,
             "score_scale": "app1-5" if r["rating"] else None, "score": app_score(r["rating"]),
             "review_notes": fix_text(r["notes"]), "details": details or None,
@@ -487,7 +497,15 @@ def write(db, signups: dict, stats: list[dict], years: set[int]) -> None:
 
 def build(args) -> None:
     legacy = connect(args.legacy_db)
-    signups, unfilled = load_legacy(legacy)
+    extra = []
+    if args.sb_shifts:
+        db = connect(args.sb_shifts)
+        extra = query(db, """SELECT sb_shift_id AS id, shiftboard_id, date, shift, subject,
+                                    NULL AS first_name, NULL AS last_name, noshow,
+                                    event_code, NULL AS details, 1 AS qty
+                             FROM sb_shifts WHERE shiftboard_id > 0""")
+        db.close()
+    signups, unfilled = load_legacy(legacy, extra)
     people = people_index(legacy)
     legacy.close()
     for spec in args.app_dump:
@@ -545,6 +563,7 @@ def main() -> int:
     ap.add_argument("cmd", choices=["build", "selftest"])
     ap.add_argument("--legacy-db")
     ap.add_argument("--app-dump", action="append", default=[], metavar="YEAR=DB")
+    ap.add_argument("--sb-shifts", metavar="DB")
     ap.add_argument("--out-db")
     ap.add_argument("--max-year", type=int, help="only burn years up to this one")
     ap.add_argument("--dry-run", action="store_true")
