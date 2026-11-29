@@ -15,7 +15,7 @@ import { useEffect, useState } from "react";
 import { DialogContainer } from "@/components/general/DialogContainer";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import type { IResShiftVolunteerInformation } from "@/components/types/shifts";
-import { fetcherTrigger } from "@/utils/fetcher";
+import { DRAFT_SAVED, fetcherTrigger } from "@/utils/fetcher";
 
 interface IShiftVolunteersDialogEditProps {
   data: IResShiftVolunteerInformation;
@@ -71,23 +71,50 @@ export const ShiftVolunteersDialogEdit = ({
   const save = async () => {
     setIsSaving(true);
     try {
+      // the PATCH body for a given state; the saved state is the "before"
+      const bodyOf = (v: {
+        canceled: boolean;
+        date: string;
+        endTime: string;
+        notes: string;
+        positions: typeof positionList;
+        startTime: string;
+      }) => ({
+        canceled: v.canceled,
+        date: v.date,
+        endTime: v.endTime,
+        notes: v.notes,
+        positionList: v.positions.map(
+          ({ csp, slotsTotal, timePositionId }) => ({
+            sapPoints: Number(csp),
+            slots: Number(slotsTotal),
+            timePositionId,
+          })
+        ),
+        startTime: v.startTime,
+      });
       await fetcherTrigger(
         `/api/shifts/types/${shift.typeId}/times/${timeId}`,
         {
           arg: {
-            body: {
+            body: bodyOf({
               canceled,
               date,
               endTime,
               notes,
-              positionList: positions.map(
-                ({ csp, slotsTotal, timePositionId }) => ({
-                  sapPoints: Number(csp),
-                  slots: Number(slotsTotal),
-                  timePositionId,
-                })
-              ),
+              positions,
               startTime,
+            }),
+            draft: {
+              before: bodyOf({
+                canceled: shift.canceled,
+                date: dayOf(shift),
+                endTime: hhmm(shift.endTime),
+                notes: shift.notes ?? "",
+                positions: positionList,
+                startTime: hhmm(shift.startTime),
+              }),
+              label: `Shift ${dayOf(shift)} ${hhmm(shift.startTime)}`,
             },
             method: "PATCH",
           },
@@ -95,7 +122,7 @@ export const ShiftVolunteersDialogEdit = ({
       );
       handleSaved();
       handleDialogClose();
-      enqueueSnackbar(<SnackbarText>Shift saved</SnackbarText>, {
+      enqueueSnackbar(<SnackbarText>Shift {DRAFT_SAVED}</SnackbarText>, {
         variant: "success",
       });
     } catch (err) {
@@ -140,9 +167,9 @@ export const ShiftVolunteersDialogEdit = ({
         </Stack>
         {isMoved && filled > 0 && !canceled && (
           <Typography color="warning.main" variant="body2">
-            Moving it emails the {filled} people on it the new time with an
-            updated calendar invite. They can drop it without penalty, and not
-            checking in to it won&apos;t count against them.
+            Once published, moving it emails the {filled} people on it the new
+            time with an updated calendar invite. They can drop it without
+            penalty, and not checking in to it won&apos;t count against them.
           </Typography>
         )}
         <TextField

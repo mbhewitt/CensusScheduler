@@ -14,7 +14,7 @@ import {
 import { DialogContainer } from "@/components/general/DialogContainer";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import type { IResRoleRowItem } from "@/components/types/roles";
-import { fetcherTrigger } from "@/utils/fetcher";
+import { DRAFT_SAVED, fetcherTrigger } from "@/utils/fetcher";
 
 interface IRolesDialogUpdateProps {
   handleDialogClose: () => void;
@@ -65,13 +65,17 @@ export const RolesDialogUpdate = ({
       // update database
       await trigger({
         body: formValues,
+        draft: {
+          before: { name: roleItem.name },
+          label: `Role "${roleItem.name}"`,
+        },
         method: "PATCH",
       });
       mutate("/api/roles");
 
       enqueueSnackbar(
         <SnackbarText>
-          <strong>{formValues.name}</strong> role has been updated
+          <strong>{formValues.name}</strong> role {DRAFT_SAVED}
         </SnackbarText>,
         {
           variant: "success",

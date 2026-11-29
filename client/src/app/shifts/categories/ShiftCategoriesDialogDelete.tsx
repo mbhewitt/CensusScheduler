@@ -25,7 +25,7 @@ import type {
   IResShiftCategoryItem,
   IResShiftCategoryTypeItem,
 } from "@/components/types/shifts/categories";
-import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 interface IShiftCategoriesDialogDeleteProps {
   categoryItem: IResShiftCategoryItem;
@@ -84,13 +84,14 @@ export const ShiftCategoriesDialogDelete = ({
     try {
       // update database
       await trigger({
+        draft: { before: null, label: `Delete category "${categoryName}"` },
         method: "DELETE",
       });
       mutate("/api/shifts/categories");
 
       enqueueSnackbar(
         <SnackbarText>
-          <strong>{categoryName}</strong> category has been deleted
+          <strong>{categoryName}</strong> category delete {DRAFT_SAVED}
         </SnackbarText>,
         {
           variant: "success",

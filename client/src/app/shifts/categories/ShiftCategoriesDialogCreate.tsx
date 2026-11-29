@@ -16,7 +16,7 @@ import {
 import { DialogContainer } from "@/components/general/DialogContainer";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import type { IResShiftCategoryItem } from "@/components/types/shifts/categories";
-import { fetcherTrigger } from "@/utils/fetcher";
+import { DRAFT_SAVED, fetcherTrigger } from "@/utils/fetcher";
 
 interface IShiftCategoriesDialogCreateProps {
   categoryItem: IResShiftCategoryItem;
@@ -69,12 +69,13 @@ export const ShiftCategoriesDialogCreate = ({
       // update database
       await trigger({
         body: formValues,
+        draft: { before: null, label: `New category "${formValues.name}"` },
         method: "POST",
       });
 
       enqueueSnackbar(
         <SnackbarText>
-          <strong>{formValues.name}</strong> category has been created
+          <strong>{formValues.name}</strong> category {DRAFT_SAVED}
         </SnackbarText>,
         {
           variant: "success",

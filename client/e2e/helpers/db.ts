@@ -315,6 +315,8 @@ export async function cleanupAllTestData(): Promise<void> {
     "DELETE FROM op_volunteer_roles WHERE role_id >= ?",
     [base]
   );
+  // #907: drafts carry no test ids; the e2e DB has no real ones
+  await db.execute("DELETE FROM op_drafts");
   await db.execute("DELETE FROM op_volunteers WHERE shiftboard_id >= ?", [
     base,
   ]);

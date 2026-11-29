@@ -3,9 +3,10 @@ import { expect, test } from "@playwright/test";
 import { htmlToText, textToHtml } from "../../src/utils/richText";
 import {
   ADMIN_VOLUNTEER,
-  makeTestVolunteer,
   ROLE_BEHAVIORAL_STANDARDS_ID,
   ROLE_SUPER_ADMIN_ID,
+  makeTestVolunteer,
+  publishDrafts,
   signInAs,
 } from "../fixtures/test-data";
 import {
@@ -140,6 +141,7 @@ test.describe("descriptions (#795 a2)", () => {
     await page.keyboard.type("E2E rich details");
     await page.getByRole("button", { name: "Update shift position" }).click();
     await page.waitForURL(/\/shifts\/positions$/);
+    await publishDrafts(page);
 
     await page.goto(`/shifts/positions/update/${POSITION_ID}`);
     await expect(page.locator('[contenteditable="true"]')).toContainText(

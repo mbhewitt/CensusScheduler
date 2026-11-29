@@ -18,7 +18,6 @@ import {
   Stack,
   Switch,
 } from "@mui/material";
-import axios from "axios";
 import Link from "next/link";
 import { useSnackbar } from "notistack";
 import { useState } from "react";
@@ -33,6 +32,7 @@ import { Loading } from "@/components/general/Loading";
 import { MoreMenu } from "@/components/general/MoreMenu";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
+import { DraftBanner } from "@/components/drafts/DraftBanner";
 import type {
   IReqRoleDisplayItem,
   IResRoleRowItem,
@@ -43,7 +43,7 @@ import {
   ROLE_CORE_CREW_ID,
   ROLE_SUPER_ADMIN_ID,
 } from "@/constants";
-import { fetcherGet } from "@/utils/fetcher";
+import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import {
   setCellHeaderPropsCenter,
   setCellPropsCenter,
@@ -99,17 +99,22 @@ export const Roles = () => {
         checked,
       };
 
-      // update database
-      // workaround to handle dynamic routing
-      await axios.patch(`/api/roles/${id}/display`, {
-        checked: body.checked,
+      await fetcherTrigger(`/api/roles/${id}/display`, {
+        arg: {
+          body,
+          draft: {
+            before: { checked: !checked },
+            label: `Role "${name}": display ${checked ? "on" : "off"}`,
+          },
+          method: "PATCH",
+        },
       });
       mutate("/api/roles");
 
       enqueueSnackbar(
         <SnackbarText>
-          <strong>{name}</strong> role display has been set to{" "}
-          <strong>{checked ? "on" : "off"}</strong>
+          <strong>{name}</strong> role display {checked ? "on" : "off"}{" "}
+          {DRAFT_SAVED}
         </SnackbarText>,
         {
           variant: "success",
@@ -267,6 +272,7 @@ export const Roles = () => {
         text="Roles"
       />
       <Container component="main">
+        <DraftBanner prefix={"/api/roles"} />
         <Box component="section">
           <Stack direction="row" justifyContent="flex-end" sx={{ mb: 2 }}>
             <Button

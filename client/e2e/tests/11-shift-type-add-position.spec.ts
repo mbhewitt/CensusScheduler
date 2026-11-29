@@ -36,9 +36,10 @@ test.describe("Shift-type editor: adding a position (#533)", () => {
     let patchBody: { timeList?: { positionList?: { name: string }[] }[] } | null =
       null;
     const realSave = process.env.REAL_SAVE === "1";
-    await page.route(`**/api/shifts/types/${TYPE_ID}`, async (route) => {
-      if (route.request().method() === "PATCH") {
-        patchBody = route.request().postDataJSON();
+    // #907: the save is a draft of the PATCH; its body is the draft's `after`
+    await page.route("**/api/drafts", async (route) => {
+      if (route.request().method() === "POST") {
+        patchBody = route.request().postDataJSON().after;
         if (realSave) {
           await route.continue(); // hit the real backend to verify persistence
         } else {

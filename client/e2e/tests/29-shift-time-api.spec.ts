@@ -38,7 +38,11 @@ const SUPERADMIN_ID = 1; // reference seed: roles SuperAdmin + Admin
 const asUser = (baseURL: string, shiftboardId: number) =>
   request.newContext({
     baseURL,
-    extraHTTPHeaders: { cookie: buildSessionCookieHeader(shiftboardId) },
+    // #907: a direct write here is the publish of a draft
+    extraHTTPHeaders: {
+      cookie: buildSessionCookieHeader(shiftboardId),
+      "x-census-publish": "1",
+    },
   });
 const send = (
   ctx: APIRequestContext,

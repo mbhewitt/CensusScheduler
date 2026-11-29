@@ -51,6 +51,7 @@ import { ShareButton } from "@/components/general/ShareButton";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
 import type { IReqSwitchValues, ISwitchValues } from "@/components/types";
+import { DraftBanner } from "@/components/drafts/DraftBanner";
 import type {
   IResShiftPositionCountItem,
   IResShiftVolunteerInformation,
@@ -710,6 +711,7 @@ export const ShiftVolunteers = ({
         text="Shift Detail"
       />
       <Container component="main">
+        <DraftBanner prefix={`/api/shifts/types/${dataShiftVolunteersItem.shift.typeId}/times/${timeIdParam}`} />
         {isAdmin && (
           <Box component="section">
             <BreadcrumbsNav>

@@ -31,6 +31,7 @@ import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
 import type { IResRoleRowItem } from "@/components/types/roles";
+import { DraftBanner } from "@/components/drafts/DraftBanner";
 import {
   choicesOf,
   type IForm,
@@ -38,7 +39,7 @@ import {
   QUESTION_TYPES,
   type QuestionType,
 } from "@/lib/forms";
-import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 const newId = () => `q${Date.now().toString(36)}`;
 const toInput = (v: string | null) =>
@@ -73,30 +74,46 @@ export const FormEdit = ({ formId }: { formId: number }) => {
     [qs[i], qs[i + by]] = [qs[i + by], qs[i]];
     setForm({ ...form, questions: qs });
   };
+  const bodyOf = (f: IForm, status: IForm["status"]) => ({
+    closesAt: f.closesAt || null,
+    decisions: f.decisions,
+    hiddenRoleIds: f.hiddenRoleIds,
+    intro: f.intro,
+    inviteRoleIds: f.inviteRoleIds,
+    opensAt: f.opensAt || null,
+    questions: f.questions,
+    status,
+    title: f.title,
+  });
+  // #907: a live (published) form's edits save as a draft to publish from
+  // Drafts; taking it back to draft is the status alone, and a draft form
+  // isn't live, so it saves directly
+  const isLive = data?.form.status === "published";
   const save = async (status = form.status) => {
     try {
       await fetcherTrigger(`/api/forms/${formId}`, {
-        arg: {
-          body: {
-            closesAt: form.closesAt || null,
-            decisions: form.decisions,
-            hiddenRoleIds: form.hiddenRoleIds,
-            intro: form.intro,
-            inviteRoleIds: form.inviteRoleIds,
-            opensAt: form.opensAt || null,
-            questions: form.questions,
-            status,
-            title: form.title,
-          },
-          method: "PATCH",
-        },
+        arg:
+          isLive && status === "draft"
+            ? { body: { status }, method: "PATCH" }
+            : {
+                body: bodyOf(form, status),
+                ...(isLive && {
+                  draft: {
+                    before: bodyOf(data.form, status),
+                    label: `Form "${data.form.title}"`,
+                  },
+                }),
+                method: "PATCH",
+              },
       });
       await mutate();
       enqueueSnackbar(
         <SnackbarText>
           {status === "published" && form.status === "draft"
             ? "Published"
-            : "Saved"}
+            : isLive && status === "published"
+              ? `Form ${DRAFT_SAVED}`
+              : "Saved"}
         </SnackbarText>,
         { variant: "success" }
       );
@@ -118,6 +135,7 @@ export const FormEdit = ({ formId }: { formId: number }) => {
         text={`Edit: ${form.title}`}
       />
       <Container component="main" maxWidth="md" sx={{ mb: 6 }}>
+        <DraftBanner prefix={`/api/forms/${formId}`} />
         <Stack gap={2} sx={{ mb: 3 }}>
           <TextField
             label="Title"
@@ -348,7 +366,7 @@ export const FormEdit = ({ formId }: { formId: number }) => {
         <Typography color="text.secondary" sx={{ mb: 2 }} variant="body2">
           {form.status === "draft"
             ? "Draft: only form editors can see it, from Preview. Publish when leadership has reviewed it."
-            : "Published: volunteers see it while it's open. Changes show up right away."}
+            : "Published: volunteers see it while it's open. Saved changes wait in Drafts until a form editor publishes them."}
         </Typography>
         <Stack direction="row" gap={2} flexWrap="wrap">
           <Button onClick={() => save()} variant="contained">

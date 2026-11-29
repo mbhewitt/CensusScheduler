@@ -22,8 +22,9 @@ import useSWR from "swr";
 
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
+import { DraftBanner } from "@/components/drafts/DraftBanner";
 import type { IForm } from "@/lib/forms";
-import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 interface IWindow {
   announcedAt: string | null;
@@ -54,12 +55,27 @@ export const Publishing = () => {
   const [releaseAt, setReleaseAt] = useState("");
   const [closeAt, setCloseAt] = useState("");
 
-  const send = async (method: string, body?: object, query = "") => {
+  // #907: windows change only when a FormEditor publishes the draft
+  const send = async (
+    method: string,
+    label: string,
+    body?: object,
+    query = "",
+    before: object | null = null
+  ) => {
     try {
       await fetcherTrigger(`/api/shift-release${query}`, {
-        arg: { body, method },
+        arg: { body, draft: { before, label }, method },
       });
       mutate();
+      enqueueSnackbar(
+        <SnackbarText>
+          {label}: {DRAFT_SAVED}
+        </SnackbarText>,
+        {
+          variant: "success",
+        }
+      );
       return true;
     } catch (error) {
       enqueueSnackbar(
@@ -82,6 +98,7 @@ export const Publishing = () => {
         text="Publishing"
       />
       <Container component="main" sx={{ mb: 6 }}>
+        <DraftBanner prefix={"/api/shift-release"} />
         <Box component="section">
           <Typography component="h2" variant="h6">
             Shifts
@@ -116,7 +133,15 @@ export const Publishing = () => {
                   <TableCell>
                     <Button
                       color="error"
-                      onClick={() => send("DELETE", undefined, `?id=${r.id}`)}
+                      onClick={() =>
+                        send(
+                          "DELETE",
+                          `Remove window: ${r.shiftName ?? "All on-playa shifts"}`,
+                          undefined,
+                          `?id=${r.id}`,
+                          r
+                        )
+                      }
                       size="small"
                     >
                       Remove
@@ -170,7 +195,7 @@ export const Publishing = () => {
               disabled={!embargoFrom || !releaseAt}
               onClick={async () => {
                 if (
-                  await send("POST", {
+                  await send("POST", "New publishing window", {
                     closeAt: closeAt || null,
                     embargoFrom,
                     releaseAt,

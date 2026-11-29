@@ -34,12 +34,13 @@ import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
+import { DraftBanner } from "@/components/drafts/DraftBanner";
 import type {
   IReqShiftPositionItem,
   IResShiftPositionDefaults,
   IResShiftPositionItem,
 } from "@/components/types/shifts/positions";
-import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 interface IShiftPositionsUpdateProps {
   positionId: string;
@@ -74,7 +75,7 @@ export const ShiftPositionsUpdate = ({
   // ------------------------------------------------------------
   const {
     control,
-    formState: { errors },
+    formState: { defaultValues: defaultValuesLoaded, errors },
     handleSubmit,
     reset,
   } = useForm({
@@ -123,31 +124,38 @@ export const ShiftPositionsUpdate = ({
   // ------------------------------------------------------------
   const onSubmit: SubmitHandler<IFormValues> = async (formValues) => {
     try {
-      const [prerequisiteIdFound, roleIdFound, hiddenRoleIdFound] = findList(
-        dataDefaults,
-        formValues
-      );
-      const body: IReqShiftPositionItem = {
-        critical: formValues.critical,
-        details: formValues.details,
-        endTimeOffset: formValues.endTimeOffset,
-        lead: formValues.lead,
-        name: formValues.name,
-        prerequisite: {
-          id: prerequisiteIdFound,
-        },
-        role: {
-          id: roleIdFound,
-        },
-        hiddenRole: {
-          id: hiddenRoleIdFound,
-        },
-        startTimeOffset: formValues.startTimeOffset,
+      const bodyOf = (v: IFormValues): IReqShiftPositionItem => {
+        const [prerequisiteIdFound, roleIdFound, hiddenRoleIdFound] = findList(
+          dataDefaults,
+          v
+        );
+        return {
+          critical: v.critical,
+          details: v.details,
+          endTimeOffset: v.endTimeOffset,
+          lead: v.lead,
+          name: v.name,
+          prerequisite: {
+            id: prerequisiteIdFound,
+          },
+          role: {
+            id: roleIdFound,
+          },
+          hiddenRole: {
+            id: hiddenRoleIdFound,
+          },
+          startTimeOffset: v.startTimeOffset,
+        };
       };
+      const body = bodyOf(formValues);
 
       // update database
       await trigger({
         body,
+        draft: {
+          before: bodyOf(defaultValuesLoaded as IFormValues),
+          label: `Position "${dataCurrent.name}"`,
+        },
         method: "PATCH",
       });
 
@@ -156,7 +164,7 @@ export const ShiftPositionsUpdate = ({
           <strong>
             <strong>{formValues.name}</strong>
           </strong>{" "}
-          shift position has been updated
+          shift position {DRAFT_SAVED}
         </SnackbarText>,
         {
           variant: "success",
@@ -192,6 +200,7 @@ export const ShiftPositionsUpdate = ({
         text="Update shift position"
       />
       <Container component="main">
+        <DraftBanner prefix={`/api/shifts/positions/${positionId}`} />
         <Box component="section">
           <BreadcrumbsNav>
             <Link href="/shifts/positions">

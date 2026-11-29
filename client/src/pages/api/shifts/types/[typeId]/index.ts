@@ -667,4 +667,4 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
 };
 
 // Super admin only, like the setup pages' AuthGate (#535, #687).
-export default withWriteGuard(shiftTypeUpdate, "superadmin");
+export default withWriteGuard(shiftTypeUpdate, "superadmin", { draft: true });

@@ -13,6 +13,7 @@ import { buildSessionCookieHeader } from "../helpers/session";
 import {
   FUTURE_SHIFT,
   makeTestVolunteer,
+  publishDrafts,
   signInAsBuiltinAdmin,
 } from "../fixtures/test-data";
 
@@ -123,6 +124,8 @@ test.describe("edit a shift from its page (#731)", () => {
     await dialog.getByLabel("Slots").fill("7");
     await dialog.getByRole("button", { name: "Save" }).click();
     await expect(dialog).toBeHidden();
+    await publishDrafts(page);
+    await page.reload();
     await expect(page.getByText("E2E bring water")).toBeVisible();
     const [[row]] = await getPool().query<RowDataPacket[]>(
       `SELECT st.notes, stp.slots FROM op_shift_times st

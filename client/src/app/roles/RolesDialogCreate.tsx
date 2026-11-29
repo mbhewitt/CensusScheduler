@@ -16,7 +16,7 @@ import {
 import { DialogContainer } from "@/components/general/DialogContainer";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import type { IReqRoleItem, IResRoleRowItem } from "@/components/types/roles";
-import { fetcherTrigger } from "@/utils/fetcher";
+import { DRAFT_SAVED, fetcherTrigger } from "@/utils/fetcher";
 
 interface IRolesDialogCreateProps {
   handleDialogClose: () => void;
@@ -65,12 +65,13 @@ export const RolesDialogCreate = ({
       // update database
       await trigger({
         body,
+        draft: { before: null, label: `New role "${formValues.name}"` },
         method: "POST",
       });
 
       enqueueSnackbar(
         <SnackbarText>
-          <strong>{formValues.name}</strong> role has been created
+          <strong>{formValues.name}</strong> role {DRAFT_SAVED}
         </SnackbarText>,
         {
           variant: "success",

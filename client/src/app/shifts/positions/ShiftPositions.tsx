@@ -29,6 +29,7 @@ import { Loading } from "@/components/general/Loading";
 import { MoreMenu } from "@/components/general/MoreMenu";
 import { Hero } from "@/components/layout/Hero";
 import type { IResShiftPositionRowItem } from "@/components/types/shifts/positions";
+import { DraftBanner } from "@/components/drafts/DraftBanner";
 import { fetcherGet } from "@/utils/fetcher";
 import {
   setCellHeaderPropsCenter,
@@ -145,6 +146,7 @@ export const ShiftPositions = () => {
         text="Shift positions"
       />
       <Container component="main">
+        <DraftBanner prefix={"/api/shifts/positions"} />
         <Box component="section">
           <Stack direction="row" justifyContent="flex-end" sx={{ mb: 2 }}>
             <Button
