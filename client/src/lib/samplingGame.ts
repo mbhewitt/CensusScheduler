@@ -134,10 +134,37 @@ const no = (text: string, why: string, react: string): Option => ({
   text,
   why,
 });
-const beat = (r: Rand, npc: Line[], options: Option[]): Beat => ({
-  npc,
-  options: shuffle(r, options),
-});
+// Mew 11/30: now and then a 4th line that's wrong too: swearing, or
+// unloading your own day on them
+const OFF: [string, string, string][] = [
+  [
+    "Holy sh*t, finally! Do you know how long I've been standing out here?",
+    "No swearing at participants. Keep it friendly; they just got here.",
+    "Whoa. Okay then…",
+  ],
+  [
+    "Ugh, sorry, rough day. My tent flooded, my campmate ate my last burrito, and my ex is out here somewhere… anyway, where were we?",
+    "Your own problems stay out of it. They're here for their Burn; keep it about them and the survey.",
+    "…uh, are you okay?",
+  ],
+  [
+    "Dude, I've been out here since dawn and my feet are killing me, so let's make this quick, yeah?",
+    "Complaining and rushing them puts pressure on people. Stay upbeat and let them take their time.",
+    "Sorry? We'll, uh, hurry.",
+  ],
+  [
+    "Damn, that's a lot of dust on your car. Anyway, how's it going?",
+    "No swearing, and no comments about their stuff. Stay friendly and on topic.",
+    "Hey, it's the playa…",
+  ],
+];
+const beat = (r: Rand, npc: Line[], options: Option[]): Beat => {
+  const extra = r() < 0.35 ? pick(r, OFF) : null;
+  return {
+    npc,
+    options: shuffle(r, extra ? [...options, no(...extra)] : options),
+  };
+};
 
 export const newState = (r: Rand = Math.random): GameState => ({
   answered: 0,

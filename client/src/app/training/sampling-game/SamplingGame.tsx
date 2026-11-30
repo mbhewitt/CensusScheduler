@@ -358,8 +358,6 @@ export const SamplingGame = () => {
       ? { face: "📋", name: "Shift Lead" }
       : (turn?.cast[by] ?? { face: "🙂", name: "Driver" });
 
-  // how many lines in this step are OK, said up front (Chipper 11/30)
-  const goodCount = turn?.beats[beat]?.options.filter((o) => o.ok).length ?? 0;
   const chatList = (
     <Stack spacing={1} sx={{ mb: 1 }}>
       {chat.map((c, i) =>
@@ -598,12 +596,7 @@ export const SamplingGame = () => {
 
             {phase === "talk" && options.length > 0 && (
               <Stack spacing={1} sx={{ mb: 1 }}>
-                <Typography variant="subtitle2">
-                  You say…{" "}
-                  {goodCount === 1
-                    ? "(only one of these is right)"
-                    : `(${goodCount} of these ${turn.beats[beat].options.length} would work: pick any)`}
-                </Typography>
+                <Typography variant="subtitle2">You say…</Typography>
                 {options.map((o) => (
                   <Button
                     key={o.text}
