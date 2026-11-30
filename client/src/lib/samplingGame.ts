@@ -138,6 +138,11 @@ const no = (text: string, why: string, react: string): Option => ({
 // unloading your own day on them
 const OFF: [string, string, string][] = [
   [
+    "Before we start: you guys got any booze in there?",
+    "Never ask participants for anything, booze least of all. You're on shift.",
+    "Uh… is that part of the survey?",
+  ],
+  [
     "Holy sh*t, finally! Do you know how long I've been standing out here?",
     "No swearing at participants. Keep it friendly; they just got here.",
     "Whoa. Okay then…",
