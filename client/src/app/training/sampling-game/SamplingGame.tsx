@@ -335,6 +335,69 @@ export const SamplingGame = () => {
       ? { face: "📋", name: "Shift Lead" }
       : (turn?.cast[by] ?? { face: "🙂", name: "Driver" });
 
+  // how many lines in this step are OK, said up front (Chipper 11/30)
+  const goodCount = turn?.beats[beat]?.options.filter((o) => o.ok).length ?? 0;
+  const chatList = (
+    <Stack spacing={1} sx={{ mb: 1 }}>
+      {chat.map((c, i) =>
+        c.kind === "note" ? (
+          <Alert key={i} severity={c.ok ? "success" : "warning"} sx={{ py: 0 }}>
+            {c.text}
+          </Alert>
+        ) : c.kind === "you" ? (
+          <Box key={i} sx={{ alignSelf: "flex-end", maxWidth: "85%" }}>
+            <Box
+              sx={{
+                bgcolor: c.ok ? "#ea008b" : "#f5f5f5",
+                borderRadius: "14px 14px 2px 14px",
+                color: c.ok ? "#fff" : "#999",
+                px: 1.5,
+                py: 1,
+                textDecoration: c.ok ? "none" : "line-through",
+              }}
+            >
+              {c.text}
+            </Box>
+          </Box>
+        ) : (
+          <Stack
+            alignItems="flex-end"
+            direction="row"
+            key={i}
+            spacing={1}
+            sx={{ maxWidth: "85%" }}
+          >
+            <Box sx={{ fontSize: 28, lineHeight: 1 }}>{who(c.by).face}</Box>
+            <Box>
+              <Typography color="text.secondary" variant="caption">
+                {who(c.by).name}
+              </Typography>
+              <Box
+                sx={{
+                  bgcolor: "#f7f2eb",
+                  border: "1px solid #e5dccd",
+                  borderRadius: "14px 14px 14px 2px",
+                  px: 1.5,
+                  py: 1,
+                }}
+              >
+                {c.text}
+              </Box>
+            </Box>
+          </Stack>
+        )
+      )}
+      {typing && (
+        <Typography
+          color="text.secondary"
+          sx={{ fontSize: 22, letterSpacing: 3, pl: 5 }}
+        >
+          …
+        </Typography>
+      )}
+    </Stack>
+  );
+
   return (
     <>
       <Hero
@@ -425,91 +488,6 @@ export const SamplingGame = () => {
               </Stack>
             )}
 
-            <Stack spacing={1} sx={{ mb: 1 }}>
-              {chat.map((c, i) =>
-                c.kind === "note" ? (
-                  <Alert
-                    key={i}
-                    severity={c.ok ? "success" : "warning"}
-                    sx={{ py: 0 }}
-                  >
-                    {c.text}
-                  </Alert>
-                ) : c.kind === "you" ? (
-                  <Box key={i} sx={{ alignSelf: "flex-end", maxWidth: "85%" }}>
-                    <Box
-                      sx={{
-                        bgcolor: c.ok ? "#ea008b" : "#f5f5f5",
-                        borderRadius: "14px 14px 2px 14px",
-                        color: c.ok ? "#fff" : "#999",
-                        px: 1.5,
-                        py: 1,
-                        textDecoration: c.ok ? "none" : "line-through",
-                      }}
-                    >
-                      {c.text}
-                    </Box>
-                  </Box>
-                ) : (
-                  <Stack
-                    alignItems="flex-end"
-                    direction="row"
-                    key={i}
-                    spacing={1}
-                    sx={{ maxWidth: "85%" }}
-                  >
-                    <Box sx={{ fontSize: 28, lineHeight: 1 }}>
-                      {who(c.by).face}
-                    </Box>
-                    <Box>
-                      <Typography color="text.secondary" variant="caption">
-                        {who(c.by).name}
-                      </Typography>
-                      <Box
-                        sx={{
-                          bgcolor: "#f7f2eb",
-                          border: "1px solid #e5dccd",
-                          borderRadius: "14px 14px 14px 2px",
-                          px: 1.5,
-                          py: 1,
-                        }}
-                      >
-                        {c.text}
-                      </Box>
-                    </Box>
-                  </Stack>
-                )
-              )}
-              {typing && (
-                <Typography
-                  color="text.secondary"
-                  sx={{ fontSize: 22, letterSpacing: 3, pl: 5 }}
-                >
-                  …
-                </Typography>
-              )}
-            </Stack>
-
-            {phase === "talk" && options.length > 0 && (
-              <Stack spacing={1} sx={{ mb: 1 }}>
-                <Typography variant="subtitle2">You say…</Typography>
-                {options.map((o) => (
-                  <Button
-                    key={o.text}
-                    onClick={() => choose(o)}
-                    sx={{
-                      justifyContent: "flex-start",
-                      textAlign: "left",
-                      textTransform: "none",
-                    }}
-                    variant="outlined"
-                  >
-                    {o.text}
-                  </Button>
-                ))}
-              </Stack>
-            )}
-
             {phase === "forms" && (
               <Box sx={{ mb: 2 }}>
                 <Typography sx={{ mb: 1 }} variant="subtitle1">
@@ -571,6 +549,45 @@ export const SamplingGame = () => {
                   Hand {forms.length > 1 ? "them" : "it"} to the Shift Lead
                 </Button>
               </Box>
+            )}
+
+            {phase === "forms" ? (
+              <Box component="details" sx={{ mb: 1 }}>
+                <Box
+                  component="summary"
+                  sx={{ color: "text.secondary", cursor: "pointer" }}
+                >
+                  Show the conversation
+                </Box>
+                {chatList}
+              </Box>
+            ) : (
+              chatList
+            )}
+
+            {phase === "talk" && options.length > 0 && (
+              <Stack spacing={1} sx={{ mb: 1 }}>
+                <Typography variant="subtitle2">
+                  You say…{" "}
+                  {goodCount === 1
+                    ? "(only one of these is right)"
+                    : `(${goodCount} of these ${turn.beats[beat].options.length} would work: pick any)`}
+                </Typography>
+                {options.map((o) => (
+                  <Button
+                    key={o.text}
+                    onClick={() => choose(o)}
+                    sx={{
+                      justifyContent: "flex-start",
+                      textAlign: "left",
+                      textTransform: "none",
+                    }}
+                    variant="outlined"
+                  >
+                    {o.text}
+                  </Button>
+                ))}
+              </Stack>
             )}
 
             {phase === "done" && (

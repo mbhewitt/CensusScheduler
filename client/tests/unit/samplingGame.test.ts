@@ -13,6 +13,7 @@ import {
   nextTurn,
   type Turn,
 } from "../../src/lib/samplingGame";
+import { checkCopy } from "../../src/lib/styleCheck";
 
 // the forms a careful sampler writes for a turn
 const perfect = (m: GameModule, s: GameState, t: Turn): FormFields[] =>
@@ -41,6 +42,21 @@ for (const m of ["gate", "airport"] as GameModule[]) {
       if (m === "gate" && t.move !== "noclick") {
         assert.equal(t.number, s.clicker + 1);
         assert.equal(t.move === "sample", t.number % s.interval === 0);
+      }
+      // editorial style (Chipper 11/30): the Burn capitalized, acronyms spelled out
+      const lines = [
+        ...t.arrival,
+        ...t.outro,
+        ...t.beats.flatMap((b) => b.npc),
+      ].map((l) => l.text);
+      for (const text of [
+        ...lines,
+        ...t.beats.flatMap((b) =>
+          b.options.flatMap((o) => [o.text, o.why ?? "", o.react ?? ""])
+        ),
+      ]) {
+        assert.deepEqual(checkCopy(text), [], text);
+        assert.doesNotMatch(text, /\bburn\b/, text);
       }
       for (const b of t.beats) {
         assert.ok(
