@@ -343,6 +343,73 @@ export async function notifyAssignment(
   });
 }
 
+// #760: a published lead round sends each person ONE email listing all their
+// new shifts, with one .ics holding every event.
+export async function notifyRoundAssignments(
+  pool: Pool,
+  shiftboardId: number,
+  timePositionIds: number[]
+): Promise<void> {
+  const blocks: { ctx: ShiftContext; id: number; text: string }[] = [];
+  for (const id of timePositionIds) {
+    const [[ctx]] = await pool.query<ShiftContext[]>(SHIFT_CONTEXT_QUERY, [
+      shiftboardId,
+      id,
+    ]);
+    if (!ctx) continue; // past, or gone
+    const dayLabel = ctx.datename ? `${ctx.datename} ${ctx.date}` : ctx.date;
+    blocks.push({
+      ctx,
+      id,
+      text: renderShiftBody(ctx, dayLabel, timeLabelFor(ctx)),
+    });
+  }
+  const first = blocks[0]?.ctx;
+  if (!first?.email) return;
+  const { bodyText, subject } = await emailText(pool, "email.lead-round", {
+    count: String(blocks.length),
+    link: `${APP_BASE_URL}/`,
+    name: nameFor(first),
+    shifts: blocks.map((b) => b.text).join("\n\n— — —\n\n"),
+  });
+  const events = blocks.flatMap(({ ctx, id, text }) => {
+    const date = dateToIcs(ctx.date);
+    const startTime = timeToIcs(ctx.start_time);
+    const endTime = timeToIcs(ctx.end_time);
+    if (!date || !startTime || !endTime) return [];
+    const ics = buildIcs({
+      uid: shiftIcsUid(shiftboardId, id),
+      summary: `Census: ${ctx.position}`,
+      description: text,
+      date,
+      startTime,
+      endTime,
+      method: "PUBLISH",
+    });
+    return [
+      ics.slice(ics.indexOf("BEGIN:VEVENT"), ics.indexOf("END:VCALENDAR")),
+    ];
+  });
+  const head =
+    "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Census Scheduler//Census Shift//EN\r\nMETHOD:PUBLISH\r\nCALSCALE:GREGORIAN\r\n";
+  await enqueueEmail({
+    to: first.email,
+    recipientShiftboardId: shiftboardId,
+    subject,
+    bodyText,
+    ics: events.length
+      ? {
+          filename: "census-lead-shifts.ics",
+          content: Buffer.from(
+            `${head}${events.join("")}END:VCALENDAR`,
+            "utf8"
+          ),
+        }
+      : undefined,
+    category: "assignment",
+  });
+}
+
 // Three distinct removal contexts (see Mew 2026-05-31):
 //   - self            — the volunteer themselves dropped the shift
 //   - by-other        — an admin / coordinator removed them

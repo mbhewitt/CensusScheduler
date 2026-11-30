@@ -307,6 +307,13 @@ export async function cleanupAllTestData(): Promise<void> {
   await db.execute("DELETE FROM op_game_progress WHERE shiftboard_id >= ?", [
     base,
   ]);
+  // #760 lead round
+  await db.execute("DELETE FROM op_lead_prefs WHERE shiftboard_id >= ?", [
+    base,
+  ]);
+  await db.execute("DELETE FROM op_lead_assignments WHERE shiftboard_id >= ?", [
+    base,
+  ]);
   // #762 photos (the files are under the e2e PHOTOS_DIR, a temp dir)
   await db.execute(
     "DELETE FROM op_photo_thumbs WHERE photo_id IN (SELECT id FROM op_photos WHERE shiftboard_id >= ?)",

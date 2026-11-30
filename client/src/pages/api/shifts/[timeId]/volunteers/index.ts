@@ -6,6 +6,7 @@ import { autoSetArrival } from "@/components/api/arrivalAutoSet";
 import { notifyAssignment } from "@/components/api/assignmentNotify";
 import {
   checkShiftAdd,
+  insertSignup,
   type IShiftAddCheck,
 } from "@/components/api/shiftAddRules";
 import {
@@ -26,7 +27,7 @@ import {
   UPDATE_TYPE_CHECK_IN,
 } from "@/constants";
 import { extractActingAsToken } from "@/lib/actingAs";
-import { actor, actorDevice, actorStore, requestActor } from "@/lib/actor";
+import { actorStore, requestActor } from "@/lib/actor";
 import { isAdmin } from "@/lib/authz";
 import { hiddenFilterSql, hiddenFromSql } from "@/lib/exclusions";
 import { isProvisionedDevice } from "@/lib/device";
@@ -335,27 +336,11 @@ const shiftVolunteers = async (
           });
         }
 
-        // re-add flips the old row back on; otherwise insert
-        await conn.query(
-          `INSERT INTO op_volunteer_shifts (
-            add_shift,
-            changed_by,
-            changed_device,
-            signed_up_at,
-            checked_in,
-            shiftboard_id,
-            time_position_id
-          )
-          VALUES (true, ${actor()}, ${actorDevice()}, NOW(), ?, ?, ?)
-          ON DUPLICATE KEY UPDATE
-            changed_by=VALUES(changed_by),
-            changed_device=VALUES(changed_device),
-            checked_in=VALUES(checked_in),
-            add_shift=true,
-            remove_shift=false,
-            removed_at=NULL,
-            signed_up_at=NOW()`,
-          [check.isCheckedIn, shiftboardId, timePositionId]
+        await insertSignup(
+          conn,
+          shiftboardId,
+          timePositionId,
+          check.isCheckedIn
         );
         await conn.commit();
       } catch (err) {

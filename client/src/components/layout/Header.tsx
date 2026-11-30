@@ -50,6 +50,7 @@ import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import {
   checkIsAdmin,
+  checkIsLeadRound,
   checkIsAuthenticated,
   checkIsBehavioralStandardsSigned,
   checkIsSuperAdmin,
@@ -358,6 +359,14 @@ export const Header = () => {
                   }
                   // photos need the internet and an account (#762)
                   if (path === "/photos" && (!isAuthenticated || isOnPlaya)) {
+                    return false;
+                  }
+                  if (
+                    path === "/lead-shifts" &&
+                    (!isAuthenticated ||
+                      isOnPlaya ||
+                      !checkIsLeadRound(accountType, roleList))
+                  ) {
                     return false;
                   }
                   return true;
