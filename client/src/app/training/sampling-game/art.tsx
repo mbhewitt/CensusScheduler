@@ -63,7 +63,6 @@ const Window = (p: { h: number; w: number; x: number; y: number }) => (
 export const VEHICLE_WIDTH: Record<VehicleKind, number> = {
   artcar: 170,
   boxtruck: 200,
-  bus: 270,
   le: 160,
   pickup: 175,
   rv: 240,
@@ -221,34 +220,6 @@ export const Vehicle = ({
           <Heads people={people} xs={[115, 95, 75, 55]} y={-70} />
           <Wheel x={35} y={-11} />
           <Wheel x={140} y={-11} />
-        </g>
-      );
-    case "bus":
-      return (
-        <g>
-          <path
-            d="M5 -14 L5 -110 Q5 -118 14 -118 L250 -118 Q266 -118 266 -100 L268 -14 Z"
-            fill="#fff"
-            stroke="#0007"
-          />
-          <rect fill="#ea008b" height={14} width={262} x={5} y={-62} />
-          <text
-            fill="#2f2f2f"
-            fontFamily="sans-serif"
-            fontSize={15}
-            fontWeight={800}
-            x={40}
-            y={-30}
-          >
-            BURNER EXPRESS
-          </text>
-          {[20, 62, 104, 146, 188].map((x) => (
-            <Window h={26} key={x} w={36} x={x} y={-104} />
-          ))}
-          <Window h={36} w={22} x={238} y={-104} />
-          <Heads people={5} xs={[38, 80, 122, 164, 206]} y={-90} />
-          <Wheel r={14} x={50} y={-14} />
-          <Wheel r={14} x={225} y={-14} />
         </g>
       );
     case "water":

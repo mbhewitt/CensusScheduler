@@ -121,6 +121,11 @@ export const SamplingGame = () => {
   const [redos, setRedos] = useState<string[]>([]);
   const [asides, setAsides] = useState<string[]>([]);
   const [paused, setPaused] = useState(false);
+  // tester 11/30: how-to-play first, and the Shift Lead's skip on its own
+  const [intro, setIntro] = useState(false);
+  const [lead, setLead] = useState<null | { go: () => void; text: string }>(
+    null
+  );
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const end = useRef<HTMLDivElement>(null);
 
@@ -156,6 +161,7 @@ export const SamplingGame = () => {
       clearTimers();
       const t = nextTurn(mod, s);
       setTurn(t);
+      setLead(null);
       setChat([]);
       setTyping(false);
       setBeat(0);
@@ -170,16 +176,33 @@ export const SamplingGame = () => {
       setSpot("gone");
       setPhase("arrive");
       // jump to the start out of sight (no transition), then drive in
-      later(30, () => setSpot("away"));
-      later(120, () => setSpot("stopped"));
-      later(DRIVE_MS, () => {
-        if (mod === "airport" && !t.cast.length) {
-          // the Shift Lead with a Skip card: no one to talk to
-          say(t.arrival, () => openForms(t, t.want));
-          return;
-        }
-        say(t.arrival, () => setPhase("decide"));
-      });
+      const driveIn = (arrival: Line[]) => {
+        later(30, () => setSpot("away"));
+        later(120, () => setSpot("stopped"));
+        later(DRIVE_MS, () => {
+          if (mod === "airport" && !t.cast.length) {
+            // the Shift Lead with a Skip card: no one to talk to
+            say(arrival, () => openForms(t, t.want));
+            return;
+          }
+          say(arrival, () => setPhase("decide"));
+        });
+      };
+      if (mod === "gate" && t.scenario === "g.skip") {
+        // the Shift Lead walks up before the car does; it stays in the chat
+        setChat(
+          t.arrival.map((l) => ({ by: l.by, kind: "npc", text: l.text }))
+        );
+        setLead({
+          go: () => {
+            setLead(null);
+            driveIn([]);
+          },
+          text: t.arrival[0].text,
+        });
+        return;
+      }
+      driveIn(t.arrival);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [say]
@@ -193,6 +216,7 @@ export const SamplingGame = () => {
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d) => {
         const s: GameState = d.state ?? newState();
+        if (!d.state) setIntro(true);
         setCompletedAt(d.completedAt);
         setState(s);
         start(m, s);
@@ -789,6 +813,7 @@ export const SamplingGame = () => {
               <Button onClick={() => setPaused(true)} variant="outlined">
                 Pause
               </Button>
+              <Button onClick={() => setIntro(true)}>How to play</Button>
               <Button color="error" onClick={restart}>
                 Restart
               </Button>
@@ -813,6 +838,57 @@ export const SamplingGame = () => {
           </>
         )}
       </Container>
+      <Dialog open={intro}>
+        <DialogContent>
+          <Typography gutterBottom variant="h6">
+            How to play
+          </Typography>
+          <Stack component="ul" spacing={1} sx={{ m: 0, pl: 2.5 }}>
+            <li>
+              You&apos;re a Census random sampler.{" "}
+              {m === "gate"
+                ? "Vehicles roll up one at a time: wave and click, wave without clicking, or stop and sample, by your clicker and interval."
+                : "Passengers come to you one at a time: sample the ones with an interval card."}
+            </li>
+            <li>
+              When you talk with people, pick what you&apos;d say.{" "}
+              <strong>
+                There can be more than one right answer, and more than one wrong
+                one.
+              </strong>{" "}
+              Pick the right one that sounds most like you.
+            </li>
+            <li>Then fill out the paper forms. Stuck? Tap Hint.</li>
+            <li>
+              The checklist below fills as you handle each situation, and your
+              progress saves to your account.
+            </li>
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setIntro(false)} variant="contained">
+            Let&apos;s go
+          </Button>
+        </DialogActions>
+      </Dialog>
+      <Dialog open={Boolean(lead) && !intro}>
+        <DialogContent>
+          <Stack alignItems="flex-start" direction="row" spacing={2}>
+            <Box sx={{ fontSize: 48, lineHeight: 1 }}>📋</Box>
+            <Box>
+              <Typography color="text.secondary" variant="caption">
+                Your Shift Lead
+              </Typography>
+              <Typography>{lead?.text}</Typography>
+            </Box>
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => lead?.go()} variant="contained">
+            Got it
+          </Button>
+        </DialogActions>
+      </Dialog>
       <Dialog open={paused}>
         <DialogContent>
           <Typography>
