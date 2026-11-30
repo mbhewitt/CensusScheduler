@@ -142,8 +142,9 @@ export const SamplingGame = () => {
       setShown(s.clicker);
       setSpot("gone");
       setPhase("arrive");
+      // jump to the start out of sight (no transition), then drive in
       later(30, () => setSpot("away"));
-      later(80, () => setSpot("stopped"));
+      later(120, () => setSpot("stopped"));
       later(DRIVE_MS, () => {
         if (mod === "airport" && !t.cast.length) {
           // the Shift Lead with a Skip card: no one to talk to

@@ -203,16 +203,16 @@ const castOf = (r: Rand, n: number, kid = false): Person[] => {
 
 // --- lines you can pick --------------------------------------------------
 
-const opening = (r: Rand, gate: boolean): Option[] => [
+export const opening = (r: Rand, gate: boolean): Option[] => [
   ok(
     gate
-      ? "Hello, welcome home! Please put your vehicle in PARK. We are the Black Rock City Census. Your vehicle has been randomly selected to participate in our confidential survey. Isn't that exciting?"
-      : "Hello, welcome home! We are the Black Rock City Census. You've been randomly selected to participate in our confidential survey. Isn't that exciting?"
+      ? "Hello, welcome home! Please put your vehicle in PARK. We are the Black Rock City Census. Your vehicle has been randomly selected to participate in our voluntary, confidential survey. Isn't that exciting?"
+      : "Hello, welcome home! We are the Black Rock City Census. You've been randomly selected to participate in our voluntary, confidential survey. Isn't that exciting?"
   ),
   ok(
     gate
-      ? "Welcome home! Could you pop it in PARK for me? We're the Black Rock City Census, and your vehicle was randomly selected for our confidential survey!"
-      : "Welcome home! We're the Black Rock City Census, and you were randomly selected for our confidential survey!"
+      ? "Welcome home! Could you pop it in PARK for me? We're the Black Rock City Census, and your vehicle was randomly selected for our voluntary, confidential survey!"
+      : "Welcome home! We're the Black Rock City Census, and you were randomly selected for our voluntary, confidential survey!"
   ),
   pick(r, [
     no(
@@ -228,18 +228,23 @@ const opening = (r: Rand, gate: boolean): Option[] => [
   ]),
 ];
 
-const consent = (r: Rand): Option[] => [
+export const consent = (r: Rand): Option[] => [
   ok(
-    "Participation is voluntary, and you may skip any question you don't want to answer. No identifying information will be collected. Are you willing to participate?"
+    "Participation is voluntary and confidential: no identifying information will be collected, and you may skip any question you don't want to answer. Are you willing to participate?"
   ),
   ok(
-    "It's totally voluntary and anonymous, and you can skip any question. Would you be up for it?"
+    "It's totally voluntary and confidential, and you can skip any question. Would you be up for it?"
   ),
   pick(r, [
     no(
       "Don't worry, it only takes a minute and everybody does it.",
       'Leaves out that it\'s voluntary and confidential, and leans on them with "everybody does it."',
-      "Everybody? Huh. Is it anonymous at least?"
+      "Everybody? Huh. Is it confidential at least?"
+    ),
+    no(
+      "It's confidential, so nothing to worry about. Here are your forms.",
+      "Confidential, yes, but you left out voluntary: they need to hear both before they say yes.",
+      "Oh, so we have to?"
     ),
     no(
       "Great, so here are your forms.",
@@ -395,7 +400,7 @@ const confusion: Record<string, (r: Rand) => [string, Option[]]> = {
     pick(r, ["Wait, are you cops?", "Is this a checkpoint?"]),
     [
       ok(
-        "Nope! We're volunteers with the Black Rock City Census. It's a confidential survey."
+        "Nope! We're volunteers with the Black Rock City Census. It's a voluntary, confidential survey."
       ),
       ok(
         "Not at all! We're Black Rock City Census volunteers, counting who's here."
@@ -417,7 +422,7 @@ const confusion: Record<string, (r: Rand) => [string, Option[]]> = {
         "You're all set with Gate! We're the Black Rock City Census, a totally voluntary, confidential survey."
       ),
       ok(
-        "No tickets needed here! We're the Census, doing a quick confidential survey."
+        "No tickets needed here! We're the Census, doing a quick voluntary, confidential survey."
       ),
       no(
         "We need to check them again here.",
