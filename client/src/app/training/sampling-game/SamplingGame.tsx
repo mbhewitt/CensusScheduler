@@ -547,6 +547,13 @@ export const SamplingGame = () => {
                   </Tabs>
                 )}
                 <PaperForm
+                  flags={
+                    hint
+                      ? problems
+                          .filter((p) => p.form === formTab || p.form < 0)
+                          .map((p) => p.field)
+                      : []
+                  }
                   key={formTab}
                   onChange={(f) => {
                     const next = forms.map((x, i) => (i === formTab ? f : x));

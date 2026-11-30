@@ -897,7 +897,15 @@ export const blankForm = (): FormFields => ({
 // single form, e.g. nobody marked the veto). `want` is the marks needed
 // across the forms; person numbers can go to anyone, so they're checked
 // as a set: each 1..N once, of N.
+export type FormField =
+  | "lane"
+  | "mark"
+  | "number"
+  | "person"
+  | "port"
+  | "shift";
 export interface FormProblem {
+  field: FormField;
   form: number;
   msg: string;
 }
@@ -910,47 +918,60 @@ export const formProblems = (
 ): FormProblem[] => {
   const gate = m === "gate";
   const out: FormProblem[] = [];
-  const add = (form: number, msg: string) => out.push({ form, msg });
+  const add = (form: number, field: FormField, msg: string) =>
+    out.push({ field, form, msg });
   forms.forEach((f, i) => {
     if (f.port !== (gate ? "Gate" : "Airport"))
-      add(i, `Circle ${gate ? "Gate" : "Airport"} at the top left.`);
+      add(i, "port", `Circle ${gate ? "Gate" : "Airport"} at the top left.`);
     if (f.shift !== s.shift)
       add(
         i,
+        "shift",
         `Your shift is ${SHIFTS[s.shift]}: circle ${s.shift} on the calendar.`
       );
     if (f.number !== t.number)
       add(
         i,
+        "number",
         gate
           ? `Clicker # is this vehicle's number on the clicker: ${t.number}.`
           : `Clicker # is the interval card number: ${t.number}.`
       );
     if (gate && f.lane !== s.lane)
-      add(i, `Circle lane ${s.lane} at the bottom.`);
+      add(i, "lane", `Circle lane ${s.lane} at the bottom.`);
     if (!gate && f.lane !== null)
-      add(i, "Lane is for Gate only: leave it blank at the Airport.");
+      add(i, "lane", "Lane is for Gate only: leave it blank at the Airport.");
   });
   const need = want.find(Boolean) ?? "";
   const marked = forms.map((f, i) => [f.mark, i] as const);
   if (!need) {
     for (const [mark, i] of marked)
-      if (mark) add(i, "Nothing to circle on this one: everyone took part.");
+      if (mark)
+        add(i, "mark", "Nothing to circle on this one: everyone took part.");
   } else if (need === "Vehicle Veto" || need === "Skip") {
     for (const [mark, i] of marked)
       if (mark !== need)
-        add(i, `Circle "${need}" on this form, and nothing else there.`);
+        add(
+          i,
+          "mark",
+          `Circle "${need}" on this form, and nothing else there.`
+        );
   } else {
     const hits = marked.filter(([mark]) => mark === need).map(([, i]) => i);
     for (const [mark, i] of marked)
       if (mark && mark !== need)
-        add(i, `Wrong circle: the person who declined is "${need}".`);
+        add(i, "mark", `Wrong circle: the person who declined is "${need}".`);
     if (!hits.length)
-      add(-1, `Circle "${need}" on the form of the person who declined.`);
+      add(
+        -1,
+        "mark",
+        `Circle "${need}" on the form of the person who declined.`
+      );
     if (hits.length > 1)
       for (const i of hits)
         add(
           i,
+          "mark",
           `Only one person declined: circle "${need}" on just their form.`
         );
   }
@@ -963,6 +984,7 @@ export const formProblems = (
       if (p === null || p < 1 || p > n || dup || f.person[1] !== n)
         add(
           i,
+          "person",
           `Person #: each person gets their own number, 1 of ${n} through ${n} of ${n}.`
         );
     });
@@ -971,6 +993,7 @@ export const formProblems = (
       if (f.person[0] !== null || f.person[1] !== null)
         add(
           i,
+          "person",
           gate
             ? `Person # stays blank on a ${need} form.`
             : "Person # is for Gate cars: leave it blank at the Airport."

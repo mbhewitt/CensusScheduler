@@ -6,7 +6,7 @@
 import { Box, InputBase } from "@mui/material";
 import type { ReactNode } from "react";
 
-import type { FormFields } from "@/lib/samplingGame";
+import type { FormField, FormFields } from "@/lib/samplingGame";
 
 const PEN = "#1565c0";
 const HAND = '"Segoe Print", "Bradley Hand", "Comic Sans MS", cursive';
@@ -83,12 +83,22 @@ const CAL_SPLIT = ["27", "28", "29"];
 const CAL_LATE = ["30", "31", "1", "2"];
 
 export const PaperForm = ({
+  flags = [],
   onChange,
   value: f,
 }: {
+  flags?: FormField[]; // parts to highlight: they have a problem (Mew 11/30)
   onChange: (f: FormFields) => void;
   value: FormFields;
 }) => {
+  const hl = (...fields: FormField[]) =>
+    fields.some((x) => flags.includes(x))
+      ? {
+          background: "#fff3e0",
+          outline: "3px solid #f57c00",
+          outlineOffset: "-3px",
+        }
+      : {};
   const set = (p: Partial<FormFields>) => onChange({ ...f, ...p });
   const toggle = <K extends keyof FormFields>(
     k: K,
@@ -144,6 +154,7 @@ export const PaperForm = ({
               display: "flex",
               flexWrap: "wrap",
               fontSize: 18,
+              ...hl("port"),
               fontWeight: 700,
               gap: 0.5,
               justifyContent: "center",
@@ -179,6 +190,7 @@ export const PaperForm = ({
             sx={{
               borderCollapse: "collapse",
               m: 1,
+              ...hl("shift"),
               tableLayout: "fixed",
               width: "calc(100% - 16px)",
               "& td": { ...cell, p: 0 },
@@ -228,7 +240,14 @@ export const PaperForm = ({
           }}
         >
           <Box sx={{ fontStyle: "italic", fontWeight: 700 }}>For 🚗 or ✈</Box>
-          <Box sx={{ alignItems: "baseline", display: "flex", gap: 1 }}>
+          <Box
+            sx={{
+              alignItems: "baseline",
+              display: "flex",
+              gap: 1,
+              ...hl("number"),
+            }}
+          >
             Clicker #
             <Write
               label="Clicker number"
@@ -237,7 +256,7 @@ export const PaperForm = ({
               width={90}
             />
           </Box>
-          <Box>
+          <Box sx={hl("mark")}>
             <Circle
               label="Skip"
               on={f.mark === "Skip"}
@@ -253,7 +272,14 @@ export const PaperForm = ({
               (Vehicle Veto)
             </Circle>
           </Box>
-          <Box sx={{ alignItems: "baseline", display: "flex", gap: 1 }}>
+          <Box
+            sx={{
+              alignItems: "baseline",
+              display: "flex",
+              gap: 1,
+              ...hl("person"),
+            }}
+          >
             Person #
             <Write
               label="Person number"
@@ -269,7 +295,7 @@ export const PaperForm = ({
               width={44}
             />
           </Box>
-          <Box>
+          <Box sx={hl("mark")}>
             Veto:{" "}
             <Circle
               label="Veto Adult"
@@ -299,6 +325,7 @@ export const PaperForm = ({
           gap: 0.25,
           justifyContent: "center",
           py: 1,
+          ...hl("lane"),
         }}
       >
         🚗 Lane #:
