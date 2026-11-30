@@ -96,7 +96,7 @@ const photosHandler = async (
         message: "Please agree to how we may use your photos",
       });
     const year = Number(field("year")) || defaultPhotoYear();
-    if (year < 1990 || year > new Date().getFullYear())
+    if (year < 1990 || year > new Date().getFullYear() + 1)
       return res.status(400).json({ statusCode: 400, message: "Bad year" });
     const credit = CREDITS.includes(field("credit"))
       ? field("credit")

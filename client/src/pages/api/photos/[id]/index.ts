@@ -106,7 +106,7 @@ const photoHandler = async (
   }
   if ("year" in body) {
     const year = Number(body.year);
-    if (!(year >= 1990 && year <= new Date().getFullYear()))
+    if (!(year >= 1990 && year <= new Date().getFullYear() + 1))
       return res.status(400).json({ statusCode: 400, message: "Bad year" });
     set.year = year;
   }
