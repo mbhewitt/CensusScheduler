@@ -491,9 +491,11 @@ export const GateScene = ({
 };
 
 export const AirportScene = ({
+  card,
   cast,
   spot,
 }: {
+  card?: number; // the interval card they carry (Mew 11/30)
   cast: Person[];
   spot: Spot;
 }) => (
@@ -555,6 +557,29 @@ export const AirportScene = ({
         {cast.map((p) => (
           <span key={p.name}>{p.face}</span>
         ))}
+        {card !== undefined && (
+          <Box
+            aria-label={`Interval card ${card}`}
+            component="span"
+            sx={{
+              alignSelf: "center",
+              background: "#fff",
+              border: "2px solid #ea008b",
+              borderRadius: 1,
+              boxShadow: "0 1px 4px #0005",
+              color: "#2f2f2f",
+              fontFamily: "sans-serif",
+              fontSize: { sm: 18, xs: 14 },
+              fontWeight: 800,
+              lineHeight: 1.1,
+              px: 0.75,
+              py: 0.25,
+              transform: "rotate(-8deg)",
+            }}
+          >
+            🎫 #{card}
+          </Box>
+        )}
         <span>🧳</span>
       </Box>
     )}

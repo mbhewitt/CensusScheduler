@@ -547,7 +547,11 @@ export const SamplingGame = () => {
                   spot={spot}
                 />
               ) : (
-                <AirportScene cast={turn.cast} spot={spot} />
+                <AirportScene
+                  card={turn.forms ? turn.number : undefined}
+                  cast={turn.cast}
+                  spot={spot}
+                />
               )}
             </Box>
             <Stack
