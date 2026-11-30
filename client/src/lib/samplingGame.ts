@@ -148,6 +148,21 @@ const OFF: [string, string, string][] = [
     "…uh, are you okay?",
   ],
   [
+    "My campmates voted me onto Gate shift while I was asleep, my bike's got two flats, and I haven't had coffee since Tuesday… could you just fill this out?",
+    "Your own problems stay out of it. They're here for their Burn; keep it about them and the survey.",
+    "…wow. Hang in there?",
+  ],
+  [
+    "So my camp buddy bailed, my shade structure blew into the next camp, and I'm pretty sure I'm allergic to the playa now. Anyway… could you just fill this out?",
+    "Your own problems stay out of it. They're here for their Burn; keep it about them and the survey.",
+    "Oof. Sorry about your shade?",
+  ],
+  [
+    "I drove 20 hours, my partner's mad at me, and I lost my sunglasses at the Gate. Life is pain. …So could you just fill this out?",
+    "Your own problems stay out of it. They're here for their Burn; keep it about them and the survey.",
+    "Uh… I hope it gets better?",
+  ],
+  [
     "Dude, I've been out here since dawn and my feet are killing me, so let's make this quick, yeah?",
     "Complaining and rushing them puts pressure on people. Stay upbeat and let them take their time.",
     "Sorry? We'll, uh, hurry.",
@@ -346,7 +361,7 @@ const askedMidForm = (r: Rand, by: number): Beat[] =>
           ),
           beat(
             r,
-            [{ by, text: "Do you have another pen?" }],
+            [{ by, text: "Do you have another pencil?" }],
             [
               ok("Sure, here you go! Just hand it back with the form."),
               ok("Here's one! I'll grab it back with your form."),
@@ -381,6 +396,28 @@ const askedMidForm = (r: Rand, by: number): Beat[] =>
                 "Just do the front, the back doesn't matter.",
                 "Both sides matter. Half a form is missing data.",
                 "Oh, okay… so I skip all of this?"
+              ),
+            ]
+          ),
+          // Mew 11/30: booze comes up
+          beat(
+            r,
+            [
+              {
+                by,
+                text: pick(r, [
+                  "Hey, do you have any booze?",
+                  "Want a beer? We've got a cooler full back here.",
+                ]),
+              },
+            ],
+            [
+              ok("Ha, no thanks! Just pencils and forms over here."),
+              ok("I'm on shift, but thank you! How's the form going?"),
+              no(
+                "Ooh, yes please! Just one.",
+                "No drinking on shift. You're working in traffic and representing Census.",
+                "Ha! Party at the cone!"
               ),
             ]
           ),
@@ -620,8 +657,16 @@ const EMPTY = {
 
 const gateTurn = (r: Rand, s: GameState): Turn => {
   const ignoreIds = ["g.ignore.le", "g.ignore.water", "g.ignore.bxb"];
-  if (r() < (ignoreIds.some((id) => !s.done[id]) ? 0.3 : 0.1)) {
-    const id = choose(r, s, ignoreIds);
+  // Mew 11/30: too many water trucks; ignores are rarer and, once each is
+  // handled, water is the least likely
+  if (r() < (ignoreIds.some((id) => !s.done[id]) ? 0.2 : 0.08)) {
+    const id = choose(r, s, [
+      "g.ignore.le",
+      "g.ignore.bxb",
+      "g.ignore.le",
+      "g.ignore.bxb",
+      "g.ignore.water",
+    ]);
     const kind = (
       {
         "g.ignore.bxb": "bus",

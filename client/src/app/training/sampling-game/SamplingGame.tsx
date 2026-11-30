@@ -75,14 +75,15 @@ const TOP_NAME: Record<string, string> = {
   shift: "calendar",
 };
 
-const GATE_MOVES: { label: string; move: Move }[] = [
-  { label: "👋 Wave + click", move: "click" },
-  { label: "👋 Wave, no click", move: "noclick" },
-  { label: "✋ Stop & sample", move: "sample" },
+// Mew 11/30: name the vehicle number a click would give
+const GATE_MOVES: { label: (next: number) => string; move: Move }[] = [
+  { label: (n) => `👋 Wave and click vehicle ${n}`, move: "click" },
+  { label: () => "👋 Wave, no click", move: "noclick" },
+  { label: (n) => `✋ Stop and sample vehicle ${n}`, move: "sample" },
 ];
-const AIRPORT_MOVES: { label: string; move: Move }[] = [
-  { label: "📝 Sample them", move: "sample" },
-  { label: "🙅 Not in the sample", move: "pass" },
+const AIRPORT_MOVES: { label: () => string; move: Move }[] = [
+  { label: () => "📝 Sample them", move: "sample" },
+  { label: () => "🙅 Not in the sample", move: "pass" },
 ];
 
 export const SamplingGame = () => {
@@ -554,7 +555,7 @@ export const SamplingGame = () => {
                     sx={{ flex: 1 }}
                     variant="contained"
                   >
-                    {b.label}
+                    {b.label((state?.clicker ?? 0) + 1)}
                   </Button>
                 ))}
               </Stack>

@@ -83,7 +83,7 @@ test.describe("sampling game (#911)", () => {
       page.getByRole("img", { name: "Clicker reads 0" })
     ).toBeVisible();
     // the vehicle pulls up, then the three moves show; any one gets a note
-    await page.getByRole("button", { name: /Wave \+ click/ }).click();
+    await page.getByRole("button", { name: /Wave and click/ }).click();
     await expect(page.locator(".MuiAlert-message").first()).toBeVisible();
     await page.getByRole("tab", { name: /Airport/ }).click();
     await expect(
