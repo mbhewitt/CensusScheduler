@@ -463,7 +463,10 @@ export const GateScene = ({
         <g
           style={{
             transform: `translate(${x}px, 186px)`,
-            transition: spot === "gone" ? "none" : "transform 1.3s ease-in-out",
+            transition:
+              spot === "gone" || spot === "away"
+                ? "none"
+                : "transform 1.3s ease-in-out",
           }}
         >
           <Vehicle color={color} kind={kind} people={people} />
@@ -543,7 +546,10 @@ export const AirportScene = ({
           gap: 0.5,
           left: spot === "stopped" ? "52%" : spot === "away" ? "105%" : "-30%",
           position: "absolute",
-          transition: spot === "gone" ? "none" : "left 1.3s ease-in-out",
+          transition:
+            spot === "gone" || spot === "away"
+              ? "none"
+              : "left 1.3s ease-in-out",
         }}
       >
         {cast.map((p) => (

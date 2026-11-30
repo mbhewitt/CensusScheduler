@@ -4,6 +4,7 @@ import { test } from "node:test";
 import {
   checkForms,
   cleanState,
+  consent,
   endTurn,
   type FormFields,
   type GameModule,
@@ -11,6 +12,7 @@ import {
   isComplete,
   newState,
   nextTurn,
+  opening,
   type Turn,
 } from "../../src/lib/samplingGame";
 import { checkCopy } from "../../src/lib/styleCheck";
@@ -129,4 +131,21 @@ test("form check: wrong fields, marks and person counters are named", () => {
     null
   );
   assert.equal(cleanState("gate", { ...newState(), interval: 8 }), null);
+});
+
+// Mew 11/30: training stresses the survey is voluntary AND confidential, so
+// every acceptable opening/consent line says both
+test("opening and consent lines say voluntary and confidential", () => {
+  for (let i = 0; i < 30; i++) {
+    for (const o of [
+      ...opening(Math.random, true),
+      ...opening(Math.random, false),
+      ...consent(Math.random),
+    ]) {
+      if (o.ok) {
+        assert.match(o.text, /voluntary/, o.text);
+        assert.match(o.text, /confidential/, o.text);
+      }
+    }
+  }
 });
