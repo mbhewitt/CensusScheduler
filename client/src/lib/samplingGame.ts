@@ -15,7 +15,6 @@ export type Move = "click" | "noclick" | "pass" | "sample";
 export type VehicleKind =
   | "artcar"
   | "boxtruck"
-  | "bus"
   | "le"
   | "pickup"
   | "rv"
@@ -74,6 +73,7 @@ export interface GameState {
   interval: number;
   seen?: Record<string, number>; // times each situation came up
   lane: number;
+  last?: string; // the previous turn's situation
   shift: string;
 }
 
@@ -82,11 +82,11 @@ export const SCENARIOS: Record<GameModule, Record<string, string>> = {
     "g.pass": "Car that isn't your sample",
     "g.ignore.le": "Law enforcement vehicle",
     "g.ignore.water": "Water truck",
-    "g.ignore.bxb": "Burner Express bus",
     "g.q.greeters": '"Are you the Greeters?"',
     "g.q.camp": '"How do I find my camp?"',
     "g.notselected": "Unselected car wants a form",
     "g.full": "Everyone fills it out",
+    "g.kid": "A kid fills one out too",
     "g.veto.full": "Whole car declines",
     "g.veto.adult": "One adult declines",
     "g.veto.child": "Parent declines for a child",
@@ -180,8 +180,10 @@ const OFF: [string, string, string][] = [
     "Hey, it's the playa…",
   ],
 ];
-const beat = (r: Rand, npc: Line[], options: Option[]): Beat => {
-  const extra = r() < 0.35 ? pick(r, OFF) : null;
+// the off-topic 4th line only fits the hello, before forms are out (tester
+// 11/30: "Before we start…" and the rants read oddly mid-conversation)
+const beat = (r: Rand, npc: Line[], options: Option[], off = false): Beat => {
+  const extra = off && r() < 0.35 ? pick(r, OFF) : null;
   return {
     npc,
     options: shuffle(r, extra ? [...options, no(...extra)] : options),
@@ -473,7 +475,7 @@ const askedMidForm = (r: Rand, by: number): Beat[] =>
               {
                 by,
                 text: pick(r, [
-                  "Hey, do you have any booze?",
+                  "Can I get you a drink? We brought plenty!",
                   "Want a beer? We've got a cooler full back here.",
                 ]),
               },
@@ -737,20 +739,16 @@ const EMPTY = {
 };
 
 const gateTurn = (r: Rand, s: GameState): Turn => {
-  // Mew 11/30: once a water truck, cop or bus is handled, it doesn't come
-  // back (a miss means it does, for practice)
-  const ignoreIds = ["g.ignore.le", "g.ignore.water", "g.ignore.bxb"].filter(
+  // tester 11/30: never two special situations in a row
+  const calm = SPECIAL.test(s.last ?? "");
+  // Mew 11/30: once a water truck or cop is handled, it doesn't come back
+  // (a miss means it does, for practice)
+  const ignoreIds = ["g.ignore.le", "g.ignore.water"].filter(
     (id) => !covered(s, id)
   );
-  if (ignoreIds.length && r() < 0.2) {
+  if (!calm && ignoreIds.length && r() < 0.2) {
     const id = pick(r, ignoreIds);
-    const kind = (
-      {
-        "g.ignore.bxb": "bus",
-        "g.ignore.le": "le",
-        "g.ignore.water": "water",
-      } as const
-    )[id as "g.ignore.bxb"];
+    const kind = id === "g.ignore.le" ? "le" : "water";
     return {
       ...EMPTY,
       cast: castOf(r, 1),
@@ -800,24 +798,32 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
     };
   }
 
-  const id = choose(r, s, [
-    "g.full",
-    "g.veto.full",
-    "g.veto.full",
-    "g.veto.adult",
-    "g.veto.child",
-    "g.skip",
-    "g.drivethrough",
-    "g.q.leo",
-    "g.q.ticket",
-  ]);
+  const id = choose(
+    r,
+    s,
+    [
+      "g.full",
+      "g.kid",
+      "g.veto.full",
+      "g.veto.full",
+      "g.veto.adult",
+      "g.veto.child",
+      "g.skip",
+      "g.drivethrough",
+      "g.q.leo",
+      "g.q.ticket",
+    ].filter((x) => !(calm && SPECIAL.test(x)))
+  );
   const kid = id === "g.veto.child";
   const split = kid || id === "g.veto.adult";
+  // tester 11/30: kids fill them out too, not only decline
+  const withKid = kid || id === "g.kid";
   // Mew 11/30: at most 3 forms per car
-  const n = split ? 2 + Math.floor(r() * 2) : 1 + Math.floor(r() * 3);
+  const n =
+    split || withKid ? 2 + Math.floor(r() * 2) : 1 + Math.floor(r() * 3);
   const turn = {
     ...EMPTY,
-    cast: castOf(r, n, kid),
+    cast: castOf(r, n, withKid),
     color,
     kind,
     move: "sample" as Move,
@@ -847,13 +853,40 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
   if (id === "g.drivethrough")
     return { ...turn, blowsPast: true, forms: 1, want: ["Vehicle Veto"] };
 
-  const hi = pick(r, [
-    "Hi there!",
-    "Hey! What's all this?",
-    "Howdy!",
-    "Oh, hello!",
-  ]);
-  const beats: Beat[] = [beat(r, [{ by: 0, text: hi }], opening(r, true))];
+  const q =
+    id === "g.q.leo"
+      ? confusion.leo(r)
+      : id === "g.q.ticket"
+        ? confusion.ticket(r)
+        : null;
+  // tester 11/30: "are you cops?" is how they pull up, before your pitch
+  const beats: Beat[] = q
+    ? [
+        key(beat(r, [{ by: 0, text: q[0] }], q[1])),
+        beat(
+          r,
+          [{ by: 0, text: "Oh! Okay, so what's this?" }],
+          opening(r, true)
+        ),
+      ]
+    : [
+        beat(
+          r,
+          [
+            {
+              by: 0,
+              text: pick(r, [
+                "Hi there!",
+                "Hey! What's all this?",
+                "Howdy!",
+                "Oh, hello!",
+              ]),
+            },
+          ],
+          opening(r, true),
+          true
+        ),
+      ];
   if (id === "g.veto.full") {
     const no1 = pick(r, [
       "We've been driving 14 hours. Not today, sorry.",
@@ -897,21 +930,43 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
       want: ["Vehicle Veto"],
     };
   }
-  const q =
-    id === "g.q.leo"
-      ? confusion.leo(r)
-      : id === "g.q.ticket"
-        ? confusion.ticket(r)
-        : null;
-  if (q) beats.push(key(beat(r, [{ by: 0, text: q[0] }], q[1])));
-  const what = q
-    ? "Oh! Okay, what's involved?"
-    : pick(r, [
-        "Ooh, randomly selected? What do we do?",
-        "Ha! What's it about?",
-        "Sure, what is it?",
-      ]);
+  const what = pick(r, [
+    "Ooh, randomly selected? What do we do?",
+    "Ha! What's it about?",
+    "Sure, what is it?",
+  ]);
   beats.push(beat(r, [{ by: 0, text: what }], consent(r)));
+  if (id === "g.kid")
+    beats.push(
+      key(
+        beat(
+          r,
+          [
+            {
+              by: 0,
+              text: pick(r, [
+                "Does the little one get one too?",
+                "Can our kid do one? She loves this stuff.",
+                "What about our son? He's only 7.",
+              ]),
+            },
+          ],
+          [
+            ok(
+              "Yes please! Everyone in the vehicle gets a form, whatever their age. You can help them fill it out."
+            ),
+            ok(
+              "Absolutely, kids count too! A parent can fill it out for them if they're little."
+            ),
+            no(
+              "No, it's just for the adults.",
+              "Kids count too: everyone in the vehicle gets a form, whatever their age.",
+              "Aw, he's going to be so disappointed."
+            ),
+          ]
+        )
+      )
+    );
 
   const decliner = kid ? n - 1 : 1 + Math.floor(r() * (n - 1));
   if (split) {
@@ -958,7 +1013,7 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
   const count =
     n === 1
       ? "Just me!"
-      : `There's ${n} of us${kid ? ", counting the kiddo" : ""}.`;
+      : `There's ${n} of us${withKid ? ", counting the kiddo" : ""}.`;
   beats.push(
     split
       ? key(
@@ -1098,7 +1153,7 @@ const airportTurn = (r: Rand, s: GameState): Turn => {
     };
   }
   const beats: Beat[] = [
-    beat(r, [{ by: 0, text: "What's this about?" }], opening(r, false)),
+    beat(r, [{ by: 0, text: "What's this about?" }], opening(r, false), true),
   ];
   const what = pick(r, [
     "Ha! Sure, what is it?",
@@ -1193,8 +1248,6 @@ export const moveWhy = (m: GameModule, s: GameState, t: Turn): string => {
       "The Shift Lead skipped that passenger to keep the line moving, so the card gets a Skip form.",
     "g.skip":
       "Your Shift Lead asked you to skip this sample to clear traffic: wave it through and click it, then one form with Skip.",
-    "g.ignore.bxb":
-      "Burner Express buses aren't clicked or sampled: BxB staff sample their passengers.",
     "g.ignore.le":
       "Law enforcement vehicles aren't clicked or sampled. Let them proceed.",
     "g.ignore.water":
@@ -1210,6 +1263,9 @@ export const moveWhy = (m: GameModule, s: GameState, t: Turn): string => {
 
 // the state after a turn: the count stays true whatever was picked (a
 // wrong click is set back, a missed one is added)
+// situations that stand out; never two in a row (tester 11/30)
+const SPECIAL = /ignore|skip|drivethrough/;
+
 export const endTurn = (
   m: GameModule,
   s: GameState,
@@ -1221,6 +1277,7 @@ export const endTurn = (
   card: m === "airport" && t.forms ? t.number : s.card,
   clicker: m === "gate" && t.move !== "noclick" ? t.number : s.clicker,
   correct: s.correct + (right ? 1 : 0),
+  last: t.scenario,
   done: right
     ? { ...s.done, [t.scenario]: (s.done[t.scenario] ?? 0) + 1 }
     : s.done,
@@ -1367,23 +1424,26 @@ export const cleanState = (m: GameModule, v: unknown): GameState | null => {
   const s = v as GameState;
   const ids = Object.keys(SCENARIOS[m]);
   const n = (x: unknown) => Number.isInteger(x) && (x as number) >= 0;
+  // counts per situation; a retired one (BxB, tester 11/30) is dropped, not
+  // a reason to throw away someone's progress
+  const counts = (x: unknown) =>
+    x && typeof x === "object" && Object.values(x).every(n)
+      ? Object.fromEntries(Object.entries(x).filter(([k]) => ids.includes(k)))
+      : null;
+  const done = counts(s.done);
+  const seen = s.seen === undefined ? undefined : counts(s.seen);
   if (
     ![s.answered, s.card, s.clicker, s.correct].every(n) ||
     ![2, 3].includes(s.interval) ||
     !(s.lane >= 1 && s.lane <= 5) ||
     typeof s.shift !== "string" ||
     !(s.shift in SHIFTS) ||
-    !s.done ||
-    typeof s.done !== "object" ||
-    !Object.entries(s.done).every(([k, c]) => ids.includes(k) && n(c)) ||
-    (s.seen !== undefined &&
-      (typeof s.seen !== "object" ||
-        !s.seen ||
-        !Object.entries(s.seen).every(([k, c]) => ids.includes(k) && n(c))))
+    !done ||
+    seen === null
   ) {
     return null;
   }
-  const { answered, card, clicker, correct, done, interval, lane, shift } = s;
+  const { answered, card, clicker, correct, interval, lane, shift } = s;
   return {
     answered,
     card,
@@ -1392,7 +1452,8 @@ export const cleanState = (m: GameModule, v: unknown): GameState | null => {
     done,
     interval,
     lane,
-    ...(s.seen && { seen: s.seen }),
+    ...(typeof s.last === "string" && ids.includes(s.last) && { last: s.last }),
+    ...(seen && { seen }),
     shift,
   };
 };

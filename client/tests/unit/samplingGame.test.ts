@@ -140,8 +140,14 @@ test("form check: wrong fields, marks and person counters are named", () => {
     person: [1, good.length] as [number, number],
   }));
   assert.ok(formProblems("gate", s, t, dupes).every((p) => p.form >= 0));
+  // an unknown or retired situation is dropped, the progress kept
+  assert.deepEqual(
+    cleanState("gate", { ...newState(), done: { "g.won": 9, "g.full": 2 } })
+      ?.done,
+    { "g.full": 2 }
+  );
   assert.equal(
-    cleanState("gate", { ...newState(), done: { "g.won": 9 } }),
+    cleanState("gate", { ...newState(), done: { "g.full": -1 } }),
     null
   );
   assert.equal(cleanState("gate", { ...newState(), interval: 8 }), null);
@@ -187,7 +193,10 @@ test("repeat caps and key steps", () => {
     }
     for (const [id, c] of Object.entries(seen))
       if (!["g.pass", "g.full", "a.full"].includes(id))
-        assert.ok(c <= (id === "g.veto.full" ? 4 : 3), `${id} came up ${c} times`);
+        assert.ok(
+          c <= (id === "g.veto.full" ? 4 : 3),
+          `${id} came up ${c} times`
+        );
     assert.ok(isComplete(m, s));
   }
   let s = newState(r);
@@ -198,4 +207,26 @@ test("repeat caps and key steps", () => {
   }
   assert.equal(t.scenario, "g.q.ticket");
   assert.equal(keyBeats(t).length, 1);
+});
+
+// tester 11/30: no two special situations in a row; the off-topic 4th line
+// only on the hello; "are you cops?" is how they pull up; kids fill one out
+test("gate: specials spaced out; off-topic lines only at hello", () => {
+  let seed = 7;
+  const r = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  let s = newState(r);
+  let prev = "";
+  const special = /ignore|skip|drivethrough/;
+  for (let i = 0; i < 400; i++) {
+    const t = nextTurn("gate", s, r);
+    assert.ok(!(special.test(prev) && special.test(t.scenario)), t.scenario);
+    t.beats.slice(1).forEach((b) => assert.ok(b.options.length <= 3));
+    if (t.scenario === "g.q.leo") assert.ok(t.beats[0].key);
+    if (t.scenario === "g.kid") {
+      assert.ok(t.cast.some((p) => p.kid));
+      assert.ok(t.want.every((w) => w === ""));
+    }
+    prev = t.scenario;
+    s = endTurn("gate", s, t, true);
+  }
 });

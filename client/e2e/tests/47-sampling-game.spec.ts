@@ -41,11 +41,18 @@ test.describe("sampling game (#911)", () => {
       completedAt: null,
       state: null,
     });
-    // junk and forged scenarios are refused
+    // junk is refused; an unknown (forged or retired) situation is dropped
     const bad = await page.request.put(api, {
-      data: JSON.stringify({ state: { ...newState(), done: { "g.won": 9 } } }),
+      data: JSON.stringify({
+        state: { ...newState(), done: { "g.full": -1 } },
+      }),
     });
     expect(bad.status()).toBe(400);
+    const forged = await page.request.put(api, {
+      data: JSON.stringify({ state: { ...newState(), done: { "g.won": 9 } } }),
+    });
+    expect(forged.status()).toBe(200);
+    expect((await (await page.request.get(api)).json()).state.done).toEqual({});
 
     const half = { ...newState(), done: { "g.full": 1 } };
     const saved = await page.request.put(api, {
@@ -78,7 +85,14 @@ test.describe("sampling game (#911)", () => {
   test("UI: make a move, then the Airport tab", async ({ page }) => {
     await signInAs(page, ADMIN_VOLUNTEER);
     await page.goto("/training/sampling-game");
+    // how to play (first visit, or the button): more than one right answer
+    // (tester 11/30)
+    const go = page.getByRole("button", { name: "Let's go" });
     await expect(page.getByText(/% of situations handled/)).toBeVisible();
+    if (await go.isVisible()) await go.click();
+    await page.getByRole("button", { name: "How to play" }).click();
+    await expect(page.getByText(/more than one right answer/)).toBeVisible();
+    await go.click();
     await expect(
       page.getByRole("img", { name: "Clicker reads 0" })
     ).toBeVisible();
@@ -86,6 +100,8 @@ test.describe("sampling game (#911)", () => {
     await page.getByRole("button", { name: /Wave and click/ }).click();
     await expect(page.locator(".MuiAlert-message").first()).toBeVisible();
     await page.getByRole("tab", { name: /Airport/ }).click();
+    await expect(page.getByText(/% of situations handled/)).toBeVisible();
+    if (await go.isVisible()) await go.click();
     await expect(
       page.getByText(/Cards come from your Shift Lead|Interval card #/)
     ).toBeVisible();
