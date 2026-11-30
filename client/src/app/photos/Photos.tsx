@@ -2,6 +2,9 @@
 
 import {
   AddAPhoto as AddAPhotoIcon,
+  CheckCircle as CheckCircleIcon,
+  Delete as DeleteIcon,
+  Edit as EditIcon,
   PhotoLibrary as PhotoLibraryIcon,
   RotateLeft as RotateLeftIcon,
   RotateRight as RotateRightIcon,
@@ -25,7 +28,6 @@ import {
   ImageListItemBar,
   LinearProgress,
   MenuItem,
-  Slider,
   Stack,
   Switch,
   Tab,
@@ -35,6 +37,8 @@ import {
 } from "@mui/material";
 import { useSnackbar } from "notistack";
 import { useContext, useEffect, useRef, useState } from "react";
+import ReactCrop, { type PercentCrop } from "react-image-crop";
+import "react-image-crop/dist/ReactCrop.css";
 import useSWR from "swr";
 
 import { EditableContent } from "@/components/content/EditableContent";
@@ -72,23 +76,39 @@ const CREDITS = [
   { label: "My world name", value: "world" },
   { label: "No credit", value: "none" },
 ];
+// Mew 11/30: a release they can't take back once a photo is approved
 const CONSENT_FALLBACK =
-  "<p>I took these photos or have the right to share them. Census may use them for promotional and internal purposes, with credit as I choose below.</p>";
+  "<p>I took these photos or have the right to share them, and the people recognizable in them are okay with it. I give Black Rock City Census and Burning Man Project a free, permanent, irrevocable, worldwide right to use, copy, edit, crop, publish and share them for any purpose, with credit as I choose above where credit is practical. Until a photo is approved I can edit or delete it. Once it's approved, this permission can't be withdrawn: I can ask for it to be removed, and Census decides.</p>";
 
-// photos are "of" the last Burn (same rule as the server)
+// photos are "of" the last Burn by default (same rule as the server); the
+// list also has the coming one (Mew 11/30). ponytail: September flips the
+// burn year; read op_dates (getCurrentBurnYear) if that ever drifts
 const thisYear = () => {
   const d = new Date();
   return d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1;
 };
-const YEARS = Array.from({ length: 25 }, (_, i) => thisYear() - i);
+const burnYear = () => {
+  const d = new Date();
+  return d.getMonth() >= 8 ? d.getFullYear() + 1 : d.getFullYear();
+};
+const YEARS = Array.from({ length: 26 }, (_, i) => burnYear() - i);
+const WHO = "Who's in the photo?";
 
 const src = (p: IPhoto, size: "full" | "original" | "thumb") =>
   `/api/photos/${p.id}/file?size=${size}&v=${encodeURIComponent(
     JSON.stringify(p.edits ?? 0)
   )}`;
 
-// the original turned and with everything outside the crop dimmed
-const EditPreview = ({ edits, url }: { edits: IPhotoEdits; url: string }) => {
+// Mew 11/30: a standard crop box (drag on the photo) over the turned original
+const CropEditor = ({
+  edits,
+  onCrop,
+  url,
+}: {
+  edits: IPhotoEdits;
+  onCrop: (crop: IPhotoEdits["crop"]) => void;
+  url: string;
+}) => {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   useEffect(() => {
@@ -100,7 +120,7 @@ const EditPreview = ({ edits, url }: { edits: IPhotoEdits; url: string }) => {
     const c = canvas.current;
     const g = c?.getContext("2d");
     if (!c || !g || !img) return;
-    const scale = Math.min(1, 640 / Math.max(img.width, img.height));
+    const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
     const [w, h] = [img.width * scale, img.height * scale];
     const turned = edits.rotate % 180 !== 0;
     [c.width, c.height] = turned ? [h, w] : [w, h];
@@ -109,27 +129,50 @@ const EditPreview = ({ edits, url }: { edits: IPhotoEdits; url: string }) => {
     g.rotate((edits.rotate * Math.PI) / 180);
     g.drawImage(img, -w / 2, -h / 2, w, h);
     g.restore();
-    const k = edits.crop;
-    if (k) {
-      g.fillStyle = "rgba(0,0,0,0.6)";
-      g.beginPath();
-      g.rect(0, 0, c.width, c.height);
-      g.rect(
-        k.left * c.width,
-        k.top * c.height,
-        k.width * c.width,
-        k.height * c.height
-      );
-      g.fill("evenodd");
+  }, [img, edits.rotate]);
+  const k = edits.crop;
+  const [box, setBox] = useState<PercentCrop | undefined>(
+    k && {
+      height: k.height * 100,
+      unit: "%",
+      width: k.width * 100,
+      x: k.left * 100,
+      y: k.top * 100,
     }
-  }, [img, edits]);
+  );
+  // rotating or going back to the original clears the crop
+  useEffect(() => {
+    if (!k) setBox(undefined);
+  }, [k]);
+  const f = (n: number) => Math.round(n * 100) / 10000; // % to a fraction
   return (
-    <Box
-      aria-label="Edited photo preview"
-      component="canvas"
-      ref={canvas}
-      sx={{ display: "block", maxWidth: 1, mx: "auto" }}
-    />
+    <Box sx={{ textAlign: "center" }}>
+      <ReactCrop
+        crop={box}
+        onChange={(_px, p) => setBox(p)}
+        onComplete={(_px, p) => {
+          // the server keeps at least 5% each way
+          if (p.width < 5 || p.height < 5) return;
+          const [left, top] = [f(p.x), f(p.y)];
+          const crop = {
+            height: Math.min(f(p.height), 1 - top),
+            left,
+            top,
+            width: Math.min(f(p.width), 1 - left),
+          };
+          onCrop(
+            crop.width >= 0.995 && crop.height >= 0.995 ? undefined : crop
+          );
+        }}
+      >
+        <Box
+          aria-label="Photo to crop"
+          component="canvas"
+          ref={canvas}
+          sx={{ display: "block", maxHeight: "60vh", maxWidth: 1 }}
+        />
+      </ReactCrop>
+    </Box>
   );
 };
 
@@ -138,11 +181,13 @@ const PhotoDialog = ({
   onClose,
   onDone,
   photo,
+  startEditing,
 }: {
   curator: boolean;
   onClose: () => void;
   onDone: () => void;
   photo: IPhoto;
+  startEditing: boolean;
 }) => {
   const { enqueueSnackbar } = useSnackbar();
   const canEdit = curator || (photo.mine && !photo.visible);
@@ -153,7 +198,7 @@ const PhotoDialog = ({
     year: photo.year,
   });
   const [edits, setEdits] = useState<IPhotoEdits>(photo.edits ?? { rotate: 0 });
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(startEditing && canEdit);
   const [asking, setAsking] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -183,22 +228,16 @@ const PhotoDialog = ({
       setBusy(false);
     }
   };
-  const crop = edits.crop ?? { height: 1, left: 0, top: 0, width: 1 };
-  const setCrop = (c: typeof crop) =>
-    setEdits({
-      ...edits,
-      crop:
-        c.left === 0 && c.top === 0 && c.width === 1 && c.height === 1
-          ? undefined
-          : c,
-    });
-  const pct = (n: number) => Math.round(n * 100);
 
   return (
     <Dialog fullWidth maxWidth="md" onClose={onClose} open>
       <DialogContent>
         {editing ? (
-          <EditPreview edits={edits} url={src(photo, "original")} />
+          <CropEditor
+            edits={edits}
+            onCrop={(crop) => setEdits({ ...edits, crop })}
+            url={src(photo, "original")}
+          />
         ) : (
           <Box
             alt={photo.description ?? `Photo ${photo.id}`}
@@ -265,33 +304,16 @@ const PhotoDialog = ({
                 Back to the original
               </Button>
             </Stack>
-            <Typography variant="body2">Crop: left to right</Typography>
-            <Slider
-              getAriaLabel={(i) => (i ? "Crop right" : "Crop left")}
-              onChange={(_e: Event, v: number | number[]) => {
-                const [a, b] = v as number[];
-                if (b - a < 5) return; // the server keeps at least 5%
-                setCrop({ ...crop, left: a / 100, width: (b - a) / 100 });
-              }}
-              value={[pct(crop.left), pct(crop.left + crop.width)]}
-            />
-            <Typography variant="body2">Crop: top to bottom</Typography>
-            <Slider
-              getAriaLabel={(i) => (i ? "Crop bottom" : "Crop top")}
-              onChange={(_e: Event, v: number | number[]) => {
-                const [a, b] = v as number[];
-                if (b - a < 5) return;
-                setCrop({ ...crop, height: (b - a) / 100, top: a / 100 });
-              }}
-              value={[pct(crop.top), pct(crop.top + crop.height)]}
-            />
+            <Typography color="text.secondary" variant="body2">
+              Drag on the photo to crop it.
+            </Typography>
           </Box>
         )}
 
         {canEdit ? (
           <Stack gap={2} sx={{ mt: 2 }}>
             <TextField
-              label="Description"
+              label={WHO}
               multiline
               onChange={(e) =>
                 setForm({ ...form, description: e.target.value })
@@ -557,7 +579,8 @@ const Upload = ({ onDone }: { onDone: () => void }) => {
         </Stack>
         <TextField
           fullWidth
-          label="Description"
+          helperText="Goes on every photo in this batch; you can change each one after"
+          label={WHO}
           multiline
           onChange={(e) => setMeta({ ...meta, description: e.target.value })}
           sx={{ mb: 2 }}
@@ -626,7 +649,47 @@ export const Photos = () => {
     `/api/photos?view=${view}`,
     fetcherGet
   );
-  const [open, setOpen] = useState<IPhoto | null>(null);
+  const [open, setOpen] = useState<null | { edit: boolean; photo: IPhoto }>(
+    null
+  );
+  const { enqueueSnackbar } = useSnackbar();
+  // Mew 11/30: edit / delete / approve right on each photo
+  const act = async (
+    p: IPhoto,
+    body: Record<string, unknown> | null,
+    done: string
+  ) => {
+    try {
+      await fetcherTrigger(`/api/photos/${p.id}`, {
+        arg: { body, method: body ? "PATCH" : "DELETE" },
+      });
+      enqueueSnackbar(<SnackbarText>{done}</SnackbarText>, {
+        variant: "success",
+      });
+      mutate();
+    } catch (error) {
+      enqueueSnackbar(
+        <SnackbarText>
+          <strong>{(error as Error).message}</strong>
+        </SnackbarText>,
+        { variant: "error" }
+      );
+    }
+  };
+  const icon = (label: string, child: React.ReactNode, onClick: () => void) => (
+    <IconButton
+      aria-label={label}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
+      size="small"
+      sx={{ color: "#fff" }}
+      title={label}
+    >
+      {child}
+    </IconButton>
+  );
 
   return (
     <>
@@ -663,7 +726,7 @@ export const Photos = () => {
           {(data ?? []).map((p) => (
             <ImageListItem
               key={p.id}
-              onClick={() => setOpen(p)}
+              onClick={() => setOpen({ edit: false, photo: p })}
               sx={{ cursor: "pointer" }}
             >
               <img
@@ -673,6 +736,26 @@ export const Photos = () => {
                 style={{ aspectRatio: "1", objectFit: "cover" }}
               />
               <ImageListItemBar
+                actionIcon={
+                  <Stack direction="row">
+                    {curator &&
+                      !p.visible &&
+                      icon("Approve", <CheckCircleIcon />, () =>
+                        act(p, { visible: true }, "Approved")
+                      )}
+                    {(curator || (p.mine && !p.visible)) && (
+                      <>
+                        {icon("Edit", <EditIcon />, () =>
+                          setOpen({ edit: true, photo: p })
+                        )}
+                        {icon("Delete", <DeleteIcon />, () => {
+                          if (window.confirm("Delete this photo for good?"))
+                            act(p, null, "Photo deleted");
+                        })}
+                      </>
+                    )}
+                  </Stack>
+                }
                 subtitle={p.creditName ?? ""}
                 title={
                   p.removalRequested
@@ -691,13 +774,14 @@ export const Photos = () => {
       {open && (
         <PhotoDialog
           curator={curator}
-          key={open.id}
+          key={open.photo.id}
           onClose={() => setOpen(null)}
           onDone={() => {
             setOpen(null);
             mutate();
           }}
-          photo={open}
+          photo={open.photo}
+          startEditing={open.edit}
         />
       )}
     </>

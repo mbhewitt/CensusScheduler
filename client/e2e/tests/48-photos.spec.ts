@@ -72,22 +72,29 @@ test.describe.serial("Photos", () => {
     });
     await expect(page.getByRole("img", { name: /Photo \d+/ })).toHaveCount(2);
 
-    // rotate the first one, then delete the other
-    await page
-      .getByRole("img", { name: /Photo \d+/ })
-      .first()
-      .click();
-    await page.getByRole("button", { name: "Edit picture" }).click();
+    // rotate the first one (its edit icon opens the editor), then delete the
+    // other with its delete icon (Mew 11/30)
+    await page.getByRole("button", { name: "Edit" }).first().click();
     await page.getByRole("button", { name: "Rotate right" }).click();
+    // a standard crop box: drag on the photo (Mew 11/30)
+    const photo = page.getByLabel("Photo to crop");
+    await expect(photo).toBeVisible();
+    const b = (await photo.boundingBox())!;
+    await page.mouse.move(b.x + b.width * 0.2, b.y + b.height * 0.2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width * 0.7, b.y + b.height * 0.8, {
+      steps: 8,
+    });
+    await page.mouse.up();
+    const saved = page.waitForRequest((r) => r.method() === "PATCH");
     await page.getByRole("button", { name: "Save" }).click();
+    const sent = (await saved).postDataJSON();
+    expect(sent.edits.rotate).toBe(90);
+    expect(sent.edits.crop.width).toBeGreaterThan(0.4);
     await expect(page.getByText("Photo saved")).toBeVisible();
 
     page.once("dialog", (d) => d.accept());
-    await page
-      .getByRole("img", { name: /Photo \d+/ })
-      .last()
-      .click();
-    await page.getByRole("button", { name: "Delete" }).click();
+    await page.getByRole("button", { name: "Delete" }).last().click();
     await expect(page.getByText("Photo deleted")).toBeVisible();
     await expect(page.getByRole("img", { name: /Photo \d+/ })).toHaveCount(1);
   });
@@ -99,16 +106,11 @@ test.describe.serial("Photos", () => {
     await signInAs(curator, ADMIN_VOLUNTEER);
     await curator.goto("/photos");
     await curator.getByRole("tab", { name: "Curate" }).click();
-    await curator
-      .getByRole("img", { name: /Photo \d+/ })
-      .first()
-      .click();
-    // saving closes the dialog, so the switch never shows as checked
-    const saved = curator.waitForResponse(
-      (r) => r.request().method() === "PATCH" && r.ok()
+    // the approve icon right on the photo (Mew 11/30)
+    await curator.getByRole("button", { name: "Approve" }).first().click();
+    await expect(curator.getByRole("button", { name: "Approve" })).toHaveCount(
+      0
     );
-    await curator.getByLabel(/Approved: signed-in volunteers/).click();
-    await saved;
     await curator.close();
 
     const page = await browser.newPage();
