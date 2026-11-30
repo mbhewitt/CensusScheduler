@@ -696,17 +696,13 @@ const EMPTY = {
 };
 
 const gateTurn = (r: Rand, s: GameState): Turn => {
-  const ignoreIds = ["g.ignore.le", "g.ignore.water", "g.ignore.bxb"];
-  // Mew 11/30: too many water trucks; ignores are rarer and, once each is
-  // handled, water is the least likely
-  if (r() < (ignoreIds.some((id) => !s.done[id]) ? 0.2 : 0.08)) {
-    const id = choose(r, s, [
-      "g.ignore.le",
-      "g.ignore.bxb",
-      "g.ignore.le",
-      "g.ignore.bxb",
-      "g.ignore.water",
-    ]);
+  // Mew 11/30: once a water truck, cop or bus is handled, it doesn't come
+  // back (a miss means it does, for practice)
+  const ignoreIds = ["g.ignore.le", "g.ignore.water", "g.ignore.bxb"].filter(
+    (id) => !s.done[id]
+  );
+  if (ignoreIds.length && r() < 0.2) {
+    const id = pick(r, ignoreIds);
     const kind = (
       {
         "g.ignore.bxb": "bus",
