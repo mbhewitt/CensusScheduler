@@ -1067,6 +1067,15 @@ export const blankForm = (): FormFields => ({
   shift: "",
 });
 
+// the parts of the form a situation is about (Mew 11/30): a form fix only
+// keeps a situation from counting when it's in one of these
+export const scenarioFields = (scenario: string): FormField[] =>
+  /veto|skip|drivethrough/.test(scenario)
+    ? ["mark", "person"]
+    : /\.full$/.test(scenario)
+      ? ["person"]
+      : [];
+
 // what's wrong with the forms written for a turn, and on which form
 // (Mew 11/30: say which form, the player hunts for what; form -1 = no
 // single form, e.g. nobody marked the veto). `want` is the marks needed

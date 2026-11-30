@@ -30,6 +30,7 @@ import {
   type FormField,
   type FormProblem,
   formProblems,
+  scenarioFields,
   endTurn,
   type FormFields,
   type GameModule,
@@ -353,7 +354,11 @@ export const SamplingGame = () => {
     setProblems(found);
     setHint(false);
     if (found.length) {
-      slips.current.push("forms sent back to fix");
+      // Mew 11/30: only counts against the situation when the fix is in
+      // the part of the form the situation is about
+      const about = scenarioFields(turn.scenario);
+      if (found.some((p) => about.includes(p.field)))
+        slips.current.push("forms sent back to fix");
       for (const p of found) missed.current.add(p.field);
       return;
     }
