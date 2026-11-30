@@ -11,7 +11,8 @@ export const CONTACT_RECIPIENTS: Record<string, string> = {
   "Volunteer Coordinator": "censusvolunteercoordinators@burningman.org",
   "Census Manager": "ann.norton@burningman.org, random@burningman.org",
   "Data Nerds": "aaron.shev@burningman.org",
-  "App Help/Feedback": "mu@burningman.org, chipper@burningman.org, rqreyes@gmail.com",
+  "App Help/Feedback":
+    "mu@burningman.org, chipper@burningman.org, rqreyes@gmail.com",
 };
 export const CONTACT_RECIPIENT_LABELS = Object.keys(CONTACT_RECIPIENTS).sort();
 // The contact category whose submissions also post to the #app-feedback Discord
@@ -108,6 +109,8 @@ export const ROLE_NO_TICKET_HELP_ID = 2000042;
 export const ROLE_DO_NOT_CONTACT_ID = 2000043;
 export const ROLE_FORM_EDITOR_ID = 2000044; // #844: edits forms alongside SuperAdmin
 export const ROLE_CONTENT_EDITOR_ID = 2000047; // #795: edits + publishes copy alongside SuperAdmin
+export const ROLE_LEAD_INVITE_ID = 2000050; // #760: asked for lead-shift preferences
+export const ROLE_CENSUS_DRIVER_ID = 36983; // standing role (Mew 11/30)
 export const ROLE_PUMPKIN_USER_ID = 2000030;
 export const ROLE_SUPER_ADMIN_ID = 1;
 

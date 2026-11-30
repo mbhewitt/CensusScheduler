@@ -4,8 +4,10 @@ import {
   ACCOUNT_TYPE_AUTHENTICATED,
   ROLE_ADMIN_ID,
   ROLE_BEHAVIORAL_STANDARDS_ID,
+  ROLE_CENSUS_DRIVER_ID,
   ROLE_CONTENT_EDITOR_ID,
   ROLE_FORM_EDITOR_ID,
+  ROLE_LEAD_INVITE_ID,
   ROLE_SUPER_ADMIN_ID,
 } from "@/constants";
 import { IAccountTypePayload } from "@/state/developer-mode/reducer";
@@ -65,3 +67,12 @@ export const checkIsSuperAdmin = (
 ) => {
   return !isEnabled && checkIsRoleExist(ROLE_SUPER_ADMIN_ID, roleList);
 };
+// #760: the lead-shifts page is for invitees, drivers, and who schedules them
+export const checkIsLeadRound = (
+  accountType: IAccountTypePayload,
+  roleList: IResVolunteerRoleItem[]
+) =>
+  checkIsAdmin(accountType, roleList) ||
+  checkIsFormEditor(accountType, roleList) ||
+  checkIsRoleExist(ROLE_LEAD_INVITE_ID, roleList) ||
+  checkIsRoleExist(ROLE_CENSUS_DRIVER_ID, roleList);

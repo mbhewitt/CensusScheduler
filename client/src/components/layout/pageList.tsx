@@ -13,6 +13,7 @@ import {
   Home as HomeIcon,
   Inventory2 as Inventory2Icon,
   Notes as NotesIcon,
+  AssignmentInd as AssignmentIndIcon,
   PhotoLibrary as PhotoLibraryIcon,
   Print as PrintIcon,
   QrCode2 as QrCode2Icon,
@@ -41,6 +42,12 @@ export const pageListDefault = [
     icon: <SchoolIcon />,
     label: "Training",
     path: "/training",
+  },
+  {
+    // invitees + drivers answer, FormEditors/admins schedule (#760)
+    icon: <AssignmentIndIcon />,
+    label: "Lead shifts",
+    path: "/lead-shifts",
   },
   {
     // signed-in, off-playa only (#762)

@@ -2,6 +2,7 @@ import type { RowDataPacket } from "mysql2";
 import type { Pool, PoolConnection } from "mysql2/promise";
 
 import { CHECK_IN_BEFORE_HOURS } from "@/constants";
+import { actor, actorDevice } from "@/lib/actor";
 import { isAdmin } from "@/lib/authz";
 import { hiddenFromSql } from "@/lib/exclusions";
 import { EMBARGOED_UNTIL_SQL, PUBLISH_CLOSED_SQL } from "@/lib/shiftRelease";
@@ -316,4 +317,35 @@ export async function checkShiftAdd(
     result.blockers.push(...findings);
   }
   return result;
+}
+
+// The signup write, shared by the add endpoint and lead-round publish (#760).
+// A re-add flips the old row back on; otherwise insert.
+export async function insertSignup(
+  db: Db,
+  shiftboardId: number,
+  timePositionId: number,
+  isCheckedIn: boolean
+) {
+  await db.query(
+    `INSERT INTO op_volunteer_shifts (
+      add_shift,
+      changed_by,
+      changed_device,
+      signed_up_at,
+      checked_in,
+      shiftboard_id,
+      time_position_id
+    )
+    VALUES (true, ${actor()}, ${actorDevice()}, NOW(), ?, ?, ?)
+    ON DUPLICATE KEY UPDATE
+      changed_by=VALUES(changed_by),
+      changed_device=VALUES(changed_device),
+      checked_in=VALUES(checked_in),
+      add_shift=true,
+      remove_shift=false,
+      removed_at=NULL,
+      signed_up_at=NOW()`,
+    [isCheckedIn, shiftboardId, timePositionId]
+  );
 }

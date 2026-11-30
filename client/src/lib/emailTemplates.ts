@@ -24,6 +24,14 @@ export const EMAIL_TEMPLATES = [
     subject: "Census: assigned to {{position}} on {{day}}",
   },
   {
+    // #760: one email per person when a lead round is published
+    fields: ["name", "shifts", "link", "count"],
+    html: "<p>Hi {{name}},</p><p>Thank you for leading with Census! You've been scheduled for these shifts:</p><p>{{shifts}}</p><p>Calendar invites are attached. If something doesn't work, reply to this email.</p><p>Your shifts: {{link}}</p>",
+    label: "Lead/driver shifts assigned (round published)",
+    slug: "email.lead-round",
+    subject: "Census: your lead shifts ({{count}})",
+  },
+  {
     fields: ["name", "via", "shift", "link", "position", "day"],
     html: "<p>Hi {{name}},</p><p>You've removed yourself{{via}} from the following Census shift:</p><p>{{shift}}</p><p>A calendar cancellation is attached — your calendar should drop the event automatically.</p><p>If this was a mistake, you can re-add yourself: {{link}}</p>",
     label: "Dropped a shift",

@@ -23,6 +23,7 @@ import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import {
   checkIsAdmin,
+  checkIsLeadRound,
   checkIsAuthenticated,
   checkIsSuperAdmin,
 } from "@/utils/checkIsRoleExist";
@@ -65,6 +66,14 @@ export const Footer = () => {
       return false;
     }
     if (path === "/photos" && (!isAuthenticated || isOnPlaya)) {
+      return false;
+    }
+    if (
+      path === "/lead-shifts" &&
+      (!isAuthenticated ||
+        isOnPlaya ||
+        !checkIsLeadRound(accountType, roleList))
+    ) {
       return false;
     }
     return true;
@@ -258,7 +267,7 @@ export const Footer = () => {
               color: theme.palette.common.white,
             }}
           >
-            2027.G.00936.C
+            2027.G.00937.C
           </Typography>
         </Stack>
       </Container>
