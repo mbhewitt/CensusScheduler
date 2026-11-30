@@ -664,7 +664,8 @@ export const SamplingGame = () => {
                   {SCENARIOS[m][turn.scenario]}
                   {clean
                     ? " ✓"
-                    : `: ${slipCount} slip${slipCount === 1 ? "" : "s"} on this one (a wrong move, a struck-out line or a form fix), so it'll come back around for practice.`}
+                    : // Mew 11/30: the old "slip" wording was unclear
+                      `: done, but you needed ${slipCount} ${slipCount === 1 ? "redo" : "redos"} (a wrong button, a wrong line or a form to fix). It only counts as handled when you get it right the first time, so you'll see this situation again later.`}
                 </Alert>
                 <Button
                   fullWidth
