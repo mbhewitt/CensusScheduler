@@ -87,7 +87,7 @@ test.describe("sampling game (#911)", () => {
     await expect(page.locator(".MuiAlert-message").first()).toBeVisible();
     await page.getByRole("tab", { name: /Airport/ }).click();
     await expect(
-      page.getByText("Cards come from your Shift Lead")
+      page.getByText(/Cards come from your Shift Lead|Interval card #/)
     ).toBeVisible();
   });
 });

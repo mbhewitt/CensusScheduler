@@ -280,7 +280,10 @@ export const SamplingGame = () => {
     if (m === "airport") {
       if (t.move === "sample" || t.beats.length) {
         if (right && t.move === "sample")
-          note(true, "Card in hand: they're your sample.");
+          note(
+            true,
+            `Card #${t.number} in hand: they're your sample. The card number is your Clicker #.`
+          );
         return runBeat(t, 0);
       }
       if (right) note(true, moveWhy(m, state, t));
@@ -560,12 +563,19 @@ export const SamplingGame = () => {
                 )}
                 <Chip color="primary" label={`Interval ${state.interval}`} />
                 <Chip label={SHIFTS[state.shift]} />
-                {m === "airport" && (
-                  <Chip
-                    label="Cards come from your Shift Lead"
-                    variant="outlined"
-                  />
-                )}
+                {m === "airport" &&
+                  // Mew 11/30: the card number is the Clicker # at the Airport
+                  (turn?.forms ? (
+                    <Chip
+                      color="secondary"
+                      label={`🎫 Interval card #${turn.number}`}
+                    />
+                  ) : (
+                    <Chip
+                      label="Cards come from your Shift Lead"
+                      variant="outlined"
+                    />
+                  ))}
               </Stack>
             </Stack>
 
