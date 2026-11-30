@@ -401,9 +401,13 @@ const acceptDecline = (r: Rand, kid: boolean): Option[] =>
       ]
     : [
         ok("That's okay! Thanks anyway. Here's a sticker."),
-        // Mew 11/30: one try is fine, said plainly
+        // Mew 11/30: the permits and "gift" asks are fine soft pushes too
         ok(
-          "No worries! Just so you know, you can leave any question blank, and even a few answers help us. Totally up to you."
+          pick(r, [
+            "No worries! Just so you know, you can leave any question blank, and even a few answers help us. Totally up to you.",
+            "No problem! Just so you know, accurate data helps us get the permits for the event each year. Totally up to you, though.",
+            "That's okay! If you change your mind, we'd love for you to give us the gift of your data. Up to you!",
+          ])
         ),
         pick(r, [
           no(
