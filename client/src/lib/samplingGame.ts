@@ -345,6 +345,32 @@ const askedMidForm = (r: Rand, by: number): Beat =>
         ),
       ]
     ),
+    // Mew 11/30: they mean to fill it out later; it has to be now
+    beat(
+      r,
+      [
+        {
+          by,
+          text: pick(r, [
+            "Can we do these at camp? Where do we drop them off?",
+            "We'll fill these out later. Where should we drop them?",
+          ]),
+        },
+      ],
+      [
+        ok(
+          "We actually need you to fill it out right now, right here. It only takes a few minutes, and I'll take it back before you go!"
+        ),
+        ok(
+          "Sorry, these have to be done on the spot: it's quick, and I'll wait right here!"
+        ),
+        no(
+          "Sure, drop them at Census Lab at 6:30 & A whenever you're settled.",
+          "The random sample needs the forms filled out here and now. Forms that leave with people rarely come back.",
+          "Cool, we'll get to it… eventually."
+        ),
+      ]
+    ),
   ]);
 
 const closing = (r: Rand, gate: boolean): Option[] => [
