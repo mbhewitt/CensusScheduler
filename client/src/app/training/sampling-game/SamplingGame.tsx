@@ -4,190 +4,161 @@ import {
   Alert,
   Box,
   Button,
-  Card,
-  CardContent,
   Chip,
   Container,
   Dialog,
   DialogActions,
   DialogContent,
   LinearProgress,
-  MenuItem,
   Stack,
   Tab,
   Tabs,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
   Typography,
 } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
+import {
+  AirportScene,
+  Clicker,
+  GateScene,
+  type Spot,
+} from "@/app/training/sampling-game/art";
+import { PaperForm } from "@/app/training/sampling-game/PaperForm";
 import { Hero } from "@/components/layout/Hero";
 import {
-  checkForm,
+  blankForm,
+  checkForms,
   endTurn,
   type FormFields,
   type GameModule,
   type GameState,
   isComplete,
-  MARKS,
+  type Line,
   meter,
+  type Move,
+  moveWhy,
   newState,
   nextTurn,
+  type Option,
   SCENARIOS,
   SHIFTS,
   type Turn,
 } from "@/lib/samplingGame";
+
+// #911 (Mew 2026-11-29, rebuilt 11/30): practice Random Sampling. Gate: a
+// vehicle pulls up; wave + click, wave without a click, or stop and sample;
+// a sample turns into a conversation with the people in it, then you write
+// the top of their forms. Airport: passengers come to your table. Progress
+// saves to the account after each turn (see /api/training/game).
+
+type Msg =
+  | { by: number; kind: "npc"; text: string }
+  | { kind: "you"; ok: boolean; text: string }
+  | { kind: "note"; ok: boolean; text: string };
+type Phase = "arrive" | "decide" | "talk" | "forms" | "done";
 
 const api = (m: GameModule) => `/api/training/game/${m}`;
 const save = (m: GameModule, state: GameState) =>
   fetch(api(m), { body: JSON.stringify({ state }), method: "PUT" })
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null);
+const TYPE_MS = 750;
+const DRIVE_MS = 1300;
 
-const BLANK: FormFields = {
-  lane: null,
-  mark: "",
-  number: null,
-  person: null,
-  port: "",
-  shift: "",
-};
+const GATE_MOVES: { label: string; move: Move }[] = [
+  { label: "👋 Wave + click", move: "click" },
+  { label: "👋 Wave, no click", move: "noclick" },
+  { label: "✋ Stop & sample", move: "sample" },
+];
+const AIRPORT_MOVES: { label: string; move: Move }[] = [
+  { label: "📝 Sample them", move: "sample" },
+  { label: "🙅 Not in the sample", move: "pass" },
+];
 
-// the volunteer section at the top of the sampling form
-const TopOfForm = ({
-  gate,
-  onDone,
-}: {
-  gate: boolean;
-  onDone: (f: FormFields) => void;
-}) => {
-  const [f, setF] = useState(BLANK);
-  const [x, setX] = useState("");
-  const [n, setN] = useState("");
-  const num = (v: string) => (v.trim() === "" ? null : Number(v));
-  const set = (p: Partial<FormFields>) => setF({ ...f, ...p });
-  return (
-    <Stack spacing={1.5} sx={{ border: 1, borderColor: "divider", p: 1.5 }}>
-      <Typography variant="overline">
-        A Census Volunteer Will Complete This Section
-      </Typography>
-      <ToggleButtonGroup
-        exclusive
-        onChange={(_, v) => set({ port: v ?? "" })}
-        size="small"
-        value={f.port}
-      >
-        {["BxB", "Airport", "Gate"].map((p) => (
-          <ToggleButton key={p} value={p}>
-            {p}
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
-      <TextField
-        label="Shift"
-        onChange={(e) => set({ shift: e.target.value })}
-        select
-        size="small"
-        value={f.shift}
-      >
-        {SHIFTS.map((s) => (
-          <MenuItem key={s} value={s}>
-            {s}
-          </MenuItem>
-        ))}
-      </TextField>
-      <TextField
-        label={gate ? "Clicker #" : "Clicker # (interval card #)"}
-        onChange={(e) => set({ number: num(e.target.value) })}
-        size="small"
-        slotProps={{ htmlInput: { inputMode: "numeric" } }}
-        value={f.number ?? ""}
-      />
-      <Stack alignItems="center" direction="row" spacing={1}>
-        <TextField
-          label="Person"
-          onChange={(e) => setX(e.target.value)}
-          size="small"
-          slotProps={{ htmlInput: { inputMode: "numeric" } }}
-          sx={{ width: 90 }}
-          value={x}
-        />
-        <Typography>of</Typography>
-        <TextField
-          label="Total"
-          onChange={(e) => setN(e.target.value)}
-          size="small"
-          slotProps={{ htmlInput: { inputMode: "numeric" } }}
-          sx={{ width: 90 }}
-          value={n}
-        />
-      </Stack>
-      <Typography variant="body2">Circle one, if any:</Typography>
-      <ToggleButtonGroup
-        exclusive
-        onChange={(_, v) => set({ mark: v ?? "" })}
-        size="small"
-        sx={{ flexWrap: "wrap" }}
-        value={f.mark}
-      >
-        {MARKS.filter(Boolean).map((k) => (
-          <ToggleButton key={k} value={k}>
-            {k}
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
-      <Typography variant="body2">Lane:</Typography>
-      <ToggleButtonGroup
-        exclusive
-        onChange={(_, v) => set({ lane: v ?? null })}
-        size="small"
-        sx={{ flexWrap: "wrap" }}
-        value={f.lane}
-      >
-        {Array.from({ length: 10 }, (_, i) => i + 1).map((l) => (
-          <ToggleButton key={l} sx={{ minWidth: 40 }} value={l}>
-            {l}
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
-      <Button
-        onClick={() =>
-          onDone({
-            ...f,
-            person:
-              x.trim() || n.trim() ? [Number(x) || 0, Number(n) || 0] : null,
-          })
-        }
-        variant="contained"
-      >
-        Done with this form
-      </Button>
-    </Stack>
-  );
-};
-
-// #911 (Mew 2026-11-29): practice Random Sampling, one vehicle (Gate) or
-// passenger (Airport) at a time, from the 2026 Random Sampling Guide.
-// Progress saves to the account after every turn; finishing a module is
-// recorded (see /api/training/game).
 export const SamplingGame = () => {
   const [m, setM] = useState<GameModule>("gate");
   const [state, setState] = useState<GameState | null>(null);
   const [completedAt, setCompletedAt] = useState<string | null>(null);
-  const [turn, setTurn] = useState<Turn | null>(null);
-  const [step, setStep] = useState(0);
-  const [right, setRight] = useState<boolean[]>([]);
-  const [feedback, setFeedback] = useState<{
-    good?: string;
-    ok: boolean;
-    text: string[];
-  } | null>(null);
-  const [paused, setPaused] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const [turn, setTurn] = useState<Turn | null>(null);
+  const [phase, setPhase] = useState<Phase>("arrive");
+  const [spot, setSpot] = useState<Spot>("gone");
+  const [pose, setPose] = useState<"idle" | "stop" | "wave">("idle");
+  const [shown, setShown] = useState(0); // what the clicker reads
+  const [chat, setChat] = useState<Msg[]>([]);
+  const [typing, setTyping] = useState(false);
+  const [beat, setBeat] = useState(0);
+  const [options, setOptions] = useState<Option[]>([]);
+  const [forms, setForms] = useState<FormFields[]>([]);
+  const [want, setWant] = useState<FormFields["mark"][]>([]);
+  const [formTab, setFormTab] = useState(0);
+  const [formErrors, setFormErrors] = useState<string[]>([]);
+  const slips = useRef(0); // slips this turn: any makes it not clean
+  const [clean, setClean] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const end = useRef<HTMLDivElement>(null);
+
+  const later = (ms: number, f: () => void) => {
+    timers.current.push(setTimeout(f, ms));
+  };
+  const clearTimers = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  };
+  useEffect(() => clearTimers, []);
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [chat, typing, phase]);
+
+  // say lines one after another, as if typed, then carry on
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const say = useCallback((lines: Line[], then: () => void) => {
+    let t = 0;
+    lines.forEach((l) => {
+      later(t, () => setTyping(true));
+      t += TYPE_MS;
+      later(t, () => {
+        setTyping(false);
+        setChat((c) => [...c, { by: l.by, kind: "npc", text: l.text }]);
+      });
+    });
+    later(t + 50, then);
+  }, []);
+
+  const start = useCallback(
+    (mod: GameModule, s: GameState) => {
+      clearTimers();
+      const t = nextTurn(mod, s);
+      setTurn(t);
+      setChat([]);
+      setTyping(false);
+      setBeat(0);
+      setOptions([]);
+      setForms([]);
+      setFormErrors([]);
+      slips.current = 0;
+      setPose("idle");
+      setShown(s.clicker);
+      setSpot("gone");
+      setPhase("arrive");
+      later(30, () => setSpot("away"));
+      later(80, () => setSpot("stopped"));
+      later(DRIVE_MS, () => {
+        if (mod === "airport" && !t.cast.length) {
+          // the Shift Lead with a Skip card: no one to talk to
+          say(t.arrival, () => openForms(t, t.want));
+          return;
+        }
+        say(t.arrival, () => setPhase("decide"));
+      });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [say]
+  );
 
   useEffect(() => {
+    clearTimers();
     setState(null);
     setTurn(null);
     fetch(api(m))
@@ -196,13 +167,157 @@ export const SamplingGame = () => {
         const s: GameState = d.state ?? newState();
         setCompletedAt(d.completedAt);
         setState(s);
-        setTurn(nextTurn(m, s));
-        setStep(0);
-        setRight([]);
-        setFeedback(null);
+        start(m, s);
       })
       .catch(() => setLoadError(true));
-  }, [m]);
+  }, [m, start]);
+
+  const note = (ok: boolean, text: string) =>
+    setChat((c) => [...c, { kind: "note", ok, text }]);
+
+  const finish = (t: Turn, right: boolean) => {
+    if (!state) return;
+    const s = endTurn(m, state, t, right);
+    setState(s);
+    setShown(s.clicker);
+    setClean(right);
+    setPhase("done");
+    save(m, s).then((saved) => saved && setCompletedAt(saved.completedAt));
+  };
+
+  const leave = (t: Turn, right: boolean) => {
+    setPose("wave");
+    setSpot("past");
+    later(DRIVE_MS, () => finish(t, right));
+  };
+
+  const openForms = (t: Turn, marks: FormFields["mark"][]) => {
+    setWant(marks);
+    setForms(marks.map(() => blankForm()));
+    setFormTab(0);
+    setFormErrors([]);
+    setPhase("forms");
+  };
+
+  const runBeat = (t: Turn, b: number) => {
+    setBeat(b);
+    if (b >= t.beats.length) {
+      setOptions([]);
+      say(t.outro, () =>
+        t.forms ? openForms(t, t.want) : leave(t, slips.current === 0)
+      );
+      return;
+    }
+    setOptions([]);
+    say(t.beats[b].npc, () => setOptions(t.beats[b].options));
+  };
+
+  const decide = (move: Move) => {
+    if (!turn || !state) return;
+    const t = turn;
+    const right = move === t.move;
+    slips.current = right ? 0 : 1;
+    setPhase("talk");
+    if (!right) note(false, moveWhy(m, state, t));
+
+    if (m === "airport") {
+      if (t.move === "sample" || t.beats.length) {
+        if (right && t.move === "sample")
+          note(true, "Card in hand: they're your sample.");
+        return runBeat(t, 0);
+      }
+      if (right) note(true, moveWhy(m, state, t));
+      return say(t.outro, () => {
+        setSpot("past");
+        later(DRIVE_MS, () => finish(t, right));
+      });
+    }
+
+    if (t.move === "noclick") {
+      if (right) note(true, moveWhy(m, state, t));
+      else if (move !== "noclick") note(false, "Your clicker's been set back.");
+      return leave(t, right);
+    }
+    setShown(t.number); // everything else in the lane is clicked
+    if (t.move === "click") {
+      if (move === "noclick")
+        note(
+          false,
+          `Every vehicle gets clicked: your clicker now reads ${t.number}.`
+        );
+      if (move === "sample") return leave(t, false);
+      if (!t.beats.length) {
+        if (right)
+          note(
+            true,
+            `Clicked: ${t.number}. Not a multiple of ${state.interval}, so on it goes.`
+          );
+        return leave(t, right);
+      }
+      note(right, "They stop anyway and lean out the window…");
+      setPose("wave");
+      return runBeat(t, 0);
+    }
+    // the sample
+    if (!right) {
+      note(
+        false,
+        "It's past you now. That makes it a Skip: one form, circle Skip."
+      );
+      setPose("wave");
+      setSpot("past");
+      return later(DRIVE_MS, () => openForms(t, ["Skip"]));
+    }
+    setPose("stop");
+    if (t.blowsPast) {
+      setSpot("past");
+      note(
+        false,
+        "It didn't stop! It's still clicked, and it gets a Skip form."
+      );
+      return later(DRIVE_MS, () => openForms(t, ["Skip"]));
+    }
+    note(
+      true,
+      `Clicked: ${t.number}, a multiple of ${state.interval}. Your sample! They stop at the cone.`
+    );
+    runBeat(t, 0);
+  };
+
+  const choose = (o: Option) => {
+    if (!turn) return;
+    setChat((c) => [...c, { kind: "you", ok: o.ok, text: o.text }]);
+    if (o.ok) return runBeat(turn, beat + 1);
+    slips.current += 1;
+    setOptions((xs) => xs.filter((x) => x !== o));
+    note(false, o.why ?? "Not that one.");
+    say(
+      [{ by: turn.beats[beat].npc[0]?.by ?? 0, text: o.react ?? "Hm?" }],
+      () => undefined
+    );
+  };
+
+  const handIn = () => {
+    if (!turn || !state) return;
+    const errors = checkForms(m, state, turn, forms, want);
+    setFormErrors(errors);
+    if (errors.length) {
+      slips.current += 1;
+      return;
+    }
+    const right = slips.current === 0 && want.join() === turn.want.join();
+    note(true, "The Shift Lead takes your forms. Looks right!");
+    if (spot === "stopped") leave(turn, right);
+    else finish(turn, right);
+  };
+
+  const restart = async () => {
+    if (!window.confirm("Start over? Your meter goes back to zero.")) return;
+    const s = newState();
+    setState(s);
+    start(m, s);
+    await save(m, s);
+  };
 
   if (loadError) {
     return (
@@ -214,42 +329,11 @@ export const SamplingGame = () => {
     );
   }
 
-  const answer = (ok: boolean, text: string[], good?: string) => {
-    setRight([...right, ok]);
-    setFeedback({ good, ok, text });
-  };
-
-  const next = async () => {
-    if (!state || !turn) return;
-    if (step + 1 < turn.steps.length) {
-      setStep(step + 1);
-      setFeedback(null);
-      return;
-    }
-    const s = endTurn(m, state, turn, right);
-    setState(s);
-    setTurn(nextTurn(m, s));
-    setStep(0);
-    setRight([]);
-    setFeedback(null);
-    const saved = await save(m, s);
-    if (saved) setCompletedAt(saved.completedAt);
-  };
-
-  const restart = async () => {
-    if (!window.confirm("Start over? Your meter goes back to zero.")) return;
-    const s = newState();
-    setState(s);
-    setTurn(nextTurn(m, s));
-    setStep(0);
-    setRight([]);
-    setFeedback(null);
-    await save(m, s);
-  };
-
-  const ids = SCENARIOS[m];
-  const cur = turn?.steps[step];
   const pct = state ? Math.round(meter(m, state) * 100) : 0;
+  const who = (by: number) =>
+    by < 0
+      ? { face: "📋", name: "Shift Lead" }
+      : (turn?.cast[by] ?? { face: "🙂", name: "Driver" });
 
   return (
     <>
@@ -260,129 +344,276 @@ export const SamplingGame = () => {
         }}
         text="Random Sampling practice"
       />
-      <Container component="main" maxWidth="sm" sx={{ mb: 6 }}>
-        <Tabs onChange={(_, v) => setM(v)} sx={{ mb: 2 }} value={m}>
-          <Tab label="Gate" value="gate" />
-          <Tab label="Airport" value="airport" />
+      <Container
+        component="main"
+        maxWidth="sm"
+        sx={{ mb: 6, px: { xs: 1, sm: 2 } }}
+      >
+        <Tabs
+          onChange={(_, v) => setM(v)}
+          sx={{ mb: 1 }}
+          value={m}
+          variant="fullWidth"
+        >
+          <Tab label="🚗 Gate" value="gate" />
+          <Tab label="✈ Airport" value="airport" />
         </Tabs>
-        {!state || !turn || !cur ? (
+        {!state || !turn ? (
           <LinearProgress />
         ) : (
           <>
-            <Stack direction="row" flexWrap="wrap" gap={1} sx={{ mb: 1 }}>
-              <Chip label={`Shift ${state.shift}`} />
+            <Box
+              sx={{
+                border: 1,
+                borderColor: "divider",
+                borderRadius: 1,
+                overflow: "hidden",
+              }}
+            >
               {m === "gate" ? (
-                <>
-                  <Chip label={`Lane ${state.lane}`} />
-                  <Chip label={`Interval ${state.interval}`} />
+                <GateScene
+                  color={turn.color}
+                  kind={turn.kind}
+                  lane={state.lane}
+                  people={turn.cast.length}
+                  pose={pose}
+                  spot={spot}
+                />
+              ) : (
+                <AirportScene cast={turn.cast} spot={spot} />
+              )}
+            </Box>
+            <Stack
+              alignItems="center"
+              direction="row"
+              spacing={1.5}
+              sx={{ my: 1 }}
+            >
+              {m === "gate" && <Clicker count={shown} />}
+              <Stack direction="row" flexWrap="wrap" gap={0.75}>
+                {m === "gate" && (
+                  <Chip color="primary" label={`Lane ${state.lane}`} />
+                )}
+                <Chip color="primary" label={`Interval ${state.interval}`} />
+                <Chip label={SHIFTS[state.shift]} />
+                {m === "airport" && (
                   <Chip
-                    color="primary"
-                    label={`Clicker ${state.clicker}`}
+                    label="Cards come from your Shift Lead"
                     variant="outlined"
                   />
-                </>
-              ) : (
-                <Chip label="Interval cards from your Shift Lead" />
+                )}
+              </Stack>
+            </Stack>
+
+            {phase === "decide" && (
+              <Stack
+                direction={{ sm: "row", xs: "column" }}
+                spacing={1}
+                sx={{ mb: 1 }}
+              >
+                {(m === "gate" ? GATE_MOVES : AIRPORT_MOVES).map((b) => (
+                  <Button
+                    key={b.move}
+                    onClick={() => decide(b.move)}
+                    size="large"
+                    sx={{ flex: 1 }}
+                    variant="contained"
+                  >
+                    {b.label}
+                  </Button>
+                ))}
+              </Stack>
+            )}
+
+            <Stack spacing={1} sx={{ mb: 1 }}>
+              {chat.map((c, i) =>
+                c.kind === "note" ? (
+                  <Alert
+                    key={i}
+                    severity={c.ok ? "success" : "warning"}
+                    sx={{ py: 0 }}
+                  >
+                    {c.text}
+                  </Alert>
+                ) : c.kind === "you" ? (
+                  <Box key={i} sx={{ alignSelf: "flex-end", maxWidth: "85%" }}>
+                    <Box
+                      sx={{
+                        bgcolor: c.ok ? "#ea008b" : "#f5f5f5",
+                        borderRadius: "14px 14px 2px 14px",
+                        color: c.ok ? "#fff" : "#999",
+                        px: 1.5,
+                        py: 1,
+                        textDecoration: c.ok ? "none" : "line-through",
+                      }}
+                    >
+                      {c.text}
+                    </Box>
+                  </Box>
+                ) : (
+                  <Stack
+                    alignItems="flex-end"
+                    direction="row"
+                    key={i}
+                    spacing={1}
+                    sx={{ maxWidth: "85%" }}
+                  >
+                    <Box sx={{ fontSize: 28, lineHeight: 1 }}>
+                      {who(c.by).face}
+                    </Box>
+                    <Box>
+                      <Typography color="text.secondary" variant="caption">
+                        {who(c.by).name}
+                      </Typography>
+                      <Box
+                        sx={{
+                          bgcolor: "#f7f2eb",
+                          border: "1px solid #e5dccd",
+                          borderRadius: "14px 14px 14px 2px",
+                          px: 1.5,
+                          py: 1,
+                        }}
+                      >
+                        {c.text}
+                      </Box>
+                    </Box>
+                  </Stack>
+                )
+              )}
+              {typing && (
+                <Typography
+                  color="text.secondary"
+                  sx={{ fontSize: 22, letterSpacing: 3, pl: 5 }}
+                >
+                  …
+                </Typography>
               )}
             </Stack>
-            <Box sx={{ mb: 2 }}>
+
+            {phase === "talk" && options.length > 0 && (
+              <Stack spacing={1} sx={{ mb: 1 }}>
+                <Typography variant="subtitle2">You say…</Typography>
+                {options.map((o) => (
+                  <Button
+                    key={o.text}
+                    onClick={() => choose(o)}
+                    sx={{
+                      justifyContent: "flex-start",
+                      textAlign: "left",
+                      textTransform: "none",
+                    }}
+                    variant="outlined"
+                  >
+                    {o.text}
+                  </Button>
+                ))}
+              </Stack>
+            )}
+
+            {phase === "forms" && (
+              <Box sx={{ mb: 2 }}>
+                <Typography sx={{ mb: 1 }} variant="subtitle1">
+                  ✏️ Fill in the top of{" "}
+                  {forms.length > 1
+                    ? `each of the ${forms.length} forms`
+                    : "the form"}
+                </Typography>
+                {forms.length > 1 && (
+                  <Tabs
+                    onChange={(_, v) => setFormTab(v)}
+                    sx={{ mb: 1 }}
+                    value={formTab}
+                    variant="scrollable"
+                  >
+                    {forms.map((_, i) => (
+                      <Tab key={i} label={`Form ${i + 1}`} value={i} />
+                    ))}
+                  </Tabs>
+                )}
+                <PaperForm
+                  key={formTab}
+                  onChange={(f) =>
+                    setForms(forms.map((x, i) => (i === formTab ? f : x)))
+                  }
+                  value={forms[formTab]}
+                />
+                {forms.length > 1 && formTab === 0 && (
+                  <Button
+                    onClick={() => {
+                      const top = {
+                        lane: forms[0].lane,
+                        number: forms[0].number,
+                        port: forms[0].port,
+                        shift: forms[0].shift,
+                      };
+                      setForms(forms.map((x, i) => (i ? { ...x, ...top } : x)));
+                      setFormTab(1);
+                    }}
+                    size="small"
+                    sx={{ mt: 1 }}
+                  >
+                    Copy port, calendar, clicker # and lane to the other forms
+                  </Button>
+                )}
+                {formErrors.length > 0 && (
+                  <Alert severity="warning" sx={{ mt: 1 }}>
+                    {formErrors.map((e) => (
+                      <div key={e}>{e}</div>
+                    ))}
+                  </Alert>
+                )}
+                <Button
+                  fullWidth
+                  onClick={handIn}
+                  sx={{ mt: 1 }}
+                  variant="contained"
+                >
+                  Hand {forms.length > 1 ? "them" : "it"} to the Shift Lead
+                </Button>
+              </Box>
+            )}
+
+            {phase === "done" && (
+              <Box sx={{ mb: 2 }}>
+                <Alert severity={clean ? "success" : "info"} sx={{ mb: 1 }}>
+                  {SCENARIOS[m][turn.scenario]}
+                  {clean
+                    ? " ✓"
+                    : ": practice this one again, it'll come back around."}
+                </Alert>
+                <Button
+                  fullWidth
+                  onClick={() => start(m, state)}
+                  size="large"
+                  variant="contained"
+                >
+                  {m === "gate" ? "Next vehicle 🚗" : "Next passenger 🧳"}
+                </Button>
+              </Box>
+            )}
+            <div ref={end} />
+
+            <Box sx={{ mt: 2 }}>
               <LinearProgress
                 aria-label="Completeness"
-                sx={{ height: 8 }}
+                sx={{ height: 10, borderRadius: 5 }}
                 value={pct}
                 variant="determinate"
               />
               <Typography color="text.secondary" variant="body2">
-                {pct}% of situations handled ·{" "}
+                {pct}% of situations handled
                 {state.answered
-                  ? `${Math.round((100 * state.correct) / state.answered)}% right`
-                  : "let's go"}
+                  ? ` · ${Math.round((100 * state.correct) / state.answered)}% clean`
+                  : ""}
               </Typography>
             </Box>
             {(completedAt || isComplete(m, state)) && (
-              <Alert severity="success" sx={{ mb: 2 }}>
+              <Alert severity="success" sx={{ my: 1 }}>
                 {m === "gate" ? "Gate" : "Airport"} module complete, recorded on
                 your account. Keep playing as long as you like.
               </Alert>
             )}
-
-            <Card sx={{ mb: 2 }}>
-              <CardContent>
-                <Typography sx={{ mb: 1 }} variant="h6">
-                  {turn.scene}
-                </Typography>
-                {cur.say && (
-                  <Typography
-                    sx={{
-                      bgcolor: "action.hover",
-                      fontStyle: "italic",
-                      mb: 1,
-                      p: 1,
-                    }}
-                  >
-                    {cur.say}
-                  </Typography>
-                )}
-                <Typography sx={{ fontWeight: 600, mb: 1 }}>
-                  {cur.prompt}
-                </Typography>
-                {feedback ? (
-                  <>
-                    <Alert
-                      severity={feedback.ok ? "success" : "error"}
-                      sx={{ mb: 1 }}
-                    >
-                      {feedback.text.map((t) => (
-                        <div key={t}>{t}</div>
-                      ))}
-                      {feedback.good && (
-                        <div>
-                          <strong>A good answer:</strong> {feedback.good}
-                        </div>
-                      )}
-                    </Alert>
-                    <Button fullWidth onClick={next} variant="contained">
-                      {step + 1 < turn.steps.length ? "Continue" : "Next"}
-                    </Button>
-                  </>
-                ) : cur.kind === "choice" ? (
-                  <Stack spacing={1}>
-                    {cur.choices.map((c) => (
-                      <Button
-                        key={c.text}
-                        onClick={() =>
-                          answer(
-                            c.ok,
-                            [c.why],
-                            c.ok
-                              ? undefined
-                              : cur.choices.find((o) => o.ok)?.text
-                          )
-                        }
-                        sx={{ justifyContent: "flex-start", textAlign: "left" }}
-                        variant="outlined"
-                      >
-                        {c.text}
-                      </Button>
-                    ))}
-                  </Stack>
-                ) : (
-                  <TopOfForm
-                    gate={m === "gate"}
-                    key={`${state.answered}-${step}`}
-                    onDone={(f) => {
-                      const wrong = checkForm(cur.expect, f);
-                      answer(
-                        !wrong.length,
-                        wrong.length ? wrong : ["The top of the form is right."]
-                      );
-                    }}
-                  />
-                )}
-              </CardContent>
-            </Card>
-
-            <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
+            <Stack direction="row" spacing={1} sx={{ my: 1 }}>
               <Button onClick={() => setPaused(true)} variant="outlined">
                 Pause
               </Button>
@@ -390,18 +621,14 @@ export const SamplingGame = () => {
                 Restart
               </Button>
             </Stack>
-
-            <Typography component="h2" sx={{ mb: 1 }} variant="subtitle1">
-              Situations
-            </Typography>
             <Stack
               component="ul"
-              spacing={0.5}
+              spacing={0.25}
               sx={{ listStyle: "none", m: 0, pl: 0 }}
             >
-              {Object.entries(ids).map(([id, label]) => (
+              {Object.entries(SCENARIOS[m]).map(([id, label]) => (
                 <Typography component="li" key={id} variant="body2">
-                  {state.done[id] ? "✓ " : "○ "}
+                  {state.done[id] ? "✅ " : "⬜ "}
                   {label}
                 </Typography>
               ))}
