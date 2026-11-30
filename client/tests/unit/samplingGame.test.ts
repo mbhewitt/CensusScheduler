@@ -187,7 +187,7 @@ test("repeat caps and key steps", () => {
     }
     for (const [id, c] of Object.entries(seen))
       if (!["g.pass", "g.full", "a.full"].includes(id))
-        assert.ok(c <= 3, `${id} came up ${c} times`);
+        assert.ok(c <= (id === "g.veto.full" ? 4 : 3), `${id} came up ${c} times`);
     assert.ok(isComplete(m, s));
   }
   let s = newState(r);

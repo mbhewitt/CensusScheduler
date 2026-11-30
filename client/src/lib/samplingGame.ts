@@ -212,8 +212,12 @@ const MAX_RIGHT = 2;
 const MAX_WRONG = 3;
 const covered = (s: Pick<GameState, "done" | "seen">, id: string) =>
   (s.done?.[id] ?? 0) > 0 || (s.seen?.[id] ?? 0) >= MAX_WRONG;
+// Mew 11/30: talking a whole car round comes up a bit more
+const MORE = ["g.veto.full"];
 const capped = (s: Pick<GameState, "done" | "seen">, id: string) =>
-  (s.seen?.[id] ?? 0) >= ((s.done?.[id] ?? 0) > 0 ? MAX_RIGHT : MAX_WRONG);
+  (s.seen?.[id] ?? 0) >=
+  ((s.done?.[id] ?? 0) > 0 ? MAX_RIGHT : MAX_WRONG) +
+    (MORE.includes(id) ? 1 : 0);
 // plain cars fill the gaps between situations, so they're never capped
 const PLAIN = ["g.pass", "g.full", "a.full"];
 
@@ -798,6 +802,7 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
 
   const id = choose(r, s, [
     "g.full",
+    "g.veto.full",
     "g.veto.full",
     "g.veto.adult",
     "g.veto.child",
