@@ -252,6 +252,17 @@ export const SamplingGame = () => {
     }
     setShown(t.number); // everything else in the lane is clicked
     if (t.move === "click") {
+      if (t.forms) {
+        // the Shift Lead's skip: clicked, waved through, one Skip form
+        if (right)
+          note(
+            true,
+            `Clicked: ${t.number}, and waved through as your Shift Lead asked. One form: circle Skip.`
+          );
+        setPose("wave");
+        setSpot("past");
+        return later(DRIVE_MS, () => openForms(t, t.want));
+      }
       if (move === "noclick")
         note(
           false,
@@ -274,20 +285,20 @@ export const SamplingGame = () => {
     if (!right) {
       note(
         false,
-        "It's past you now. That makes it a Skip: one form, circle Skip."
+        "It went through without stopping, so it counts as a Vehicle Veto: one form, circle Vehicle Veto."
       );
       setPose("wave");
       setSpot("past");
-      return later(DRIVE_MS, () => openForms(t, ["Skip"]));
+      return later(DRIVE_MS, () => openForms(t, ["Vehicle Veto"]));
     }
     setPose("stop");
     if (t.blowsPast) {
       setSpot("past");
       note(
         false,
-        "It didn't stop! It's still clicked, and it gets a Skip form."
+        "It didn't stop! It's still clicked, and a vehicle that drives through is a Vehicle Veto: one form."
       );
-      return later(DRIVE_MS, () => openForms(t, ["Skip"]));
+      return later(DRIVE_MS, () => openForms(t, t.want));
     }
     note(
       true,
@@ -546,8 +557,9 @@ export const SamplingGame = () => {
                     sx={{ mt: 1 }}
                     variant="body2"
                   >
-                    Get Form 1&apos;s top right and the same top is filled in on the
-                    other forms. Then add each person&apos;s Person # and any veto.
+                    Get Form 1&apos;s top right and the same top is filled in on
+                    the other forms. Then add each person&apos;s Person # and
+                    any veto.
                   </Typography>
                 )}
                 {formErrors.length > 0 && (

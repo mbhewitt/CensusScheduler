@@ -53,7 +53,7 @@ export interface FormFields {
 export interface Turn {
   arrival: Line[]; // what they say as they come up
   beats: Beat[];
-  blowsPast?: boolean; // Gate: the sample car won't stop → Skip
+  blowsPast?: boolean; // Gate: the sample car won't stop → Vehicle Veto
   cast: Person[];
   color?: string;
   forms: number; // how many forms the turn ends with when played right
@@ -88,7 +88,8 @@ export const SCENARIOS: Record<GameModule, Record<string, string>> = {
     "g.veto.full": "Whole car declines",
     "g.veto.adult": "One adult declines",
     "g.veto.child": "Parent declines for a child",
-    "g.skip": "Sample car won't stop",
+    "g.skip": "Shift Lead asks you to skip one",
+    "g.drivethrough": "Sample car won't stop",
     "g.q.leo": '"Are you cops?"',
     "g.q.ticket": '"We already scanned our tickets"',
   },
@@ -523,6 +524,7 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
     "g.veto.adult",
     "g.veto.child",
     "g.skip",
+    "g.drivethrough",
     "g.q.leo",
     "g.q.ticket",
   ]);
@@ -539,8 +541,26 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
     number,
     scenario: id,
   };
+  // Mew 11/30: a Skip is only when the Shift Lead asks, to clear traffic;
+  // a sample car that drives through without stopping is a Vehicle Veto
   if (id === "g.skip")
-    return { ...turn, blowsPast: true, forms: 1, want: ["Skip"] };
+    return {
+      ...turn,
+      arrival: [
+        {
+          by: -1,
+          text: pick(r, [
+            "Traffic's backing up! Please skip the next vehicle that you would have otherwise sampled.",
+            "We need to clear the line: please skip the next vehicle you would have otherwise sampled.",
+          ]),
+        },
+      ],
+      forms: 1,
+      move: "click",
+      want: ["Skip"],
+    };
+  if (id === "g.drivethrough")
+    return { ...turn, blowsPast: true, forms: 1, want: ["Vehicle Veto"] };
 
   const hi = pick(r, [
     "Hi there!",
@@ -706,7 +726,7 @@ const airportTurn = (r: Rand, s: GameState): Turn => {
       arrival: [
         {
           by: -1,
-          text: `Here's card #${card}. That passenger left before we could get to them. Fill out a Skip, please!`,
+          text: `Here's card #${card}. We skipped that passenger to keep the line moving. Fill out a Skip, please!`,
         },
       ],
       cast: [],
@@ -800,7 +820,9 @@ export const moveWhy = (m: GameModule, s: GameState, t: Turn): string => {
     "a.notselected": "No interval card means they're not in the random set.",
     "a.q.camp": "No interval card means they're not in the random set.",
     "a.skip":
-      "The passenger is gone, so there's nobody to sample, but the card still gets a Skip form.",
+      "The Shift Lead skipped that passenger to keep the line moving, so the card gets a Skip form.",
+    "g.skip":
+      "Your Shift Lead asked you to skip this sample to clear traffic: wave it through and click it, then one form with Skip.",
     "g.ignore.bxb":
       "Burner Express buses aren't clicked or sampled: BxB staff sample their passengers.",
     "g.ignore.le":

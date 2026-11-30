@@ -41,7 +41,7 @@ for (const m of ["gate", "airport"] as GameModule[]) {
     let s = newState(r);
     for (let i = 0; i < 300 && !isComplete(m, s); i++) {
       const t = nextTurn(m, s, r);
-      if (m === "gate" && t.move !== "noclick") {
+      if (m === "gate" && t.move !== "noclick" && t.scenario !== "g.skip") {
         assert.equal(t.number, s.clicker + 1);
         assert.equal(t.move === "sample", t.number % s.interval === 0);
       }
