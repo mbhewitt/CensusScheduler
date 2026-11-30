@@ -523,7 +523,7 @@ export const AirportScene = ({
         x={66}
         y={171}
       >
-        BRC CENSUS
+        CENSUS
       </text>
       <Sampler pose="idle" x={100} y={160} />
       <g transform="translate(200 200)">

@@ -306,7 +306,7 @@ const askedMidForm = (r: Rand, by: number): Beat =>
 
 const closing = (r: Rand, gate: boolean): Option[] => [
   ok(
-    `Thank you, but this is just the beginning! Please go online after the burn to complete the full Census Survey. This sticker will remind you. ${gate ? "The Greeters are next. " : ""}Have a great Burn!`
+    `Thank you, but this is just the beginning! Please go online after the Burn to complete the full Census Survey. This sticker will remind you. ${gate ? "The Greeters are next. " : ""}Have a great Burn!`
   ),
   ok(
     "Thanks so much! Here's a sticker. Look for our online survey after the Burn!"
@@ -350,7 +350,7 @@ const acceptDecline = (r: Rand, kid: boolean): Option[] =>
             "Wow. Now I really don't want to."
           ),
           no(
-            "Wow, okay. Enjoy your burn, I guess.",
+            "Wow, okay. Enjoy your Burn, I guess.",
             "Sarcasm is rude and not in the spirit of the event.",
             "…rude."
           ),
@@ -383,7 +383,7 @@ const confusion: Record<string, (r: Rand) => [string, Option[]]> = {
       ok(
         "We're the Black Rock City Census, gathering data! The Greeters are just up ahead."
       ),
-      ok("Not quite, we're BRC Census. Greeters are next!"),
+      ok("Not quite, we're the Black Rock City Census. Greeters are next!"),
       no(
         "Yep! Welcome home, want a hug?",
         "We're not Greeters. Don't pretend to be.",
@@ -398,7 +398,7 @@ const confusion: Record<string, (r: Rand) => [string, Option[]]> = {
         "Nope! We're volunteers with the Black Rock City Census. It's a confidential survey."
       ),
       ok(
-        "Not at all! We're BRC Census volunteers, counting who comes to Black Rock City."
+        "Not at all! We're Black Rock City Census volunteers, counting who's here."
       ),
       no(
         "Maybe. Fill out the form and find out.",
@@ -414,7 +414,7 @@ const confusion: Record<string, (r: Rand) => [string, Option[]]> = {
     ]),
     [
       ok(
-        "You're all set with Gate! We're BRC Census, a totally voluntary, confidential survey."
+        "You're all set with Gate! We're the Black Rock City Census, a totally voluntary, confidential survey."
       ),
       ok(
         "No tickets needed here! We're the Census, doing a quick confidential survey."
@@ -648,7 +648,7 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
       {
         by: 0,
         text: pick(r, [
-          "Thanks! Have a great burn!",
+          "Thanks! Have a great Burn!",
           "Woo! See you out there!",
         ]),
       },
@@ -789,7 +789,7 @@ export const moveWhy = (m: GameModule, s: GameState, t: Turn): string => {
       "Law enforcement isn't sampled. Be polite; your Shift Lead can explain what we do.",
     "a.ignore.pilot": "Pilots who aren't entering Burning Man aren't sampled.",
     "a.ignore.returnee":
-      "Returnees already entered once this burn, so they aren't sampled.",
+      "Returnees already entered once this Burn, so they aren't sampled.",
     "a.ignore.vendor": "Vendors aren't sampled.",
     "a.notselected": "No interval card means they're not in the random set.",
     "a.q.camp": "No interval card means they're not in the random set.",
