@@ -324,62 +324,94 @@ const handOut = (gate: boolean): Option[] => [
   ),
 ];
 
-const askedMidForm = (r: Rand, by: number): Beat =>
-  pick(r, [
-    beat(
-      r,
-      [{ by, text: "Do I put my name on it?" }],
-      [
-        ok(
-          "No names! It's confidential, and you can skip anything you don't want to answer."
-        ),
-        no(
-          "Yeah, name and email so we can follow up.",
-          "We never collect identifying information. That breaks the promise in the consent.",
-          "Wait, I thought you said it was confidential?"
-        ),
-      ]
-    ),
-    beat(
-      r,
-      [{ by, text: "Is there a back side?" }],
-      [
-        ok("Yep, it's front and back. Thanks!"),
-        ok("There is! Flip it over when you're done with the front."),
-        no(
-          "Just do the front, the back doesn't matter.",
-          "Both sides matter. Half a form is missing data.",
-          "Oh, okay… so I skip all of this?"
-        ),
-      ]
-    ),
-    // Mew 11/30: they mean to fill it out later; it has to be now
-    beat(
-      r,
-      [
-        {
-          by,
-          text: pick(r, [
-            "Can we do these at camp? Where do we drop them off?",
-            "We'll fill these out later. Where should we drop them?",
-          ]),
-        },
-      ],
-      [
-        ok(
-          "We actually need you to fill it out right now, right here. It only takes a few minutes, and I'll take it back before you go!"
-        ),
-        ok(
-          "Sorry, these have to be done on the spot: it's quick, and I'll wait right here!"
-        ),
-        no(
-          "Sure, drop them at Census Lab at 6:30 & A whenever you're settled.",
-          "The random sample needs the forms filled out here and now. Forms that leave with people rarely come back.",
-          "Cool, we'll get to it… eventually."
-        ),
-      ]
-    ),
-  ]);
+// a question while they fill it out; Mew 11/30: not the name one every time,
+// and sometimes nobody asks
+const askedMidForm = (r: Rand, by: number): Beat[] =>
+  r() < 0.3
+    ? []
+    : [
+        pick(r, [
+          beat(
+            r,
+            [{ by, text: "Do we have to answer every question?" }],
+            [
+              ok("Nope! Skip anything you don't want to answer."),
+              ok("Not at all. Answer what you like and leave the rest blank."),
+              no(
+                "Yes, every question, or the form doesn't count.",
+                "Every question is optional. That's part of the consent.",
+                "Ugh, even the income one?"
+              ),
+            ]
+          ),
+          beat(
+            r,
+            [{ by, text: "Do you have another pen?" }],
+            [
+              ok("Sure, here you go! Just hand it back with the form."),
+              ok("Here's one! I'll grab it back with your form."),
+              no(
+                "Can't you just share? There's a line behind you.",
+                "Rushing people gets you half-filled forms. Stay friendly and patient.",
+                "Wow, okay, sorry for existing."
+              ),
+            ]
+          ),
+          beat(
+            r,
+            [{ by, text: "Do I put my name on it?" }],
+            [
+              ok(
+                "No names! It's confidential, and you can skip anything you don't want to answer."
+              ),
+              no(
+                "Yeah, name and email so we can follow up.",
+                "We never collect identifying information. That breaks the promise in the consent.",
+                "Wait, I thought you said it was confidential?"
+              ),
+            ]
+          ),
+          beat(
+            r,
+            [{ by, text: "Is there a back side?" }],
+            [
+              ok("Yep, it's front and back. Thanks!"),
+              ok("There is! Flip it over when you're done with the front."),
+              no(
+                "Just do the front, the back doesn't matter.",
+                "Both sides matter. Half a form is missing data.",
+                "Oh, okay… so I skip all of this?"
+              ),
+            ]
+          ),
+          // Mew 11/30: they mean to fill it out later; it has to be now
+          beat(
+            r,
+            [
+              {
+                by,
+                text: pick(r, [
+                  "Can we do these at camp? Where do we drop them off?",
+                  "We'll fill these out later. Where should we drop them?",
+                ]),
+              },
+            ],
+            [
+              ok(
+                "We actually need you to fill it out right now, right here. It only takes a few minutes, and I'll take it back before you go!"
+              ),
+              ok(
+                "Sorry, these have to be done on the spot: it's quick, and I'll wait right here!"
+              ),
+              no(
+                "Sure, drop them at Census Lab at 6:30 & A whenever you're settled.",
+                "The random sample needs the forms filled out here and now. Forms that leave with people rarely come back.",
+                "Cool, we'll get to it… eventually."
+              ),
+            ]
+          ),
+        ]),
+      ];
 
 const closing = (r: Rand, gate: boolean): Option[] => [
   ok(
@@ -398,6 +430,27 @@ const closing = (r: Rand, gate: boolean): Option[] => [
       "Okay, you can go.",
       "Curt, and it misses the sticker and the online survey reminder.",
       "…okay. Bye, I guess."
+    ),
+    // Mew 11/30: more than the cops line
+    no(
+      "Thanks! Your answers help us see who comes back next year.",
+      "That sounds like we track people. The forms are confidential and anonymous.",
+      "Wait, you're tracking us?"
+    ),
+    no(
+      "Thanks! Here are a few extra forms for your campmates to fill out.",
+      "Only the randomly selected fill out forms. Extras skew the sample.",
+      "Oh cool, I'll pass them around camp!"
+    ),
+    no(
+      "Thanks! You'll get your results by email after the Burn.",
+      "We never collect contact info, and there are no personal results. Don't promise things.",
+      "Email? I didn't give you my email…"
+    ),
+    no(
+      "Thanks! Hey, do you have any extra ice? It's so hot out here.",
+      "Don't ask participants for things. Keep it about Census and keep traffic moving.",
+      "Uh… sorry, no?"
     ),
   ]),
 ];
@@ -748,7 +801,7 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
       : `There's ${n} of us${kid ? ", counting the kiddo" : ""}.`;
   beats.push(beat(r, [{ by: 0, text: count }], handOut(true)));
   const asker = split ? (decliner === 1 && n > 2 ? 2 : 0) : n > 1 ? 1 : 0;
-  beats.push(askedMidForm(r, asker));
+  beats.push(...askedMidForm(r, asker));
   beats.push(
     beat(
       r,
@@ -873,7 +926,7 @@ const airportTurn = (r: Rand, s: GameState): Turn => {
     } else
       beats.push(
         beat(r, [{ by: 0, text: "Sure!" }], handOut(false)),
-        askedMidForm(r, 0)
+        ...askedMidForm(r, 0)
       );
     beats.push(
       beat(
