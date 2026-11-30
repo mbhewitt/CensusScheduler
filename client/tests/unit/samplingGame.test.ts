@@ -7,6 +7,7 @@ import {
   consent,
   endTurn,
   formProblems,
+  keyBeats,
   scenarioFields,
   type FormFields,
   type GameModule,
@@ -169,4 +170,32 @@ test("scenarioFields", () => {
   assert.deepEqual(scenarioFields("g.full"), ["person"]);
   assert.deepEqual(scenarioFields("g.veto.adult"), ["mark", "person"]);
   assert.deepEqual(scenarioFields("a.skip"), ["mark", "person"]);
+});
+
+// Mew 11/30: at most 2 of a situation once it's right, 3 if never; a
+// situation counts on the step it's about
+test("repeat caps and key steps", () => {
+  let seed = 7;
+  const r = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  for (const m of ["gate", "airport"] as GameModule[]) {
+    let s = newState(r);
+    const seen: Record<string, number> = {};
+    for (let i = 0; i < 400; i++) {
+      const t = nextTurn(m, s, r);
+      seen[t.scenario] = (seen[t.scenario] ?? 0) + 1;
+      s = endTurn(m, s, t, false); // never right
+    }
+    for (const [id, c] of Object.entries(seen))
+      if (!["g.pass", "g.full", "a.full"].includes(id))
+        assert.ok(c <= (id === "g.veto.full" ? 4 : 3), `${id} came up ${c} times`);
+    assert.ok(isComplete(m, s));
+  }
+  let s = newState(r);
+  let t = nextTurn("gate", s, r);
+  for (let i = 0; i < 300 && t.scenario !== "g.q.ticket"; i++) {
+    s = endTurn("gate", s, t, true);
+    t = nextTurn("gate", s, r);
+  }
+  assert.equal(t.scenario, "g.q.ticket");
+  assert.equal(keyBeats(t).length, 1);
 });

@@ -30,6 +30,8 @@ import {
   type FormField,
   type FormProblem,
   formProblems,
+  keyBeats,
+  keyMove,
   scenarioFields,
   endTurn,
   type FormFields,
@@ -106,13 +108,18 @@ export const SamplingGame = () => {
   const [formTab, setFormTab] = useState(0);
   const [problems, setProblems] = useState<FormProblem[]>([]);
   const [hint, setHint] = useState(false);
-  const slips = useRef<string[]>([]); // redos this turn: any makes it not clean
+  // Mew 11/30: slips on the step the situation is about stop it counting;
+  // slips anywhere else (others) don't
+  const slips = useRef<string[]>([]);
+  const others = useRef<string[]>([]);
+  const keyDone = useRef(0); // key steps answered
   // Mew 11/30: once they've got the top of the form down (right 3 cars in a
   // row), it's filled in for them. ponytail: this session only
   const learned = useRef<Record<string, number>>({});
   const missed = useRef(new Set<FormField>());
   const [clean, setClean] = useState(false);
   const [redos, setRedos] = useState<string[]>([]);
+  const [asides, setAsides] = useState<string[]>([]);
   const [paused, setPaused] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const end = useRef<HTMLDivElement>(null);
@@ -156,6 +163,8 @@ export const SamplingGame = () => {
       setForms([]);
       setProblems([]);
       slips.current = [];
+      others.current = [];
+      keyDone.current = 0;
       setPose("idle");
       setShown(s.clicker);
       setSpot("gone");
@@ -191,6 +200,10 @@ export const SamplingGame = () => {
       .catch(() => setLoadError(true));
   }, [m, start]);
 
+  // right on what the situation is about, and every key step reached
+  const isClean = (t: Turn) =>
+    !slips.current.length && keyDone.current === keyBeats(t).length;
+
   const note = (ok: boolean, text: string) =>
     setChat((c) => [...c, { kind: "note", ok, text }]);
 
@@ -201,6 +214,7 @@ export const SamplingGame = () => {
     setShown(s.clicker);
     setClean(right);
     setRedos(slips.current);
+    setAsides(others.current);
     setPhase("done");
     save(m, s).then((saved) => saved && setCompletedAt(saved.completedAt));
   };
@@ -244,7 +258,7 @@ export const SamplingGame = () => {
     if (b >= t.beats.length) {
       setOptions([]);
       say(t.outro, () =>
-        t.forms ? openForms(t, t.want) : leave(t, !slips.current.length)
+        t.forms ? openForms(t, t.want) : leave(t, isClean(t))
       );
       return;
     }
@@ -256,7 +270,10 @@ export const SamplingGame = () => {
     if (!turn || !state) return;
     const t = turn;
     const right = move === t.move;
-    slips.current = right ? [] : ["the wrong button"];
+    slips.current = [];
+    others.current = [];
+    keyDone.current = 0;
+    if (!right) (keyMove(t) ? slips : others).current.push("the wrong button");
     setPhase("talk");
     if (!right) note(false, moveWhy(m, state, t));
 
@@ -338,8 +355,12 @@ export const SamplingGame = () => {
   const choose = (o: Option) => {
     if (!turn) return;
     setChat((c) => [...c, { kind: "you", ok: o.ok, text: o.text }]);
-    if (o.ok) return runBeat(turn, beat + 1);
-    slips.current.push("a struck-out line");
+    const isKey = keyBeats(turn).includes(turn.beats[beat]);
+    if (o.ok) {
+      if (isKey) keyDone.current += 1;
+      return runBeat(turn, beat + 1);
+    }
+    (isKey ? slips : others).current.push("a struck-out line");
     setOptions((xs) => xs.filter((x) => x !== o));
     note(false, o.why ?? "Not that one.");
     say(
@@ -357,8 +378,10 @@ export const SamplingGame = () => {
       // Mew 11/30: only counts against the situation when the fix is in
       // the part of the form the situation is about
       const about = scenarioFields(turn.scenario);
-      if (found.some((p) => about.includes(p.field)))
-        slips.current.push("forms sent back to fix");
+      (found.some((p) => about.includes(p.field))
+        ? slips
+        : others
+      ).current.push("forms sent back to fix");
       for (const p of found) missed.current.add(p.field);
       return;
     }
@@ -374,7 +397,7 @@ export const SamplingGame = () => {
         true,
         `You've got the ${nowKnown.map((f) => TOP_NAME[f]).join(" and ")} down: filled in for you from now on.`
       );
-    const right = !slips.current.length && want.join() === turn.want.join();
+    const right = isClean(turn) && want.join() === turn.want.join();
     note(true, "Folded and in the sampling bag. Looks right!");
     if (spot === "stopped") leave(turn, right);
     else finish(turn, right);
@@ -711,7 +734,7 @@ export const SamplingGame = () => {
                 <Alert severity={clean ? "success" : "info"} sx={{ mb: 1 }}>
                   {SCENARIOS[m][turn.scenario]}
                   {clean
-                    ? " ✓"
+                    ? ` ✓${asides.length ? ` Counted, even with ${[...new Set(asides)].join(", ")}: that's not what this one is about.` : ""}`
                     : // Mew 11/30: the old "slip" wording was unclear
                       `: done, but not on the first try (${[...new Set(redos)].join(", ")}). It only counts as handled when you get it right the first time, so you'll see this situation again later.`}
                 </Alert>
