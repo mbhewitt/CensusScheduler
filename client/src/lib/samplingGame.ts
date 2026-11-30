@@ -292,14 +292,22 @@ export const consent = (r: Rand): Option[] => [
   ]),
 ];
 
-const howMany = (): Option[] => [
+// Mew 11/30: "Just the driver" read oddly; these are mistakes people make
+const howMany = (r: Rand): Option[] => [
   ok("How many of you are in the car?"),
   ok("Awesome! How many people do we have in there?"),
-  no(
-    "Just the driver is fine.",
-    "Everyone in the vehicle gets a form, not just the driver.",
-    "Oh, only me? What about everybody else?"
-  ),
+  pick(r, [
+    no(
+      "How many adults are in the car?",
+      "Kids count too: everyone in the vehicle gets a form, whatever their age.",
+      "Only the adults? Huh, okay."
+    ),
+    no(
+      "Here's one form for the car. Whoever's driving can fill it out!",
+      "Everyone in the vehicle gets their own form, not one per car.",
+      "Just one? What about everybody else?"
+    ),
+  ]),
 ];
 
 const handOut = (gate: boolean): Option[] => [
@@ -733,7 +741,7 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
     : n > 1
       ? "We're all in!"
       : "Sure, I'm in!";
-  beats.push(beat(r, [{ by: 0, text: yes }], howMany()));
+  beats.push(beat(r, [{ by: 0, text: yes }], howMany(r)));
   const count =
     n === 1
       ? "Just me!"
