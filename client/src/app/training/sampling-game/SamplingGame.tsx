@@ -329,15 +329,16 @@ export const SamplingGame = () => {
       setPose("wave");
       return runBeat(t, 0);
     }
-    // the sample
+    // the sample, waved through by mistake: you decided, so it's a Skip (a
+    // Vehicle Veto is when they decide not to stop; Mew 11/30)
     if (!right) {
       note(
         false,
-        "It went through without stopping, so it counts as a Vehicle Veto: one form, circle Vehicle Veto."
+        "You waved your sample through, so it counts as a Skip: one form, circle Skip. (It's a Vehicle Veto only when they decide not to stop.)"
       );
       setPose("wave");
       setSpot("past");
-      return later(DRIVE_MS, () => openForms(t, ["Vehicle Veto"]));
+      return later(DRIVE_MS, () => openForms(t, ["Skip"]));
     }
     setPose("stop");
     if (t.blowsPast) {
