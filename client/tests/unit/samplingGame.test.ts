@@ -7,6 +7,7 @@ import {
   consent,
   endTurn,
   formProblems,
+  scenarioFields,
   type FormFields,
   type GameModule,
   type GameState,
@@ -160,4 +161,12 @@ test("opening and consent lines say voluntary and confidential", () => {
       }
     }
   }
+});
+
+// Mew 11/30: a form fix only matters to situations about that part
+test("scenarioFields", () => {
+  assert.deepEqual(scenarioFields("g.q.ticket"), []);
+  assert.deepEqual(scenarioFields("g.full"), ["person"]);
+  assert.deepEqual(scenarioFields("g.veto.adult"), ["mark", "person"]);
+  assert.deepEqual(scenarioFields("a.skip"), ["mark", "person"]);
 });

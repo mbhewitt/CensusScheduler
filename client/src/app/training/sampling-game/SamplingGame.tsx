@@ -30,6 +30,7 @@ import {
   type FormField,
   type FormProblem,
   formProblems,
+  scenarioFields,
   endTurn,
   type FormFields,
   type GameModule,
@@ -75,14 +76,15 @@ const TOP_NAME: Record<string, string> = {
   shift: "calendar",
 };
 
-const GATE_MOVES: { label: string; move: Move }[] = [
-  { label: "👋 Wave + click", move: "click" },
-  { label: "👋 Wave, no click", move: "noclick" },
-  { label: "✋ Stop & sample", move: "sample" },
+// Mew 11/30: name the vehicle number a click would give
+const GATE_MOVES: { label: (next: number) => string; move: Move }[] = [
+  { label: (n) => `👋 Wave and click vehicle ${n}`, move: "click" },
+  { label: () => "👋 Wave, no click", move: "noclick" },
+  { label: (n) => `✋ Stop and sample vehicle ${n}`, move: "sample" },
 ];
-const AIRPORT_MOVES: { label: string; move: Move }[] = [
-  { label: "📝 Sample them", move: "sample" },
-  { label: "🙅 Not in the sample", move: "pass" },
+const AIRPORT_MOVES: { label: () => string; move: Move }[] = [
+  { label: () => "📝 Sample them", move: "sample" },
+  { label: () => "🙅 Not in the sample", move: "pass" },
 ];
 
 export const SamplingGame = () => {
@@ -352,7 +354,11 @@ export const SamplingGame = () => {
     setProblems(found);
     setHint(false);
     if (found.length) {
-      slips.current.push("forms sent back to fix");
+      // Mew 11/30: only counts against the situation when the fix is in
+      // the part of the form the situation is about
+      const about = scenarioFields(turn.scenario);
+      if (found.some((p) => about.includes(p.field)))
+        slips.current.push("forms sent back to fix");
       for (const p of found) missed.current.add(p.field);
       return;
     }
@@ -554,7 +560,7 @@ export const SamplingGame = () => {
                     sx={{ flex: 1 }}
                     variant="contained"
                   >
-                    {b.label}
+                    {b.label((state?.clicker ?? 0) + 1)}
                   </Button>
                 ))}
               </Stack>

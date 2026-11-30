@@ -138,6 +138,11 @@ const no = (text: string, why: string, react: string): Option => ({
 // unloading your own day on them
 const OFF: [string, string, string][] = [
   [
+    "Before we start: you guys got any booze in there?",
+    "Never ask participants for anything, booze least of all. You're on shift.",
+    "Uh… is that part of the survey?",
+  ],
+  [
     "Holy sh*t, finally! Do you know how long I've been standing out here?",
     "No swearing at participants. Keep it friendly; they just got here.",
     "Whoa. Okay then…",
@@ -146,6 +151,21 @@ const OFF: [string, string, string][] = [
     "Ugh, sorry, rough day. My tent flooded, my campmate ate my last burrito, and my ex is out here somewhere… anyway, where were we?",
     "Your own problems stay out of it. They're here for their Burn; keep it about them and the survey.",
     "…uh, are you okay?",
+  ],
+  [
+    "My campmates voted me onto Gate shift while I was asleep, my bike's got two flats, and I haven't had coffee since Tuesday… could you just fill this out?",
+    "Your own problems stay out of it. They're here for their Burn; keep it about them and the survey.",
+    "…wow. Hang in there?",
+  ],
+  [
+    "So my camp buddy bailed, my shade structure blew into the next camp, and I'm pretty sure I'm allergic to the playa now. Anyway… could you just fill this out?",
+    "Your own problems stay out of it. They're here for their Burn; keep it about them and the survey.",
+    "Oof. Sorry about your shade?",
+  ],
+  [
+    "I drove 20 hours, my partner's mad at me, and I lost my sunglasses at the Gate. Life is pain. …So could you just fill this out?",
+    "Your own problems stay out of it. They're here for their Burn; keep it about them and the survey.",
+    "Uh… I hope it gets better?",
   ],
   [
     "Dude, I've been out here since dawn and my feet are killing me, so let's make this quick, yeah?",
@@ -267,11 +287,18 @@ export const opening = (r: Rand, gate: boolean): Option[] => [
 ];
 
 export const consent = (r: Rand): Option[] => [
+  // Mew 11/30: one right answer always says what Census is and why
   ok(
-    "Participation is voluntary and confidential: no identifying information will be collected, and you may skip any question you don't want to answer. Are you willing to participate?"
+    pick(r, [
+      "Since 2002, the Census has described who comes to Black Rock City. Burning Man uses the data for event planning and for getting the permits each year. It's voluntary and confidential, and you can skip any question. Would you like to take part?",
+      "We count and describe the people of Black Rock City, so Burning Man can plan the event, advocate for Burners and get its permits. It's voluntary and confidential, and you can skip any question. Want to join in?",
+    ])
   ),
   ok(
-    "It's totally voluntary and confidential, and you can skip any question. Would you be up for it?"
+    pick(r, [
+      "Participation is voluntary and confidential: no identifying information will be collected, and you may skip any question you don't want to answer. Are you willing to participate?",
+      "It's totally voluntary and confidential, and you can skip any question. Would you be up for it?",
+    ])
   ),
   pick(r, [
     no(
@@ -324,6 +351,34 @@ const handOut = (gate: boolean): Option[] => [
   ),
 ];
 
+// Mew 11/30: when someone declines, hand out forms only to those taking part;
+// the decliner's form is yours, with the veto circled
+const handForms = (r: Rand, n: number): Option[] => {
+  const k = n - 1;
+  return [
+    ok(
+      k === 1
+        ? "Here's your form! Start at \"what is the year of your birth,\" and don't miss the back side."
+        : `Here are ${k} forms, one for each of you taking part. Start at "what is the year of your birth," and don't miss the back side!`
+    ),
+    ok(
+      `${k === 1 ? "Here you go" : `${k} forms, one each`}! Front and back, starting at "what is the year of your birth." We'll fill in the box at the top.`
+    ),
+    pick(r, [
+      no(
+        `Here are ${n} forms, one for everybody.`,
+        "The person who declined doesn't get one to fill out. You fill in their form yourself, with the veto circled.",
+        "Wait, I said I'm not doing it…"
+      ),
+      no(
+        "Here's one form for the car. You can share it!",
+        "Everyone taking part gets their own form, not one per car.",
+        "Share? How do we all fit on one page?"
+      ),
+    ]),
+  ];
+};
+
 // a question while they fill it out; Mew 11/30: not the name one every time,
 // and sometimes nobody asks
 const askedMidForm = (r: Rand, by: number): Beat[] =>
@@ -346,7 +401,7 @@ const askedMidForm = (r: Rand, by: number): Beat[] =>
           ),
           beat(
             r,
-            [{ by, text: "Do you have another pen?" }],
+            [{ by, text: "Do you have another pencil?" }],
             [
               ok("Sure, here you go! Just hand it back with the form."),
               ok("Here's one! I'll grab it back with your form."),
@@ -381,6 +436,28 @@ const askedMidForm = (r: Rand, by: number): Beat[] =>
                 "Just do the front, the back doesn't matter.",
                 "Both sides matter. Half a form is missing data.",
                 "Oh, okay… so I skip all of this?"
+              ),
+            ]
+          ),
+          // Mew 11/30: booze comes up
+          beat(
+            r,
+            [
+              {
+                by,
+                text: pick(r, [
+                  "Hey, do you have any booze?",
+                  "Want a beer? We've got a cooler full back here.",
+                ]),
+              },
+            ],
+            [
+              ok("Ha, no thanks! Just pencils and forms over here."),
+              ok("I'm on shift, but thank you! How's the form going?"),
+              no(
+                "Ooh, yes please! Just one.",
+                "No drinking on shift. You're working in traffic and representing Census.",
+                "Ha! Party at the cone!"
               ),
             ]
           ),
@@ -620,8 +697,16 @@ const EMPTY = {
 
 const gateTurn = (r: Rand, s: GameState): Turn => {
   const ignoreIds = ["g.ignore.le", "g.ignore.water", "g.ignore.bxb"];
-  if (r() < (ignoreIds.some((id) => !s.done[id]) ? 0.3 : 0.1)) {
-    const id = choose(r, s, ignoreIds);
+  // Mew 11/30: too many water trucks; ignores are rarer and, once each is
+  // handled, water is the least likely
+  if (r() < (ignoreIds.some((id) => !s.done[id]) ? 0.2 : 0.08)) {
+    const id = choose(r, s, [
+      "g.ignore.le",
+      "g.ignore.bxb",
+      "g.ignore.le",
+      "g.ignore.bxb",
+      "g.ignore.water",
+    ]);
     const kind = (
       {
         "g.ignore.bxb": "bus",
@@ -794,12 +879,33 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
     : n > 1
       ? "We're all in!"
       : "Sure, I'm in!";
-  beats.push(beat(r, [{ by: 0, text: yes }], howMany(r)));
+  beats.push(
+    beat(
+      r,
+      [{ by: 0, text: yes }],
+      split
+        ? [ok("How many of you are participating?"), ...howMany(r).slice(1)]
+        : howMany(r)
+    )
+  );
   const count =
     n === 1
       ? "Just me!"
       : `There's ${n} of us${kid ? ", counting the kiddo" : ""}.`;
-  beats.push(beat(r, [{ by: 0, text: count }], handOut(true)));
+  beats.push(
+    split
+      ? beat(
+          r,
+          [
+            {
+              by: 0,
+              text: `${count} ${n - 1 === 1 ? "Just one of us is" : `${n - 1} of us are`} in.`,
+            },
+          ],
+          handForms(r, n)
+        )
+      : beat(r, [{ by: 0, text: count }], handOut(true))
+  );
   const asker = split ? (decliner === 1 && n > 2 ? 2 : 0) : n > 1 ? 1 : 0;
   beats.push(...askedMidForm(r, asker));
   beats.push(
@@ -1016,6 +1122,15 @@ export const blankForm = (): FormFields => ({
   port: "",
   shift: "",
 });
+
+// the parts of the form a situation is about (Mew 11/30): a form fix only
+// keeps a situation from counting when it's in one of these
+export const scenarioFields = (scenario: string): FormField[] =>
+  /veto|skip|drivethrough/.test(scenario)
+    ? ["mark", "person"]
+    : /\.full$/.test(scenario)
+      ? ["person"]
+      : [];
 
 // what's wrong with the forms written for a turn, and on which form
 // (Mew 11/30: say which form, the player hunts for what; form -1 = no
