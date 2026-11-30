@@ -203,13 +203,12 @@ rebuild_docker() {
     log "Docker: rebuilding and restarting..."
     cd "$CENSUS_DIR"
 
-    # Prune old build cache to prevent disk bloat on this small droplet
-    sudo docker buildx prune -af 2>/dev/null || true
-    sudo docker system prune -f
-
-    # Build new images while old containers are still serving traffic
-    if ! timeout --kill-after=30 600 sudo docker compose --file docker-compose.yaml build; then
+    # Build new images while old containers are still serving traffic.
+    # 25 min: the droplet's yarn install alone takes ~10 (stays under the lock).
+    if ! timeout --kill-after=30 1500 sudo docker compose --file docker-compose.yaml build; then
         log "Docker: BUILD FAILED or timed out. Old containers left running."
+        # back to the pre-pull commit so the next run retries the build
+        git reset -q --hard ORIG_HEAD
         return 1
     fi
 
@@ -218,6 +217,11 @@ rebuild_docker() {
     ensure_db_password
     sudo docker compose --file docker-compose.yaml down
     timeout --kill-after=10 120 sudo docker compose --file docker-compose.yaml up -d
+
+    # Prune AFTER a good build, keeping a week of cache: pruning first threw
+    # away the cached yarn install layer, so every build started from scratch.
+    sudo docker image prune -af >/dev/null
+    sudo docker builder prune -af --filter until=168h >/dev/null
 
     log "Docker: rebuild complete."
 }
