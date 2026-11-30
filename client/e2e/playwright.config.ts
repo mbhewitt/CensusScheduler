@@ -63,6 +63,8 @@ export default defineConfig({
         process.env.SESSION_SECRET ?? "e2e-test-session-secret-not-for-prod",
       // Bearer for the machine routes under /api/cron (#875 spec 36)
       CRON_SECRET: process.env.CRON_SECRET ?? "e2e-cron-secret-not-for-prod",
+      // #762: uploaded photos go to local disk when Drive isn't configured
+      PHOTOS_DIR: process.env.PHOTOS_DIR ?? "/tmp/census-e2e-photos/",
     },
   },
 });
