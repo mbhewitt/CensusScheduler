@@ -69,7 +69,6 @@ import type {
 } from "@/components/types/volunteers";
 import {
   ROLE_ADMIN_ID,
-  ROLE_BEHAVIORAL_STANDARDS_ID,
   ROLE_SUPER_ADMIN_ID,
 } from "@/constants";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
@@ -1182,11 +1181,6 @@ export const VolunteerInfo = ({
 
   // render
   // ------------------------------------------------------------
-  // The Behavioral Standards sign-off is stored as a role but isn't one.
-  const selfRoleNames = roleListSession
-    .filter(({ id }) => id !== ROLE_BEHAVIORAL_STANDARDS_ID)
-    .map(({ name }) => name)
-    .join(", ");
   const welcomeCard = (
     <>
       {/* welcome header */}
@@ -1222,30 +1216,22 @@ export const VolunteerInfo = ({
               </Typography>
               <Typography>{volunteer.email || "\u2014"}</Typography>
             </Box>
-            {isSelfView && selfRoleNames && (
-              <Box>
-                <Typography color="text.secondary" variant="body2">
-                  Roles
-                </Typography>
-                <Typography>{selfRoleNames}</Typography>
-              </Box>
-            )}
           </Stack>
           {/* Burner Profile link — dead offline on playa, so OfflineLink
                 offers to email it instead of hiding it (#643, #630; was #628
                 hide-behavior). */}
           <Typography color="text.secondary" sx={{ mt: 1 }} variant="body2">
             Need to update your info?{" "}
-            {/* De-emphasized on purpose (Chipper 2026-07-02): reads as
-                  supporting subtext, not a primary action — the primary
-                  "update your Burner Profile" step lives in the checklist
-                  below. Still a working link, just not blue/underlined. */}
+            {/* Supporting subtext, not a primary action (Chipper 2026-07-02):
+                  the "update your Burner Profile" step lives in the
+                  checklist below. Underlined so it reads as a link (Chipper
+                  2026-11-30). */}
             <OfflineLink
               href="https://profiles.burningman.org/my-profile"
               label="Visit your Burner Profile"
               style={{
                 color: "inherit",
-                textDecoration: "none",
+                textDecoration: "underline",
                 fontStyle: "italic",
               }}
             />
