@@ -37,6 +37,8 @@ export const Hero = ({ help, imageStyles, text }: IHeroProps) => {
             position: "absolute",
             right: 8,
             top: 8,
+            // above the title bar, which covers it when the title wraps
+            zIndex: 2,
             "&:hover": { bgcolor: "rgba(47,47,47,0.8)" },
           }}
         />
