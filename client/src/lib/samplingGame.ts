@@ -287,11 +287,18 @@ export const opening = (r: Rand, gate: boolean): Option[] => [
 ];
 
 export const consent = (r: Rand): Option[] => [
+  // Mew 11/30: one right answer always says what Census is and why
   ok(
-    "Participation is voluntary and confidential: no identifying information will be collected, and you may skip any question you don't want to answer. Are you willing to participate?"
+    pick(r, [
+      "Since 2002, the Census has described who comes to Black Rock City. Burning Man uses the data for event planning and for getting the permits each year. It's voluntary and confidential, and you can skip any question. Would you like to take part?",
+      "We count and describe the people of Black Rock City, so Burning Man can plan the event, advocate for Burners and get its permits. It's voluntary and confidential, and you can skip any question. Want to join in?",
+    ])
   ),
   ok(
-    "It's totally voluntary and confidential, and you can skip any question. Would you be up for it?"
+    pick(r, [
+      "Participation is voluntary and confidential: no identifying information will be collected, and you may skip any question you don't want to answer. Are you willing to participate?",
+      "It's totally voluntary and confidential, and you can skip any question. Would you be up for it?",
+    ])
   ),
   pick(r, [
     no(
