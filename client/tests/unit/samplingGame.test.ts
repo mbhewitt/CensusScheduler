@@ -6,6 +6,7 @@ import {
   cleanState,
   consent,
   endTurn,
+  formProblems,
   type FormFields,
   type GameModule,
   type GameState,
@@ -126,6 +127,17 @@ test("form check: wrong fields, marks and person counters are named", () => {
     ).length,
     2
   );
+  // each problem names its form (Mew 11/30)
+  const oneOff = good.map((f, i) => (i === 1 ? { ...f, lane: 9 } : f));
+  assert.deepEqual(
+    formProblems("gate", s, t, oneOff).map((p) => p.form),
+    [1]
+  );
+  const dupes = good.map((f) => ({
+    ...f,
+    person: [1, good.length] as [number, number],
+  }));
+  assert.ok(formProblems("gate", s, t, dupes).every((p) => p.form >= 0));
   assert.equal(
     cleanState("gate", { ...newState(), done: { "g.won": 9 } }),
     null

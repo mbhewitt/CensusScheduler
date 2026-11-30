@@ -892,73 +892,98 @@ export const blankForm = (): FormFields => ({
   shift: "",
 });
 
-// what's wrong with the forms written for a turn (empty = all right).
-// `want` is the marks needed across the forms; person numbers can go to
-// anyone, so the check is on the set: each 1..N once, of N.
-export const checkForms = (
+// what's wrong with the forms written for a turn, and on which form
+// (Mew 11/30: say which form, the player hunts for what; form -1 = no
+// single form, e.g. nobody marked the veto). `want` is the marks needed
+// across the forms; person numbers can go to anyone, so they're checked
+// as a set: each 1..N once, of N.
+export interface FormProblem {
+  form: number;
+  msg: string;
+}
+export const formProblems = (
   m: GameModule,
   s: GameState,
   t: Turn,
   forms: FormFields[],
   want: FormFields["mark"][] = t.want
-): string[] => {
+): FormProblem[] => {
   const gate = m === "gate";
-  const out: string[] = [];
-  const once = (msg: string) => {
-    if (!out.includes(msg)) out.push(msg);
-  };
-  for (const f of forms) {
+  const out: FormProblem[] = [];
+  const add = (form: number, msg: string) => out.push({ form, msg });
+  forms.forEach((f, i) => {
     if (f.port !== (gate ? "Gate" : "Airport"))
-      once(`Circle ${gate ? "Gate" : "Airport"} at the top left.`);
+      add(i, `Circle ${gate ? "Gate" : "Airport"} at the top left.`);
     if (f.shift !== s.shift)
-      once(
+      add(
+        i,
         `Your shift is ${SHIFTS[s.shift]}: circle ${s.shift} on the calendar.`
       );
     if (f.number !== t.number)
-      once(
+      add(
+        i,
         gate
           ? `Clicker # is this vehicle's number on the clicker: ${t.number}.`
           : `Clicker # is the interval card number: ${t.number}.`
       );
-    if (gate && f.lane !== s.lane) once(`Circle lane ${s.lane} at the bottom.`);
+    if (gate && f.lane !== s.lane)
+      add(i, `Circle lane ${s.lane} at the bottom.`);
     if (!gate && f.lane !== null)
-      once("Lane is for Gate only: leave it blank at the Airport.");
-  }
-  if (
-    forms
-      .map((f) => f.mark)
-      .sort()
-      .join() !== [...want].sort().join()
-  ) {
-    const need = want.find(Boolean);
-    once(
-      need === "Vehicle Veto" || need === "Skip"
-        ? `Circle "${need}" on the one form.`
-        : need
-          ? `Circle "${need}" on the form of the person who declined, and nothing on the others.`
-          : "Nothing to circle: everyone took part."
-    );
+      add(i, "Lane is for Gate only: leave it blank at the Airport.");
+  });
+  const need = want.find(Boolean) ?? "";
+  const marked = forms.map((f, i) => [f.mark, i] as const);
+  if (!need) {
+    for (const [mark, i] of marked)
+      if (mark) add(i, "Nothing to circle on this one: everyone took part.");
+  } else if (need === "Vehicle Veto" || need === "Skip") {
+    for (const [mark, i] of marked)
+      if (mark !== need)
+        add(i, `Circle "${need}" on this form, and nothing else there.`);
+  } else {
+    const hits = marked.filter(([mark]) => mark === need).map(([, i]) => i);
+    for (const [mark, i] of marked)
+      if (mark && mark !== need)
+        add(i, `Wrong circle: the person who declined is "${need}".`);
+    if (!hits.length)
+      add(-1, `Circle "${need}" on the form of the person who declined.`);
+    if (hits.length > 1)
+      for (const i of hits)
+        add(
+          i,
+          `Only one person declined: circle "${need}" on just their form.`
+        );
   }
   const n = forms.length;
-  if (gate && !want.some((w) => w === "Skip" || w === "Vehicle Veto")) {
-    const xs = forms
-      .map((f) => f.person[0])
-      .sort((a, b) => (a ?? 0) - (b ?? 0));
-    if (
-      forms.some((f) => f.person[1] !== n) ||
-      xs.join() !== Array.from({ length: n }, (_, i) => i + 1).join()
-    )
-      once(
-        `Person #: give each person their own number, 1 of ${n} through ${n} of ${n}.`
-      );
-  } else if (
-    !gate &&
-    forms.some((f) => f.person[0] !== null || f.person[1] !== null)
-  ) {
-    once("Person # is for Gate cars: leave it blank at the Airport.");
+  if (gate && need !== "Skip" && need !== "Vehicle Veto") {
+    forms.forEach((f, i) => {
+      const p = f.person[0];
+      const dup =
+        p !== null && forms.some((g, j) => j !== i && g.person[0] === p);
+      if (p === null || p < 1 || p > n || dup || f.person[1] !== n)
+        add(
+          i,
+          `Person #: each person gets their own number, 1 of ${n} through ${n} of ${n}.`
+        );
+    });
+  } else {
+    forms.forEach((f, i) => {
+      if (f.person[0] !== null || f.person[1] !== null)
+        add(
+          i,
+          gate
+            ? `Person # stays blank on a ${need} form.`
+            : "Person # is for Gate cars: leave it blank at the Airport."
+        );
+    });
   }
   return out;
 };
+
+// the problems as plain messages, each once (empty = all right)
+export const checkForms = (...a: Parameters<typeof formProblems>): string[] => [
+  ...new Set(formProblems(...a).map((p) => p.msg)),
+];
 
 // a saved state from the client, checked before it's stored
 export const cleanState = (m: GameModule, v: unknown): GameState | null => {

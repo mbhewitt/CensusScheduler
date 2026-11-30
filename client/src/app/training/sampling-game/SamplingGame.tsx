@@ -27,7 +27,8 @@ import { PaperForm } from "@/app/training/sampling-game/PaperForm";
 import { Hero } from "@/components/layout/Hero";
 import {
   blankForm,
-  checkForms,
+  type FormProblem,
+  formProblems,
   endTurn,
   type FormFields,
   type GameModule,
@@ -92,7 +93,8 @@ export const SamplingGame = () => {
   const [forms, setForms] = useState<FormFields[]>([]);
   const [want, setWant] = useState<FormFields["mark"][]>([]);
   const [formTab, setFormTab] = useState(0);
-  const [formErrors, setFormErrors] = useState<string[]>([]);
+  const [problems, setProblems] = useState<FormProblem[]>([]);
+  const [hint, setHint] = useState(false);
   const slips = useRef(0); // slips this turn: any makes it not clean
   const [clean, setClean] = useState(false);
   const [slipCount, setSlipCount] = useState(0);
@@ -137,7 +139,7 @@ export const SamplingGame = () => {
       setBeat(0);
       setOptions([]);
       setForms([]);
-      setFormErrors([]);
+      setProblems([]);
       slips.current = 0;
       setPose("idle");
       setShown(s.clicker);
@@ -207,7 +209,7 @@ export const SamplingGame = () => {
     setWant(marks);
     setForms(marks.map(() => blankForm()));
     setFormTab(0);
-    setFormErrors([]);
+    setProblems([]);
     setPhase("forms");
   };
 
@@ -322,9 +324,10 @@ export const SamplingGame = () => {
 
   const handIn = () => {
     if (!turn || !state) return;
-    const errors = checkForms(m, state, turn, forms, want);
-    setFormErrors(errors);
-    if (errors.length) {
+    const found = formProblems(m, state, turn, forms, want);
+    setProblems(found);
+    setHint(false);
+    if (found.length) {
       slips.current += 1;
       return;
     }
@@ -358,6 +361,16 @@ export const SamplingGame = () => {
       ? { face: "📋", name: "Shift Lead" }
       : (turn?.cast[by] ?? { face: "🙂", name: "Driver" });
 
+  // Mew 11/30: say which form has a problem; what's wrong waits for Hint
+  const badForms = [
+    ...new Set(problems.map((p) => p.form).filter((i) => i >= 0)),
+  ];
+  const whereWrong =
+    forms.length === 1
+      ? "Something on the form isn't right. Find it, or tap Hint."
+      : badForms.length
+        ? `${badForms.map((i) => `Form ${i + 1}`).join(" and ")} ${badForms.length > 1 ? "have" : "has"} a problem${problems.some((p) => p.form < 0) ? ", and something's missing across the forms" : ""}. Find it, or tap Hint.`
+        : "Something's missing across the forms. Find it, or tap Hint.";
   const chatList = (
     <Stack spacing={1} sx={{ mb: 1 }}>
       {chat.map((c, i) =>
@@ -525,7 +538,11 @@ export const SamplingGame = () => {
                     variant="scrollable"
                   >
                     {forms.map((_, i) => (
-                      <Tab key={i} label={`Form ${i + 1}`} value={i} />
+                      <Tab
+                        key={i}
+                        label={`Form ${i + 1}${problems.some((p) => p.form === i) ? " ⚠️" : ""}`}
+                        value={i}
+                      />
                     ))}
                   </Tabs>
                 )}
@@ -560,11 +577,31 @@ export const SamplingGame = () => {
                     any veto.
                   </Typography>
                 )}
-                {formErrors.length > 0 && (
-                  <Alert severity="warning" sx={{ mt: 1 }}>
-                    {formErrors.map((e) => (
-                      <div key={e}>{e}</div>
-                    ))}
+                {problems.length > 0 && (
+                  <Alert
+                    action={
+                      !hint && (
+                        <Button
+                          color="inherit"
+                          onClick={() => setHint(true)}
+                          size="small"
+                        >
+                          Hint
+                        </Button>
+                      )
+                    }
+                    severity="warning"
+                    sx={{ mt: 1 }}
+                  >
+                    {whereWrong}
+                    {hint &&
+                      [
+                        ...new Set(
+                          problems
+                            .filter((p) => p.form === formTab || p.form < 0)
+                            .map((p) => p.msg)
+                        ),
+                      ].map((msg) => <div key={msg}>• {msg}</div>)}
                   </Alert>
                 )}
                 <Button
