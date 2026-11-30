@@ -39,6 +39,7 @@ export interface Option {
   why?: string; // why a line is not OK
 }
 export interface Beat {
+  key?: boolean; // the step this situation is about (see keyBeats)
   npc: Line[];
   options: Option[];
 }
@@ -71,6 +72,7 @@ export interface GameState {
   correct: number;
   done: Record<string, number>;
   interval: number;
+  seen?: Record<string, number>; // times each situation came up
   lane: number;
   shift: string;
 }
@@ -186,6 +188,13 @@ const beat = (r: Rand, npc: Line[], options: Option[]): Beat => {
   };
 };
 
+// Mew 11/30: a situation counts on the step it's about; slips elsewhere
+// don't stop it counting. Turns with no keyed step are about all of it.
+const key = (b: Beat): Beat => ({ ...b, key: true });
+export const keyBeats = (t: Turn) =>
+  t.beats.some((b) => b.key) ? t.beats.filter((b) => b.key) : t.beats;
+export const keyMove = (t: Turn) => !t.beats.some((b) => b.key);
+
 export const newState = (r: Rand = Math.random): GameState => ({
   answered: 0,
   card: 0,
@@ -197,16 +206,30 @@ export const newState = (r: Rand = Math.random): GameState => ({
   shift: pick(r, Object.keys(SHIFTS)),
 });
 
-export const meter = (m: GameModule, s: Pick<GameState, "done">) => {
+// Mew 11/30: a situation comes up at most twice once it's right, three times
+// if it never is; after three misses it's covered (each one was explained)
+const MAX_RIGHT = 2;
+const MAX_WRONG = 3;
+const covered = (s: Pick<GameState, "done" | "seen">, id: string) =>
+  (s.done?.[id] ?? 0) > 0 || (s.seen?.[id] ?? 0) >= MAX_WRONG;
+const capped = (s: Pick<GameState, "done" | "seen">, id: string) =>
+  (s.seen?.[id] ?? 0) >= ((s.done?.[id] ?? 0) > 0 ? MAX_RIGHT : MAX_WRONG);
+// plain cars fill the gaps between situations, so they're never capped
+const PLAIN = ["g.pass", "g.full", "a.full"];
+
+export const meter = (m: GameModule, s: Pick<GameState, "done" | "seen">) => {
   const ids = Object.keys(SCENARIOS[m]);
-  return ids.filter((id) => (s.done?.[id] ?? 0) > 0).length / ids.length;
+  return ids.filter((id) => covered(s, id)).length / ids.length;
 };
-export const isComplete = (m: GameModule, s: Pick<GameState, "done">) =>
-  meter(m, s) === 1;
+export const isComplete = (
+  m: GameModule,
+  s: Pick<GameState, "done" | "seen">
+) => meter(m, s) === 1;
 
 // mostly steer to what they haven't done yet, so the meter fills
-const choose = (r: Rand, s: GameState, ids: string[]) => {
-  const open = ids.filter((id) => !s.done[id]);
+const choose = (r: Rand, s: GameState, all: string[]) => {
+  const ids = all.filter((id) => PLAIN.includes(id) || !capped(s, id));
+  const open = ids.filter((id) => !covered(s, id));
   return open.length && r() < 0.75 ? pick(r, open) : pick(r, ids);
 };
 
@@ -597,6 +620,8 @@ const confusion: Record<string, (r: Rand) => [string, Option[]]> = {
     pick(r, [
       "Do you know where Camp Dusty Llama is?",
       "How do we find 7:15 and E?",
+      "Which way to the Esplanade?",
+      "Our camp's at 4:00 and G. Is that far?",
     ]),
     [
       ok(
@@ -613,7 +638,12 @@ const confusion: Record<string, (r: Rand) => [string, Option[]]> = {
     ],
   ],
   greeters: (r) => [
-    pick(r, ["Are you the Greeters?", "Is this where we ring the bell?"]),
+    pick(r, [
+      "Are you the Greeters?",
+      "Is this where we ring the bell?",
+      "Is this where we roll in the dust? First time!",
+      "Do we get our welcome hug here?",
+    ]),
     [
       ok(
         "We're the Black Rock City Census, gathering data! The Greeters are just up ahead."
@@ -627,7 +657,12 @@ const confusion: Record<string, (r: Rand) => [string, Option[]]> = {
     ],
   ],
   leo: (r) => [
-    pick(r, ["Wait, are you cops?", "Is this a checkpoint?"]),
+    pick(r, [
+      "Wait, are you cops?",
+      "Is this a checkpoint?",
+      "Uh oh, are we getting searched?",
+      "Are you with the BLM rangers or something?",
+    ]),
     [
       ok(
         "Nope! We're volunteers with the Black Rock City Census. It's a voluntary, confidential survey."
@@ -646,6 +681,8 @@ const confusion: Record<string, (r: Rand) => [string, Option[]]> = {
     pick(r, [
       "We already scanned our tickets back there!",
       "Do you need our tickets again?",
+      "Hang on, I put the tickets away. Do you need them?",
+      "Our passes are on the dash. Is that what you need?",
     ]),
     [
       ok(
@@ -699,7 +736,7 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
   // Mew 11/30: once a water truck, cop or bus is handled, it doesn't come
   // back (a miss means it does, for practice)
   const ignoreIds = ["g.ignore.le", "g.ignore.water", "g.ignore.bxb"].filter(
-    (id) => !s.done[id]
+    (id) => !covered(s, id)
   );
   if (ignoreIds.length && r() < 0.2) {
     const id = pick(r, ignoreIds);
@@ -732,13 +769,21 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
     ]);
     const chat: [string, Option[]] | null =
       id === "g.notselected"
-        ? ["Ooh, can we do one? We love the Census!", notSelected(true)]
+        ? [
+            pick(r, [
+              "Ooh, can we do one? We love the Census!",
+              "Wait, can we take the survey too?",
+              "We filled one out last year! Can we do it again?",
+              "Hey, we weren't picked? Can we do one anyway?",
+            ]),
+            notSelected(true),
+          ]
         : id === "g.pass"
           ? null
           : confusion[id.slice(4)](r);
     return {
       ...EMPTY,
-      beats: chat ? [beat(r, [{ by: 0, text: chat[0] }], chat[1])] : [],
+      beats: chat ? [key(beat(r, [{ by: 0, text: chat[0] }], chat[1]))] : [],
       cast: castOf(r, 1 + Math.floor(r() * 3)),
       color,
       kind,
@@ -785,6 +830,8 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
           text: pick(r, [
             "Traffic's backing up! Please skip the next vehicle that you would have otherwise sampled.",
             "We need to clear the line: please skip the next vehicle you would have otherwise sampled.",
+            "Line's too long. Please skip the next vehicle that you would have otherwise sampled.",
+            "Heads up: please skip the next vehicle you would have otherwise sampled. We need to get traffic moving.",
           ]),
         },
       ],
@@ -807,6 +854,7 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
       "We've been driving 14 hours. Not today, sorry.",
       "Nah, we don't do surveys.",
       "No thanks, we're good.",
+      "We'd rather not. We just want to get to camp.",
     ]);
     beats.push(
       beat(
@@ -819,8 +867,23 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
         ],
         acceptDecline(r, false)
       ),
-      beat(r, [{ by: 0, text: "Still a no from us, sorry." }], stillNo(r, true))
+      beat(
+        r,
+        [
+          {
+            by: 0,
+            text: pick(r, [
+              "Still a no from us, sorry.",
+              "Nah, we're good. Thanks though.",
+              "Maybe next year!",
+              "Really, we just want to get to camp.",
+            ]),
+          },
+        ],
+        stillNo(r, true)
+      )
     );
+    beats.splice(-2, 2, ...beats.slice(-2).map(key));
     return {
       ...turn,
       beats,
@@ -835,7 +898,7 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
       : id === "g.q.ticket"
         ? confusion.ticket(r)
         : null;
-  if (q) beats.push(beat(r, [{ by: 0, text: q[0] }], q[1]));
+  if (q) beats.push(key(beat(r, [{ by: 0, text: q[0] }], q[1])));
   const what = q
     ? "Oh! Okay, what's involved?"
     : pick(r, [
@@ -854,6 +917,8 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
             text: pick(r, [
               "We'll do it, but not for the little one.",
               "Leave our kid out of it, please.",
+              "Just the grown-ups, thanks. Not our son.",
+              "We'll fill ours out, but skip our daughter.",
             ]),
           },
         ]
@@ -865,10 +930,11 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
               "Count me out.",
               "I'll pass, they can do it.",
               "Not for me, thanks.",
+              "Surveys aren't my thing. I'll sit this one out.",
             ]),
           },
         ];
-    beats.push(beat(r, lines, acceptDecline(r, kid)));
+    beats.push(key(beat(r, lines, acceptDecline(r, kid))));
   }
   const yes = split
     ? "The rest of us are in!"
@@ -890,15 +956,17 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
       : `There's ${n} of us${kid ? ", counting the kiddo" : ""}.`;
   beats.push(
     split
-      ? beat(
-          r,
-          [
-            {
-              by: 0,
-              text: `${count} ${n - 1 === 1 ? "Just one of us is" : `${n - 1} of us are`} in.`,
-            },
-          ],
-          handForms(r, n)
+      ? key(
+          beat(
+            r,
+            [
+              {
+                by: 0,
+                text: `${count} ${n - 1 === 1 ? "Just one of us is" : `${n - 1} of us are`} in.`,
+              },
+            ],
+            handForms(r, n)
+          )
         )
       : beat(r, [{ by: 0, text: count }], handOut(true))
   );
@@ -946,22 +1014,32 @@ const airportTurn = (r: Rand, s: GameState): Turn => {
     "a.ignore.crew": [
       "Hey! I'm on airport crew, just grabbing some water.",
       "Box office crew, on my break. What's this?",
+      "I work the airport. Just walking through!",
+      "Ground crew here, grabbing my lunch.",
     ],
     "a.ignore.le": [
       "Afternoon. What's this table for?",
       "Just checking in. What are you folks doing?",
+      "Sheriff's office. Everything good here?",
+      "Ranger station asked us to swing by. What's this?",
     ],
     "a.ignore.pilot": [
       "I'm just the pilot, flying back out in an hour.",
       "Dropped my passengers, heading back to Reno after fuel.",
+      "Just stretching my legs before the flight back.",
+      "I'm the pilot, not staying. What's the table for?",
     ],
     "a.ignore.returnee": [
       "Back already! I flew out Tuesday for supplies.",
       "Hi again! I came in Sunday, had to run to town.",
+      "I already got in once this week, just back from a supply run.",
+      "Second time through! Went to Gerlach for a part.",
     ],
     "a.ignore.vendor": [
       "I'm delivering ice for the vendors.",
       "Vendor here, dropping off supplies.",
+      "Just bringing in the propane delivery.",
+      "I'm with the café supply run, back out tonight.",
     ],
   };
   const base = { ...EMPTY, cast, number: card, scenario: id };
@@ -980,7 +1058,12 @@ const airportTurn = (r: Rand, s: GameState): Turn => {
       arrival: [
         {
           by: -1,
-          text: `Here's card #${card}. We skipped that passenger to keep the line moving. Fill out a Skip, please!`,
+          text: pick(r, [
+            `Here's card #${card}. We skipped that passenger to keep the line moving. Fill out a Skip, please!`,
+            `Card #${card}: we had to skip that one, the line's long. One Skip form, please!`,
+            `This is card #${card}. That passenger got skipped to keep things moving, so fill out a Skip.`,
+            `Card #${card} was a skip. We're backed up! Please fill out a Skip form.`,
+          ]),
         },
       ],
       cast: [],
@@ -993,13 +1076,18 @@ const airportTurn = (r: Rand, s: GameState): Turn => {
       id === "a.q.camp"
         ? confusion.camp(r)
         : [
-            "Hey, can I fill out one of those? I love the Census!",
+            pick(r, [
+              "Hey, can I fill out one of those? I love the Census!",
+              "Can I take the survey? Nobody gave me a card.",
+              "Ooh, surveys! Can I do one?",
+              "I did one of these last year. Can I do it again?",
+            ]),
             notSelected(false),
           ];
     return {
       ...base,
       arrival: [{ by: 0, text: pick(r, ["Hi! What's this?", "Oh, Census!"]) }],
-      beats: [beat(r, [{ by: 0, text: q }], opts)],
+      beats: [key(beat(r, [{ by: 0, text: q }], opts))],
       move: "pass",
       outro: [{ by: 0, text: "Okay, thanks!" }],
     };
@@ -1016,15 +1104,38 @@ const airportTurn = (r: Rand, s: GameState): Turn => {
     const no1 = pick(r, [
       "Honestly, I just want to find my ride. No thanks.",
       "I'll pass, sorry.",
+      "Not right now, I'm exhausted from the flight.",
+      "No thanks, I don't really do surveys.",
     ]);
     beats.push(
-      beat(r, [{ by: 0, text: no1 }], acceptDecline(r, false)),
-      beat(r, [{ by: 0, text: "Still no, but thanks." }], stillNo(r, false))
+      key(beat(r, [{ by: 0, text: no1 }], acceptDecline(r, false))),
+      key(
+        beat(
+          r,
+          [
+            {
+              by: 0,
+              text: pick(r, [
+                "Still no, but thanks.",
+                "I'm good, really. Thanks though.",
+                "Maybe next time!",
+                "No, but thanks for asking.",
+              ]),
+            },
+          ],
+          stillNo(r, false)
+        )
+      )
     );
   } else {
     if (kid) {
-      const no1 = "The card's for my kid, and we'll skip that, thanks.";
-      beats.push(beat(r, [{ by: 0, text: no1 }], acceptDecline(r, true)));
+      const no1 = pick(r, [
+        "The card's for my kid, and we'll skip that, thanks.",
+        "That's my son's card. We'll pass on his, thanks.",
+        "Oh, it's for our daughter? We'd rather not.",
+        "The kiddo's not doing a survey, sorry.",
+      ]);
+      beats.push(key(beat(r, [{ by: 0, text: no1 }], acceptDecline(r, true))));
     } else
       beats.push(
         beat(r, [{ by: 0, text: "Sure!" }], handOut(false)),
@@ -1108,6 +1219,7 @@ export const endTurn = (
   done: right
     ? { ...s.done, [t.scenario]: (s.done[t.scenario] ?? 0) + 1 }
     : s.done,
+  seen: { ...s.seen, [t.scenario]: (s.seen?.[t.scenario] ?? 0) + 1 },
 });
 
 export const blankForm = (): FormFields => ({
@@ -1258,10 +1370,24 @@ export const cleanState = (m: GameModule, v: unknown): GameState | null => {
     !(s.shift in SHIFTS) ||
     !s.done ||
     typeof s.done !== "object" ||
-    !Object.entries(s.done).every(([k, c]) => ids.includes(k) && n(c))
+    !Object.entries(s.done).every(([k, c]) => ids.includes(k) && n(c)) ||
+    (s.seen !== undefined &&
+      (typeof s.seen !== "object" ||
+        !s.seen ||
+        !Object.entries(s.seen).every(([k, c]) => ids.includes(k) && n(c))))
   ) {
     return null;
   }
   const { answered, card, clicker, correct, done, interval, lane, shift } = s;
-  return { answered, card, clicker, correct, done, interval, lane, shift };
+  return {
+    answered,
+    card,
+    clicker,
+    correct,
+    done,
+    interval,
+    lane,
+    ...(s.seen && { seen: s.seen }),
+    shift,
+  };
 };
