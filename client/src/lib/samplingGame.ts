@@ -344,6 +344,34 @@ const handOut = (gate: boolean): Option[] => [
   ),
 ];
 
+// Mew 11/30: when someone declines, hand out forms only to those taking part;
+// the decliner's form is yours, with the veto circled
+const handForms = (r: Rand, n: number): Option[] => {
+  const k = n - 1;
+  return [
+    ok(
+      k === 1
+        ? "Here's your form! Start at \"what is the year of your birth,\" and don't miss the back side."
+        : `Here are ${k} forms, one for each of you taking part. Start at "what is the year of your birth," and don't miss the back side!`
+    ),
+    ok(
+      `${k === 1 ? "Here you go" : `${k} forms, one each`}! Front and back, starting at "what is the year of your birth." We'll fill in the box at the top.`
+    ),
+    pick(r, [
+      no(
+        `Here are ${n} forms, one for everybody.`,
+        "The person who declined doesn't get one to fill out. You fill in their form yourself, with the veto circled.",
+        "Wait, I said I'm not doing it…"
+      ),
+      no(
+        "Here's one form for the car. You can share it!",
+        "Everyone taking part gets their own form, not one per car.",
+        "Share? How do we all fit on one page?"
+      ),
+    ]),
+  ];
+};
+
 // a question while they fill it out; Mew 11/30: not the name one every time,
 // and sometimes nobody asks
 const askedMidForm = (r: Rand, by: number): Beat[] =>
@@ -844,12 +872,33 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
     : n > 1
       ? "We're all in!"
       : "Sure, I'm in!";
-  beats.push(beat(r, [{ by: 0, text: yes }], howMany(r)));
+  beats.push(
+    beat(
+      r,
+      [{ by: 0, text: yes }],
+      split
+        ? [ok("How many of you are participating?"), ...howMany(r).slice(1)]
+        : howMany(r)
+    )
+  );
   const count =
     n === 1
       ? "Just me!"
       : `There's ${n} of us${kid ? ", counting the kiddo" : ""}.`;
-  beats.push(beat(r, [{ by: 0, text: count }], handOut(true)));
+  beats.push(
+    split
+      ? beat(
+          r,
+          [
+            {
+              by: 0,
+              text: `${count} ${n - 1 === 1 ? "Just one of us is" : `${n - 1} of us are`} in.`,
+            },
+          ],
+          handForms(r, n)
+        )
+      : beat(r, [{ by: 0, text: count }], handOut(true))
+  );
   const asker = split ? (decliner === 1 && n > 2 ? 2 : 0) : n > 1 ? 1 : 0;
   beats.push(...askedMidForm(r, asker));
   beats.push(
