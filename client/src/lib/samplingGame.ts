@@ -1,38 +1,69 @@
-// Random Sampling practice game (#911, Mew 2026-11-29), from the 2026 Random
-// Sampling Guide. Pure: the page plays it, the API checks completion with it.
-// A turn is one vehicle (Gate) or one passenger (Airport): a few steps, each
-// a multiple choice (several answers can be fine, at least one isn't) or the
-// top of the form. A turn with every step right counts its scenario done;
-// the module is complete when every scenario is done once.
+// Random Sampling practice game (#911, Mew 2026-11-29; rebuilt per Mew's
+// review 11/30), from the 2026 Random Sampling Guide. Pure: the page plays
+// it, the API checks completion with it.
+//
+// Gate: a vehicle pulls up in your lane. The clicker shows how many you've
+// counted so far, so with interval 3 the car that arrives while it reads 2
+// is your sample. Three moves: wave + click, wave without a click (LE, water
+// trucks, BxB buses), or stop and sample (which clicks too). A sampled car
+// goes into a back-and-forth with the driver and passengers, then you write
+// the top of one form per person. Airport: passengers walk up to your table,
+// some with interval cards from the Shift Lead.
 
 export type GameModule = "airport" | "gate";
+export type Move = "click" | "noclick" | "pass" | "sample";
+export type VehicleKind =
+  | "artcar"
+  | "boxtruck"
+  | "bus"
+  | "le"
+  | "pickup"
+  | "rv"
+  | "sedan"
+  | "van"
+  | "water";
 
-export interface Choice {
-  ok: boolean;
-  text: string;
-  why: string;
+export interface Person {
+  face: string;
+  kid?: boolean;
+  name: string;
 }
-
+export interface Line {
+  by: number; // cast index; -1 = Shift Lead
+  text: string;
+}
+export interface Option {
+  ok: boolean;
+  react?: string; // what they say back to a bad line
+  text: string;
+  why?: string; // why a line is not OK
+}
+export interface Beat {
+  npc: Line[];
+  options: Option[];
+}
 export interface FormFields {
   lane: number | null;
   mark: "" | "Adult" | "Child" | "Skip" | "Vehicle Veto";
   number: number | null; // clicker # (Gate) or interval card # (Airport)
-  person: [number, number] | null; // person x of N (Gate only)
+  person: [number | null, number | null];
   port: "" | "Airport" | "BxB" | "Gate";
   shift: string;
 }
-
-export type Step =
-  | { choices: Choice[]; kind: "choice"; prompt: string; say?: string }
-  | { expect: FormFields; kind: "form"; prompt: string; say?: string };
-
 export interface Turn {
-  counted: boolean; // Gate: this vehicle goes on the clicker
-  scene: string;
+  arrival: Line[]; // what they say as they come up
+  beats: Beat[];
+  blowsPast?: boolean; // Gate: the sample car won't stop → Skip
+  cast: Person[];
+  color?: string;
+  forms: number; // how many forms the turn ends with when played right
+  kind?: VehicleKind;
+  move: Move;
+  number: number; // the clicker # / card # this turn is about
+  outro: Line[];
   scenario: string;
-  steps: Step[];
+  want: FormFields["mark"][]; // the marks the forms need, one per form
 }
-
 export interface GameState {
   answered: number;
   card: number;
@@ -46,44 +77,47 @@ export interface GameState {
 
 export const SCENARIOS: Record<GameModule, Record<string, string>> = {
   gate: {
+    "g.pass": "Car that isn't your sample",
     "g.ignore.le": "Law enforcement vehicle",
     "g.ignore.water": "Water truck",
     "g.ignore.bxb": "Burner Express bus",
-    "g.pass": "Car that isn't your sample",
     "g.q.greeters": '"Are you the Greeters?"',
     "g.q.camp": '"How do I find my camp?"',
-    "g.notselected": "Unselected car asks for a form",
+    "g.notselected": "Unselected car wants a form",
     "g.full": "Everyone fills it out",
     "g.veto.full": "Whole car declines",
     "g.veto.adult": "One adult declines",
     "g.veto.child": "Parent declines for a child",
-    "g.skip": "Car you can't stop",
+    "g.skip": "Sample car won't stop",
     "g.q.leo": '"Are you cops?"',
-    "g.q.ticket": '"I already scanned my ticket"',
+    "g.q.ticket": '"We already scanned our tickets"',
   },
   airport: {
+    "a.full": "Passenger fills it out",
+    "a.veto.adult": "Passenger declines",
+    "a.veto.child": "Parent declines for a child",
+    "a.skip": "Skip card from the Shift Lead",
     "a.ignore.pilot": "Pilot not entering",
     "a.ignore.returnee": "Returnee",
     "a.ignore.vendor": "Vendor",
     "a.ignore.le": "Law enforcement",
     "a.ignore.crew": "Airport / box office crew",
-    "a.full": "Passenger fills it out",
-    "a.veto.adult": "Adult declines",
-    "a.veto.child": "Parent declines for a child",
-    "a.skip": "Skip card from the Shift Lead",
-    "a.notselected": "Passenger with no card asks for a form",
+    "a.notselected": "No card, wants a form",
     "a.q.camp": '"How do I find my camp?"',
   },
 };
 
-export const SHIFTS = ["Sat AM", "Sun PM", "Mon AM", "Mon PM", "Tue AM"];
-export const MARKS: FormFields["mark"][] = [
-  "",
-  "Vehicle Veto",
-  "Skip",
-  "Adult",
-  "Child",
-];
+// the calendar on the 2026 form: full days, with Sun–Tue split AM / PM
+export const SHIFTS: Record<string, string> = {
+  "27AM": "Sunday the 27th, morning",
+  "27PM": "Sunday the 27th, afternoon",
+  "28AM": "Monday the 28th, morning",
+  "28PM": "Monday the 28th, afternoon",
+  "29AM": "Tuesday the 29th, morning",
+  "29PM": "Tuesday the 29th, afternoon",
+  "30": "Wednesday the 30th",
+  "31": "Thursday the 31st",
+};
 
 type Rand = () => number;
 const pick = <T>(r: Rand, xs: T[]): T => xs[Math.floor(r() * xs.length)];
@@ -92,19 +126,17 @@ const shuffle = <T>(r: Rand, xs: T[]): T[] =>
     .map((x) => [r(), x] as const)
     .sort((a, b) => a[0] - b[0])
     .map(([, x]) => x);
-const ch = (
-  r: Rand,
-  prompt: string,
-  choices: Choice[],
-  say?: string
-): Step => ({
-  choices: shuffle(r, choices),
-  kind: "choice",
-  prompt,
-  say,
+const ok = (text: string): Option => ({ ok: true, text });
+const no = (text: string, why: string, react: string): Option => ({
+  ok: false,
+  react,
+  text,
+  why,
 });
-const ok = (text: string, why: string): Choice => ({ ok: true, text, why });
-const no = (text: string, why: string): Choice => ({ ok: false, text, why });
+const beat = (r: Rand, npc: Line[], options: Option[]): Beat => ({
+  npc,
+  options: shuffle(r, options),
+});
 
 export const newState = (r: Rand = Math.random): GameState => ({
   answered: 0,
@@ -114,7 +146,7 @@ export const newState = (r: Rand = Math.random): GameState => ({
   done: {},
   interval: 2 + Math.floor(r() * 2), // Mew: 2 or 3 in the game (real: up to 8)
   lane: 1 + Math.floor(r() * 5), // lanes 1–5 only
-  shift: pick(r, SHIFTS),
+  shift: pick(r, Object.keys(SHIFTS)),
 });
 
 export const meter = (m: GameModule, s: Pick<GameState, "done">) => {
@@ -124,310 +156,360 @@ export const meter = (m: GameModule, s: Pick<GameState, "done">) => {
 export const isComplete = (m: GameModule, s: Pick<GameState, "done">) =>
   meter(m, s) === 1;
 
-// mostly steer to what they haven't done yet, so 100% comes in reasonable time
+// mostly steer to what they haven't done yet, so the meter fills
 const choose = (r: Rand, s: GameState, ids: string[]) => {
   const open = ids.filter((id) => !s.done[id]);
   return open.length && r() < 0.75 ? pick(r, open) : pick(r, ids);
 };
 
-const CARS = [
-  "a dusty minivan",
-  "a pickup with bikes on the back",
-  "a rental RV",
-  "a hatchback packed to the roof",
-  "a box truck",
-  "an SUV towing a trailer",
-  "an art car on a flatbed",
+const NAMES = [
+  "Sparkle Pony",
+  "Dusty",
+  "Moonbeam",
+  "Captain Glitter",
+  "Sage",
+  "Wombat",
+  "Juniper",
+  "Disco Dan",
+  "Tumbleweed",
+  "Nova",
+  "Pickles",
+  "Rook",
+  "Marigold",
+  "Ziggy",
 ];
-const BIG_TALK = [
-  "Hello, welcome home! Please put your vehicle in PARK. We are the Black Rock City Census. Your vehicle has been randomly selected to participate in our confidential survey. Isn't that exciting?",
-  "Welcome home! Can you put it in PARK for me? We're the Black Rock City Census, and your vehicle was randomly selected for our confidential survey!",
+const FACES = ["🧔", "👩‍🦱", "🧑‍🦰", "👱", "🧑‍🎤", "👵", "🧑🏾", "👩🏻‍🦳", "🧑🏽‍🦲", "👨🏿"];
+const KIDS = ["🧒", "👧🏽", "👦🏻"];
+const COLORS = [
+  "#c0392b",
+  "#2e86c1",
+  "#f4d03f",
+  "#7d3c98",
+  "#ecf0f1",
+  "#27ae60",
+  "#e67e22",
+  "#5d6d7e",
 ];
 
-const script = (r: Rand, m: GameModule): Step =>
-  ch(r, "What do you say first?", [
-    m === "gate"
-      ? ok(
-          pick(r, BIG_TALK),
-          "That's the script: welcome, PARK, who we are, randomly selected, confidential."
-        )
-      : ok(
-          "Hello, welcome home! We are the Black Rock City Census. You've been randomly selected to participate in our confidential survey. Isn't that exciting?",
-          "That's the script, minus the PARK line: nobody's driving at the Airport."
-        ),
+const castOf = (r: Rand, n: number, kid = false): Person[] => {
+  const names = shuffle(r, NAMES);
+  const cast: Person[] = Array.from({ length: n }, (_, i) => ({
+    face: pick(r, FACES),
+    name: names[i],
+  }));
+  if (kid) cast[n - 1] = { face: pick(r, KIDS), kid: true, name: names[n - 1] };
+  return cast;
+};
+
+// --- lines you can pick --------------------------------------------------
+
+const opening = (r: Rand, gate: boolean): Option[] => [
+  ok(
+    gate
+      ? "Hello, welcome home! Please put your vehicle in PARK. We are the Black Rock City Census. Your vehicle has been randomly selected to participate in our confidential survey. Isn't that exciting?"
+      : "Hello, welcome home! We are the Black Rock City Census. You've been randomly selected to participate in our confidential survey. Isn't that exciting?"
+  ),
+  ok(
+    gate
+      ? "Welcome home! Could you pop it in PARK for me? We're the Black Rock City Census, and your vehicle was randomly selected for our confidential survey!"
+      : "Welcome home! We're the Black Rock City Census, and you were randomly selected for our confidential survey!"
+  ),
+  pick(r, [
     no(
       "Hi! You have to fill out this form before you can go to your camp.",
-      "Participation is voluntary. Saying it's required is coercive, and it isn't true."
+      "It's voluntary. Saying it's required is coercive, and it isn't true.",
+      "Wait, we HAVE to? Nobody told us that…"
     ),
     no(
       "Census. Here, fill these out real quick, we're backed up.",
-      "Rushed and unfriendly. Say who we are, that they were randomly selected, and that it's confidential."
+      "Rushed and rude, and it skips who we are and that it's random and confidential.",
+      "Uh… who are you again?"
+    ),
+  ]),
+];
+
+const consent = (r: Rand): Option[] => [
+  ok(
+    "Participation is voluntary, and you may skip any question you don't want to answer. No identifying information will be collected. Are you willing to participate?"
+  ),
+  ok(
+    "It's totally voluntary and anonymous, and you can skip any question. Would you be up for it?"
+  ),
+  pick(r, [
+    no(
+      "Don't worry, it only takes a minute and everybody does it.",
+      'Leaves out that it\'s voluntary and confidential, and leans on them with "everybody does it."',
+      "Everybody? Huh. Is it anonymous at least?"
+    ),
+    no(
+      "Great, so here are your forms.",
+      "You skipped consent: they need to hear it's voluntary, skippable and confidential before saying yes.",
+      "Hold on, what is this for?"
+    ),
+  ]),
+];
+
+const howMany = (): Option[] => [
+  ok("How many of you are in the car?"),
+  ok("Awesome! How many people do we have in there?"),
+  no(
+    "Just the driver is fine.",
+    "Everyone in the vehicle gets a form, not just the driver.",
+    "Oh, only me? What about everybody else?"
+  ),
+];
+
+const handOut = (gate: boolean): Option[] => [
+  ok(
+    'Please fill out this questionnaire front and back, starting with the question "what is the year of your birth." Your participation is crucial to creating an accurate description of the people who attend Burning Man.'
+  ),
+  ok(
+    "Here you go! Start at \"what is the year of your birth,\" and don't miss the back side. We'll fill in the box at the top."
+  ),
+  no(
+    "Fill out the whole thing, including the box at the top.",
+    'The top section ("A Census Volunteer Will Complete This Section") is yours to fill in, not theirs.',
+    gate ? "What's a clicker number?" : "Which shift am I on? I just got here."
+  ),
+];
+
+const askedMidForm = (r: Rand, by: number): Beat =>
+  pick(r, [
+    beat(
+      r,
+      [{ by, text: "Do I put my name on it?" }],
+      [
+        ok(
+          "No names! It's confidential, and you can skip anything you don't want to answer."
+        ),
+        no(
+          "Yeah, name and email so we can follow up.",
+          "We never collect identifying information. That breaks the promise in the consent.",
+          "Wait, I thought you said it was confidential?"
+        ),
+      ]
+    ),
+    beat(
+      r,
+      [{ by, text: "Is there a back side?" }],
+      [
+        ok("Yep, it's front and back. Thanks!"),
+        ok("There is! Flip it over when you're done with the front."),
+        no(
+          "Just do the front, the back doesn't matter.",
+          "Both sides matter. Half a form is missing data.",
+          "Oh, okay… so I skip all of this?"
+        ),
+      ]
     ),
   ]);
 
-const consent = (r: Rand): Step =>
-  ch(
-    r,
-    "They look unsure. What next?",
-    [
-      ok(
-        "Participation is voluntary, and you can skip any question you don't want to answer. No identifying information is collected. Are you willing to participate?",
-        "That's the next part of the script: voluntary, skip anything, nothing identifying."
-      ),
-      ok(
-        "It's totally voluntary and anonymous, and you can skip any question. Want to help us out?",
-        "Fine: voluntary, skip any question, anonymous."
-      ),
-      no(
-        "Don't worry, it only takes a minute and everybody does it.",
-        "Leaves out that it's voluntary and confidential, and leans on them."
-      ),
-    ],
-    pick(r, ['"Uh, what kind of survey?"', '"Is this going to take long?"'])
-  );
+const closing = (r: Rand, gate: boolean): Option[] => [
+  ok(
+    `Thank you, but this is just the beginning! Please go online after the burn to complete the full Census Survey. This sticker will remind you. ${gate ? "The Greeters are next. " : ""}Have a great Burn!`
+  ),
+  ok(
+    "Thanks so much! Here's a sticker. Look for our online survey after the Burn!"
+  ),
+  pick(r, [
+    no(
+      "Thanks! Heads up, cops are parked just past the Greeters.",
+      "Never give warnings about law enforcement. Stay on topic.",
+      "Oh! Uh, thanks for the tip?"
+    ),
+    no(
+      "Okay, you can go.",
+      "Curt, and it misses the sticker and the online survey reminder.",
+      "…okay. Bye, I guess."
+    ),
+  ]),
+];
 
-const formHelp = (r: Rand): Step =>
-  ch(
-    r,
-    "While filling it out, someone asks:",
-    [
-      ok(
-        'Start with "what is the year of your birth," and do the front and back. We fill in the top part.',
-        "Right: they start at question 1, both sides, and leave the volunteer section to you."
-      ),
-      ok(
-        "Skip the top box, that's ours. Begin at year of birth, and don't miss the back.",
-        "Right: the top section is for the sampler."
-      ),
-      no(
-        "Fill in everything, the top part too.",
-        'The top section ("A Census Volunteer Will Complete This Section") is yours to fill in.'
-      ),
-    ],
-    pick(r, ['"Do we start at the top?"', '"Is it just the front?"'])
-  );
+const acceptDecline = (r: Rand, kid: boolean): Option[] =>
+  kid
+    ? [
+        ok(
+          "Totally your call. Just so you know, kids are underrepresented in our sample, so their data is some of the most important we collect."
+        ),
+        ok("No problem at all. Thanks to the rest of you!"),
+        no(
+          "Kids have to fill one out too, it's required.",
+          "It's never required. That's coercive and untrue.",
+          "Required? For a kid? No."
+        ),
+      ]
+    : [
+        ok("That's okay! Thanks anyway. Here's a sticker."),
+        ok(
+          "No worries. Some data is better than none, and you can skip any question, but it's totally up to you."
+        ),
+        pick(r, [
+          no(
+            "Come on, it's one of the Ten Principles. You're holding up the line.",
+            "Guilting and pressuring isn't OK. Participation is voluntary.",
+            "Wow. Now I really don't want to."
+          ),
+          no(
+            "Wow, okay. Enjoy your burn, I guess.",
+            "Sarcasm is rude and not in the spirit of the event.",
+            "…rude."
+          ),
+        ]),
+      ];
 
-const declineCar = (r: Rand): Step =>
-  ch(
-    r,
-    "Everyone in the car says no. What do you say?",
-    [
-      ok(
-        "No problem, thanks for your time! Here's a sticker. Please do the online survey after the Burn.",
-        "Thank them and let them go; a sticker and a nudge toward the online survey is fine."
-      ),
-      ok(
-        "Totally fine. Some data is better than none, and you can leave any question blank, but no pressure!",
-        "OK once, if they seem receptive: a gentle reminder, then respect the no."
-      ),
-      no(
-        "Come on, it's one of the Ten Principles. You're holding up the whole line.",
-        "Guilting and pressuring isn't OK. Participation is voluntary."
-      ),
-      no(
-        "Wow, okay. Enjoy your burn, I guess.",
-        "Sarcasm is rude and not in the spirit of the event. Thank them and let them pass."
-      ),
-    ],
+const confusion: Record<string, (r: Rand) => [string, Option[]]> = {
+  camp: (r) => [
     pick(r, [
-      '"We\'ve been driving 14 hours. Not today, sorry."',
-      '"Nah, we don\'t do surveys."',
-      '"No thanks, we\'re good."',
-    ])
-  );
-
-const declineAdult = (r: Rand): Step =>
-  ch(
-    r,
-    "An adult doesn't want to fill it out. What do you say?",
+      "Do you know where Camp Dusty Llama is?",
+      "How do we find 7:15 and E?",
+    ]),
     [
       ok(
-        "That's okay, thanks anyway! Here's a sticker.",
-        "Accept it and keep going with the others."
+        "Census has questions, Greeters have answers! They're just up the road."
       ),
       ok(
-        "No worries. If it helps, you can skip any question, or I can read it to you. Totally your call.",
-        "Fine: offer help if there may be a reading or vision challenge, and accept the answer."
+        "I'd hate to send you the wrong way. The Greeters right ahead will know!"
       ),
       no(
-        "Everyone else is doing it, so you should too.",
-        "Peer pressure is coercive. One no is fine."
+        "Yeah, that's around 4:30. Just head left.",
+        "Census doesn't give directions, even if you think you know. A wrong answer sends them astray.",
+        "Left? Cool… wait, which left?"
       ),
     ],
-    pick(r, ['"Count me out."', '"I\'ll pass. They can do it."'])
-  );
-
-const declineChild = (r: Rand): Step =>
-  ch(
-    r,
-    "A parent says no for their kid. What do you say?",
+  ],
+  greeters: (r) => [
+    pick(r, ["Are you the Greeters?", "Is this where we ring the bell?"]),
     [
       ok(
-        "Totally your call. Just so you know, kids are underrepresented in our sample, so their data is some of the most important we get.",
-        "That's the guide's one reminder. If they still say no, accept it."
+        "We're the Black Rock City Census, gathering data! The Greeters are just up ahead."
       ),
-      ok(
-        "No problem. Thanks for the rest of you!",
-        "Fine: politely accept and carry on with the others."
-      ),
+      ok("Not quite, we're BRC Census. Greeters are next!"),
       no(
-        "Kids have to fill one out too, it's required.",
-        "It's never required. That's coercive and untrue."
+        "Yep! Welcome home, want a hug?",
+        "We're not Greeters. Don't pretend to be.",
+        "Oh! Wait, aren't there supposed to be bells?"
       ),
     ],
+  ],
+  leo: (r) => [
+    pick(r, ["Wait, are you cops?", "Is this a checkpoint?"]),
+    [
+      ok(
+        "Nope! We're volunteers with the Black Rock City Census. It's a confidential survey."
+      ),
+      ok(
+        "Not at all! We're BRC Census volunteers, counting who comes to Black Rock City."
+      ),
+      no(
+        "Maybe. Fill out the form and find out.",
+        "Joking about being police is intimidating and misleading.",
+        "…that's not funny."
+      ),
+    ],
+  ],
+  ticket: (r) => [
     pick(r, [
-      '"We\'ll do it, but not for the little one."',
-      '"Leave her out of it, please."',
-    ])
-  );
-
-const camp = (r: Rand): Step =>
-  ch(
-    r,
-    "What do you say?",
+      "We already scanned our tickets back there!",
+      "Do you need our tickets again?",
+    ]),
     [
       ok(
-        "I'd hate to send you the wrong way. The Greeters are right ahead and they'll have answers!",
-        "Census doesn't give directions. Send them on to Greeters."
+        "You're all set with Gate! We're BRC Census, a totally voluntary, confidential survey."
       ),
       ok(
-        "Census has questions, Greeters have answers! They're just up the road.",
-        "That's the line from the guide."
+        "No tickets needed here! We're the Census, doing a quick confidential survey."
       ),
       no(
-        "Yeah, your camp's probably near 4:30. Just head left.",
-        "Don't give directions, even if you think you know. A wrong answer sends them astray."
+        "We need to check them again here.",
+        "We don't check tickets. That's false and coercive.",
+        "Again?! Where did I put it…"
       ),
     ],
-    pick(r, [
-      '"Do you know where Camp Dusty Llama is?"',
-      '"How do I find 7:15 and E?"',
-    ])
-  );
+  ],
+};
 
-const notSelected = (r: Rand, gate: boolean): Step =>
-  ch(
-    r,
-    "They weren't selected but want to fill one out. What do you do?",
-    [
-      ok(
-        `We're collecting from randomly selected ${gate ? "vehicles" : "passengers"}, and you're not in this set. Please fill out our online survey after the Burn!`,
-        "Right: forms only from the random set, or the sample isn't random."
-      ),
-      ok(
-        "Sorry, it has to be random! Here's a sticker. Come visit Census Lab when you're settled in.",
-        "Fine: no form, a sticker, and Census Lab for questions."
-      ),
-      no(
-        "Sure, the more the merrier!",
-        "A form from outside the random set skews the data. Never hand one out."
-      ),
-    ],
-    pick(r, [
-      '"Ooh, can we do one? We love the Census!"',
-      '"Hey, I want a form too!"',
-    ])
-  );
+const notSelected = (gate: boolean): Option[] => [
+  ok(
+    `We're collecting from randomly selected ${gate ? "vehicles" : "passengers"}, and you're not in our random set. Please do our online survey after the Burn!`
+  ),
+  ok(
+    "Sorry, it has to be random! Here's a sticker. Come visit Census Lab at 6:30 & A."
+  ),
+  no(
+    "Sure, the more the merrier!",
+    "A form from outside the random set skews the data. Only sample who you're supposed to.",
+    "Yay! …wait, is that allowed?"
+  ),
+];
+
+// --- turns ----------------------------------------------------------------
+
+const VEHICLES: VehicleKind[] = [
+  "sedan",
+  "pickup",
+  "van",
+  "rv",
+  "boxtruck",
+  "artcar",
+];
+const EMPTY = {
+  arrival: [] as Line[],
+  beats: [] as Beat[],
+  forms: 0,
+  outro: [] as Line[],
+  want: [] as FormFields["mark"][],
+};
 
 const gateTurn = (r: Rand, s: GameState): Turn => {
-  const vehicle = pick(r, CARS);
   const ignoreIds = ["g.ignore.le", "g.ignore.water", "g.ignore.bxb"];
-  const ignoreOpen = ignoreIds.some((id) => !s.done[id]);
-  const clickStep = (counted: boolean, why: string): Step =>
-    ch(r, "Click it?", [
-      counted ? ok("Click", why) : no("Click", why),
-      counted ? no("Don't click", why) : ok("Don't click", why),
-    ]);
-
-  if (r() < (ignoreOpen ? 0.3 : 0.1)) {
+  if (r() < (ignoreIds.some((id) => !s.done[id]) ? 0.3 : 0.1)) {
     const id = choose(r, s, ignoreIds);
-    const what = {
-      "g.ignore.bxb": [
-        "A Burner Express bus",
-        "BxB buses are sampled by BxB staff, not us.",
-      ],
-      "g.ignore.le": [
-        "A law enforcement SUV",
-        "Law enforcement vehicles aren't clicked or sampled. Let them proceed, and be polite.",
-      ],
-      "g.ignore.water": [
-        "A water truck",
-        "Water trucks are road maintenance. Stay out of their way.",
-      ],
-    }[id]!;
+    const kind = (
+      {
+        "g.ignore.bxb": "bus",
+        "g.ignore.le": "le",
+        "g.ignore.water": "water",
+      } as const
+    )[id as "g.ignore.bxb"];
     return {
-      counted: false,
+      ...EMPTY,
+      cast: castOf(r, 1),
+      kind,
+      move: "noclick",
+      number: s.clicker,
       scenario: id,
-      scene: `${what[0]} rolls into your lane.`,
-      steps: [clickStep(false, `Don't click it. ${what[1]}`)],
     };
   }
 
-  const next = s.clicker + 1;
-  const sampled = next % s.interval === 0;
-  const clickWhy = "Every vehicle in your lane gets clicked, sampled or not.";
-  const actStep: Step = ch(
-    r,
-    `Clicker shows ${next}. Interval is ${s.interval}.`,
-    [
-      sampled
-        ? ok(
-            "Stop it and sample",
-            `${next} is a multiple of ${s.interval}: sample it.`
-          )
-        : no(
-            "Stop it and sample",
-            `${next} isn't a multiple of ${s.interval}. Only multiples are sampled.`
-          ),
-      sampled
-        ? no(
-            "Wave it through",
-            `${next} is a multiple of ${s.interval}: that's your sample.`
-          )
-        : ok(
-            "Wave it through",
-            `${next} isn't a multiple of ${s.interval}: wave it on.`
-          ),
-    ]
-  );
-  const base = {
-    counted: true,
-    scene: `${vehicle[0].toUpperCase()}${vehicle.slice(1)} pulls up in lane ${s.lane}.`,
-  };
-
-  if (!sampled) {
+  const number = s.clicker + 1;
+  const kind = pick(r, VEHICLES);
+  const color = pick(r, COLORS);
+  if (number % s.interval !== 0) {
     const id = choose(r, s, [
       "g.pass",
       "g.q.greeters",
       "g.q.camp",
       "g.notselected",
     ]);
-    const steps = [clickStep(true, clickWhy), actStep];
-    if (id === "g.q.greeters")
-      steps.push(
-        ch(
-          r,
-          "What do you say?",
-          [
-            ok(
-              "We're the Black Rock City Census, gathering data! The Greeters are just up ahead.",
-              "Introduce yourself as Census and point them on."
-            ),
-            ok(
-              "Not quite, we're BRC Census. Greeters are next! Don't forget our online survey after the Burn.",
-              "Fine: who we are, Greeters next, online survey."
-            ),
-            no(
-              "Yep! Welcome home, want a hug?",
-              "We're not Greeters. Don't pretend to be."
-            ),
-          ],
-          '"Are you the Greeters?"'
-        )
-      );
-    if (id === "g.q.camp") steps.push(camp(r));
-    if (id === "g.notselected") steps.push(notSelected(r, true));
-    return { ...base, scenario: id, steps };
+    const chat: [string, Option[]] | null =
+      id === "g.notselected"
+        ? ["Ooh, can we do one? We love the Census!", notSelected(true)]
+        : id === "g.pass"
+          ? null
+          : confusion[id.slice(4)](r);
+    return {
+      ...EMPTY,
+      beats: chat ? [beat(r, [{ by: 0, text: chat[0] }], chat[1])] : [],
+      cast: castOf(r, 1 + Math.floor(r() * 3)),
+      color,
+      kind,
+      move: "click",
+      number,
+      outro: chat
+        ? [{ by: 0, text: pick(r, ["Thanks! Bye!", "Cool, see ya!"]) }]
+        : [],
+      scenario: id,
+    };
   }
 
   const id = choose(r, s, [
@@ -439,296 +521,391 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
     "g.q.leo",
     "g.q.ticket",
   ]);
-  const people =
-    id === "g.veto.child" ? 2 + Math.floor(r() * 3) : 1 + Math.floor(r() * 4);
-  const k = 1 + Math.floor(r() * people);
-  const form = (prompt: string, f: Partial<FormFields>): Step => ({
-    expect: {
-      lane: s.lane,
-      mark: "",
-      number: next,
-      person: null,
-      port: "Gate",
-      shift: s.shift,
-      ...f,
-    },
-    kind: "form",
-    prompt,
-  });
-
-  if (id === "g.skip")
-    return {
-      ...base,
-      scenario: id,
-      steps: [
-        clickStep(true, clickWhy),
-        actStep,
-        form(
-          "The driver doesn't stop and drives right past you. Fill out the form for it.",
-          { mark: "Skip" }
-        ),
-        ch(r, "Which vehicle do you sample next?", [
-          ok(
-            `The one at ${next + s.interval}`,
-            "Keep your interval. Don't sample the car right after a skip."
-          ),
-          no(
-            `The very next one (${next + 1})`,
-            "Sampling the next car breaks the interval: the classic skip mistake."
-          ),
-        ]),
-      ],
-    };
-
-  const steps = [clickStep(true, clickWhy), actStep, script(r, "gate")];
-  if (id === "g.q.leo")
-    steps.push(
-      ch(
-        r,
-        "What do you say?",
-        [
-          ok(
-            "Nope! We're volunteers with the Black Rock City Census, collecting confidential data.",
-            "Just say who we are and carry on."
-          ),
-          no(
-            "Ha, no, but they're parked just past Greeters, so watch your speed.",
-            "Never warn about law enforcement. Stay on topic."
-          ),
-          no(
-            "Maybe. Fill out the form and find out.",
-            "Joking about being police is intimidating and misleading."
-          ),
-        ],
-        '"Wait, are you cops?"'
-      )
-    );
-  if (id === "g.q.ticket")
-    steps.push(
-      ch(
-        r,
-        "What do you say?",
-        [
-          ok(
-            "You're all set with Gate! We're BRC Census, a confidential survey, totally voluntary.",
-            "Explain we're not Gate, and that it's voluntary."
-          ),
-          no(
-            "We need to check it again here.",
-            "We don't check tickets. That's false and coercive."
-          ),
-        ],
-        '"We already scanned our tickets back there!"'
-      )
-    );
-  if (id === "g.veto.full")
-    return {
-      ...base,
-      scenario: id,
-      steps: [
-        ...steps,
-        declineCar(r),
-        form("Fill out the form for this car.", { mark: "Vehicle Veto" }),
-      ],
-    };
-  steps.push(consent(r));
-  if (id === "g.veto.adult" || id === "g.veto.child")
-    return {
-      ...base,
-      scenario: id,
-      steps: [
-        ...steps,
-        id === "g.veto.adult" ? declineAdult(r) : declineChild(r),
-        form(
-          `There are ${people} people. The one who isn't participating gets person ${k}. Fill out that form.`,
-          {
-            mark: id === "g.veto.adult" ? "Adult" : "Child",
-            person: [k, people],
-          }
-        ),
-      ],
-    };
-  return {
-    ...base,
+  const kid = id === "g.veto.child";
+  const split = kid || id === "g.veto.adult";
+  const n = split ? 2 + Math.floor(r() * 3) : 1 + Math.floor(r() * 4);
+  const turn = {
+    ...EMPTY,
+    cast: castOf(r, n, kid),
+    color,
+    kind,
+    move: "sample" as Move,
+    number,
     scenario: id,
-    steps: [
-      ...steps,
-      formHelp(r),
-      form(
-        `All ${people} fill it out. Fill out the top of person ${k}'s form.`,
-        {
-          person: [k, people],
-        }
+  };
+  if (id === "g.skip")
+    return { ...turn, blowsPast: true, forms: 1, want: ["Skip"] };
+
+  const hi = pick(r, [
+    "Hi there!",
+    "Hey! What's all this?",
+    "Howdy!",
+    "Oh, hello!",
+  ]);
+  const beats: Beat[] = [beat(r, [{ by: 0, text: hi }], opening(r, true))];
+  if (id === "g.veto.full") {
+    const no1 = pick(r, [
+      "We've been driving 14 hours. Not today, sorry.",
+      "Nah, we don't do surveys.",
+      "No thanks, we're good.",
+    ]);
+    beats.push(
+      beat(
+        r,
+        [
+          { by: 0, text: no1 },
+          ...(n > 1
+            ? [{ by: 1, text: "Yeah, we just want to get to camp." }]
+            : []),
+        ],
+        acceptDecline(r, false)
       ),
+      beat(r, [{ by: 0, text: "Still a no from us, sorry." }], closing(r, true))
+    );
+    return {
+      ...turn,
+      beats,
+      forms: 1,
+      outro: [{ by: 0, text: "Thanks, have a good one!" }],
+      want: ["Vehicle Veto"],
+    };
+  }
+  const q =
+    id === "g.q.leo"
+      ? confusion.leo(r)
+      : id === "g.q.ticket"
+        ? confusion.ticket(r)
+        : null;
+  if (q) beats.push(beat(r, [{ by: 0, text: q[0] }], q[1]));
+  const what = q
+    ? "Oh! Okay, what's involved?"
+    : pick(r, [
+        "Ooh, randomly selected? What do we do?",
+        "Ha! What's it about?",
+        "Sure, what is it?",
+      ]);
+  beats.push(beat(r, [{ by: 0, text: what }], consent(r)));
+
+  const decliner = kid ? n - 1 : 1 + Math.floor(r() * (n - 1));
+  if (split) {
+    const lines = kid
+      ? [
+          {
+            by: 0,
+            text: pick(r, [
+              "We'll do it, but not for the little one.",
+              "Leave our kid out of it, please.",
+            ]),
+          },
+        ]
+      : [
+          { by: 0, text: "Sure, I'm in." },
+          {
+            by: decliner,
+            text: pick(r, [
+              "Count me out.",
+              "I'll pass, they can do it.",
+              "Not for me, thanks.",
+            ]),
+          },
+        ];
+    beats.push(beat(r, lines, acceptDecline(r, kid)));
+  }
+  const yes = split
+    ? "The rest of us are in!"
+    : n > 1
+      ? "We're all in!"
+      : "Sure, I'm in!";
+  beats.push(beat(r, [{ by: 0, text: yes }], howMany()));
+  const count =
+    n === 1
+      ? "Just me!"
+      : `There's ${n} of us${kid ? ", counting the kiddo" : ""}.`;
+  beats.push(beat(r, [{ by: 0, text: count }], handOut(true)));
+  const asker = split ? (decliner === 1 && n > 2 ? 2 : 0) : n > 1 ? 1 : 0;
+  beats.push(askedMidForm(r, asker));
+  beats.push(
+    beat(
+      r,
+      [
+        {
+          by: 0,
+          text: pick(r, [
+            "All done! Here you go.",
+            "Done! That was kind of fun.",
+          ]),
+        },
+      ],
+      closing(r, true)
+    )
+  );
+  const mark: FormFields["mark"] = kid ? "Child" : split ? "Adult" : "";
+  return {
+    ...turn,
+    beats,
+    forms: n,
+    outro: [
+      {
+        by: 0,
+        text: pick(r, [
+          "Thanks! Have a great burn!",
+          "Woo! See you out there!",
+        ]),
+      },
     ],
+    want: Array.from({ length: n }, (_, i) => (mark && i === 0 ? mark : "")),
   };
 };
 
 const airportTurn = (r: Rand, s: GameState): Turn => {
-  const card = s.card + s.interval;
   const id = choose(r, s, Object.keys(SCENARIOS.airport));
-  const form = (prompt: string, f: Partial<FormFields>): Step => ({
-    expect: {
-      lane: null,
-      mark: "",
-      number: card,
-      person: null,
-      port: "Airport",
-      shift: s.shift,
-      ...f,
-    },
-    kind: "form",
-    prompt,
-  });
-  const ignore: Record<string, [string, string]> = {
+  const kid = id === "a.veto.child";
+  const cast = castOf(r, kid ? 2 : 1, kid);
+  const card = s.card + s.interval;
+  const ignore: Record<string, string[]> = {
     "a.ignore.crew": [
-      '"I\'m on airport crew, just grabbing water."',
-      "Airport and box office crew aren't sampled.",
+      "Hey! I'm on airport crew, just grabbing some water.",
+      "Box office crew, on my break. What's this?",
     ],
     "a.ignore.le": [
-      'An officer comes over: "What\'s all this?"',
-      "Law enforcement isn't sampled. Be polite; your Shift Lead can explain.",
+      "Afternoon. What's this table for?",
+      "Just checking in. What are you folks doing?",
     ],
     "a.ignore.pilot": [
-      '"I\'m the pilot, flying back out in an hour."',
-      "Pilots who aren't entering Burning Man aren't sampled.",
+      "I'm just the pilot, flying back out in an hour.",
+      "Dropped my passengers, heading back to Reno after fuel.",
     ],
     "a.ignore.returnee": [
-      '"Back already! I flew out Tuesday for supplies."',
-      "Returnees already entered once this burn. Don't sample them.",
+      "Back already! I flew out Tuesday for supplies.",
+      "Hi again! I came in Sunday, had to run to town.",
     ],
     "a.ignore.vendor": [
-      '"I\'m delivering ice for the vendors."',
-      "Vendors aren't sampled.",
+      "I'm delivering ice for the vendors.",
+      "Vendor here, dropping off supplies.",
     ],
   };
-  if (ignore[id])
+  const base = { ...EMPTY, cast, number: card, scenario: id };
+  if (ignore[id]) {
+    if (id === "a.ignore.le") cast[0] = { face: "👮", name: "Officer" };
     return {
-      counted: false,
-      scenario: id,
-      scene: "Someone walks up to your Census table.",
-      steps: [
-        ch(
-          r,
-          "Do you sample them?",
-          [
-            no("Yes, sample them", ignore[id][1]),
-            ok("No, they're not part of the sample. Thank them", ignore[id][1]),
-          ],
-          ignore[id][0]
-        ),
-      ],
+      ...base,
+      arrival: [{ by: 0, text: pick(r, ignore[id]) }],
+      move: "pass",
+      outro: [{ by: 0, text: "Have a good one!" }],
     };
+  }
   if (id === "a.skip")
     return {
-      counted: false,
-      scenario: id,
-      scene: `Your Shift Lead hands you interval card #${card}: "This passenger left before we could sample them. Fill out a Skip."`,
-      steps: [form("Fill out the form.", { mark: "Skip" })],
-    };
-  if (id === "a.notselected")
-    return {
-      counted: false,
-      scenario: id,
-      scene: "A passenger without an interval card stops at your table.",
-      steps: [notSelected(r, false)],
-    };
-  if (id === "a.q.camp")
-    return {
-      counted: false,
-      scenario: id,
-      scene: "A passenger without an interval card stops at your table.",
-      steps: [camp(r)],
-    };
-  const steps = [script(r, "airport"), consent(r)];
-  const scene = `A passenger brings interval card #${card} to your Census table.`;
-  if (id === "a.veto.adult")
-    return {
-      counted: false,
-      scenario: id,
-      scene,
-      steps: [
-        ...steps,
-        declineAdult(r),
-        form("They decline. Fill out the form.", { mark: "Adult" }),
+      ...base,
+      arrival: [
+        {
+          by: -1,
+          text: `Here's card #${card}. That passenger left before we could get to them. Fill out a Skip, please!`,
+        },
       ],
+      cast: [],
+      forms: 1,
+      move: "pass",
+      want: ["Skip"],
     };
-  if (id === "a.veto.child")
+  if (id === "a.notselected" || id === "a.q.camp") {
+    const [q, opts] =
+      id === "a.q.camp"
+        ? confusion.camp(r)
+        : [
+            "Hey, can I fill out one of those? I love the Census!",
+            notSelected(false),
+          ];
     return {
-      counted: false,
-      scenario: id,
-      scene: `A parent and child bring interval card #${card} to your table; the card is for the child.`,
-      steps: [
-        ...steps,
-        declineChild(r),
-        form("Fill out the form for the child.", { mark: "Child" }),
-      ],
+      ...base,
+      arrival: [{ by: 0, text: pick(r, ["Hi! What's this?", "Oh, Census!"]) }],
+      beats: [beat(r, [{ by: 0, text: q }], opts)],
+      move: "pass",
+      outro: [{ by: 0, text: "Okay, thanks!" }],
     };
+  }
+  const beats: Beat[] = [
+    beat(r, [{ by: 0, text: "What's this about?" }], opening(r, false)),
+  ];
+  const what = pick(r, [
+    "Ha! Sure, what is it?",
+    "Randomly selected? Okay, what's involved?",
+  ]);
+  beats.push(beat(r, [{ by: 0, text: what }], consent(r)));
+  if (id === "a.veto.adult") {
+    const no1 = pick(r, [
+      "Honestly, I just want to find my ride. No thanks.",
+      "I'll pass, sorry.",
+    ]);
+    beats.push(
+      beat(r, [{ by: 0, text: no1 }], acceptDecline(r, false)),
+      beat(r, [{ by: 0, text: "Still no, but thanks." }], closing(r, false))
+    );
+  } else {
+    if (kid) {
+      const no1 = "The card's for my kid, and we'll skip that, thanks.";
+      beats.push(beat(r, [{ by: 0, text: no1 }], acceptDecline(r, true)));
+    } else
+      beats.push(
+        beat(r, [{ by: 0, text: "Sure!" }], handOut(false)),
+        askedMidForm(r, 0)
+      );
+    beats.push(
+      beat(
+        r,
+        [{ by: 0, text: kid ? "Thanks for understanding!" : "Here you go!" }],
+        closing(r, false)
+      )
+    );
+  }
+  const hello = kid
+    ? "Hi! They gave this card to my kid."
+    : pick(r, [
+        "Hi! They handed me this card.",
+        "Hello! I'm supposed to come here?",
+      ]);
   return {
-    counted: false,
-    scenario: id,
-    scene,
-    steps: [...steps, formHelp(r), form("Fill out the top of their form.", {})],
+    ...base,
+    arrival: [
+      { by: -1, text: `Card #${card}, right this way!` },
+      { by: 0, text: hello },
+    ],
+    beats,
+    forms: 1,
+    move: "sample",
+    outro: [{ by: 0, text: "Thanks! Bye!" }],
+    want: [id === "a.veto.adult" ? "Adult" : kid ? "Child" : ""],
   };
 };
 
 export const nextTurn = (m: GameModule, s: GameState, r: Rand = Math.random) =>
   m === "gate" ? gateTurn(r, s) : airportTurn(r, s);
 
-// the state after a turn, whatever was answered: the clicker / card count
-// stays true, so a wrong answer is corrected rather than carried forward
+// what the move should have been, and why
+export const moveWhy = (m: GameModule, s: GameState, t: Turn): string => {
+  const why: Record<string, string> = {
+    "a.ignore.crew": "Airport and box office crew aren't sampled.",
+    "a.ignore.le":
+      "Law enforcement isn't sampled. Be polite; your Shift Lead can explain what we do.",
+    "a.ignore.pilot": "Pilots who aren't entering Burning Man aren't sampled.",
+    "a.ignore.returnee":
+      "Returnees already entered once this burn, so they aren't sampled.",
+    "a.ignore.vendor": "Vendors aren't sampled.",
+    "a.notselected": "No interval card means they're not in the random set.",
+    "a.q.camp": "No interval card means they're not in the random set.",
+    "a.skip":
+      "The passenger is gone, so there's nobody to sample, but the card still gets a Skip form.",
+    "g.ignore.bxb":
+      "Burner Express buses aren't clicked or sampled: BxB staff sample their passengers.",
+    "g.ignore.le":
+      "Law enforcement vehicles aren't clicked or sampled. Let them proceed.",
+    "g.ignore.water":
+      "Water trucks are road maintenance: don't click, and stay out of their way.",
+  };
+  if (why[t.scenario]) return why[t.scenario];
+  if (m === "airport")
+    return "They have an interval card from the Shift Lead, so they're your sample.";
+  return t.move === "sample"
+    ? `Your clicker read ${s.clicker}, so this is vehicle ${t.number}, a multiple of ${s.interval}: your sample.`
+    : `Your clicker read ${s.clicker}, so this is vehicle ${t.number}. That's not a multiple of ${s.interval}: wave it through and click.`;
+};
+
+// the state after a turn: the count stays true whatever was picked (a
+// wrong click is set back, a missed one is added)
 export const endTurn = (
   m: GameModule,
   s: GameState,
   t: Turn,
-  stepsRight: boolean[]
-): GameState => {
-  const allRight = stepsRight.every(Boolean);
-  const usesCard = m === "airport" && /^a\.(full|veto|skip)/.test(t.scenario);
-  return {
-    ...s,
-    answered: s.answered + stepsRight.length,
-    card: usesCard ? s.card + s.interval : s.card,
-    clicker: t.counted ? s.clicker + 1 : s.clicker,
-    correct: s.correct + stepsRight.filter(Boolean).length,
-    done: allRight
-      ? { ...s.done, [t.scenario]: (s.done[t.scenario] ?? 0) + 1 }
-      : s.done,
+  right: boolean
+): GameState => ({
+  ...s,
+  answered: s.answered + 1,
+  card: m === "airport" && t.forms ? t.number : s.card,
+  clicker: m === "gate" && t.move !== "noclick" ? t.number : s.clicker,
+  correct: s.correct + (right ? 1 : 0),
+  done: right
+    ? { ...s.done, [t.scenario]: (s.done[t.scenario] ?? 0) + 1 }
+    : s.done,
+});
+
+export const blankForm = (): FormFields => ({
+  lane: null,
+  mark: "",
+  number: null,
+  person: [null, null],
+  port: "",
+  shift: "",
+});
+
+// what's wrong with the forms written for a turn (empty = all right).
+// `want` is the marks needed across the forms; person numbers can go to
+// anyone, so the check is on the set: each 1..N once, of N.
+export const checkForms = (
+  m: GameModule,
+  s: GameState,
+  t: Turn,
+  forms: FormFields[],
+  want: FormFields["mark"][] = t.want
+): string[] => {
+  const gate = m === "gate";
+  const out: string[] = [];
+  const once = (msg: string) => {
+    if (!out.includes(msg)) out.push(msg);
   };
-};
-
-const FIELD_WHY: Record<keyof FormFields, (e: FormFields) => string> = {
-  lane: (e) => (e.lane ? `Circle lane ${e.lane}.` : "No lane at the Airport."),
-  mark: (e) =>
-    e.mark ? `Circle "${e.mark}".` : "Nothing to circle: everyone took part.",
-  number: (e) =>
-    e.port === "Gate"
-      ? `Clicker # is the clicker number for this vehicle: ${e.number}.`
-      : `Write the interval card number: ${e.number}.`,
-  person: (e) =>
-    e.person
-      ? `Person counter: ${e.person[0]} of ${e.person[1]}.`
-      : "Leave the person counter blank.",
-  port: (e) => `Circle ${e.port} as the port of entry.`,
-  shift: (e) => `Mark your shift on the calendar: ${e.shift}.`,
-};
-
-// what's wrong with a filled-in top of the form, as one hint per field. A
-// blank person counter is fine on a vetoed / skipped car (guide: "no need").
-export const checkForm = (expect: FormFields, got: FormFields): string[] =>
-  (Object.keys(FIELD_WHY) as (keyof FormFields)[])
-    .filter((f) =>
-      f === "person"
-        ? expect.person
-          ? got.person?.[0] !== expect.person[0] ||
-            got.person?.[1] !== expect.person[1]
-          : expect.port === "Airport" && got.person !== null
-        : got[f] !== expect[f]
+  for (const f of forms) {
+    if (f.port !== (gate ? "Gate" : "Airport"))
+      once(`Circle ${gate ? "Gate" : "Airport"} at the top left.`);
+    if (f.shift !== s.shift)
+      once(
+        `Your shift is ${SHIFTS[s.shift]}: circle ${s.shift} on the calendar.`
+      );
+    if (f.number !== t.number)
+      once(
+        gate
+          ? `Clicker # is this vehicle's number on the clicker: ${t.number}.`
+          : `Clicker # is the interval card number: ${t.number}.`
+      );
+    if (gate && f.lane !== s.lane) once(`Circle lane ${s.lane} at the bottom.`);
+    if (!gate && f.lane !== null)
+      once("Lane is for Gate only: leave it blank at the Airport.");
+  }
+  if (
+    forms
+      .map((f) => f.mark)
+      .sort()
+      .join() !== [...want].sort().join()
+  ) {
+    const need = want.find(Boolean);
+    once(
+      need === "Vehicle Veto" || need === "Skip"
+        ? `Circle "${need}" on the one form.`
+        : need
+          ? `Circle "${need}" on the form of the person who declined, and nothing on the others.`
+          : "Nothing to circle: everyone took part."
+    );
+  }
+  const n = forms.length;
+  if (gate && !want.some((w) => w === "Skip" || w === "Vehicle Veto")) {
+    const xs = forms
+      .map((f) => f.person[0])
+      .sort((a, b) => (a ?? 0) - (b ?? 0));
+    if (
+      forms.some((f) => f.person[1] !== n) ||
+      xs.join() !== Array.from({ length: n }, (_, i) => i + 1).join()
     )
-    .map((f) => FIELD_WHY[f](expect));
+      once(
+        `Person #: give each person their own number, 1 of ${n} through ${n} of ${n}.`
+      );
+  } else if (
+    !gate &&
+    forms.some((f) => f.person[0] !== null || f.person[1] !== null)
+  ) {
+    once("Person # is for Gate cars: leave it blank at the Airport.");
+  }
+  return out;
+};
 
-// a saved state from the client, checked before it's stored: known
-// scenarios only, sane counts
+// a saved state from the client, checked before it's stored
 export const cleanState = (m: GameModule, v: unknown): GameState | null => {
   if (!v || typeof v !== "object") return null;
   const s = v as GameState;
@@ -738,7 +915,8 @@ export const cleanState = (m: GameModule, v: unknown): GameState | null => {
     ![s.answered, s.card, s.clicker, s.correct].every(n) ||
     ![2, 3].includes(s.interval) ||
     !(s.lane >= 1 && s.lane <= 5) ||
-    !SHIFTS.includes(s.shift) ||
+    typeof s.shift !== "string" ||
+    !(s.shift in SHIFTS) ||
     !s.done ||
     typeof s.done !== "object" ||
     !Object.entries(s.done).every(([k, c]) => ids.includes(k) && n(c))

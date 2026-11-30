@@ -75,20 +75,19 @@ test.describe("sampling game (#911)", () => {
     expect(rows[0]).toMatchObject({ add_role: 1, remove_role: 0 });
   });
 
-  test("UI: play a step, then the Airport tab", async ({ page }) => {
+  test("UI: make a move, then the Airport tab", async ({ page }) => {
     await signInAs(page, ADMIN_VOLUNTEER);
     await page.goto("/training/sampling-game");
     await expect(page.getByText(/% of situations handled/)).toBeVisible();
-    // the first Gate step is always the clicker
-    await page
-      .getByRole("button", { name: /^(Click|Don't click)$/ })
-      .first()
-      .click();
-    await expect(page.locator(".MuiAlert-message").first()).toBeVisible();
-    await page.getByRole("button", { name: /^(Continue|Next)$/ }).click();
-    await page.getByRole("tab", { name: "Airport" }).click();
     await expect(
-      page.getByText("Interval cards from your Shift Lead")
+      page.getByRole("img", { name: "Clicker reads 0" })
+    ).toBeVisible();
+    // the vehicle pulls up, then the three moves show; any one gets a note
+    await page.getByRole("button", { name: /Wave \+ click/ }).click();
+    await expect(page.locator(".MuiAlert-message").first()).toBeVisible();
+    await page.getByRole("tab", { name: /Airport/ }).click();
+    await expect(
+      page.getByText("Cards come from your Shift Lead")
     ).toBeVisible();
   });
 });

@@ -2,80 +2,115 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
-  checkForm,
+  checkForms,
   cleanState,
   endTurn,
+  type FormFields,
   type GameModule,
+  type GameState,
   isComplete,
   newState,
   nextTurn,
-  SCENARIOS,
+  type Turn,
 } from "../../src/lib/samplingGame";
 
-// play perfectly with a fixed seed: every scenario comes up, the module
-// completes, every step has a right answer and (choices) a wrong one, and the
-// expected form is what checkForm accepts
+// the forms a careful sampler writes for a turn
+const perfect = (m: GameModule, s: GameState, t: Turn): FormFields[] =>
+  t.want.map((mark, i) => ({
+    lane: m === "gate" ? s.lane : null,
+    mark,
+    number: t.number,
+    person:
+      m === "gate" && t.want[0] !== "Skip" && t.want[0] !== "Vehicle Veto"
+        ? [i + 1, t.want.length]
+        : [null, null],
+    port: m === "gate" ? "Gate" : "Airport",
+    shift: s.shift,
+  }));
+
+// a perfect player with a fixed seed: every situation comes up and the module
+// completes; every conversation step has a good line and a bad one (with a
+// reason and a reaction); the right forms pass the check
 for (const m of ["gate", "airport"] as GameModule[]) {
-  test(`${m}: a perfect player completes every scenario`, () => {
-    let seed = 7;
+  test(`${m}: a perfect player completes every situation`, () => {
+    let seed = 11;
     const r = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
     let s = newState(r);
-    for (let i = 0; i < 400 && !isComplete(m, s); i++) {
+    for (let i = 0; i < 300 && !isComplete(m, s); i++) {
       const t = nextTurn(m, s, r);
-      for (const step of t.steps) {
-        if (step.kind === "choice") {
-          assert.ok(
-            step.choices.some((c) => c.ok),
-            t.scenario
-          );
-          assert.ok(
-            step.choices.some((c) => !c.ok),
-            t.scenario
-          );
-        } else {
-          assert.deepEqual(checkForm(step.expect, step.expect), []);
-          if (m === "gate") assert.equal(step.expect.number, s.clicker + 1);
-        }
+      if (m === "gate" && t.move !== "noclick") {
+        assert.equal(t.number, s.clicker + 1);
+        assert.equal(t.move === "sample", t.number % s.interval === 0);
       }
-      s = endTurn(
-        m,
-        s,
-        t,
-        t.steps.map(() => true)
-      );
+      for (const b of t.beats) {
+        assert.ok(
+          b.options.some((o) => o.ok),
+          t.scenario
+        );
+        const bad = b.options.filter((o) => !o.ok);
+        assert.ok(bad.length && bad.every((o) => o.why && o.react), t.scenario);
+      }
+      assert.equal(t.want.length, t.forms, t.scenario);
+      assert.deepEqual(checkForms(m, s, t, perfect(m, s, t)), [], t.scenario);
+      s = endTurn(m, s, t, true);
     }
     assert.ok(isComplete(m, s), JSON.stringify(s.done));
     assert.deepEqual(cleanState(m, s), s);
   });
 }
 
-test("gate: sample on multiples of the interval; ignored vehicles aren't clicked", () => {
-  const s = { ...newState(), clicker: 0, interval: 3 };
-  for (let i = 0; i < 50; i++) {
+test("gate: ignored vehicles aren't clicked; the count stays true", () => {
+  const s = { ...newState(), clicker: 4, interval: 3 };
+  for (let i = 0; i < 60; i++) {
     const t = nextTurn("gate", s);
-    const act = t.steps[1];
-    if (!t.counted) assert.match(t.scenario, /^g\.ignore/);
-    else if (act.kind === "choice") {
-      const right = act.choices.find((c) => c.ok)!.text;
-      assert.equal(right, "Wave it through"); // clicker 1 isn't a multiple of 3
+    const after = endTurn("gate", s, t, false);
+    if (t.move === "noclick") {
+      assert.match(t.scenario, /^g\.ignore/);
+      assert.equal(after.clicker, 4);
+    } else {
+      assert.equal(t.move, "click"); // 5 isn't a multiple of 3
+      assert.equal(after.clicker, 5);
     }
   }
 });
 
-test("form check names the wrong fields; cleanState rejects junk", () => {
-  const e = {
-    lane: 2,
-    mark: "Adult" as const,
-    number: 30,
-    person: [2, 3] as [number, number],
-    port: "Gate" as const,
-    shift: "Mon AM",
-  };
-  assert.equal(checkForm(e, { ...e, lane: 3, person: [1, 3] }).length, 2);
+test("form check: wrong fields, marks and person counters are named", () => {
+  let seed = 3;
+  const r = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const s = { ...newState(r), clicker: 1, interval: 2 };
+  let t = nextTurn("gate", s, r);
+  while (t.forms < 2 || t.want[0] !== "") t = nextTurn("gate", s, r);
+  const good = perfect("gate", s, t);
   assert.equal(
-    cleanState("gate", { ...newState(), done: { "x.nope": 1 } }),
+    checkForms(
+      "gate",
+      s,
+      t,
+      good.map((f) => ({ ...f, person: [1, good.length] }))
+    ).length,
+    1
+  );
+  assert.equal(
+    checkForms(
+      "gate",
+      s,
+      t,
+      good.map((f, i) => (i ? f : { ...f, mark: "Adult" }))
+    ).length,
+    1
+  );
+  assert.equal(
+    checkForms(
+      "gate",
+      s,
+      t,
+      good.map((f) => ({ ...f, lane: 9, number: 99 }))
+    ).length,
+    2
+  );
+  assert.equal(
+    cleanState("gate", { ...newState(), done: { "g.won": 9 } }),
     null
   );
   assert.equal(cleanState("gate", { ...newState(), interval: 8 }), null);
-  assert.ok(Object.keys(SCENARIOS.airport).every((k) => k.startsWith("a.")));
 });
