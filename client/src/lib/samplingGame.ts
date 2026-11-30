@@ -528,7 +528,8 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
   ]);
   const kid = id === "g.veto.child";
   const split = kid || id === "g.veto.adult";
-  const n = split ? 2 + Math.floor(r() * 3) : 1 + Math.floor(r() * 4);
+  // Mew 11/30: at most 3 forms per car
+  const n = split ? 2 + Math.floor(r() * 2) : 1 + Math.floor(r() * 3);
   const turn = {
     ...EMPTY,
     cast: castOf(r, n, kid),

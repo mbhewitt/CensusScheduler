@@ -95,6 +95,7 @@ export const SamplingGame = () => {
   const [formErrors, setFormErrors] = useState<string[]>([]);
   const slips = useRef(0); // slips this turn: any makes it not clean
   const [clean, setClean] = useState(false);
+  const [slipCount, setSlipCount] = useState(0);
   const [paused, setPaused] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const end = useRef<HTMLDivElement>(null);
@@ -182,6 +183,7 @@ export const SamplingGame = () => {
     setState(s);
     setShown(s.clicker);
     setClean(right);
+    setSlipCount(slips.current);
     setPhase("done");
     save(m, s).then((saved) => saved && setCompletedAt(saved.completedAt));
   };
@@ -191,6 +193,15 @@ export const SamplingGame = () => {
     setSpot("past");
     later(DRIVE_MS, () => finish(t, right));
   };
+
+  // the fields that are the same on every form for this turn
+  const topRight = (f: FormFields) =>
+    !!state &&
+    !!turn &&
+    f.port === (m === "gate" ? "Gate" : "Airport") &&
+    f.shift === state.shift &&
+    f.number === turn.number &&
+    f.lane === (m === "gate" ? state.lane : null);
 
   const openForms = (t: Turn, marks: FormFields["mark"][]) => {
     setWant(marks);
@@ -307,7 +318,7 @@ export const SamplingGame = () => {
       return;
     }
     const right = slips.current === 0 && want.join() === turn.want.join();
-    note(true, "The Shift Lead takes your forms. Looks right!");
+    note(true, "Folded and in the sampling bag. Looks right!");
     if (spot === "stopped") leave(turn, right);
     else finish(turn, right);
   };
@@ -511,28 +522,33 @@ export const SamplingGame = () => {
                 )}
                 <PaperForm
                   key={formTab}
-                  onChange={(f) =>
-                    setForms(forms.map((x, i) => (i === formTab ? f : x)))
-                  }
+                  onChange={(f) => {
+                    const next = forms.map((x, i) => (i === formTab ? f : x));
+                    // Mew 11/30: once Form 1's top is right, fill it in on the
+                    // car's other forms; Person # and veto stay per person
+                    if (formTab === 0 && topRight(f))
+                      for (let i = 1; i < next.length; i++)
+                        next[i] = {
+                          ...next[i],
+                          lane: f.lane,
+                          number: f.number,
+                          person: [next[i].person[0], f.person[1]],
+                          port: f.port,
+                          shift: f.shift,
+                        };
+                    setForms(next);
+                  }}
                   value={forms[formTab]}
                 />
-                {forms.length > 1 && formTab === 0 && (
-                  <Button
-                    onClick={() => {
-                      const top = {
-                        lane: forms[0].lane,
-                        number: forms[0].number,
-                        port: forms[0].port,
-                        shift: forms[0].shift,
-                      };
-                      setForms(forms.map((x, i) => (i ? { ...x, ...top } : x)));
-                      setFormTab(1);
-                    }}
-                    size="small"
+                {forms.length > 1 && (
+                  <Typography
+                    color="text.secondary"
                     sx={{ mt: 1 }}
+                    variant="body2"
                   >
-                    Copy port, calendar, clicker # and lane to the other forms
-                  </Button>
+                    Get Form 1&apos;s top right and the same top is filled in on the
+                    other forms. Then add each person&apos;s Person # and any veto.
+                  </Typography>
                 )}
                 {formErrors.length > 0 && (
                   <Alert severity="warning" sx={{ mt: 1 }}>
@@ -547,7 +563,9 @@ export const SamplingGame = () => {
                   sx={{ mt: 1 }}
                   variant="contained"
                 >
-                  Hand {forms.length > 1 ? "them" : "it"} to the Shift Lead
+                  {forms.length > 1
+                    ? "Fold all forms together and place in the sampling bag"
+                    : "Fold the form and place it in the sampling bag"}
                 </Button>
               </Box>
             )}
@@ -597,7 +615,7 @@ export const SamplingGame = () => {
                   {SCENARIOS[m][turn.scenario]}
                   {clean
                     ? " ✓"
-                    : ": practice this one again, it'll come back around."}
+                    : `: ${slipCount} slip${slipCount === 1 ? "" : "s"} on this one (a wrong move, a struck-out line or a form fix), so it'll come back around for practice.`}
                 </Alert>
                 <Button
                   fullWidth
