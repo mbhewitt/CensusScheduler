@@ -95,9 +95,9 @@ export const SamplingGame = () => {
   const [formTab, setFormTab] = useState(0);
   const [problems, setProblems] = useState<FormProblem[]>([]);
   const [hint, setHint] = useState(false);
-  const slips = useRef(0); // slips this turn: any makes it not clean
+  const slips = useRef<string[]>([]); // redos this turn: any makes it not clean
   const [clean, setClean] = useState(false);
-  const [slipCount, setSlipCount] = useState(0);
+  const [redos, setRedos] = useState<string[]>([]);
   const [paused, setPaused] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const end = useRef<HTMLDivElement>(null);
@@ -140,7 +140,7 @@ export const SamplingGame = () => {
       setOptions([]);
       setForms([]);
       setProblems([]);
-      slips.current = 0;
+      slips.current = [];
       setPose("idle");
       setShown(s.clicker);
       setSpot("gone");
@@ -185,7 +185,7 @@ export const SamplingGame = () => {
     setState(s);
     setShown(s.clicker);
     setClean(right);
-    setSlipCount(slips.current);
+    setRedos(slips.current);
     setPhase("done");
     save(m, s).then((saved) => saved && setCompletedAt(saved.completedAt));
   };
@@ -218,7 +218,7 @@ export const SamplingGame = () => {
     if (b >= t.beats.length) {
       setOptions([]);
       say(t.outro, () =>
-        t.forms ? openForms(t, t.want) : leave(t, slips.current === 0)
+        t.forms ? openForms(t, t.want) : leave(t, !slips.current.length)
       );
       return;
     }
@@ -230,7 +230,7 @@ export const SamplingGame = () => {
     if (!turn || !state) return;
     const t = turn;
     const right = move === t.move;
-    slips.current = right ? 0 : 1;
+    slips.current = right ? [] : ["the wrong button"];
     setPhase("talk");
     if (!right) note(false, moveWhy(m, state, t));
 
@@ -313,7 +313,7 @@ export const SamplingGame = () => {
     if (!turn) return;
     setChat((c) => [...c, { kind: "you", ok: o.ok, text: o.text }]);
     if (o.ok) return runBeat(turn, beat + 1);
-    slips.current += 1;
+    slips.current.push("a struck-out line");
     setOptions((xs) => xs.filter((x) => x !== o));
     note(false, o.why ?? "Not that one.");
     say(
@@ -328,10 +328,10 @@ export const SamplingGame = () => {
     setProblems(found);
     setHint(false);
     if (found.length) {
-      slips.current += 1;
+      slips.current.push("forms sent back to fix");
       return;
     }
-    const right = slips.current === 0 && want.join() === turn.want.join();
+    const right = !slips.current.length && want.join() === turn.want.join();
     note(true, "Folded and in the sampling bag. Looks right!");
     if (spot === "stopped") leave(turn, right);
     else finish(turn, right);
@@ -558,17 +558,21 @@ export const SamplingGame = () => {
                   onChange={(f) => {
                     const next = forms.map((x, i) => (i === formTab ? f : x));
                     // Mew 11/30: once Form 1's top is right, fill it in on the
-                    // car's other forms; Person # and veto stay per person
+                    // car's other forms; Person # and veto stay per person.
+                    // Only blanks are filled, so it never undoes what was
+                    // written on another form
                     if (formTab === 0 && topRight(f))
-                      for (let i = 1; i < next.length; i++)
+                      for (let i = 1; i < next.length; i++) {
+                        const o = next[i];
                         next[i] = {
-                          ...next[i],
-                          lane: f.lane,
-                          number: f.number,
-                          person: [next[i].person[0], f.person[1]],
-                          port: f.port,
-                          shift: f.shift,
+                          ...o,
+                          lane: o.lane ?? f.lane,
+                          number: o.number ?? f.number,
+                          person: [o.person[0], o.person[1] ?? f.person[1]],
+                          port: o.port || f.port,
+                          shift: o.shift || f.shift,
                         };
+                      }
                     setForms(next);
                   }}
                   value={forms[formTab]}
@@ -665,7 +669,7 @@ export const SamplingGame = () => {
                   {clean
                     ? " ✓"
                     : // Mew 11/30: the old "slip" wording was unclear
-                      `: done, but you needed ${slipCount} ${slipCount === 1 ? "redo" : "redos"} (a wrong button, a wrong line or a form to fix). It only counts as handled when you get it right the first time, so you'll see this situation again later.`}
+                      `: done, but not on the first try (${[...new Set(redos)].join(", ")}). It only counts as handled when you get it right the first time, so you'll see this situation again later.`}
                 </Alert>
                 <Button
                   fullWidth
