@@ -29,7 +29,9 @@ const other = makeTestVolunteer({
   email: "e2e-nosy@test.local",
   passcode: "7110",
 });
-const yesterday = dayjs().subtract(1, "day").format("YYYY-MM-DD");
+// two days back: the API counts days before today in Pacific time, and the
+// runner's UTC "yesterday" is Pacific "today" every evening from 4pm
+const yesterday = dayjs().subtract(2, "day").format("YYYY-MM-DD");
 const PAST_SHIFT = {
   ...FUTURE_SHIFT,
   shiftTimesId: 9_000_712,
