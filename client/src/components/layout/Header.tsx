@@ -356,6 +356,10 @@ export const Header = () => {
                   if (path === "/shifts" && !isAuthenticated && !isOnPlaya) {
                     return false;
                   }
+                  // photos need the internet and an account (#762)
+                  if (path === "/photos" && (!isAuthenticated || isOnPlaya)) {
+                    return false;
+                  }
                   return true;
                 })
                 .map(({ icon, label, path }) => (

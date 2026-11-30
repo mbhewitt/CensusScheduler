@@ -13,6 +13,7 @@ import {
   Home as HomeIcon,
   Inventory2 as Inventory2Icon,
   Notes as NotesIcon,
+  PhotoLibrary as PhotoLibraryIcon,
   Print as PrintIcon,
   QrCode2 as QrCode2Icon,
   QuestionAnswer as QuestionAnswerIcon,
@@ -40,6 +41,12 @@ export const pageListDefault = [
     icon: <SchoolIcon />,
     label: "Training",
     path: "/training",
+  },
+  {
+    // signed-in, off-playa only (#762)
+    icon: <PhotoLibraryIcon />,
+    label: "Photos",
+    path: "/photos",
   },
   {
     icon: <BarChartIcon />,

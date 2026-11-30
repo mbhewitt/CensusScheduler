@@ -64,6 +64,9 @@ export const Footer = () => {
     if (path === "/shifts" && !isAuthenticated && !isOnPlaya) {
       return false;
     }
+    if (path === "/photos" && (!isAuthenticated || isOnPlaya)) {
+      return false;
+    }
     return true;
   });
   const pageListHalfCount = Math.ceil(pageListDefaultVisible.length / 2);
@@ -255,7 +258,7 @@ export const Footer = () => {
               color: theme.palette.common.white,
             }}
           >
-            2027.G.00935.C
+            2027.G.00936.C
           </Typography>
         </Stack>
       </Container>
