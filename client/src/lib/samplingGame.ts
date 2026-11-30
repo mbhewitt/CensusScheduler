@@ -231,17 +231,27 @@ const castOf = (r: Rand, n: number, kid = false): Person[] => {
 
 // --- lines you can pick --------------------------------------------------
 
+// Mew 11/30: more variety, so each car gets two of these
+const OPENINGS = (gate: boolean): string[] =>
+  gate
+    ? [
+        "Hello, welcome home! Please put your vehicle in PARK. We are the Black Rock City Census. Your vehicle has been randomly selected to participate in our voluntary, confidential survey. Isn't that exciting?",
+        "Welcome home! Could you pop it in PARK for me? We're the Black Rock City Census, and your vehicle was randomly selected for our voluntary, confidential survey!",
+        "Hi there, welcome home! Go ahead and put it in PARK. I'm with the Black Rock City Census: your vehicle just got randomly picked for our voluntary, confidential survey!",
+        "Welcome home, everybody! PARK for a sec, please. We're the Black Rock City Census, and you're our lucky random pick for a voluntary, confidential survey.",
+        "Howdy, and welcome home! If you can pop it in PARK, I'll explain: we're the Black Rock City Census, and your car was randomly selected for our voluntary, confidential survey.",
+      ]
+    : [
+        "Hello, welcome home! We are the Black Rock City Census. You've been randomly selected to participate in our voluntary, confidential survey. Isn't that exciting?",
+        "Welcome home! We're the Black Rock City Census, and you were randomly selected for our voluntary, confidential survey!",
+        "Hi, welcome home! I'm with the Black Rock City Census, and you're our random pick for a voluntary, confidential survey.",
+        "Welcome home, and welcome to Black Rock City! We're the Black Rock City Census: you've been randomly chosen for our voluntary, confidential survey.",
+      ];
+
 export const opening = (r: Rand, gate: boolean): Option[] => [
-  ok(
-    gate
-      ? "Hello, welcome home! Please put your vehicle in PARK. We are the Black Rock City Census. Your vehicle has been randomly selected to participate in our voluntary, confidential survey. Isn't that exciting?"
-      : "Hello, welcome home! We are the Black Rock City Census. You've been randomly selected to participate in our voluntary, confidential survey. Isn't that exciting?"
-  ),
-  ok(
-    gate
-      ? "Welcome home! Could you pop it in PARK for me? We're the Black Rock City Census, and your vehicle was randomly selected for our voluntary, confidential survey!"
-      : "Welcome home! We're the Black Rock City Census, and you were randomly selected for our voluntary, confidential survey!"
-  ),
+  ...shuffle(r, OPENINGS(gate))
+    .slice(0, 2)
+    .map((t) => ok(t)),
   pick(r, [
     no(
       "Hi! You have to fill out this form before you can go to your camp.",
@@ -335,6 +345,32 @@ const askedMidForm = (r: Rand, by: number): Beat =>
         ),
       ]
     ),
+    // Mew 11/30: they mean to fill it out later; it has to be now
+    beat(
+      r,
+      [
+        {
+          by,
+          text: pick(r, [
+            "Can we do these at camp? Where do we drop them off?",
+            "We'll fill these out later. Where should we drop them?",
+          ]),
+        },
+      ],
+      [
+        ok(
+          "We actually need you to fill it out right now, right here. It only takes a few minutes, and I'll take it back before you go!"
+        ),
+        ok(
+          "Sorry, these have to be done on the spot: it's quick, and I'll wait right here!"
+        ),
+        no(
+          "Sure, drop them at Census Lab at 6:30 & A whenever you're settled.",
+          "The random sample needs the forms filled out here and now. Forms that leave with people rarely come back.",
+          "Cool, we'll get to it… eventually."
+        ),
+      ]
+    ),
   ]);
 
 const closing = (r: Rand, gate: boolean): Option[] => [
@@ -358,6 +394,24 @@ const closing = (r: Rand, gate: boolean): Option[] => [
   ]),
 ];
 
+// after a second no: wrap up. One try to convince them is fine, a second
+// one is pressure, and the car gets angry (Mew 11/30)
+const stillNo = (r: Rand, gate: boolean): Option[] => [
+  ...closing(r, gate).filter((o) => o.ok),
+  pick(r, [
+    no(
+      "Are you sure? It really only takes a couple of minutes…",
+      "They said no twice. One try to convince them is the limit; a second is pressure.",
+      "We SAID no! Can we go now?! *honk*"
+    ),
+    no(
+      "Come on, just the first page? Please?",
+      "They said no twice. One try to convince them is the limit; a second is pressure.",
+      "Oh my god. NO. Move the cone, we're leaving."
+    ),
+  ]),
+];
+
 const acceptDecline = (r: Rand, kid: boolean): Option[] =>
   kid
     ? [
@@ -373,10 +427,20 @@ const acceptDecline = (r: Rand, kid: boolean): Option[] =>
       ]
     : [
         ok("That's okay! Thanks anyway. Here's a sticker."),
+        // Mew 11/30: the permits and "gift" asks are fine soft pushes too
         ok(
-          "No worries. Some data is better than none, and you can skip any question, but it's totally up to you."
+          pick(r, [
+            "No worries! Just so you know, you can leave any question blank, and even a few answers help us. Totally up to you.",
+            "No problem! Just so you know, accurate data helps us get the permits for the event each year. Totally up to you, though.",
+            "That's okay! If you change your mind, we'd love for you to give us the gift of your data. Up to you!",
+          ])
         ),
         pick(r, [
+          no(
+            "If you fill it out, I'll give you a sticker!",
+            "Trading a sticker for their answers is transactional. Stickers are for everyone, survey or not.",
+            "So it's a bribe? Hard pass."
+          ),
           no(
             "Come on, it's one of the Ten Principles. You're holding up the line.",
             "Guilting and pressuring isn't OK. Participation is voluntary.",
@@ -613,7 +677,7 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
         ],
         acceptDecline(r, false)
       ),
-      beat(r, [{ by: 0, text: "Still a no from us, sorry." }], closing(r, true))
+      beat(r, [{ by: 0, text: "Still a no from us, sorry." }], stillNo(r, true))
     );
     return {
       ...turn,
@@ -792,7 +856,7 @@ const airportTurn = (r: Rand, s: GameState): Turn => {
     ]);
     beats.push(
       beat(r, [{ by: 0, text: no1 }], acceptDecline(r, false)),
-      beat(r, [{ by: 0, text: "Still no, but thanks." }], closing(r, false))
+      beat(r, [{ by: 0, text: "Still no, but thanks." }], stillNo(r, false))
     );
   } else {
     if (kid) {
