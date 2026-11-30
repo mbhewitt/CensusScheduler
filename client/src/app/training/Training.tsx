@@ -69,6 +69,27 @@ export const Training = ({ courses }: ITrainingProps) => {
       />
 
       <Container component="main">
+        {isAuthenticated && (
+          <Box component="section" sx={{ mb: 3 }}>
+            <Card>
+              <CardActionArea
+                component={NextLink}
+                href="/training/sampling-game"
+              >
+                <CardContent>
+                  <Typography component="h2" variant="h6">
+                    Random Sampling practice game
+                  </Typography>
+                  <Typography color="text.secondary">
+                    Practice the clicker, the script, refusals and the top of
+                    the form at Gate and the Airport. Your progress saves, and
+                    finishing is recorded on your account.
+                  </Typography>
+                </CardContent>
+              </CardActionArea>
+            </Card>
+          </Box>
+        )}
         {/* Hold off until the tablet check resolves, so off playa doesn't
             flash the offline layout's course links first. */}
         {isOnPlaya === undefined ? null : hiveFirst ? (
