@@ -27,6 +27,7 @@ import { PaperForm } from "@/app/training/sampling-game/PaperForm";
 import { Hero } from "@/components/layout/Hero";
 import {
   blankForm,
+  type FormField,
   type FormProblem,
   formProblems,
   endTurn,
@@ -66,6 +67,14 @@ const save = (m: GameModule, state: GameState) =>
 const TYPE_MS = 750;
 const DRIVE_MS = 1300;
 
+const LEARNED = 3;
+const TOP: FormField[] = ["port", "shift", "lane"];
+const TOP_NAME: Record<string, string> = {
+  lane: "lane",
+  port: "port",
+  shift: "calendar",
+};
+
 const GATE_MOVES: { label: string; move: Move }[] = [
   { label: "👋 Wave + click", move: "click" },
   { label: "👋 Wave, no click", move: "noclick" },
@@ -96,6 +105,10 @@ export const SamplingGame = () => {
   const [problems, setProblems] = useState<FormProblem[]>([]);
   const [hint, setHint] = useState(false);
   const slips = useRef<string[]>([]); // redos this turn: any makes it not clean
+  // Mew 11/30: once they've got the top of the form down (right 3 cars in a
+  // row), it's filled in for them. ponytail: this session only
+  const learned = useRef<Record<string, number>>({});
+  const missed = useRef(new Set<FormField>());
   const [clean, setClean] = useState(false);
   const [redos, setRedos] = useState<string[]>([]);
   const [paused, setPaused] = useState(false);
@@ -207,7 +220,18 @@ export const SamplingGame = () => {
 
   const openForms = (t: Turn, marks: FormFields["mark"][]) => {
     setWant(marks);
-    setForms(marks.map(() => blankForm()));
+    missed.current = new Set();
+    const known = (f: FormField) =>
+      (learned.current[`${m}.${f}`] ?? 0) >= LEARNED;
+    setForms(
+      marks.map(() => ({
+        ...blankForm(),
+        ...(state &&
+          known("port") && { port: m === "gate" ? "Gate" : "Airport" }),
+        ...(state && known("shift") && { shift: state.shift }),
+        ...(state && m === "gate" && known("lane") && { lane: state.lane }),
+      }))
+    );
     setFormTab(0);
     setProblems([]);
     setPhase("forms");
@@ -329,8 +353,21 @@ export const SamplingGame = () => {
     setHint(false);
     if (found.length) {
       slips.current.push("forms sent back to fix");
+      for (const p of found) missed.current.add(p.field);
       return;
     }
+    const nowKnown = TOP.filter((f) => {
+      if (f === "lane" && m !== "gate") return false;
+      const k = `${m}.${f}`;
+      const was = learned.current[k] ?? 0;
+      learned.current[k] = missed.current.has(f) ? 0 : was + 1;
+      return was < LEARNED && learned.current[k] >= LEARNED;
+    });
+    if (nowKnown.length)
+      note(
+        true,
+        `You've got the ${nowKnown.map((f) => TOP_NAME[f]).join(" and ")} down: filled in for you from now on.`
+      );
     const right = !slips.current.length && want.join() === turn.want.join();
     note(true, "Folded and in the sampling bag. Looks right!");
     if (spot === "stopped") leave(turn, right);
@@ -339,6 +376,7 @@ export const SamplingGame = () => {
 
   const restart = async () => {
     if (!window.confirm("Start over? Your meter goes back to zero.")) return;
+    learned.current = {};
     const s = newState();
     setState(s);
     start(m, s);
