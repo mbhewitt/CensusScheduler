@@ -27,7 +27,8 @@ import { PaperForm } from "@/app/training/sampling-game/PaperForm";
 import { Hero } from "@/components/layout/Hero";
 import {
   blankForm,
-  checkForms,
+  type FormProblem,
+  formProblems,
   endTurn,
   type FormFields,
   type GameModule,
@@ -92,9 +93,11 @@ export const SamplingGame = () => {
   const [forms, setForms] = useState<FormFields[]>([]);
   const [want, setWant] = useState<FormFields["mark"][]>([]);
   const [formTab, setFormTab] = useState(0);
-  const [formErrors, setFormErrors] = useState<string[]>([]);
+  const [problems, setProblems] = useState<FormProblem[]>([]);
+  const [hint, setHint] = useState(false);
   const slips = useRef(0); // slips this turn: any makes it not clean
   const [clean, setClean] = useState(false);
+  const [slipCount, setSlipCount] = useState(0);
   const [paused, setPaused] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const end = useRef<HTMLDivElement>(null);
@@ -136,7 +139,7 @@ export const SamplingGame = () => {
       setBeat(0);
       setOptions([]);
       setForms([]);
-      setFormErrors([]);
+      setProblems([]);
       slips.current = 0;
       setPose("idle");
       setShown(s.clicker);
@@ -182,6 +185,7 @@ export const SamplingGame = () => {
     setState(s);
     setShown(s.clicker);
     setClean(right);
+    setSlipCount(slips.current);
     setPhase("done");
     save(m, s).then((saved) => saved && setCompletedAt(saved.completedAt));
   };
@@ -192,11 +196,20 @@ export const SamplingGame = () => {
     later(DRIVE_MS, () => finish(t, right));
   };
 
+  // the fields that are the same on every form for this turn
+  const topRight = (f: FormFields) =>
+    !!state &&
+    !!turn &&
+    f.port === (m === "gate" ? "Gate" : "Airport") &&
+    f.shift === state.shift &&
+    f.number === turn.number &&
+    f.lane === (m === "gate" ? state.lane : null);
+
   const openForms = (t: Turn, marks: FormFields["mark"][]) => {
     setWant(marks);
     setForms(marks.map(() => blankForm()));
     setFormTab(0);
-    setFormErrors([]);
+    setProblems([]);
     setPhase("forms");
   };
 
@@ -241,6 +254,17 @@ export const SamplingGame = () => {
     }
     setShown(t.number); // everything else in the lane is clicked
     if (t.move === "click") {
+      if (t.forms) {
+        // the Shift Lead's skip: clicked, waved through, one Skip form
+        if (right)
+          note(
+            true,
+            `Clicked: ${t.number}, and waved through as your Shift Lead asked. One form: circle Skip.`
+          );
+        setPose("wave");
+        setSpot("past");
+        return later(DRIVE_MS, () => openForms(t, t.want));
+      }
       if (move === "noclick")
         note(
           false,
@@ -263,20 +287,20 @@ export const SamplingGame = () => {
     if (!right) {
       note(
         false,
-        "It's past you now. That makes it a Skip: one form, circle Skip."
+        "It went through without stopping, so it counts as a Vehicle Veto: one form, circle Vehicle Veto."
       );
       setPose("wave");
       setSpot("past");
-      return later(DRIVE_MS, () => openForms(t, ["Skip"]));
+      return later(DRIVE_MS, () => openForms(t, ["Vehicle Veto"]));
     }
     setPose("stop");
     if (t.blowsPast) {
       setSpot("past");
       note(
         false,
-        "It didn't stop! It's still clicked, and it gets a Skip form."
+        "It didn't stop! It's still clicked, and a vehicle that drives through is a Vehicle Veto: one form."
       );
-      return later(DRIVE_MS, () => openForms(t, ["Skip"]));
+      return later(DRIVE_MS, () => openForms(t, t.want));
     }
     note(
       true,
@@ -300,14 +324,15 @@ export const SamplingGame = () => {
 
   const handIn = () => {
     if (!turn || !state) return;
-    const errors = checkForms(m, state, turn, forms, want);
-    setFormErrors(errors);
-    if (errors.length) {
+    const found = formProblems(m, state, turn, forms, want);
+    setProblems(found);
+    setHint(false);
+    if (found.length) {
       slips.current += 1;
       return;
     }
     const right = slips.current === 0 && want.join() === turn.want.join();
-    note(true, "The Shift Lead takes your forms. Looks right!");
+    note(true, "Folded and in the sampling bag. Looks right!");
     if (spot === "stopped") leave(turn, right);
     else finish(turn, right);
   };
@@ -336,8 +361,16 @@ export const SamplingGame = () => {
       ? { face: "📋", name: "Shift Lead" }
       : (turn?.cast[by] ?? { face: "🙂", name: "Driver" });
 
-  // how many lines in this step are OK, said up front (Chipper 11/30)
-  const goodCount = turn?.beats[beat]?.options.filter((o) => o.ok).length ?? 0;
+  // Mew 11/30: say which form has a problem; what's wrong waits for Hint
+  const badForms = [
+    ...new Set(problems.map((p) => p.form).filter((i) => i >= 0)),
+  ];
+  const whereWrong =
+    forms.length === 1
+      ? "Something on the form isn't right. Find it, or tap Hint."
+      : badForms.length
+        ? `${badForms.map((i) => `Form ${i + 1}`).join(" and ")} ${badForms.length > 1 ? "have" : "has"} a problem${problems.some((p) => p.form < 0) ? ", and something's missing across the forms" : ""}. Find it, or tap Hint.`
+        : "Something's missing across the forms. Find it, or tap Hint.";
   const chatList = (
     <Stack spacing={1} sx={{ mb: 1 }}>
       {chat.map((c, i) =>
@@ -505,40 +538,77 @@ export const SamplingGame = () => {
                     variant="scrollable"
                   >
                     {forms.map((_, i) => (
-                      <Tab key={i} label={`Form ${i + 1}`} value={i} />
+                      <Tab
+                        key={i}
+                        label={`Form ${i + 1}${problems.some((p) => p.form === i) ? " ⚠️" : ""}`}
+                        value={i}
+                      />
                     ))}
                   </Tabs>
                 )}
                 <PaperForm
-                  key={formTab}
-                  onChange={(f) =>
-                    setForms(forms.map((x, i) => (i === formTab ? f : x)))
+                  flags={
+                    hint
+                      ? problems
+                          .filter((p) => p.form === formTab || p.form < 0)
+                          .map((p) => p.field)
+                      : []
                   }
+                  key={formTab}
+                  onChange={(f) => {
+                    const next = forms.map((x, i) => (i === formTab ? f : x));
+                    // Mew 11/30: once Form 1's top is right, fill it in on the
+                    // car's other forms; Person # and veto stay per person
+                    if (formTab === 0 && topRight(f))
+                      for (let i = 1; i < next.length; i++)
+                        next[i] = {
+                          ...next[i],
+                          lane: f.lane,
+                          number: f.number,
+                          person: [next[i].person[0], f.person[1]],
+                          port: f.port,
+                          shift: f.shift,
+                        };
+                    setForms(next);
+                  }}
                   value={forms[formTab]}
                 />
-                {forms.length > 1 && formTab === 0 && (
-                  <Button
-                    onClick={() => {
-                      const top = {
-                        lane: forms[0].lane,
-                        number: forms[0].number,
-                        port: forms[0].port,
-                        shift: forms[0].shift,
-                      };
-                      setForms(forms.map((x, i) => (i ? { ...x, ...top } : x)));
-                      setFormTab(1);
-                    }}
-                    size="small"
+                {forms.length > 1 && (
+                  <Typography
+                    color="text.secondary"
+                    sx={{ mt: 1 }}
+                    variant="body2"
+                  >
+                    Get Form 1&apos;s top right and the same top is filled in on
+                    the other forms. Then add each person&apos;s Person # and
+                    any veto.
+                  </Typography>
+                )}
+                {problems.length > 0 && (
+                  <Alert
+                    action={
+                      !hint && (
+                        <Button
+                          color="inherit"
+                          onClick={() => setHint(true)}
+                          size="small"
+                        >
+                          Hint
+                        </Button>
+                      )
+                    }
+                    severity="warning"
                     sx={{ mt: 1 }}
                   >
-                    Copy port, calendar, clicker # and lane to the other forms
-                  </Button>
-                )}
-                {formErrors.length > 0 && (
-                  <Alert severity="warning" sx={{ mt: 1 }}>
-                    {formErrors.map((e) => (
-                      <div key={e}>{e}</div>
-                    ))}
+                    {whereWrong}
+                    {hint &&
+                      [
+                        ...new Set(
+                          problems
+                            .filter((p) => p.form === formTab || p.form < 0)
+                            .map((p) => p.msg)
+                        ),
+                      ].map((msg) => <div key={msg}>• {msg}</div>)}
                   </Alert>
                 )}
                 <Button
@@ -547,7 +617,9 @@ export const SamplingGame = () => {
                   sx={{ mt: 1 }}
                   variant="contained"
                 >
-                  Hand {forms.length > 1 ? "them" : "it"} to the Shift Lead
+                  {forms.length > 1
+                    ? "Fold all forms together and place in the sampling bag"
+                    : "Fold the form and place it in the sampling bag"}
                 </Button>
               </Box>
             )}
@@ -568,12 +640,7 @@ export const SamplingGame = () => {
 
             {phase === "talk" && options.length > 0 && (
               <Stack spacing={1} sx={{ mb: 1 }}>
-                <Typography variant="subtitle2">
-                  You say…{" "}
-                  {goodCount === 1
-                    ? "(only one of these is right)"
-                    : `(${goodCount} of these ${turn.beats[beat].options.length} would work: pick any)`}
-                </Typography>
+                <Typography variant="subtitle2">You say…</Typography>
                 {options.map((o) => (
                   <Button
                     key={o.text}
@@ -597,7 +664,7 @@ export const SamplingGame = () => {
                   {SCENARIOS[m][turn.scenario]}
                   {clean
                     ? " ✓"
-                    : ": practice this one again, it'll come back around."}
+                    : `: ${slipCount} slip${slipCount === 1 ? "" : "s"} on this one (a wrong move, a struck-out line or a form fix), so it'll come back around for practice.`}
                 </Alert>
                 <Button
                   fullWidth

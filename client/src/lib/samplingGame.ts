@@ -53,7 +53,7 @@ export interface FormFields {
 export interface Turn {
   arrival: Line[]; // what they say as they come up
   beats: Beat[];
-  blowsPast?: boolean; // Gate: the sample car won't stop → Skip
+  blowsPast?: boolean; // Gate: the sample car won't stop → Vehicle Veto
   cast: Person[];
   color?: string;
   forms: number; // how many forms the turn ends with when played right
@@ -88,7 +88,8 @@ export const SCENARIOS: Record<GameModule, Record<string, string>> = {
     "g.veto.full": "Whole car declines",
     "g.veto.adult": "One adult declines",
     "g.veto.child": "Parent declines for a child",
-    "g.skip": "Sample car won't stop",
+    "g.skip": "Shift Lead asks you to skip one",
+    "g.drivethrough": "Sample car won't stop",
     "g.q.leo": '"Are you cops?"',
     "g.q.ticket": '"We already scanned our tickets"',
   },
@@ -133,10 +134,37 @@ const no = (text: string, why: string, react: string): Option => ({
   text,
   why,
 });
-const beat = (r: Rand, npc: Line[], options: Option[]): Beat => ({
-  npc,
-  options: shuffle(r, options),
-});
+// Mew 11/30: now and then a 4th line that's wrong too: swearing, or
+// unloading your own day on them
+const OFF: [string, string, string][] = [
+  [
+    "Holy sh*t, finally! Do you know how long I've been standing out here?",
+    "No swearing at participants. Keep it friendly; they just got here.",
+    "Whoa. Okay then…",
+  ],
+  [
+    "Ugh, sorry, rough day. My tent flooded, my campmate ate my last burrito, and my ex is out here somewhere… anyway, where were we?",
+    "Your own problems stay out of it. They're here for their Burn; keep it about them and the survey.",
+    "…uh, are you okay?",
+  ],
+  [
+    "Dude, I've been out here since dawn and my feet are killing me, so let's make this quick, yeah?",
+    "Complaining and rushing them puts pressure on people. Stay upbeat and let them take their time.",
+    "Sorry? We'll, uh, hurry.",
+  ],
+  [
+    "Damn, that's a lot of dust on your car. Anyway, how's it going?",
+    "No swearing, and no comments about their stuff. Stay friendly and on topic.",
+    "Hey, it's the playa…",
+  ],
+];
+const beat = (r: Rand, npc: Line[], options: Option[]): Beat => {
+  const extra = r() < 0.35 ? pick(r, OFF) : null;
+  return {
+    npc,
+    options: shuffle(r, extra ? [...options, no(...extra)] : options),
+  };
+};
 
 export const newState = (r: Rand = Math.random): GameState => ({
   answered: 0,
@@ -523,12 +551,14 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
     "g.veto.adult",
     "g.veto.child",
     "g.skip",
+    "g.drivethrough",
     "g.q.leo",
     "g.q.ticket",
   ]);
   const kid = id === "g.veto.child";
   const split = kid || id === "g.veto.adult";
-  const n = split ? 2 + Math.floor(r() * 3) : 1 + Math.floor(r() * 4);
+  // Mew 11/30: at most 3 forms per car
+  const n = split ? 2 + Math.floor(r() * 2) : 1 + Math.floor(r() * 3);
   const turn = {
     ...EMPTY,
     cast: castOf(r, n, kid),
@@ -538,8 +568,26 @@ const gateTurn = (r: Rand, s: GameState): Turn => {
     number,
     scenario: id,
   };
+  // Mew 11/30: a Skip is only when the Shift Lead asks, to clear traffic;
+  // a sample car that drives through without stopping is a Vehicle Veto
   if (id === "g.skip")
-    return { ...turn, blowsPast: true, forms: 1, want: ["Skip"] };
+    return {
+      ...turn,
+      arrival: [
+        {
+          by: -1,
+          text: pick(r, [
+            "Traffic's backing up! Please skip the next vehicle that you would have otherwise sampled.",
+            "We need to clear the line: please skip the next vehicle you would have otherwise sampled.",
+          ]),
+        },
+      ],
+      forms: 1,
+      move: "click",
+      want: ["Skip"],
+    };
+  if (id === "g.drivethrough")
+    return { ...turn, blowsPast: true, forms: 1, want: ["Vehicle Veto"] };
 
   const hi = pick(r, [
     "Hi there!",
@@ -705,7 +753,7 @@ const airportTurn = (r: Rand, s: GameState): Turn => {
       arrival: [
         {
           by: -1,
-          text: `Here's card #${card}. That passenger left before we could get to them. Fill out a Skip, please!`,
+          text: `Here's card #${card}. We skipped that passenger to keep the line moving. Fill out a Skip, please!`,
         },
       ],
       cast: [],
@@ -799,7 +847,9 @@ export const moveWhy = (m: GameModule, s: GameState, t: Turn): string => {
     "a.notselected": "No interval card means they're not in the random set.",
     "a.q.camp": "No interval card means they're not in the random set.",
     "a.skip":
-      "The passenger is gone, so there's nobody to sample, but the card still gets a Skip form.",
+      "The Shift Lead skipped that passenger to keep the line moving, so the card gets a Skip form.",
+    "g.skip":
+      "Your Shift Lead asked you to skip this sample to clear traffic: wave it through and click it, then one form with Skip.",
     "g.ignore.bxb":
       "Burner Express buses aren't clicked or sampled: BxB staff sample their passengers.",
     "g.ignore.le":
@@ -842,73 +892,121 @@ export const blankForm = (): FormFields => ({
   shift: "",
 });
 
-// what's wrong with the forms written for a turn (empty = all right).
-// `want` is the marks needed across the forms; person numbers can go to
-// anyone, so the check is on the set: each 1..N once, of N.
-export const checkForms = (
+// what's wrong with the forms written for a turn, and on which form
+// (Mew 11/30: say which form, the player hunts for what; form -1 = no
+// single form, e.g. nobody marked the veto). `want` is the marks needed
+// across the forms; person numbers can go to anyone, so they're checked
+// as a set: each 1..N once, of N.
+export type FormField =
+  | "lane"
+  | "mark"
+  | "number"
+  | "person"
+  | "port"
+  | "shift";
+export interface FormProblem {
+  field: FormField;
+  form: number;
+  msg: string;
+}
+export const formProblems = (
   m: GameModule,
   s: GameState,
   t: Turn,
   forms: FormFields[],
   want: FormFields["mark"][] = t.want
-): string[] => {
+): FormProblem[] => {
   const gate = m === "gate";
-  const out: string[] = [];
-  const once = (msg: string) => {
-    if (!out.includes(msg)) out.push(msg);
-  };
-  for (const f of forms) {
+  const out: FormProblem[] = [];
+  const add = (form: number, field: FormField, msg: string) =>
+    out.push({ field, form, msg });
+  forms.forEach((f, i) => {
     if (f.port !== (gate ? "Gate" : "Airport"))
-      once(`Circle ${gate ? "Gate" : "Airport"} at the top left.`);
+      add(i, "port", `Circle ${gate ? "Gate" : "Airport"} at the top left.`);
     if (f.shift !== s.shift)
-      once(
+      add(
+        i,
+        "shift",
         `Your shift is ${SHIFTS[s.shift]}: circle ${s.shift} on the calendar.`
       );
     if (f.number !== t.number)
-      once(
+      add(
+        i,
+        "number",
         gate
           ? `Clicker # is this vehicle's number on the clicker: ${t.number}.`
           : `Clicker # is the interval card number: ${t.number}.`
       );
-    if (gate && f.lane !== s.lane) once(`Circle lane ${s.lane} at the bottom.`);
+    if (gate && f.lane !== s.lane)
+      add(i, "lane", `Circle lane ${s.lane} at the bottom.`);
     if (!gate && f.lane !== null)
-      once("Lane is for Gate only: leave it blank at the Airport.");
-  }
-  if (
-    forms
-      .map((f) => f.mark)
-      .sort()
-      .join() !== [...want].sort().join()
-  ) {
-    const need = want.find(Boolean);
-    once(
-      need === "Vehicle Veto" || need === "Skip"
-        ? `Circle "${need}" on the one form.`
-        : need
-          ? `Circle "${need}" on the form of the person who declined, and nothing on the others.`
-          : "Nothing to circle: everyone took part."
-    );
+      add(i, "lane", "Lane is for Gate only: leave it blank at the Airport.");
+  });
+  const need = want.find(Boolean) ?? "";
+  const marked = forms.map((f, i) => [f.mark, i] as const);
+  if (!need) {
+    for (const [mark, i] of marked)
+      if (mark)
+        add(i, "mark", "Nothing to circle on this one: everyone took part.");
+  } else if (need === "Vehicle Veto" || need === "Skip") {
+    for (const [mark, i] of marked)
+      if (mark !== need)
+        add(
+          i,
+          "mark",
+          `Circle "${need}" on this form, and nothing else there.`
+        );
+  } else {
+    const hits = marked.filter(([mark]) => mark === need).map(([, i]) => i);
+    for (const [mark, i] of marked)
+      if (mark && mark !== need)
+        add(i, "mark", `Wrong circle: the person who declined is "${need}".`);
+    if (!hits.length)
+      add(
+        -1,
+        "mark",
+        `Circle "${need}" on the form of the person who declined.`
+      );
+    if (hits.length > 1)
+      for (const i of hits)
+        add(
+          i,
+          "mark",
+          `Only one person declined: circle "${need}" on just their form.`
+        );
   }
   const n = forms.length;
-  if (gate && !want.some((w) => w === "Skip" || w === "Vehicle Veto")) {
-    const xs = forms
-      .map((f) => f.person[0])
-      .sort((a, b) => (a ?? 0) - (b ?? 0));
-    if (
-      forms.some((f) => f.person[1] !== n) ||
-      xs.join() !== Array.from({ length: n }, (_, i) => i + 1).join()
-    )
-      once(
-        `Person #: give each person their own number, 1 of ${n} through ${n} of ${n}.`
-      );
-  } else if (
-    !gate &&
-    forms.some((f) => f.person[0] !== null || f.person[1] !== null)
-  ) {
-    once("Person # is for Gate cars: leave it blank at the Airport.");
+  if (gate && need !== "Skip" && need !== "Vehicle Veto") {
+    forms.forEach((f, i) => {
+      const p = f.person[0];
+      const dup =
+        p !== null && forms.some((g, j) => j !== i && g.person[0] === p);
+      if (p === null || p < 1 || p > n || dup || f.person[1] !== n)
+        add(
+          i,
+          "person",
+          `Person #: each person gets their own number, 1 of ${n} through ${n} of ${n}.`
+        );
+    });
+  } else {
+    forms.forEach((f, i) => {
+      if (f.person[0] !== null || f.person[1] !== null)
+        add(
+          i,
+          "person",
+          gate
+            ? `Person # stays blank on a ${need} form.`
+            : "Person # is for Gate cars: leave it blank at the Airport."
+        );
+    });
   }
   return out;
 };
+
+// the problems as plain messages, each once (empty = all right)
+export const checkForms = (...a: Parameters<typeof formProblems>): string[] => [
+  ...new Set(formProblems(...a).map((p) => p.msg)),
+];
 
 // a saved state from the client, checked before it's stored
 export const cleanState = (m: GameModule, v: unknown): GameState | null => {
