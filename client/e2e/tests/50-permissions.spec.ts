@@ -233,6 +233,28 @@ test.describe("Permissions (#940)", () => {
       worldName: WORKER.worldName,
     });
     expect((await reset()).status()).toBe(200);
+    // never an Admin's passcode (no account takeover)
+    const admin = await api.patch(
+      `/api/volunteers/${ADMIN_VOLUNTEER.shiftboardId}/account/passcode`,
+      { data: JSON.stringify({ passcode: "654321" }) }
+    );
+    expect(admin.status()).toBe(403);
+  });
+
+  test("R10: a VC reads someone's shifts to review them, changes nothing", async () => {
+    const api = await as(LEAD2.shiftboardId);
+    const shifts = () =>
+      api.get(`/api/volunteers/${WORKER.shiftboardId}/shifts`);
+    expect((await shifts()).status()).toBe(403);
+    await assignRole(LEAD2.shiftboardId, 2000052);
+    expect((await shifts()).status()).toBe(200);
+    const del = await api.delete(
+      `/api/volunteers/${WORKER.shiftboardId}/shifts`,
+      {
+        data: JSON.stringify({ timePositionId: WORK_SLOT }),
+      }
+    );
+    expect(del.status()).toBe(403);
   });
 
   test("/permissions: Admins only, can't lock themselves out", async () => {

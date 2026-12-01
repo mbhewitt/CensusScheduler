@@ -6,6 +6,8 @@ import {
   notifyRescheduled,
 } from "@/components/api/assignmentNotify";
 import { actor } from "@/lib/actor";
+import { isOnPlayaRequest } from "@/lib/onPlaya";
+import { canFlipCanceled } from "@/lib/permissions";
 import { ensureDateId, isDate, isDupEntry, isTime } from "@/lib/shiftTimes";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { pool } from "lib/database";
@@ -17,7 +19,11 @@ import { pool } from "lib/database";
 // Canceling or restoring emails the volunteers on it (notifyCancelFlip), the
 // same as the Shift Types form. A date/time change is a reschedule (#731):
 // rescheduled_at is stamped and the volunteers on it are emailed the new time.
-const updateShiftTime = async (req: NextApiRequest, res: NextApiResponse) => {
+const updateShiftTime = async (
+  req: NextApiRequest,
+  res: NextApiResponse,
+  session: { shiftboardId: number }
+) => {
   if (req.method !== "PATCH") {
     return res
       .status(405)
@@ -60,6 +66,17 @@ const updateShiftTime = async (req: NextApiRequest, res: NextApiResponse) => {
     !positionsOk
   ) {
     return res.status(400).json({ statusCode: 400, message: "Bad fields." });
+  }
+  // #940 R7: canceling/restoring needs shift:cancel for this shift
+  if (
+    !(await canFlipCanceled(session, isOnPlayaRequest(req.cookies), [
+      { canceled, timeId },
+    ]))
+  ) {
+    return res.status(403).json({
+      statusCode: 403,
+      message: "You can't cancel or restore this shift here.",
+    });
   }
 
   const [rows] = await pool.query<RowDataPacket[]>(
