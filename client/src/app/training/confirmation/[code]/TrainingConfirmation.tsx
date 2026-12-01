@@ -97,6 +97,7 @@ export const TrainingConfirmation = ({ code }: ITrainingConfirmationProps) => {
     if (!data) return;
     if ((data as unknown as { statusCode?: number }).statusCode) return;
     if (data.alreadyConfirmed) return;
+    if (data.quizzesLeft?.length) return;
     if (autoFiredRef.current) return;
     autoFiredRef.current = true;
 
@@ -131,14 +132,7 @@ export const TrainingConfirmation = ({ code }: ITrainingConfirmationProps) => {
         }
       }
     })();
-  }, [
-    data,
-    shiftboardId,
-    trigger,
-    sessionDispatch,
-    enqueueSnackbar,
-    mutate,
-  ]);
+  }, [data, shiftboardId, trigger, sessionDispatch, enqueueSnackbar, mutate]);
 
   // #649: a fetch error here is almost always an expired/invalid session
   // (server 401) — resume via sign-in rather than a dead-end error page.
@@ -161,6 +155,23 @@ export const TrainingConfirmation = ({ code }: ITrainingConfirmationProps) => {
   }
 
   const { training, volunteer, alreadyConfirmed } = data;
+
+  if (data.quizzesLeft?.length) {
+    return (
+      <Container component="main" sx={{ py: 4 }}>
+        <Typography component="h2" sx={{ mb: 1 }} variant="h5">
+          Almost there: pass the quizzes for {training.name} first.
+        </Typography>
+        <Typography sx={{ mb: 2 }}>
+          Still to pass: {data.quizzesLeft.join(", ")}. You can retry as often
+          as you like.
+        </Typography>
+        <MuiLink component={NextLink} href={`/training/${data.course}`}>
+          Back to the course
+        </MuiLink>
+      </Container>
+    );
+  }
 
   // render
   // ------------------------------------------------------------
@@ -215,10 +226,10 @@ export const TrainingConfirmation = ({ code }: ITrainingConfirmationProps) => {
                     .
                   </Typography>
                   <Typography color="text.secondary" variant="body2">
-                    Note: To review this training material later, use the
-                    links from the completed checklist item on your account.
-                    From there, you can return to the course on Hive or
-                    view/print a PDF copy of the course.
+                    Note: To review this training material later, use the links
+                    from the completed checklist item on your account. From
+                    there, you can return to the course on Hive or view/print a
+                    PDF copy of the course.
                   </Typography>
                 </>
               )}

@@ -295,23 +295,19 @@
               "choices": [
                 {
                   "id": 6407601,
-                  "text": "At Census Lab",
-                  "correct": true
+                  "text": "At Census Lab"
                 },
                 {
                   "id": 6407602,
-                  "text": "On Gate Road",
-                  "correct": false
+                  "text": "On Gate Road"
                 },
                 {
                   "id": 6407603,
-                  "text": "At Black Rock City Airport",
-                  "correct": false
+                  "text": "At Black Rock City Airport"
                 },
                 {
                   "id": 6407604,
-                  "text": "On some Burner Express Buses",
-                  "correct": false
+                  "text": "On some Burner Express Buses"
                 }
               ]
             },
@@ -322,18 +318,15 @@
               "choices": [
                 {
                   "id": 6407616,
-                  "text": "Ride your bike or walk",
-                  "correct": false
+                  "text": "Ride your bike or walk"
                 },
                 {
                   "id": 6407617,
-                  "text": "Report to the Census Lab, where a transport vehicle will be waiting",
-                  "correct": true
+                  "text": "Report to the Census Lab, where a transport vehicle will be waiting"
                 },
                 {
                   "id": 6407618,
-                  "text": "Get a ride out with DPW (for Airport sampling) or Gate (for Gate sampling)",
-                  "correct": false
+                  "text": "Get a ride out with DPW (for Airport sampling) or Gate (for Gate sampling)"
                 }
               ]
             },
@@ -344,18 +337,15 @@
               "choices": [
                 {
                   "id": 6407619,
-                  "text": "At the start time of the shift",
-                  "correct": false
+                  "text": "At the start time of the shift"
                 },
                 {
                   "id": 6407620,
-                  "text": "10 minutes before the start time",
-                  "correct": true
+                  "text": "10 minutes before the start time"
                 },
                 {
                   "id": 6407621,
-                  "text": "30 minutes before the start time",
-                  "correct": false
+                  "text": "30 minutes before the start time"
                 }
               ]
             },
@@ -366,23 +356,19 @@
               "choices": [
                 {
                   "id": 6407605,
-                  "text": "So you can see what Gate is doing",
-                  "correct": false
+                  "text": "So you can see what Gate is doing"
                 },
                 {
                   "id": 6407606,
-                  "text": "So you can see the shift leads at all times",
-                  "correct": false
+                  "text": "So you can see the shift leads at all times"
                 },
                 {
                   "id": 6407607,
-                  "text": "So you can keep your eyes on moving traffic",
-                  "correct": true
+                  "text": "So you can keep your eyes on moving traffic"
                 },
                 {
                   "id": 6407608,
-                  "text": "So you aren't looking into a dust storm",
-                  "correct": false
+                  "text": "So you aren't looking into a dust storm"
                 }
               ]
             },
@@ -393,28 +379,23 @@
               "choices": [
                 {
                   "id": 6407622,
-                  "text": "Arrange water or bathroom breaks for volunteers",
-                  "correct": false
+                  "text": "Arrange water or bathroom breaks for volunteers"
                 },
                 {
                   "id": 6407623,
-                  "text": "Answer questions as needed",
-                  "correct": false
+                  "text": "Answer questions as needed"
                 },
                 {
                   "id": 6407624,
-                  "text": "Make sure volunteers are staying safe",
-                  "correct": false
+                  "text": "Make sure volunteers are staying safe"
                 },
                 {
                   "id": 6407625,
-                  "text": "Have you radio the Census Lab",
-                  "correct": true
+                  "text": "Have you radio the Census Lab"
                 },
                 {
                   "id": 6407626,
-                  "text": "Replenish supplies as needed",
-                  "correct": false
+                  "text": "Replenish supplies as needed"
                 }
               ]
             },
@@ -425,18 +406,15 @@
               "choices": [
                 {
                   "id": 6407609,
-                  "text": "Men can be topless, but women must keep their nipples covered",
-                  "correct": false
+                  "text": "Men can be topless, but women must keep their nipples covered"
                 },
                 {
                   "id": 6407610,
-                  "text": "There is no nudity permitted, and everyone must have nipples covered, regardless of gender",
-                  "correct": true
+                  "text": "There is no nudity permitted, and everyone must have nipples covered, regardless of gender"
                 },
                 {
                   "id": 6407611,
-                  "text": "You can take your lab coat off while at Commissary",
-                  "correct": false
+                  "text": "You can take your lab coat off while at Commissary"
                 }
               ]
             },
@@ -447,23 +425,19 @@
               "choices": [
                 {
                   "id": 6407612,
-                  "text": "Ask drivers to put their vehicle is in \"park\"",
-                  "correct": false
+                  "text": "Ask drivers to put their vehicle is in \"park\""
                 },
                 {
                   "id": 6407613,
-                  "text": "Stay in the \"safe zone\" near the traffic cones between lanes",
-                  "correct": false
+                  "text": "Stay in the \"safe zone\" near the traffic cones between lanes"
                 },
                 {
                   "id": 6407614,
-                  "text": "Try to make eye contact with drivers when crossing lanes",
-                  "correct": false
+                  "text": "Try to make eye contact with drivers when crossing lanes"
                 },
                 {
                   "id": 6407615,
-                  "text": "Have my cell phone on me at all times",
-                  "correct": true
+                  "text": "Have my cell phone on me at all times"
                 }
               ]
             }
@@ -877,28 +851,23 @@
               "choices": [
                 {
                   "id": 6407661,
-                  "text": "Lab Coat",
-                  "correct": false
+                  "text": "Lab Coat"
                 },
                 {
                   "id": 6407662,
-                  "text": "Close-toed shoes",
-                  "correct": false
+                  "text": "Close-toed shoes"
                 },
                 {
                   "id": 6407663,
-                  "text": "Census badge",
-                  "correct": false
+                  "text": "Census badge"
                 },
                 {
                   "id": 6407664,
-                  "text": "Water bottle with water",
-                  "correct": false
+                  "text": "Water bottle with water"
                 },
                 {
                   "id": 6407665,
-                  "text": "A pink and black outfit",
-                  "correct": true
+                  "text": "A pink and black outfit"
                 }
               ]
             },
@@ -909,18 +878,15 @@
               "choices": [
                 {
                   "id": 6407642,
-                  "text": "Smile and ask them all about where they come from and how their trip was",
-                  "correct": false
+                  "text": "Smile and ask them all about where they come from and how their trip was"
                 },
                 {
                   "id": 6407643,
-                  "text": "Smile, let them know who we are, why they’ve been stopped and ask if they’d be willing to participate",
-                  "correct": true
+                  "text": "Smile, let them know who we are, why they’ve been stopped and ask if they’d be willing to participate"
                 },
                 {
                   "id": 6407644,
-                  "text": "Smile and just hand them the surveys, because the form is self-explanatory and we need to keep traffic moving",
-                  "correct": false
+                  "text": "Smile and just hand them the surveys, because the form is self-explanatory and we need to keep traffic moving"
                 }
               ]
             },
@@ -931,28 +897,23 @@
               "choices": [
                 {
                   "id": 6407633,
-                  "text": "A clicker to count vehicles",
-                  "correct": false
+                  "text": "A clicker to count vehicles"
                 },
                 {
                   "id": 6407634,
-                  "text": "A copy of the Random Sampling Guide",
-                  "correct": true
+                  "text": "A copy of the Random Sampling Guide"
                 },
                 {
                   "id": 6407635,
-                  "text": "Random Sampling Forms and pencils",
-                  "correct": false
+                  "text": "Random Sampling Forms and pencils"
                 },
                 {
                   "id": 6407636,
-                  "text": "Stickers",
-                  "correct": false
+                  "text": "Stickers"
                 },
                 {
                   "id": 6407637,
-                  "text": "A copy of the sampling script",
-                  "correct": false
+                  "text": "A copy of the sampling script"
                 }
               ]
             },
@@ -963,23 +924,19 @@
               "choices": [
                 {
                   "id": 6407666,
-                  "text": "One with only Burning Man staff members inside arriving for the first time",
-                  "correct": true
+                  "text": "One with only Burning Man staff members inside arriving for the first time"
                 },
                 {
                   "id": 6407667,
-                  "text": "Law Enforcement Vehicles",
-                  "correct": false
+                  "text": "Law Enforcement Vehicles"
                 },
                 {
                   "id": 6407668,
-                  "text": "Water Trucks",
-                  "correct": false
+                  "text": "Water Trucks"
                 },
                 {
                   "id": 6407669,
-                  "text": "Burner Express Buses",
-                  "correct": false
+                  "text": "Burner Express Buses"
                 }
               ]
             },
@@ -990,23 +947,19 @@
               "choices": [
                 {
                   "id": 6407653,
-                  "text": "A lane number will be assigned to you at the start of the shift",
-                  "correct": false
+                  "text": "A lane number will be assigned to you at the start of the shift"
                 },
                 {
                   "id": 6407654,
-                  "text": "The interval number is determined by a Shift Lead and changes several times during each shift.",
-                  "correct": true
+                  "text": "The interval number is determined by a Shift Lead and changes several times during each shift."
                 },
                 {
                   "id": 6407655,
-                  "text": "The only vehicles that should be sampled are vehicles with a clicker number that is a multiple of your interval number.",
-                  "correct": false
+                  "text": "The only vehicles that should be sampled are vehicles with a clicker number that is a multiple of your interval number."
                 },
                 {
                   "id": 6407656,
-                  "text": "You should click vehicles even if they have not been selected for sampling (unless it's a vehicle to ignore)",
-                  "correct": false
+                  "text": "You should click vehicles even if they have not been selected for sampling (unless it's a vehicle to ignore)"
                 }
               ]
             },
@@ -1017,23 +970,19 @@
               "choices": [
                 {
                   "id": 6407638,
-                  "text": "\"voluntary and confidential\"",
-                  "correct": true
+                  "text": "\"voluntary and confidential\""
                 },
                 {
                   "id": 6407639,
-                  "text": "There are questions on both sides of the page",
-                  "correct": false
+                  "text": "There are questions on both sides of the page"
                 },
                 {
                   "id": 6407640,
-                  "text": "Every question has to be answered in order for the data to be usable",
-                  "correct": false
+                  "text": "Every question has to be answered in order for the data to be usable"
                 },
                 {
                   "id": 6407641,
-                  "text": "Completed surveys can be dropped off later at Census Lab",
-                  "correct": false
+                  "text": "Completed surveys can be dropped off later at Census Lab"
                 }
               ]
             },
@@ -1044,23 +993,19 @@
               "choices": [
                 {
                   "id": 6407645,
-                  "text": "There is no lane number",
-                  "correct": false
+                  "text": "There is no lane number"
                 },
                 {
                   "id": 6407646,
-                  "text": "Shift Leads will do the counting / clicking",
-                  "correct": false
+                  "text": "Shift Leads will do the counting / clicking"
                 },
                 {
                   "id": 6407647,
-                  "text": "Participants will hand you their interval card",
-                  "correct": false
+                  "text": "Participants will hand you their interval card"
                 },
                 {
                   "id": 6407648,
-                  "text": "You don't need to use the sampling script",
-                  "correct": true
+                  "text": "You don't need to use the sampling script"
                 }
               ]
             },
@@ -1071,23 +1016,19 @@
               "choices": [
                 {
                   "id": 6407649,
-                  "text": "The 9th vehicle to pass: An SUV with one passenger",
-                  "correct": false
+                  "text": "The 9th vehicle to pass: An SUV with one passenger"
                 },
                 {
                   "id": 6407650,
-                  "text": "The 13th vehicle to pass: A car with parents and two children",
-                  "correct": true
+                  "text": "The 13th vehicle to pass: A car with parents and two children"
                 },
                 {
                   "id": 6407651,
-                  "text": "The 20th vehicle to pass: A law enforcement vehicle",
-                  "correct": false
+                  "text": "The 20th vehicle to pass: A law enforcement vehicle"
                 },
                 {
                   "id": 6407652,
-                  "text": "The 21st vehicle to pass: An RV full of fire performers",
-                  "correct": false
+                  "text": "The 21st vehicle to pass: An RV full of fire performers"
                 }
               ]
             },
@@ -1098,23 +1039,19 @@
               "choices": [
                 {
                   "id": 6407629,
-                  "text": "17",
-                  "correct": false
+                  "text": "17"
                 },
                 {
                   "id": 6407630,
-                  "text": "18",
-                  "correct": false
+                  "text": "18"
                 },
                 {
                   "id": 6407631,
-                  "text": "19",
-                  "correct": false
+                  "text": "19"
                 },
                 {
                   "id": 6407632,
-                  "text": "20",
-                  "correct": true
+                  "text": "20"
                 }
               ]
             },
@@ -1125,13 +1062,11 @@
               "choices": [
                 {
                   "id": 6407627,
-                  "text": "True",
-                  "correct": false
+                  "text": "True"
                 },
                 {
                   "id": 6407628,
-                  "text": "False",
-                  "correct": true
+                  "text": "False"
                 }
               ]
             }
@@ -1583,18 +1518,15 @@
               "choices": [
                 {
                   "id": 6782089,
-                  "text": "A",
-                  "correct": false
+                  "text": "A"
                 },
                 {
                   "id": 6782090,
-                  "text": "B",
-                  "correct": false
+                  "text": "B"
                 },
                 {
                   "id": 6782091,
-                  "text": "C",
-                  "correct": true
+                  "text": "C"
                 }
               ]
             },
@@ -1605,23 +1537,19 @@
               "choices": [
                 {
                   "id": 6407711,
-                  "text": "32",
-                  "correct": false
+                  "text": "32"
                 },
                 {
                   "id": 6407712,
-                  "text": "16",
-                  "correct": false
+                  "text": "16"
                 },
                 {
                   "id": 6407713,
-                  "text": "There's no way to know in advance",
-                  "correct": true
+                  "text": "There's no way to know in advance"
                 },
                 {
                   "id": 6407714,
-                  "text": "None",
-                  "correct": false
+                  "text": "None"
                 }
               ]
             },
@@ -1632,18 +1560,15 @@
               "choices": [
                 {
                   "id": 6782092,
-                  "text": "A",
-                  "correct": false
+                  "text": "A"
                 },
                 {
                   "id": 6782093,
-                  "text": "B",
-                  "correct": true
+                  "text": "B"
                 },
                 {
                   "id": 6782094,
-                  "text": "C",
-                  "correct": false
+                  "text": "C"
                 }
               ]
             },
@@ -1654,18 +1579,15 @@
               "choices": [
                 {
                   "id": 6407705,
-                  "text": "One sampling form with Clicker #, Person # __ of __, for this participant, with \"Adult\" circled next to \"Veto\"",
-                  "correct": true
+                  "text": "One sampling form with Clicker #, Person # __ of __, for this participant, with \"Adult\" circled next to \"Veto\""
                 },
                 {
                   "id": 6407706,
-                  "text": "No sampling form is necessary for a participant who has declined to participate",
-                  "correct": false
+                  "text": "No sampling form is necessary for a participant who has declined to participate"
                 },
                 {
                   "id": 6407707,
-                  "text": "One sampling form with clicker number, to represent the entire vehicle, with \"Vehicle Veto\" circled",
-                  "correct": false
+                  "text": "One sampling form with clicker number, to represent the entire vehicle, with \"Vehicle Veto\" circled"
                 }
               ]
             },
@@ -1676,18 +1598,15 @@
               "choices": [
                 {
                   "id": 6407692,
-                  "text": "0",
-                  "correct": false
+                  "text": "0"
                 },
                 {
                   "id": 6407693,
-                  "text": "2",
-                  "correct": false
+                  "text": "2"
                 },
                 {
                   "id": 6407694,
-                  "text": "3",
-                  "correct": true
+                  "text": "3"
                 }
               ]
             },
@@ -1698,18 +1617,15 @@
               "choices": [
                 {
                   "id": 6782095,
-                  "text": "A",
-                  "correct": false
+                  "text": "A"
                 },
                 {
                   "id": 6782096,
-                  "text": "B",
-                  "correct": false
+                  "text": "B"
                 },
                 {
                   "id": 6782097,
-                  "text": "C",
-                  "correct": true
+                  "text": "C"
                 }
               ]
             },
@@ -1720,23 +1636,19 @@
               "choices": [
                 {
                   "id": 6407678,
-                  "text": "Sampling forms are not necessary if participants decline to participate",
-                  "correct": false
+                  "text": "Sampling forms are not necessary if participants decline to participate"
                 },
                 {
                   "id": 6407679,
-                  "text": "One sampling form with the clicker number to represent the entire vehicle, with \"Skip\" circled",
-                  "correct": false
+                  "text": "One sampling form with the clicker number to represent the entire vehicle, with \"Skip\" circled"
                 },
                 {
                   "id": 6407680,
-                  "text": "One sampling form with the clicker number to represent the entire vehicle, with \"Vehicle Veto\" circled",
-                  "correct": true
+                  "text": "One sampling form with the clicker number to represent the entire vehicle, with \"Vehicle Veto\" circled"
                 },
                 {
                   "id": 6407681,
-                  "text": "One sampling form with the clicker number per participant, with \"Adult\" or \"Child\" circled next to \"Veto\"",
-                  "correct": false
+                  "text": "One sampling form with the clicker number per participant, with \"Adult\" or \"Child\" circled next to \"Veto\""
                 }
               ]
             },
@@ -1747,23 +1659,19 @@
               "choices": [
                 {
                   "id": 6782098,
-                  "text": "Nothing, because they weren't sampled.",
-                  "correct": false
+                  "text": "Nothing, because they weren't sampled."
                 },
                 {
                   "id": 6782099,
-                  "text": "Fill out a form for Clicker # 20, and circle \"adult\" next to “Veto”",
-                  "correct": false
+                  "text": "Fill out a form for Clicker # 20, and circle \"adult\" next to “Veto”"
                 },
                 {
                   "id": 6782100,
-                  "text": "Fill out a form for Clicker # 20 and circle \"skip\"",
-                  "correct": true
+                  "text": "Fill out a form for Clicker # 20 and circle \"skip\""
                 },
                 {
                   "id": 6782101,
-                  "text": "Fill out a form for Clicker # 20 and circle \"vehicle veto\"",
-                  "correct": false
+                  "text": "Fill out a form for Clicker # 20 and circle \"vehicle veto\""
                 }
               ]
             },
@@ -1774,23 +1682,19 @@
               "choices": [
                 {
                   "id": 6782102,
-                  "text": "\"0 of 4\" in the person counter, with \"Child\" circled next to \"Veto\"",
-                  "correct": false
+                  "text": "\"0 of 4\" in the person counter, with \"Child\" circled next to \"Veto\""
                 },
                 {
                   "id": 6782103,
-                  "text": "\"4 of 4\" in the person counter, with \"Child\" circled next to \"Veto\"",
-                  "correct": true
+                  "text": "\"4 of 4\" in the person counter, with \"Child\" circled next to \"Veto\""
                 },
                 {
                   "id": 6782104,
-                  "text": "\"0 of 4\" in the person counter, with \"Veto\" circled",
-                  "correct": false
+                  "text": "\"0 of 4\" in the person counter, with \"Veto\" circled"
                 },
                 {
                   "id": 6782105,
-                  "text": "\"4 of 4\" in the person counter, with \"Veto\" circled",
-                  "correct": false
+                  "text": "\"4 of 4\" in the person counter, with \"Veto\" circled"
                 }
               ]
             },
@@ -1801,23 +1705,19 @@
               "choices": [
                 {
                   "id": 6782106,
-                  "text": "Don't click, don't sample, don't fill out a form",
-                  "correct": false
+                  "text": "Don't click, don't sample, don't fill out a form"
                 },
                 {
                   "id": 6782107,
-                  "text": "Click, don't sample, don't fill out a form",
-                  "correct": true
+                  "text": "Click, don't sample, don't fill out a form"
                 },
                 {
                   "id": 6782108,
-                  "text": "Click, don't sample, fill out a form",
-                  "correct": false
+                  "text": "Click, don't sample, fill out a form"
                 },
                 {
                   "id": 6782109,
-                  "text": "Click, sample, fill out a form",
-                  "correct": false
+                  "text": "Click, sample, fill out a form"
                 }
               ]
             },
@@ -1828,23 +1728,19 @@
               "choices": [
                 {
                   "id": 6782110,
-                  "text": "Don't click, don't sample, don't fill out a form",
-                  "correct": false
+                  "text": "Don't click, don't sample, don't fill out a form"
                 },
                 {
                   "id": 6782111,
-                  "text": "Click, don't sample, don't fill out a form",
-                  "correct": false
+                  "text": "Click, don't sample, don't fill out a form"
                 },
                 {
                   "id": 6782112,
-                  "text": "Click, don't sample, fill out a form",
-                  "correct": true
+                  "text": "Click, don't sample, fill out a form"
                 },
                 {
                   "id": 6782113,
-                  "text": "Click, sample, fill out a form",
-                  "correct": false
+                  "text": "Click, sample, fill out a form"
                 }
               ]
             },
@@ -1855,23 +1751,19 @@
               "choices": [
                 {
                   "id": 6782114,
-                  "text": "Don't click, don't sample, don't fill out a form",
-                  "correct": false
+                  "text": "Don't click, don't sample, don't fill out a form"
                 },
                 {
                   "id": 6782115,
-                  "text": "Click, don't sample, don't fill out a form",
-                  "correct": false
+                  "text": "Click, don't sample, don't fill out a form"
                 },
                 {
                   "id": 6782116,
-                  "text": "Click, don't sample, fill out a form",
-                  "correct": false
+                  "text": "Click, don't sample, fill out a form"
                 },
                 {
                   "id": 6782117,
-                  "text": "Click, sample, fill out a form",
-                  "correct": true
+                  "text": "Click, sample, fill out a form"
                 }
               ]
             },
@@ -1882,23 +1774,19 @@
               "choices": [
                 {
                   "id": 6782118,
-                  "text": "Don't click, don't sample, don't fill out a form",
-                  "correct": false
+                  "text": "Don't click, don't sample, don't fill out a form"
                 },
                 {
                   "id": 6782119,
-                  "text": "Click, don't sample, don't fill out a form",
-                  "correct": true
+                  "text": "Click, don't sample, don't fill out a form"
                 },
                 {
                   "id": 6782120,
-                  "text": "Click, don't sample, fill out a form",
-                  "correct": false
+                  "text": "Click, don't sample, fill out a form"
                 },
                 {
                   "id": 6782121,
-                  "text": "Click, sample, fill out a form",
-                  "correct": false
+                  "text": "Click, sample, fill out a form"
                 }
               ]
             }
@@ -2235,23 +2123,19 @@
               "choices": [
                 {
                   "id": 6407730,
-                  "text": "Stop traffic in your lane while you work it out",
-                  "correct": false
+                  "text": "Stop traffic in your lane while you work it out"
                 },
                 {
                   "id": 6407731,
-                  "text": "Ask the sampling team next you to stop sampling so they can answer the question/switch places with you, etc.",
-                  "correct": false
+                  "text": "Ask the sampling team next you to stop sampling so they can answer the question/switch places with you, etc."
                 },
                 {
                   "id": 6407732,
-                  "text": "Find a compromise that works for the two of you, even if it isn't consistent with your recollection of the sampling process",
-                  "correct": false
+                  "text": "Find a compromise that works for the two of you, even if it isn't consistent with your recollection of the sampling process"
                 },
                 {
                   "id": 6407733,
-                  "text": "Agree to do your best together until you can safely request help from a Shift Lead",
-                  "correct": true
+                  "text": "Agree to do your best together until you can safely request help from a Shift Lead"
                 }
               ]
             },
@@ -2262,23 +2146,19 @@
               "choices": [
                 {
                   "id": 6793709,
-                  "text": "Ask your Shift Lead if you can remain in place to collect the data",
-                  "correct": false
+                  "text": "Ask your Shift Lead if you can remain in place to collect the data"
                 },
                 {
                   "id": 6793710,
-                  "text": "Sample the vehicle first, then move to the side of Gate Road",
-                  "correct": false
+                  "text": "Sample the vehicle first, then move to the side of Gate Road"
                 },
                 {
                   "id": 6793711,
-                  "text": "Comply with the instructions; your Shift Lead may have information you don't have",
-                  "correct": true
+                  "text": "Comply with the instructions; your Shift Lead may have information you don't have"
                 },
                 {
                   "id": 6793712,
-                  "text": "Discuss the situation with your fellow sampler(s), then decide how best to proceed",
-                  "correct": false
+                  "text": "Discuss the situation with your fellow sampler(s), then decide how best to proceed"
                 }
               ]
             },
@@ -2289,28 +2169,23 @@
               "choices": [
                 {
                   "id": 6407759,
-                  "text": "If someone spots a celebrity entering BRC",
-                  "correct": false
+                  "text": "If someone spots a celebrity entering BRC"
                 },
                 {
                   "id": 6407760,
-                  "text": "Anytime someone needs to use the portos",
-                  "correct": false
+                  "text": "Anytime someone needs to use the portos"
                 },
                 {
                   "id": 6407761,
-                  "text": "Anytime there is no work to do",
-                  "correct": false
+                  "text": "Anytime there is no work to do"
                 },
                 {
                   "id": 6407762,
-                  "text": "When a Shift Lead has made arrangements for another volunteer to fill in",
-                  "correct": true
+                  "text": "When a Shift Lead has made arrangements for another volunteer to fill in"
                 },
                 {
                   "id": 6407763,
-                  "text": "When a volunteer in an adjacent lane has offered to fill in (without Shift Lead arrangement)",
-                  "correct": false
+                  "text": "When a volunteer in an adjacent lane has offered to fill in (without Shift Lead arrangement)"
                 }
               ]
             },
@@ -2321,28 +2196,23 @@
               "choices": [
                 {
                   "id": 6407737,
-                  "text": "Creating interest and curiosity about what we are doing",
-                  "correct": false
+                  "text": "Creating interest and curiosity about what we are doing"
                 },
                 {
                   "id": 6407738,
-                  "text": "Talking directly to the drivers as they come from Gate to Greeters",
-                  "correct": true
+                  "text": "Talking directly to the drivers as they come from Gate to Greeters"
                 },
                 {
                   "id": 6407739,
-                  "text": "Slowing traffic towards the Sampling Point",
-                  "correct": false
+                  "text": "Slowing traffic towards the Sampling Point"
                 },
                 {
                   "id": 6407740,
-                  "text": "Subbing in as needed for Random Samplers",
-                  "correct": false
+                  "text": "Subbing in as needed for Random Samplers"
                 },
                 {
                   "id": 6407741,
-                  "text": "When safe to do so, directing drivers into less crowded lanes",
-                  "correct": false
+                  "text": "When safe to do so, directing drivers into less crowded lanes"
                 }
               ]
             },
@@ -2353,18 +2223,15 @@
               "choices": [
                 {
                   "id": 6407754,
-                  "text": "Stuff sampling forms into the bag and rush to the DataBeast so no one gets left behind",
-                  "correct": false
+                  "text": "Stuff sampling forms into the bag and rush to the DataBeast so no one gets left behind"
                 },
                 {
                   "id": 6407755,
-                  "text": "Leave all materials by the stop sign on Gate Road for a Shift Lead to collect later",
-                  "correct": false
+                  "text": "Leave all materials by the stop sign on Gate Road for a Shift Lead to collect later"
                 },
                 {
                   "id": 6407756,
-                  "text": "Double-check that the top of all sampling forms are complete, then put all materials back in the bag and check the area for MOOP or forgotten belongings.",
-                  "correct": true
+                  "text": "Double-check that the top of all sampling forms are complete, then put all materials back in the bag and check the area for MOOP or forgotten belongings."
                 }
               ]
             },
@@ -2375,23 +2242,19 @@
               "choices": [
                 {
                   "id": 6407764,
-                  "text": "Anyone I have seen teaching during volunteer training or leading any Census shifts",
-                  "correct": false
+                  "text": "Anyone I have seen teaching during volunteer training or leading any Census shifts"
                 },
                 {
                   "id": 6407765,
-                  "text": "Playa Info",
-                  "correct": true
+                  "text": "Playa Info"
                 },
                 {
                   "id": 6407766,
-                  "text": "Any Census volunteer with an event radio.",
-                  "correct": false
+                  "text": "Any Census volunteer with an event radio."
                 },
                 {
                   "id": 6407767,
-                  "text": "The “Who’s Who” board at Census Lab, with pictures and availability info for Census Leadership volunteers.",
-                  "correct": false
+                  "text": "The “Who’s Who” board at Census Lab, with pictures and availability info for Census Leadership volunteers."
                 }
               ]
             },
@@ -2402,23 +2265,19 @@
               "choices": [
                 {
                   "id": 6407746,
-                  "text": "It won't take long and they can skip any question they want.",
-                  "correct": false
+                  "text": "It won't take long and they can skip any question they want."
                 },
                 {
                   "id": 6407747,
-                  "text": "They're a big party pooper if they don't do it",
-                  "correct": true
+                  "text": "They're a big party pooper if they don't do it"
                 },
                 {
                   "id": 6407748,
-                  "text": "It can be their first playa \"gift\".",
-                  "correct": false
+                  "text": "It can be their first playa \"gift\"."
                 },
                 {
                   "id": 6407749,
-                  "text": "“Participation” and “civic responsibility” are two of the Ten Principle.",
-                  "correct": false
+                  "text": "“Participation” and “civic responsibility” are two of the Ten Principle."
                 }
               ]
             },
@@ -2429,13 +2288,11 @@
               "choices": [
                 {
                   "id": 6793713,
-                  "text": "True",
-                  "correct": true
+                  "text": "True"
                 },
                 {
                   "id": 6793714,
-                  "text": "False",
-                  "correct": false
+                  "text": "False"
                 }
               ]
             },
@@ -2446,18 +2303,15 @@
               "choices": [
                 {
                   "id": 6407734,
-                  "text": "Ask them or an adult with them.",
-                  "correct": false
+                  "text": "Ask them or an adult with them."
                 },
                 {
                   "id": 6407735,
-                  "text": "Proceed as if they are an adult unless told otherwise.",
-                  "correct": true
+                  "text": "Proceed as if they are an adult unless told otherwise."
                 },
                 {
                   "id": 6407736,
-                  "text": "Proceed as if they are a child unless told otherwise.",
-                  "correct": false
+                  "text": "Proceed as if they are a child unless told otherwise."
                 }
               ]
             },
@@ -2468,23 +2322,19 @@
               "choices": [
                 {
                   "id": 6407726,
-                  "text": "Ask them the location and do your best to gove them directions.",
-                  "correct": false
+                  "text": "Ask them the location and do your best to gove them directions."
                 },
                 {
                   "id": 6407727,
-                  "text": "Get out a map on your phone and show them.",
-                  "correct": false
+                  "text": "Get out a map on your phone and show them."
                 },
                 {
                   "id": 6407728,
-                  "text": "Refer them to Greeters or Placement.",
-                  "correct": true
+                  "text": "Refer them to Greeters or Placement."
                 },
                 {
                   "id": 6407729,
-                  "text": "Ask around to see if anyone knows.",
-                  "correct": false
+                  "text": "Ask around to see if anyone knows."
                 }
               ]
             },
@@ -2495,23 +2345,19 @@
               "choices": [
                 {
                   "id": 6793715,
-                  "text": "Hand over all of your forms at once, double checking to make sure no data is left in your bag.",
-                  "correct": false
+                  "text": "Hand over all of your forms at once, double checking to make sure no data is left in your bag."
                 },
                 {
                   "id": 6793716,
-                  "text": "Leave the data in your sampling bag until you get back to Census Lab.",
-                  "correct": true
+                  "text": "Leave the data in your sampling bag until you get back to Census Lab."
                 },
                 {
                   "id": 6793717,
-                  "text": "Sort the data by clicker number and passenger number folding the forms together for each vehicle.",
-                  "correct": false
+                  "text": "Sort the data by clicker number and passenger number folding the forms together for each vehicle."
                 },
                 {
                   "id": 6793718,
-                  "text": "Report the final clicker number to the shift lead.",
-                  "correct": false
+                  "text": "Report the final clicker number to the shift lead."
                 }
               ]
             }

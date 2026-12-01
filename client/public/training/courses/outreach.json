@@ -346,23 +346,19 @@
               "choices": [
                 {
                   "id": 6407550,
-                  "text": "At Census Lab",
-                  "correct": false
+                  "text": "At Census Lab"
                 },
                 {
                   "id": 6407551,
-                  "text": "Random Locations on Playa",
-                  "correct": false
+                  "text": "Random Locations on Playa"
                 },
                 {
                   "id": 6407552,
-                  "text": "Center Camp",
-                  "correct": false
+                  "text": "Center Camp"
                 },
                 {
                   "id": 6407553,
-                  "text": "None of the above",
-                  "correct": true
+                  "text": "None of the above"
                 }
               ]
             },
@@ -373,18 +369,15 @@
               "choices": [
                 {
                   "id": 6407558,
-                  "text": "At the start time of the shift",
-                  "correct": false
+                  "text": "At the start time of the shift"
                 },
                 {
                   "id": 6407559,
-                  "text": "10 minutes before the start time",
-                  "correct": true
+                  "text": "10 minutes before the start time"
                 },
                 {
                   "id": 6407560,
-                  "text": "30 minutes before the start time",
-                  "correct": false
+                  "text": "30 minutes before the start time"
                 }
               ]
             },
@@ -395,23 +388,19 @@
               "choices": [
                 {
                   "id": 6407554,
-                  "text": "Take a Burner Taxi",
-                  "correct": false
+                  "text": "Take a Burner Taxi"
                 },
                 {
                   "id": 6407555,
-                  "text": "Take the Burner Express Shuttle",
-                  "correct": false
+                  "text": "Take the Burner Express Shuttle"
                 },
                 {
                   "id": 6407556,
-                  "text": "Ride your bike or walk",
-                  "correct": true
+                  "text": "Ride your bike or walk"
                 },
                 {
                   "id": 6407557,
-                  "text": "Get a ride with DPW",
-                  "correct": false
+                  "text": "Get a ride with DPW"
                 }
               ]
             },
@@ -422,23 +411,19 @@
               "choices": [
                 {
                   "id": 6407542,
-                  "text": "So you can see how they are decorated",
-                  "correct": false
+                  "text": "So you can see how they are decorated"
                 },
                 {
                   "id": 6407543,
-                  "text": "So you can count how many pass by during your shift",
-                  "correct": false
+                  "text": "So you can count how many pass by during your shift"
                 },
                 {
                   "id": 6407544,
-                  "text": "To avoid being hit! (They may not be following the 5 mph speed limit)",
-                  "correct": true
+                  "text": "To avoid being hit! (They may not be following the 5 mph speed limit)"
                 },
                 {
                   "id": 6407545,
-                  "text": "So you know where you are on Playa",
-                  "correct": false
+                  "text": "So you know where you are on Playa"
                 }
               ]
             },
@@ -449,23 +434,19 @@
               "choices": [
                 {
                   "id": 6407546,
-                  "text": "A. If they look under 21",
-                  "correct": false
+                  "text": "A. If they look under 21"
                 },
                 {
                   "id": 6407547,
-                  "text": "B. Check everyone's ID",
-                  "correct": true
+                  "text": "B. Check everyone's ID"
                 },
                 {
                   "id": 6407548,
-                  "text": "C. If they have a stamp from any other event or camp indicating that they have had their ID checked previously.",
-                  "correct": false
+                  "text": "C. If they have a stamp from any other event or camp indicating that they have had their ID checked previously."
                 },
                 {
                   "id": 6407549,
-                  "text": "D. Both A and C",
-                  "correct": false
+                  "text": "D. Both A and C"
                 }
               ]
             },
@@ -476,23 +457,19 @@
               "choices": [
                 {
                   "id": 6407538,
-                  "text": "Providing a positive and supportive experience for all participants",
-                  "correct": false
+                  "text": "Providing a positive and supportive experience for all participants"
                 },
                 {
                   "id": 6407539,
-                  "text": "To get participants excited about the Census project, so they remember to go home and complete their online survey",
-                  "correct": false
+                  "text": "To get participants excited about the Census project, so they remember to go home and complete their online survey"
                 },
                 {
                   "id": 6407540,
-                  "text": "Showing off your colorful Census outfit",
-                  "correct": true
+                  "text": "Showing off your colorful Census outfit"
                 },
                 {
                   "id": 6407541,
-                  "text": "Creating a welcoming and inclusive environment for participants to share their data",
-                  "correct": false
+                  "text": "Creating a welcoming and inclusive environment for participants to share their data"
                 }
               ]
             }
@@ -1127,23 +1104,19 @@
               "choices": [
                 {
                   "id": 6407561,
-                  "text": "To remind people that the Census colors are pink and black",
-                  "correct": false
+                  "text": "To remind people that the Census colors are pink and black"
                 },
                 {
                   "id": 6407562,
-                  "text": "To get people to interact with Census volunteers",
-                  "correct": false
+                  "text": "To get people to interact with Census volunteers"
                 },
                 {
                   "id": 6407563,
-                  "text": "To remind people to fill out the online Census when they return home",
-                  "correct": true
+                  "text": "To remind people to fill out the online Census when they return home"
                 },
                 {
                   "id": 6407564,
-                  "text": "So people remember to come to the Census Data Bashes",
-                  "correct": false
+                  "text": "So people remember to come to the Census Data Bashes"
                 }
               ]
             },
@@ -1154,28 +1127,23 @@
               "choices": [
                 {
                   "id": 6407592,
-                  "text": "A. The data wall",
-                  "correct": false
+                  "text": "A. The data wall"
                 },
                 {
                   "id": 6407593,
-                  "text": "B. Data sheets",
-                  "correct": false
+                  "text": "B. Data sheets"
                 },
                 {
                   "id": 6407594,
-                  "text": "C. Who's Who",
-                  "correct": false
+                  "text": "C. Who's Who"
                 },
                 {
                   "id": 6407595,
-                  "text": "D. Field note journals",
-                  "correct": true
+                  "text": "D. Field note journals"
                 },
                 {
                   "id": 6407596,
-                  "text": "E. Both A and D",
-                  "correct": false
+                  "text": "E. Both A and D"
                 }
               ]
             },
@@ -1186,13 +1154,11 @@
               "choices": [
                 {
                   "id": 6407574,
-                  "text": "True",
-                  "correct": false
+                  "text": "True"
                 },
                 {
                   "id": 6407575,
-                  "text": "False",
-                  "correct": true
+                  "text": "False"
                 }
               ]
             },
@@ -1203,13 +1169,11 @@
               "choices": [
                 {
                   "id": 6407585,
-                  "text": "True",
-                  "correct": false
+                  "text": "True"
                 },
                 {
                   "id": 6407586,
-                  "text": "False",
-                  "correct": true
+                  "text": "False"
                 }
               ]
             },
@@ -1220,28 +1184,23 @@
               "choices": [
                 {
                   "id": 6407587,
-                  "text": "Have you completed the Online Census survey in past years?",
-                  "correct": false
+                  "text": "Have you completed the Online Census survey in past years?"
                 },
                 {
                   "id": 6407588,
-                  "text": "Do you know what percent of last year’s Burners traveled from outside the United States?",
-                  "correct": false
+                  "text": "Do you know what percent of last year’s Burners traveled from outside the United States?"
                 },
                 {
                   "id": 6407589,
-                  "text": "Do you know what percent of last year’s Burners were attending for the first time?",
-                  "correct": false
+                  "text": "Do you know what percent of last year’s Burners were attending for the first time?"
                 },
                 {
                   "id": 6407590,
-                  "text": "How many hours a day do you spend participating in Burning Man activities?",
-                  "correct": true
+                  "text": "How many hours a day do you spend participating in Burning Man activities?"
                 },
                 {
                   "id": 6407591,
-                  "text": "Do you have any questions about why we do the Census and how Census data are used?",
-                  "correct": false
+                  "text": "Do you have any questions about why we do the Census and how Census data are used?"
                 }
               ]
             },
@@ -1252,28 +1211,23 @@
               "choices": [
                 {
                   "id": 6407576,
-                  "text": "Burning Man organization uses our data in their negotiations and advocacy for the event.",
-                  "correct": false
+                  "text": "Burning Man organization uses our data in their negotiations and advocacy for the event."
                 },
                 {
                   "id": 6407577,
-                  "text": "Results are shared with local tribes and communities to help determine how MOOP and trash can be reduced",
-                  "correct": false
+                  "text": "Results are shared with local tribes and communities to help determine how MOOP and trash can be reduced"
                 },
                 {
                   "id": 6407578,
-                  "text": "Our data is used by researchers who inquire about gender, sexuality, play, transformation, and emotions.",
-                  "correct": false
+                  "text": "Our data is used by researchers who inquire about gender, sexuality, play, transformation, and emotions."
                 },
                 {
                   "id": 6407579,
-                  "text": "Burners can access results through the Census blog.",
-                  "correct": false
+                  "text": "Burners can access results through the Census blog."
                 },
                 {
                   "id": 6407580,
-                  "text": "None of the above.",
-                  "correct": true
+                  "text": "None of the above."
                 }
               ]
             },
@@ -1284,13 +1238,11 @@
               "choices": [
                 {
                   "id": 6407583,
-                  "text": "True",
-                  "correct": true
+                  "text": "True"
                 },
                 {
                   "id": 6407584,
-                  "text": "False",
-                  "correct": false
+                  "text": "False"
                 }
               ]
             }
