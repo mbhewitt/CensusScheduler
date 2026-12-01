@@ -74,11 +74,10 @@ export async function checkShiftAdd(
   };
   const actorIsAdmin = await isAdmin(actorShiftboardId);
 
-  // Adding *someone else* takes a grant (#940: a shift's leads, VCs,
-  // Managers, Admins; any lead inside the check-in window). Checked first and
+  // Adding takes a grant (#940: yourself; others for a shift's leads, VCs,
+  // Managers, Admins, anyone inside the check-in window). Checked first and
   // alone so nobody else learns anything about someone else's schedule.
   if (
-    shiftboardId !== actorShiftboardId &&
     !(await canOnPosition(
       { shiftboardId: actorShiftboardId },
       "shift_volunteers:add",
@@ -87,7 +86,10 @@ export async function checkShiftAdd(
   ) {
     result.blockers.push({
       code: "admin-only",
-      message: "You can't add other people to this shift.",
+      message:
+        shiftboardId === actorShiftboardId
+          ? "You can't sign up for this shift."
+          : "You can't add other people to this shift.",
     });
     return result;
   }

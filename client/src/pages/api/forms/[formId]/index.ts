@@ -54,7 +54,14 @@ const form = async (
   switch (req.method) {
     case "GET": {
       // FormEditors and the results audience (#940 R1) see it as well
-      if (!canSee && !(await seesResults(session.shiftboardId, formId)))
+      if (
+        !canSee &&
+        !(await isFormEditor(session.shiftboardId)) &&
+        !(
+          found.status === "published" &&
+          (await seesResults(session.shiftboardId, formId))
+        )
+      )
         return notFound();
       const [mine] = await pool.query<RowDataPacket[]>(
         `SELECT answers FROM op_form_responses

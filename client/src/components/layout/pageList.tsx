@@ -97,6 +97,12 @@ export const pageListAdmin = [
     path: "/drafts",
   },
   {
+    // #940 R9: every form's results and the lead schedule, one page
+    icon: <BarChartIcon />,
+    label: "Results",
+    path: "/results",
+  },
+  {
     // #940 R2: look someone up and reset their passcode
     icon: <LockResetIcon />,
     label: "Reset passcode",

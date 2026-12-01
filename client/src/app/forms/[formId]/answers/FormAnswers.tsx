@@ -67,7 +67,14 @@ const csvCell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
 // /forms/[formId]/answers (#844), SuperAdmin / FormEditor: per-question totals, every answer,
 // a CSV, and "Add role" for the people ticked (always a person's call, never
 // automatic). Filter by an answer to pick, e.g., everyone who said Gate.
-export const FormAnswers = ({ formId }: { formId: number }) => {
+// `embedded`: shown inside /results (#940 R9), which has its own header
+export const FormAnswers = ({
+  embedded = false,
+  formId,
+}: {
+  embedded?: boolean;
+  formId: number;
+}) => {
   // #940 R1: a form's results roles only read; deciding, adding roles and
   // the involvement score stay with FormEditors
   const {
@@ -203,14 +210,20 @@ export const FormAnswers = ({ formId }: { formId: number }) => {
 
   return (
     <>
-      <Hero
-        imageStyles={{
-          backgroundImage: "url(/banners/desk-group.jpg)",
-          backgroundSize: "cover",
-        }}
-        text={`Answers: ${form.title}`}
-      />
-      <Container component="main" sx={{ mb: 6 }}>
+      {!embedded && (
+        <Hero
+          imageStyles={{
+            backgroundImage: "url(/banners/desk-group.jpg)",
+            backgroundSize: "cover",
+          }}
+          text={`Answers: ${form.title}`}
+        />
+      )}
+      <Container
+        component={embedded ? "div" : "main"}
+        disableGutters={embedded}
+        sx={{ mb: 6 }}
+      >
         <Typography sx={{ mb: 2 }}>
           {rows.length} {rows.length === 1 ? "person has" : "people have"}{" "}
           answered. <Link href={`/forms/${formId}`}>See the form</Link>

@@ -4,11 +4,9 @@ import type { RowDataPacket } from "mysql2";
 import {
   ADMIN_VOLUNTEER,
   FUTURE_SHIFT,
-  ROLE_ADMIN_ID,
   signInAsBuiltinAdmin,
 } from "../fixtures/test-data";
 import {
-  assignRole,
   cleanupAllTestData,
   closePool,
   getPool,
@@ -41,7 +39,6 @@ test.describe("drafts (#907)", () => {
     await getPool().query("DELETE FROM op_drafts");
     await insertFullShift(FUTURE_SHIFT);
     await insertVolunteer(ADMIN_VOLUNTEER);
-    await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_ADMIN_ID);
   });
   test.afterAll(async () => {
     await getPool().query("DELETE FROM op_drafts");
@@ -65,7 +62,8 @@ test.describe("drafts (#907)", () => {
     expect(direct.status()).toBe(409);
     expect(await categoryName()).toBe(FUTURE_SHIFT.categoryName);
 
-    // a plain Admin can't see or save drafts
+    // someone without FormEditor/ShiftEditor can't see or save drafts
+    // (#940 R3 retired the old plain Admin role)
     const admin = await as(ADMIN_VOLUNTEER.shiftboardId);
     expect((await admin.get("/api/drafts")).status()).toBe(403);
 

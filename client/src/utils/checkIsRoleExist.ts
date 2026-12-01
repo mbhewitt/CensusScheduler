@@ -2,7 +2,6 @@ import type { IResVolunteerRoleItem } from "@/components/types/volunteers";
 import {
   ACCOUNT_TYPE_ADMIN,
   ACCOUNT_TYPE_AUTHENTICATED,
-  ROLE_ADMIN_ID,
   ROLE_BEHAVIORAL_STANDARDS_ID,
   ROLE_CENSUS_DRIVER_ID,
   ROLE_CONTENT_EDITOR_ID,
@@ -36,7 +35,8 @@ export const checkIsAdmin = (
 ) => {
   return (
     (isEnabled && value === ACCOUNT_TYPE_ADMIN) ||
-    (!isEnabled && checkIsRoleExist(ROLE_ADMIN_ID, roleList))
+    // #940 R3: role 1 (renamed Admin) is the only admin role
+    (!isEnabled && checkIsRoleExist(ROLE_SUPER_ADMIN_ID, roleList))
   );
 };
 // check for behavioral standards signed role

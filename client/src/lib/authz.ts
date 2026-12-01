@@ -1,7 +1,6 @@
 import type { RowDataPacket } from "mysql2";
 
 import {
-  ROLE_ADMIN_ID,
   ROLE_CONTENT_EDITOR_ID,
   ROLE_FORM_EDITOR_ID,
   ROLE_SUPER_ADMIN_ID,
@@ -30,16 +29,9 @@ export async function hasRole(
 }
 
 export async function isAdmin(shiftboardId: number): Promise<boolean> {
-  const [rows] = await pool.query<RowDataPacket[]>(
-    `SELECT 1
-     FROM op_volunteer_roles
-     WHERE shiftboard_id = ?
-       AND role_id IN (?, ?)
-       AND remove_role = false
-     LIMIT 1`,
-    [shiftboardId, ROLE_ADMIN_ID, ROLE_SUPER_ADMIN_ID]
-  );
-  return rows.length > 0;
+  // #940 R3 (Mew 11/30): the old Admin role (2) is retired; SuperAdmin (1)
+  // is now named Admin and is the only admin role
+  return isSuperAdmin(shiftboardId);
 }
 
 // True if the given shiftboard_id holds the SuperAdmin role specifically (not

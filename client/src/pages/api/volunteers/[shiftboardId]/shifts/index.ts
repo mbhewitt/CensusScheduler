@@ -19,7 +19,18 @@ const volunteerShifts = async (
 ) => {
   const { shiftboardId } = req.query;
 
-  if (!(await isOwnerOrAdmin(session, Number(shiftboardId)))) {
+  // #940 R10: VCs/Managers (reviews:view) read someone's shifts to review
+  // them; changes stay owner/Admin
+  if (
+    !(await isOwnerOrAdmin(session, Number(shiftboardId))) &&
+    !(
+      req.method === "GET" &&
+      (await can(session, "reviews:view", {
+        onPlaya: isOnPlayaRequest(req.cookies),
+        subjectShiftboardId: Number(shiftboardId),
+      }))
+    )
+  ) {
     return res.status(403).json({ statusCode: 403, message: "Forbidden" });
   }
 

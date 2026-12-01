@@ -167,3 +167,30 @@ export async function canOnPosition(
     subjectShiftboardId: ctx.subjectShiftboardId,
   });
 }
+
+// #940 R7: canceling or restoring a shift time takes shift:cancel for that
+// shift, whichever route does it (cancel button, shift time or type edit)
+export async function canFlipCanceled(
+  session: null | { shiftboardId: number },
+  onPlaya: boolean,
+  times: { canceled?: unknown; timeId: number }[]
+): Promise<boolean> {
+  const asked = times.filter((t) => t.canceled !== undefined);
+  if (!asked.length) return true;
+  const [rows] = await pool.query<RowDataPacket[]>(
+    "SELECT shift_times_id, canceled FROM op_shift_times WHERE shift_times_id IN (?)",
+    [asked.map((t) => t.timeId)]
+  );
+  const was = new Map(
+    rows.map((r) => [Number(r.shift_times_id), Boolean(r.canceled)])
+  );
+  for (const t of asked) {
+    const prior = was.get(t.timeId);
+    if (prior === undefined || prior === Boolean(t.canceled)) continue;
+    if (
+      !(await can(session, "shift:cancel", { onPlaya, shiftTimesId: t.timeId }))
+    )
+      return false;
+  }
+  return true;
+}

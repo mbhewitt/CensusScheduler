@@ -14,12 +14,18 @@ import {
 } from "@/components/types/shifts/types";
 import { actor, actorDevice } from "@/lib/actor";
 import { toDescriptionHtml } from "@/lib/content";
+import { isOnPlayaRequest } from "@/lib/onPlaya";
+import { canFlipCanceled } from "@/lib/permissions";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { handleTimeListAdd } from "@/pages/api/shifts/types";
 import { generateId } from "@/utils/generateId";
 import { pool } from "lib/database";
 
-const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
+const shiftTypeUpdate = async (
+  req: NextApiRequest,
+  res: NextApiResponse,
+  session: { shiftboardId: number }
+) => {
   const { typeId } = req.query;
 
   switch (req.method) {
@@ -238,6 +244,19 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
         },
         timeList,
       }: IReqShiftTypeItem = JSON.parse(req.body);
+      // before any write: a cancel flip needs shift:cancel (#940 R7)
+      if (
+        !(await canFlipCanceled(
+          session,
+          isOnPlayaRequest(req.cookies),
+          timeList
+        ))
+      ) {
+        return res.status(403).json({
+          statusCode: 403,
+          message: "You can't cancel or restore this shift here.",
+        });
+      }
       let dbTimeIdExist = 0;
       const [[dbTypeBefore]] = await pool.query<RowDataPacket[]>(
         `SELECT default_checked_in FROM op_shift_name WHERE shift_name_id=?`,
@@ -271,7 +290,11 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
       // #840: turning "check in by default" on pre-checks everyone already
       // signed up (Mew 3.7); a lead can uncheck. Only on the off->on edge, so
       // later saves don't undo a lead's uncheck.
-      if (isCheckInDefault && dbTypeBefore && !dbTypeBefore.default_checked_in) {
+      if (
+        isCheckInDefault &&
+        dbTypeBefore &&
+        !dbTypeBefore.default_checked_in
+      ) {
         await pool.query(
           `UPDATE op_volunteer_shifts vs
           JOIN op_shift_time_position stp
@@ -329,7 +352,11 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
           });
         }
       }
-      const isMoved = ({ endTime, startTime, timeId }: (typeof timeList)[0]) => {
+      const isMoved = ({
+        endTime,
+        startTime,
+        timeId,
+      }: (typeof timeList)[0]) => {
         const was = wasTimeMap.get(timeId);
         // only a full stored datetime (an old bare "HH:mm" row isn't comparable)
         return (
@@ -344,25 +371,24 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
       // after the writes land (the previous forEach(async) pattern
       // raced the route's response).
       await Promise.all(
-        timeListUpdate.map(
-          async (timeItem) => {
-            const {
-              canceled,
-              endTime,
-              timeId,
-              instance,
-              meal,
-              notes,
-              startTime,
-            } = timeItem;
-            // Refresh start_date_id / end_date_id alongside the start_time /
-            // end_time change — a date edit must update the FK or downstream
-            // joins keep pointing at the old date row. See [[fix-handleTimeListAdd]].
-            // start_time_text / end_time_text ("HH:mm") must be written too:
-            // the Shift Types form GET reads ONLY the _text columns, so
-            // skipping them leaves the form's time fields blank/red (#395).
-            await pool.query<RowDataPacket[]>(
-              `UPDATE op_shift_times
+        timeListUpdate.map(async (timeItem) => {
+          const {
+            canceled,
+            endTime,
+            timeId,
+            instance,
+            meal,
+            notes,
+            startTime,
+          } = timeItem;
+          // Refresh start_date_id / end_date_id alongside the start_time /
+          // end_time change — a date edit must update the FK or downstream
+          // joins keep pointing at the old date row. See [[fix-handleTimeListAdd]].
+          // start_time_text / end_time_text ("HH:mm") must be written too:
+          // the Shift Types form GET reads ONLY the _text columns, so
+          // skipping them leaves the form's time fields blank/red (#395).
+          await pool.query<RowDataPacket[]>(
+            `UPDATE op_shift_times
               SET
                 changed_by = ${actor()}, canceled=?,
                 end_date_id=(SELECT date_id FROM op_dates WHERE date = DATE(?) AND delete_date = false LIMIT 1),
@@ -377,23 +403,22 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
                 start_time_text=DATE_FORMAT(?, '%H:%i'),
                 rescheduled_at=IF(?, NOW(), rescheduled_at)
               WHERE shift_times_id=?`,
-              [
-                Boolean(canceled),
-                endTime,
-                endTime,
-                endTime,
-                meal === "None" ? "" : meal,
-                notes,
-                instance,
-                startTime,
-                startTime,
-                startTime,
-                isMoved(timeItem),
-                timeId,
-              ]
-            );
-          }
-        )
+            [
+              Boolean(canceled),
+              endTime,
+              endTime,
+              endTime,
+              meal === "None" ? "" : meal,
+              notes,
+              instance,
+              startTime,
+              startTime,
+              startTime,
+              isMoved(timeItem),
+              timeId,
+            ]
+          );
+        })
       );
 
       // For each shift_times_id that flipped 0→1 (newly canceled) or
@@ -505,9 +530,11 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
         ({ timeId, timePositionId }) => {
           return !(
             // new times (timeId <= 0, a temporary id) add their own positions
-            timeId <= 0 ||
-            dbTimePositionList.some(
-              ({ time_position_id }) => time_position_id === timePositionId
+            (
+              timeId <= 0 ||
+              dbTimePositionList.some(
+                ({ time_position_id }) => time_position_id === timePositionId
+              )
             )
           );
         }

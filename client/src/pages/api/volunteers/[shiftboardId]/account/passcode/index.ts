@@ -5,6 +5,7 @@ import type { IReqPasscode } from "@/components/types/volunteers";
 import { pool } from "lib/database";
 import { withAuth } from "@/lib/withAuth";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
+import { isAdmin } from "@/lib/authz";
 import { can } from "@/lib/permissions";
 import { actor } from "@/lib/actor";
 
@@ -58,7 +59,11 @@ const volunteers = async (
         !(await can(session, "volunteer_passcode:reset", {
           onPlaya: isOnPlayaRequest(req.cookies),
           subjectShiftboardId: Number(shiftboardId),
-        }))
+        })) ||
+        // hard rule: ResetPassword can't take over an Admin (#940 review)
+        (Number(shiftboardId) !== session.shiftboardId &&
+          (await isAdmin(Number(shiftboardId))) &&
+          !(await isAdmin(session.shiftboardId)))
       ) {
         return res.status(403).json({ statusCode: 403, message: "Forbidden" });
       }

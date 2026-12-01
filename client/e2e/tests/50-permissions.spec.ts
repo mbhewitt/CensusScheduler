@@ -19,6 +19,7 @@ import {
   ROLE_BEHAVIORAL_STANDARDS_ID,
   ROLE_SUPER_ADMIN_ID,
   SHIFT_VOLUNTEER,
+  signInAsBuiltinAdmin,
 } from "../fixtures/test-data";
 import { buildSessionCookieHeader } from "../helpers/session";
 
@@ -232,12 +233,34 @@ test.describe("Permissions (#940)", () => {
       worldName: WORKER.worldName,
     });
     expect((await reset()).status()).toBe(200);
+    // never an Admin's passcode (no account takeover)
+    const admin = await api.patch(
+      `/api/volunteers/${ADMIN_VOLUNTEER.shiftboardId}/account/passcode`,
+      { data: JSON.stringify({ passcode: "654321" }) }
+    );
+    expect(admin.status()).toBe(403);
+  });
+
+  test("R10: a VC reads someone's shifts to review them, changes nothing", async () => {
+    const api = await as(LEAD2.shiftboardId);
+    const shifts = () =>
+      api.get(`/api/volunteers/${WORKER.shiftboardId}/shifts`);
+    expect((await shifts()).status()).toBe(403);
+    await assignRole(LEAD2.shiftboardId, 2000052);
+    expect((await shifts()).status()).toBe(200);
+    const del = await api.delete(
+      `/api/volunteers/${WORKER.shiftboardId}/shifts`,
+      {
+        data: JSON.stringify({ timePositionId: WORK_SLOT }),
+      }
+    );
+    expect(del.status()).toBe(403);
   });
 
   test("/permissions: Admins only, can't lock themselves out", async () => {
-    const api = await as(ADMIN_VOLUNTEER.shiftboardId);
+    const api = await as(WORKER.shiftboardId);
     expect((await api.get("/api/permissions")).status()).toBe(403);
-    await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_SUPER_ADMIN_ID);
+    await assignRole(WORKER.shiftboardId, ROLE_SUPER_ADMIN_ID);
     const data = await (await api.get("/api/permissions")).json();
     const manage = data.grants.find(
       (g: { permission: string }) => g.permission === "permissions:manage"
@@ -297,5 +320,13 @@ test.describe("Permissions (#940)", () => {
       ]);
       await db.query("DELETE FROM op_forms WHERE form_id = ?", [formId]);
     }
+  });
+
+  test("R9: one Results page with a view per purpose", async ({ page }) => {
+    await signInAsBuiltinAdmin(page);
+    await page.goto("/results?view=lead-schedule");
+    await expect(page.getByLabel("View")).toContainText(
+      "Lead shifts: preferences and schedule"
+    );
   });
 });

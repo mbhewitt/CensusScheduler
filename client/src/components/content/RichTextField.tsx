@@ -100,7 +100,7 @@ export const APP_PLACES: { group: string; places: Place[] }[] = [
     ],
   },
   { group: "Admin pages", places: flatten(pageListAdmin) },
-  { group: "SuperAdmin pages", places: flatten(pageListSuperAdmin) },
+  { group: "Admin setup pages", places: flatten(pageListSuperAdmin) },
 ];
 
 // Toolbar menu: link the selected text to a place in the app (or insert the

@@ -5,7 +5,8 @@ import { provisionTabletDevice } from "../helpers/device";
 
 // ── Role IDs (must match app constants) ─────────────────────
 export const ROLE_SUPER_ADMIN_ID = 1;
-export const ROLE_ADMIN_ID = 2;
+// #940 R3: role 1 (once SuperAdmin) is the only admin role; 2 is retired
+export const ROLE_ADMIN_ID = 1;
 export const ROLE_CORE_CREW_ID = 13184;
 export const ROLE_BEHAVIORAL_STANDARDS_ID = 1000012;
 
@@ -192,7 +193,9 @@ export async function signInAs(
   await page.getByRole("button", { name: "Sign in" }).click();
 
   // Wait for navigation away from sign-in
-  await page.waitForURL(/\/volunteers\/\d+\/(info|account)/, { timeout: 10_000 });
+  await page.waitForURL(/\/volunteers\/\d+\/(info|account)/, {
+    timeout: 10_000,
+  });
 }
 
 /**
@@ -207,7 +210,9 @@ export async function signInAsBuiltinAdmin(page: Page): Promise<void> {
   await page.locator('input[name="passcode"]').fill("123456");
 
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL(/\/volunteers\/\d+\/(info|account)/, { timeout: 10_000 });
+  await page.waitForURL(/\/volunteers\/\d+\/(info|account)/, {
+    timeout: 10_000,
+  });
 }
 
 /**
@@ -232,10 +237,7 @@ export async function publishDrafts(page: Page): Promise<void> {
 /**
  * Open the navigation drawer and click a link.
  */
-export async function navigateTo(
-  page: Page,
-  linkName: string
-): Promise<void> {
+export async function navigateTo(page: Page, linkName: string): Promise<void> {
   // Open the drawer by clicking the menu icon
   const menuButton = page.locator('[aria-label="menu"]');
   if (await menuButton.isVisible()) {

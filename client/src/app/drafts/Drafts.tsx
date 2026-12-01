@@ -87,7 +87,7 @@ export const Drafts = () => {
         </Typography>
         {error && (
           <Typography color="error">
-            Only SuperAdmins and form editors can see drafts.
+            Only Admins, form editors and shift editors can see drafts.
           </Typography>
         )}
         {data && !data.length && (
