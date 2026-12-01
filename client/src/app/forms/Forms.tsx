@@ -128,7 +128,7 @@ export const Forms = () => {
                     )}
                     <Button
                       component={Link}
-                      href={`/forms/${f.formId}/answers`}
+                      href={`/results?view=form-${f.formId}`}
                       size="small"
                     >
                       Answers

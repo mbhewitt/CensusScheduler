@@ -189,7 +189,7 @@ const MyAnswers = () => {
   );
 };
 
-const Schedule = () => {
+export const Schedule = () => {
   const { data, mutate } = useSWR<ISchedule>(
     "/api/lead-round/schedule",
     fetcherGet

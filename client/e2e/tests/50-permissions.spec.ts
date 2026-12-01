@@ -19,6 +19,7 @@ import {
   ROLE_BEHAVIORAL_STANDARDS_ID,
   ROLE_SUPER_ADMIN_ID,
   SHIFT_VOLUNTEER,
+  signInAsBuiltinAdmin,
 } from "../fixtures/test-data";
 import { buildSessionCookieHeader } from "../helpers/session";
 
@@ -297,5 +298,13 @@ test.describe("Permissions (#940)", () => {
       ]);
       await db.query("DELETE FROM op_forms WHERE form_id = ?", [formId]);
     }
+  });
+
+  test("R9: one Results page with a view per purpose", async ({ page }) => {
+    await signInAsBuiltinAdmin(page);
+    await page.goto("/results?view=lead-schedule");
+    await expect(page.getByLabel("View")).toContainText(
+      "Lead shifts: preferences and schedule"
+    );
   });
 });
