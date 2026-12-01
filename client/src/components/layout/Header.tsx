@@ -194,6 +194,12 @@ export const Header = () => {
         checkIsFormEditor(accountType, roleList)
           ? pageListAdmin.filter(({ path }) => path === "/content-calendar")
           : []),
+        // #734: keyers, leads, the coordinator and the statistician
+        ...(["entry:key", "entry:lead", "entry:view", "entry:export"].some(
+          (p) => permissions?.has(p as "entry:key")
+        )
+          ? pageListAdmin.filter(({ path }) => path === "/data-entry")
+          : []),
         ...(permissions?.has("volunteer_passcode:reset") && !isAdmin
           ? pageListAdmin.filter(({ path }) => path === "/passcode-reset")
           : []),

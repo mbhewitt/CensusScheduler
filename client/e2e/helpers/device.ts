@@ -26,10 +26,11 @@ function deviceSecret(): string {
 
 export function buildDeviceCookieValue(
   deviceId = "e2e-tablet",
-  expiresAt: number = Date.now() + ONE_DAY_MS
+  expiresAt: number = Date.now() + ONE_DAY_MS,
+  kind?: "data-entry" // #734: a lab data-entry laptop
 ): string {
   const b64 = Buffer.from(
-    JSON.stringify({ deviceId, expires: expiresAt }),
+    JSON.stringify({ deviceId, expires: expiresAt, ...(kind ? { kind } : {}) }),
     "utf8"
   ).toString("base64url");
   const hmac = crypto

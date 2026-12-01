@@ -24,15 +24,26 @@ const selfProvision = async (
   if (req.method === "POST") {
     const deviceId = crypto.randomBytes(16).toString("base64url");
     const body =
-      typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body ?? {};
-    res.setHeader("Set-Cookie", buildDeviceCookie(deviceId, cleanLabel(body.label)));
+      typeof req.body === "string"
+        ? JSON.parse(req.body || "{}")
+        : (req.body ?? {});
+    res.setHeader(
+      "Set-Cookie",
+      buildDeviceCookie(
+        deviceId,
+        cleanLabel(body.label),
+        body.kind === "data-entry" ? "data-entry" : undefined
+      )
+    );
     return res.status(200).json({ statusCode: 200, provisioned: true });
   }
   if (req.method === "DELETE") {
     res.setHeader("Set-Cookie", buildClearDeviceCookie());
     return res.status(200).json({ statusCode: 200, provisioned: false });
   }
-  return res.status(405).json({ statusCode: 405, message: "Method not allowed" });
+  return res
+    .status(405)
+    .json({ statusCode: 405, message: "Method not allowed" });
 };
 
 export default withSuperAdmin(selfProvision);

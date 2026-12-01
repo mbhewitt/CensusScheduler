@@ -17,9 +17,11 @@ const COOKIE_NAME = "census-device";
 // until it's wiped or SESSION_SECRET rotates.
 const DEVICE_DURATION_MS = 400 * 24 * 60 * 60 * 1000;
 
+export type DeviceKind = "data-entry" | "tablet";
 interface DevicePayload {
   deviceId: string;
   expires: number;
+  kind?: DeviceKind; // #734: absent = tablet
   // the tablet's number (C-01…, OnPlayaData tablet_registry.txt), set when it
   // was provisioned; shown in logs and check-in history (roadmap item 9)
   label?: string;
@@ -51,7 +53,9 @@ function getSecret(): string {
 }
 
 function sign(payload: DevicePayload): string {
-  const b64 = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+  const b64 = Buffer.from(JSON.stringify(payload), "utf8").toString(
+    "base64url"
+  );
   const hmac = crypto
     .createHmac("sha256", getSecret())
     .update(b64)
@@ -85,11 +89,16 @@ function verify(value: string): DevicePayload | null {
   return payload;
 }
 
-export function buildDeviceCookie(deviceId: string, label?: string): string {
+export function buildDeviceCookie(
+  deviceId: string,
+  label?: string,
+  kind?: DeviceKind
+): string {
   const value = sign({
     deviceId,
     expires: Date.now() + DEVICE_DURATION_MS,
     ...(label ? { label } : {}),
+    ...(kind === "data-entry" ? { kind } : {}),
   });
   const maxAgeSeconds = Math.floor(DEVICE_DURATION_MS / 1000);
   return `${COOKIE_NAME}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSeconds}; Secure`;
@@ -113,5 +122,10 @@ export function isProvisionedDevice(
 ): boolean {
   return readDeviceFromCookies(cookies) !== null;
 }
+
+// #734: a lab laptop provisioned for survey data entry
+export const isDataEntryDevice = (
+  cookies: Partial<Record<string, string>>
+): boolean => readDeviceFromCookies(cookies)?.kind === "data-entry";
 
 export const DEVICE_COOKIE_NAME = COOKIE_NAME;
