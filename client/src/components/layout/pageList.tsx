@@ -13,6 +13,7 @@ import {
   Home as HomeIcon,
   Inventory2 as Inventory2Icon,
   LockReset as LockResetIcon,
+  AdminPanelSettings as AdminPanelSettingsIcon,
   Notes as NotesIcon,
   AssignmentInd as AssignmentIndIcon,
   PhotoLibrary as PhotoLibraryIcon,
@@ -137,6 +138,12 @@ export const pageListSuperAdmin = [
     icon: <EventAvailableIcon />,
     label: "Publishing",
     path: "/publishing",
+  },
+  {
+    // #940 R12: who may do what
+    icon: <AdminPanelSettingsIcon />,
+    label: "Permissions",
+    path: "/permissions",
   },
   {
     // access log + browser telemetry (roadmap item 9)

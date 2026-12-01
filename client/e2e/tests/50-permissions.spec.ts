@@ -17,6 +17,7 @@ import {
   makeTestVolunteer,
   ROLE_ADMIN_ID,
   ROLE_BEHAVIORAL_STANDARDS_ID,
+  ROLE_SUPER_ADMIN_ID,
   SHIFT_VOLUNTEER,
 } from "../fixtures/test-data";
 import { buildSessionCookieHeader } from "../helpers/session";
@@ -231,5 +232,35 @@ test.describe("Permissions (#940)", () => {
       worldName: WORKER.worldName,
     });
     expect((await reset()).status()).toBe(200);
+  });
+
+  test("/permissions: Admins only, can't lock themselves out", async () => {
+    const api = await as(ADMIN_VOLUNTEER.shiftboardId);
+    expect((await api.get("/api/permissions")).status()).toBe(403);
+    await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_SUPER_ADMIN_ID);
+    const data = await (await api.get("/api/permissions")).json();
+    const manage = data.grants.find(
+      (g: { permission: string }) => g.permission === "permissions:manage"
+    );
+    // removing every grant for the page still leaves Admins on it
+    expect(
+      (await api.delete(`/api/permissions?grantId=${manage.id}`)).status()
+    ).toBe(200);
+    expect((await api.get("/api/permissions")).status()).toBe(200);
+    const { id: _id, ...grant } = manage;
+    expect(
+      (
+        await api.post("/api/permissions", {
+          data: JSON.stringify({ grant }),
+        })
+      ).status()
+    ).toBe(201);
+    expect(
+      (
+        await api.post("/api/permissions", {
+          data: JSON.stringify({ grant: { ...grant, permission: "nope" } }),
+        })
+      ).status()
+    ).toBe(400);
   });
 });

@@ -8,6 +8,9 @@ import {
 } from "@/lib/permissions.logic";
 import { pool } from "lib/database";
 
+// SuperAdmin today, renamed Admin by #940 R3
+const ROLE_ADMIN_ID = 1;
+
 // can(): the server-side permission check (#804, #940). Grants live in
 // op_permission_grant, windows in op_time_window (migration 045); matching is
 // in permissions.logic.ts. This file only loads the facts.
@@ -115,19 +118,25 @@ export async function canEach(
   const openWindows = keys.length
     ? await openWindowKeys(keys, ctx.shiftTimesId)
     : new Set<string>();
-  return subjects.map((subject) =>
-    isAllowed(grants, {
-      isSelf: actor > 0 && subject === actor,
-      leadOnShift: onShift.get(actor) === true,
-      onPlaya: ctx.onPlaya,
-      onShift:
-        onShift.has(actor) && (subject === undefined || onShift.has(subject)),
-      openWindows,
-      roleIds,
-      signedIn: actor > 0,
-      subjectIsLead:
-        subject === undefined ? null : (onShift.get(subject) ?? null),
-    })
+  return subjects.map(
+    (subject) =>
+      // hard rules (#804), not grants: an Admin always keeps the permissions
+      // page (no lockout); nobody sees or writes their own review
+      (permission === "permissions:manage" && roleIds.has(ROLE_ADMIN_ID)) ||
+      (!(permission.startsWith("reviews:") && actor > 0 && subject === actor) &&
+        isAllowed(grants, {
+          isSelf: actor > 0 && subject === actor,
+          leadOnShift: onShift.get(actor) === true,
+          onPlaya: ctx.onPlaya,
+          onShift:
+            onShift.has(actor) &&
+            (subject === undefined || onShift.has(subject)),
+          openWindows,
+          roleIds,
+          signedIn: actor > 0,
+          subjectIsLead:
+            subject === undefined ? null : (onShift.get(subject) ?? null),
+        }))
   );
 }
 
