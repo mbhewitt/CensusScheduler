@@ -28,6 +28,11 @@ const S = FUTURE_SHIFT;
 test.describe.serial("Lead shifts", () => {
   test.beforeAll(async () => {
     await cleanupAllTestData();
+    // earlier specs may have queued assignment mail for this volunteer
+    await getPool().execute(
+      "DELETE FROM op_email_queue WHERE category = 'assignment' AND `to` = ?",
+      [SHIFT_VOLUNTEER.email]
+    );
     await insertFullShift(S);
     await getPool().execute(
       "UPDATE op_position_type SET lead = 1, role_id = NULL WHERE position_type_id = ?",

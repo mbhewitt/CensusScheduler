@@ -70,6 +70,12 @@ const volunteers = async (
 
       // update volunteer passcode
       const { passcode }: IReqPasscode = JSON.parse(req.body);
+      // #852: the form's rule, 4 digits
+      if (!/^\d{4}$/.test(String(passcode ?? ""))) {
+        return res
+          .status(400)
+          .json({ statusCode: 400, message: "Passcode must be 4 digits" });
+      }
 
       await pool.query<RowDataPacket[]>(
         `UPDATE op_volunteers

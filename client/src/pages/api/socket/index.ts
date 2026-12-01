@@ -3,6 +3,9 @@ import type { Socket as NetSocket } from "net";
 
 import type { NextApiRequest, NextApiResponse } from "next";
 import { Server } from "socket.io";
+
+import { isOnPlayaRequest } from "@/lib/onPlaya";
+import { readSessionFromCookies } from "@/lib/session";
 import type { Server as IOServer } from "socket.io";
 
 import {
@@ -33,6 +36,24 @@ interface INextApiResponseWithSocket extends NextApiResponse {
 const socket = (_req: NextApiRequest, res: INextApiResponseWithSocket) => {
   if (!res.socket.server.io) {
     const io = new Server(res.socket.server);
+    // #852: live updates are for signed-in people and on-playa tablets
+    // (what the roster shows them); anyone else can still reload the page
+    io.use((socket, next) => {
+      const cookies = Object.fromEntries(
+        (socket.handshake.headers.cookie ?? "")
+          .split(/;\s*/)
+          .filter(Boolean)
+          .map((kv) => {
+            const i = kv.indexOf("=");
+            return [kv.slice(0, i), decodeURIComponent(kv.slice(i + 1))];
+          })
+      );
+      next(
+        readSessionFromCookies(cookies) || isOnPlayaRequest(cookies)
+          ? undefined
+          : new Error("unauthorized")
+      );
+    });
 
     io.on("connection", (socket) => {
       // add shift volunteer

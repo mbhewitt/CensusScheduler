@@ -6,6 +6,7 @@ import type {
   IResVolunteerRoleItem,
 } from "@/components/types/volunteers";
 import { ROLE_CORE_CREW_ID } from "@/constants";
+import { readSessionFromRequest } from "@/lib/session";
 import { pool } from "lib/database";
 
 const volunteers = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -106,6 +107,13 @@ const volunteers = async (req: NextApiRequest, res: NextApiResponse) => {
         }
       );
 
+      // #852: signed out (the sign-in page, on-playa walk-ups) gets names
+      // only; roles are for signed-in screens
+      if (!(await readSessionFromRequest(req))) {
+        return res
+          .status(200)
+          .json(resVolunteerList.map((v) => ({ ...v, roleList: [] })));
+      }
       return res.status(200).json(resVolunteerList);
     }
 

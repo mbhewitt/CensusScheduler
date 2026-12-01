@@ -127,3 +127,34 @@ export const TOGGLE_CHECK_IN_REQ = "toggleCheckInReq";
 export const TOGGLE_CHECK_IN_RES = "toggleCheckInRes";
 export const UPDATE_REVIEW_REQ = "updateReviewReq";
 export const UPDATE_REVIEW_RES = "updateReviewRes";
+
+// valid arrival datenames in display order (the info page and its API, #852)
+export const ARRIVAL_DATENAMES = [
+  "EarlyThur",
+  "EarlyFri",
+  "EarlyMan",
+  "PreSun",
+  "PreMon",
+  "PreTue",
+  "PreWed",
+  "PreThur",
+  "PreFri",
+  "PreSat",
+  "OpenSun",
+  "Mon",
+  "Tue",
+  "Wed",
+  "Thur",
+  "Fri",
+  "BurnSat",
+  "TempleSun",
+];
+
+// #852: built-in roles the Roles page won't rename, hide or delete, and
+// neither will its API
+export const PROTECTED_ROLE_IDS: readonly number[] = [
+  ROLE_SUPER_ADMIN_ID,
+  ROLE_ADMIN_ID,
+  ROLE_CORE_CREW_ID,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
+];

@@ -184,6 +184,16 @@ export const shiftVolunteerUpdate = async (
     case UPDATE_TYPE_REVIEW: {
       const { notes, rating, shiftboardId, timePositionId }: IReqReviewValues =
         JSON.parse(req.body);
+      // #852, the review dialog's rules: a 1–5 rating (or none), short notes
+      // (radio buttons may send "4")
+      const stars = rating == null ? null : Number(rating);
+      if (
+        (stars !== null &&
+          !(Number.isInteger(stars) && stars >= 1 && stars <= 5)) ||
+        (notes != null && (typeof notes !== "string" || notes.length > 2000))
+      ) {
+        return res.status(400).json({ statusCode: 400, message: "Bad review" });
+      }
 
       await pool.query<RowDataPacket[]>(
         `UPDATE op_volunteer_shifts
@@ -193,7 +203,7 @@ export const shiftVolunteerUpdate = async (
           update_shift=true
         WHERE shiftboard_id=?
         AND time_position_id=?`,
-        [notes, rating, shiftboardId, timePositionId]
+        [notes, stars, shiftboardId, timePositionId]
       );
 
       return res.status(200).json({

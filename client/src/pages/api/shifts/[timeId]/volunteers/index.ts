@@ -531,6 +531,7 @@ const isCheckInWindowOpenForPosition = async (
      JOIN op_shift_times AS st
        ON st.shift_times_id = stp.shift_times_id
        AND st.remove_shift_time = false
+       AND st.canceled = false -- #852: no walk-up check-in on a canceled shift
      WHERE stp.time_position_id = ? AND stp.remove_time_position = false
      LIMIT 1`,
     [CHECK_IN_WINDOW_BEFORE_MIN, CHECK_IN_WINDOW_AFTER_MIN, timePositionId]

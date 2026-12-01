@@ -74,7 +74,10 @@ const volunteers = async (
         emailBouncedAt: dbVolunteerFirst.email_bounced_at ?? null,
         isCreated: Boolean(dbVolunteerFirst.create_volunteer),
         location: dbVolunteerFirst.location ?? "",
-        notes: dbVolunteerFirst.notes ?? "",
+        // #852: admin notes stay with admins
+        notes: (await isAdmin(session.shiftboardId))
+          ? (dbVolunteerFirst.notes ?? "")
+          : "",
         playaName: dbVolunteerFirst.playa_name ?? "",
         shiftboardId: dbVolunteerFirst.shiftboard_id ?? 0,
         roleList: resRoleList,
@@ -96,11 +99,41 @@ const volunteers = async (
         playaName,
         worldName,
       }: IReqVolunteerAccount = JSON.parse(req.body);
+      const admin = await isAdmin(session.shiftboardId);
       // #785: only an admin may set/clear the bounced flag; null = leave as is.
       const bounced =
-        typeof emailBounced === "boolean" && (await isAdmin(session.shiftboardId))
-          ? emailBounced
-          : null;
+        typeof emailBounced === "boolean" && admin ? emailBounced : null;
+      // #852, the account form's rules: notes are admin-only; world name and
+      // email are locked on imported (Shiftboard/Okta) records; names and
+      // email are required
+      const [[current]] = await pool.query<RowDataPacket[]>(
+        `SELECT create_volunteer, email, notes, world_name FROM op_volunteers
+        WHERE shiftboard_id = ?`,
+        [shiftboardId]
+      );
+      if (!current) {
+        return res.status(404).json({ statusCode: 404, message: "Not found" });
+      }
+      const editsIdentity = admin || Boolean(current.create_volunteer);
+      const text = (v: unknown, max = 255) =>
+        typeof v === "string" && v.trim() !== "" && v.length <= max;
+      if (
+        !text(playaName) ||
+        (location != null &&
+          (typeof location !== "string" || location.length > 255)) ||
+        (editsIdentity &&
+          (!text(worldName) ||
+            !text(email) ||
+            !/^[^\s@<>,]+@[^\s@<>,]+\.[^\s@<>,]+$/.test(email))) ||
+        (admin &&
+          notes != null &&
+          (typeof notes !== "string" || notes.length > 10000))
+      ) {
+        return res.status(400).json({ statusCode: 400, message: "Bad fields" });
+      }
+      const newEmail = editsIdentity ? email : current.email;
+      const newWorldName = editsIdentity ? worldName : current.world_name;
+      const newNotes = admin ? notes : current.notes;
 
       await pool.query<RowDataPacket[]>(
         `UPDATE op_volunteers
@@ -120,7 +153,17 @@ const volunteers = async (
           update_volunteer=true,
           world_name=?
         WHERE shiftboard_id=?`,
-        [email, bounced, bounced, email, location, notes, playaName, worldName, shiftboardId]
+        [
+          newEmail,
+          bounced,
+          bounced,
+          newEmail,
+          location,
+          newNotes,
+          playaName,
+          newWorldName,
+          shiftboardId,
+        ]
       );
 
       return res.status(200).json({

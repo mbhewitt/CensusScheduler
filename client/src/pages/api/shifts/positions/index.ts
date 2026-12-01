@@ -9,6 +9,7 @@ import { actor } from "@/lib/actor";
 import { toDescriptionHtml } from "@/lib/content";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { generateId } from "@/utils/generateId";
+import { isName } from "@/lib/setupRules";
 import { pool } from "lib/database";
 
 const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -54,6 +55,12 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
         hiddenRole: { id: hiddenRoleId } = { id: 0 },
         startTimeOffset,
       }: IReqShiftPositionItem = JSON.parse(req.body);
+      // #852: the form's required fields
+      if (!isName(positionName)) {
+        return res
+          .status(400)
+          .json({ statusCode: 400, message: "A name is required." });
+      }
       const positionIdNew = await generateId(
         `SELECT position_type_id
         FROM op_position_type

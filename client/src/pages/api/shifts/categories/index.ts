@@ -7,6 +7,7 @@ import type {
 } from "@/components/types/shifts/categories";
 import { generateId } from "@/utils/generateId";
 import { withWriteGuard } from "@/lib/withWriteGuard";
+import { isName } from "@/lib/setupRules";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
 
@@ -48,6 +49,15 @@ const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
         department: { name: departmentName },
         name: categoryName,
       }: IReqShiftCategoryItem = JSON.parse(req.body);
+      // #852: the form's required fields
+      if (!isName(categoryName) || !isName(departmentName)) {
+        return res
+          .status(400)
+          .json({
+            statusCode: 400,
+            message: "A name and department are required.",
+          });
+      }
       const shiftCategoryIdNew = await generateId(
         `SELECT shift_category_id
         FROM op_shift_category

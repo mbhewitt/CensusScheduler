@@ -3,6 +3,7 @@ import { NextApiRequest, NextApiResponse } from "next";
 
 import type { IReqDateItem } from "@/components/types/dates";
 import { withWriteGuard } from "@/lib/withWriteGuard";
+import { isName } from "@/lib/setupRules";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
 
@@ -15,6 +16,12 @@ const dates = async (req: NextApiRequest, res: NextApiResponse) => {
     case "PATCH": {
       // update date
       const { date, name }: IReqDateItem = JSON.parse(req.body);
+      // #852: the form's required fields
+      if (!isName(name) || !date) {
+        return res
+          .status(400)
+          .json({ statusCode: 400, message: "A name and date are required." });
+      }
 
       await pool.query<RowDataPacket[]>(
         `UPDATE op_dates

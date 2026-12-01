@@ -3,11 +3,18 @@ import { NextApiRequest, NextApiResponse } from "next";
 
 import type { IReqRoleItem, IResRoleRowItem } from "@/components/types/roles";
 import { withWriteGuard } from "@/lib/withWriteGuard";
+import { PROTECTED_ROLE_IDS } from "@/constants";
+import { isName } from "@/lib/setupRules";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
 
 const roles = async (req: NextApiRequest, res: NextApiResponse) => {
   const { roleId } = req.query;
+  if (req.method !== "GET" && PROTECTED_ROLE_IDS.includes(Number(roleId))) {
+    return res
+      .status(403)
+      .json({ statusCode: 403, message: "Built-in roles can't be changed" });
+  }
 
   switch (req.method) {
     // get
@@ -43,6 +50,12 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
     case "PATCH": {
       // update role
       const { name }: IReqRoleItem = JSON.parse(req.body);
+      // #852: the form's required fields
+      if (!isName(name)) {
+        return res
+          .status(400)
+          .json({ statusCode: 400, message: "A name is required." });
+      }
 
       await pool.query<RowDataPacket[]>(
         `UPDATE op_roles
