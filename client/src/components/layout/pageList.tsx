@@ -7,6 +7,7 @@ import {
   EditNote as EditNoteIcon,
   Email as EmailIcon,
   EventNote as EventNoteIcon,
+  Keyboard as KeyboardIcon,
   Group as GroupIcon,
   Groups3 as Groups3Icon,
   Help as HelpIcon,
@@ -132,6 +133,12 @@ export const pageListAdmin = [
     icon: <EventNoteIcon />,
     label: "Content calendar",
     path: "/content-calendar",
+  },
+  {
+    // survey keying on lab laptops; review and export (#734)
+    icon: <KeyboardIcon />,
+    label: "Data entry",
+    path: "/data-entry",
   },
   {
     icon: <SettingsIcon />,

@@ -14,11 +14,15 @@ import { pool } from "lib/database";
 
 const claim = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method !== "POST") {
-    return res.status(405).json({ statusCode: 405, message: "Method not allowed" });
+    return res
+      .status(405)
+      .json({ statusCode: 405, message: "Method not allowed" });
   }
 
   const body =
-    typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body ?? {};
+    typeof req.body === "string"
+      ? JSON.parse(req.body || "{}")
+      : (req.body ?? {});
   const token = typeof body.token === "string" ? body.token : "";
   if (!token) {
     return res.status(400).json({ statusCode: 400, message: "Missing token" });
@@ -45,12 +49,17 @@ const claim = async (req: NextApiRequest, res: NextApiResponse) => {
 
   const deviceId = crypto.randomBytes(16).toString("base64url");
   const [[row]] = await pool.query<RowDataPacket[]>(
-    "SELECT label FROM op_provision_tokens WHERE token = ?",
+    "SELECT label, kind FROM op_provision_tokens WHERE token = ?",
     [token]
   );
-  res.setHeader("Set-Cookie", buildDeviceCookie(deviceId, row?.label ?? undefined));
+  res.setHeader(
+    "Set-Cookie",
+    buildDeviceCookie(deviceId, row?.label ?? undefined, row?.kind)
+  );
 
-  return res.status(200).json({ statusCode: 200, message: "Device provisioned" });
+  return res
+    .status(200)
+    .json({ statusCode: 200, message: "Device provisioned" });
 };
 
 export default claim;

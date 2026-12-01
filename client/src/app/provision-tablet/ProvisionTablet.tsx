@@ -3,6 +3,8 @@
 import {
   Alert,
   Button,
+  Checkbox,
+  FormControlLabel,
   Card,
   CardContent,
   CircularProgress,
@@ -30,6 +32,9 @@ export const ProvisionTablet = () => {
   const [qrDataUrl, setQrDataUrl] = useState("");
   // tablet number (C-07), shown in logs and check-in history
   const [label, setLabel] = useState("");
+  // #734: a lab laptop for survey data entry instead of a tablet
+  const [dataEntry, setDataEntry] = useState(false);
+  const kind = dataEntry ? "data-entry" : "tablet";
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(0);
   // Trusted state of the device the admin is currently on (for the self control).
@@ -42,7 +47,7 @@ export const ProvisionTablet = () => {
     setQrDataUrl("");
     try {
       const res = await fetch("/api/provision/token", {
-        body: JSON.stringify({ label }),
+        body: JSON.stringify({ kind, label }),
         method: "POST",
         credentials: "same-origin",
       });
@@ -56,11 +61,13 @@ export const ProvisionTablet = () => {
       setQrDataUrl(dataUrl);
       setExpiresAt(new Date(data.expiresAt).getTime());
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not generate a code.");
+      setError(
+        err instanceof Error ? err.message : "Could not generate a code."
+      );
     } finally {
       setLoading(false);
     }
-  }, [label]);
+  }, [kind, label]);
 
   // Tick the countdown; when it hits zero the QR is dead (token expired).
   useEffect(() => {
@@ -85,7 +92,7 @@ export const ProvisionTablet = () => {
     setError("");
     try {
       const res = await fetch("/api/provision/self", {
-        body: thisProvisioned ? undefined : JSON.stringify({ label }),
+        body: thisProvisioned ? undefined : JSON.stringify({ kind, label }),
         method: thisProvisioned ? "DELETE" : "POST",
         credentials: "same-origin",
       });
@@ -116,8 +123,8 @@ export const ProvisionTablet = () => {
             <Typography color="text.secondary" variant="body2">
               Generate a code and scan it with the tablet&apos;s camera. Opening
               the link on the tablet marks it as a trusted device that may use
-              passcode sign-in. Codes are single-use and expire quickly — one per
-              tablet.
+              passcode sign-in. Codes are single-use and expire quickly — one
+              per tablet.
             </Typography>
 
             {error && <Alert severity="error">{error}</Alert>}
@@ -129,11 +136,25 @@ export const ProvisionTablet = () => {
               size="small"
               value={label}
             />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={dataEntry}
+                  onChange={(e) => setDataEntry(e.target.checked)}
+                />
+              }
+              label="Data entry laptop (survey keying works only on these)"
+            />
 
             {qrDataUrl && !expired && (
               <Stack alignItems="center" spacing={1}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img alt="Provisioning QR code" src={qrDataUrl} width={320} height={320} />
+                <img
+                  alt="Provisioning QR code"
+                  src={qrDataUrl}
+                  width={320}
+                  height={320}
+                />
                 <Typography color="text.secondary" variant="body2">
                   Expires in {mmss}
                 </Typography>

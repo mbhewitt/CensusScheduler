@@ -4,6 +4,10 @@
 // The catalog lives in code: a permission only means something once a route
 // checks it. Labels show on the /permissions page.
 export const PERMISSIONS = {
+  "entry:export": "Download survey data (#734)",
+  "entry:key": "Key survey forms on a data-entry laptop",
+  "entry:lead": "Fix survey forms keyed on shifts you lead",
+  "entry:view": "See all keyed survey forms",
   "permissions:manage": "Edit permissions",
   "reviews:view": "See reviews",
   "reviews:write": "Leave reviews",
