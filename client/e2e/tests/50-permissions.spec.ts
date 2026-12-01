@@ -263,4 +263,39 @@ test.describe("Permissions (#940)", () => {
       ).status()
     ).toBe(400);
   });
+
+  test("R1: a form's results roles see its answers (cascading), read-only", async () => {
+    const db = getPool();
+    const [ins] = await db.query(
+      `INSERT INTO op_forms (slug, year, title, questions, status, changed_by)
+       VALUES ('e2e-results', 2099, 'E2E results', '[]', 'published', -9)`
+    );
+    const formId = (ins as { insertId: number }).insertId;
+    try {
+      await db.query(
+        "INSERT INTO op_form_responses (form_id, shiftboard_id, answers) VALUES (?, ?, '{}')",
+        [formId, LEAD2.shiftboardId]
+      );
+      const api = await as(LEAD2.shiftboardId);
+      const answers = () => api.get(`/api/forms/${formId}/responses`);
+      expect((await answers()).status()).toBe(403);
+      // results for any VolunteerCoordinator; SamplingVC includes it
+      await db.query(
+        "UPDATE op_forms SET results_role_ids = ? WHERE form_id = ?",
+        [JSON.stringify([2000052]), formId]
+      );
+      await assignRole(LEAD2.shiftboardId, 2000053);
+      const res = await answers();
+      expect(res.status()).toBe(200);
+      const [row] = await res.json();
+      expect(row).toMatchObject({ score: 0, shiftboardId: LEAD2.shiftboardId });
+      const list = await (await api.get("/api/forms?all=1")).json();
+      expect(list.map((f: { formId: number }) => f.formId)).toEqual([formId]);
+    } finally {
+      await db.query("DELETE FROM op_form_responses WHERE form_id = ?", [
+        formId,
+      ]);
+      await db.query("DELETE FROM op_forms WHERE form_id = ?", [formId]);
+    }
+  });
 });

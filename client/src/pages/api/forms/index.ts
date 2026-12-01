@@ -2,6 +2,7 @@ import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { isFormEditor, isOwnerOrAdmin } from "@/lib/authz";
+import { resultsFormIds } from "@/lib/formResults";
 import { canSeeSql, FORM_COLS, parseBody, toForm } from "@/lib/formsDb";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
@@ -20,14 +21,21 @@ const forms = async (
   switch (req.method) {
     case "GET": {
       if (req.query.all) {
-        if (!(await isFormEditor(session.shiftboardId)))
+        // FormEditors: every form; else the forms whose results they see
+        // (#940 R1)
+        const ids = await resultsFormIds(session.shiftboardId);
+        if (ids !== "all" && !ids.size)
           return res
             .status(403)
             .json({ statusCode: 403, message: "Forbidden" });
         const [rows] = await pool.query<RowDataPacket[]>(
           `SELECT ${FORM_COLS} FROM op_forms f ORDER BY f.year DESC, f.slug`
         );
-        return res.status(200).json(rows.map(toForm));
+        return res
+          .status(200)
+          .json(
+            rows.map(toForm).filter((f) => ids === "all" || ids.has(f.formId))
+          );
       }
       const who = Number(req.query.for ?? session.shiftboardId);
       if (!Number.isSafeInteger(who) || !(await isOwnerOrAdmin(session, who)))

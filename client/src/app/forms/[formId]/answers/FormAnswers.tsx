@@ -21,7 +21,7 @@ import {
 } from "@mui/material";
 import Link from "next/link";
 import { useSnackbar } from "notistack";
-import { useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import useSWR from "swr";
 
 import { ErrorPage } from "@/components/general/ErrorPage";
@@ -35,6 +35,9 @@ import {
   type IForm,
   OTHER,
 } from "@/lib/forms";
+import { DeveloperModeContext } from "@/state/developer-mode/context";
+import { SessionContext } from "@/state/session/context";
+import { checkIsFormEditor } from "@/utils/checkIsRoleExist";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 interface IResponse {
@@ -65,6 +68,17 @@ const csvCell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
 // a CSV, and "Add role" for the people ticked (always a person's call, never
 // automatic). Filter by an answer to pick, e.g., everyone who said Gate.
 export const FormAnswers = ({ formId }: { formId: number }) => {
+  // #940 R1: a form's results roles only read; deciding, adding roles and
+  // the involvement score stay with FormEditors
+  const {
+    developerModeState: { accountType },
+  } = useContext(DeveloperModeContext);
+  const {
+    sessionState: {
+      user: { roleList },
+    },
+  } = useContext(SessionContext);
+  const isEditor = checkIsFormEditor(accountType, roleList);
   const { data: formData, error: formError } = useSWR<{ form: IForm }>(
     `/api/forms/${formId}`,
     fetcherGet
@@ -114,7 +128,7 @@ export const FormAnswers = ({ formId }: { formId: number }) => {
       "playa_name",
       "world_name",
       "submitted_at",
-      "score",
+      ...(isEditor ? ["score"] : []),
       ...form.decisions.map((d) => d.label),
       ...answerable.map((q) => q.label),
     ];
@@ -125,7 +139,7 @@ export const FormAnswers = ({ formId }: { formId: number }) => {
         r.playaName,
         r.worldName,
         r.submittedAt,
-        r.score,
+        ...(isEditor ? [r.score] : []),
         ...form.decisions.map(
           (d) =>
             d.options.find((o) => o.value === r.decisions[d.key])?.label ?? ""
@@ -335,62 +349,68 @@ export const FormAnswers = ({ formId }: { formId: number }) => {
           <Button onClick={downloadCsv}>Download CSV ({shown.length})</Button>
         </Stack>
 
-        <Stack direction={{ xs: "column", sm: "row" }} gap={2} sx={{ mb: 2 }}>
-          <TextField
-            label="Role"
-            onChange={(e) => setRoleId(e.target.value)}
-            select
-            size="small"
-            sx={{ minWidth: 220 }}
-            value={roleId}
-          >
-            {(roles ?? []).map((r) => (
-              <MenuItem key={r.id} value={String(r.id)}>
-                {r.name}
-              </MenuItem>
-            ))}
-          </TextField>
-          <Button
-            disabled={!roleId || !picked.size}
-            onClick={addRole}
-            variant="contained"
-          >
-            Add role to {picked.size} ticked
-          </Button>
-        </Stack>
+        {isEditor && (
+          <Stack direction={{ xs: "column", sm: "row" }} gap={2} sx={{ mb: 2 }}>
+            <TextField
+              label="Role"
+              onChange={(e) => setRoleId(e.target.value)}
+              select
+              size="small"
+              sx={{ minWidth: 220 }}
+              value={roleId}
+            >
+              {(roles ?? []).map((r) => (
+                <MenuItem key={r.id} value={String(r.id)}>
+                  {r.name}
+                </MenuItem>
+              ))}
+            </TextField>
+            <Button
+              disabled={!roleId || !picked.size}
+              onClick={addRole}
+              variant="contained"
+            >
+              Add role to {picked.size} ticked
+            </Button>
+          </Stack>
+        )}
 
         <Box sx={{ overflowX: "auto" }}>
           <Table size="small">
             <TableHead>
               <TableRow>
-                <TableCell padding="checkbox">
-                  <Checkbox
-                    checked={
-                      shown.length > 0 &&
-                      shown.every((r) => picked.has(r.shiftboardId))
-                    }
-                    inputProps={{ "aria-label": "Tick everyone shown" }}
-                    onChange={(e) =>
-                      setPicked(
-                        new Set(
-                          e.target.checked
-                            ? shown.map((r) => r.shiftboardId)
-                            : []
+                {isEditor && (
+                  <TableCell padding="checkbox">
+                    <Checkbox
+                      checked={
+                        shown.length > 0 &&
+                        shown.every((r) => picked.has(r.shiftboardId))
+                      }
+                      inputProps={{ "aria-label": "Tick everyone shown" }}
+                      onChange={(e) =>
+                        setPicked(
+                          new Set(
+                            e.target.checked
+                              ? shown.map((r) => r.shiftboardId)
+                              : []
+                          )
                         )
-                      )
-                    }
-                  />
-                </TableCell>
+                      }
+                    />
+                  </TableCell>
+                )}
                 <TableCell>Volunteer</TableCell>
-                <TableCell sortDirection={byScore ? "desc" : false}>
-                  <TableSortLabel
-                    active={byScore}
-                    direction="desc"
-                    onClick={() => setByScore(!byScore)}
-                  >
-                    Score
-                  </TableSortLabel>
-                </TableCell>
+                {isEditor && (
+                  <TableCell sortDirection={byScore ? "desc" : false}>
+                    <TableSortLabel
+                      active={byScore}
+                      direction="desc"
+                      onClick={() => setByScore(!byScore)}
+                    >
+                      Score
+                    </TableSortLabel>
+                  </TableCell>
+                )}
                 {form.decisions.map((d) => (
                   <TableCell key={d.key}>{d.label}</TableCell>
                 ))}
@@ -402,27 +422,30 @@ export const FormAnswers = ({ formId }: { formId: number }) => {
             <TableBody>
               {shown.map((r) => (
                 <TableRow key={r.shiftboardId}>
-                  <TableCell padding="checkbox">
-                    <Checkbox
-                      checked={picked.has(r.shiftboardId)}
-                      inputProps={{ "aria-label": `Tick ${name(r)}` }}
-                      onChange={(e) => {
-                        const next = new Set(picked);
-                        if (e.target.checked) next.add(r.shiftboardId);
-                        else next.delete(r.shiftboardId);
-                        setPicked(next);
-                      }}
-                    />
-                  </TableCell>
+                  {isEditor && (
+                    <TableCell padding="checkbox">
+                      <Checkbox
+                        checked={picked.has(r.shiftboardId)}
+                        inputProps={{ "aria-label": `Tick ${name(r)}` }}
+                        onChange={(e) => {
+                          const next = new Set(picked);
+                          if (e.target.checked) next.add(r.shiftboardId);
+                          else next.delete(r.shiftboardId);
+                          setPicked(next);
+                        }}
+                      />
+                    </TableCell>
+                  )}
                   <TableCell>
                     <Link href={`/volunteers/${r.shiftboardId}/account`}>
                       {name(r)}
                     </Link>
                   </TableCell>
-                  <TableCell>{r.score}</TableCell>
+                  {isEditor && <TableCell>{r.score}</TableCell>}
                   {form.decisions.map((d) => (
                     <TableCell key={d.key}>
                       <TextField
+                        disabled={!isEditor}
                         inputProps={{
                           "aria-label": `${d.label} for ${name(r)}`,
                         }}

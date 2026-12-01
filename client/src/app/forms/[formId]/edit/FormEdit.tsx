@@ -82,6 +82,7 @@ export const FormEdit = ({ formId }: { formId: number }) => {
     inviteRoleIds: f.inviteRoleIds,
     opensAt: f.opensAt || null,
     questions: f.questions,
+    resultsRoleIds: f.resultsRoleIds,
     status,
     title: f.title,
   });
@@ -177,6 +178,11 @@ export const FormEdit = ({ formId }: { formId: number }) => {
                   "hiddenRoleIds",
                   "Hidden from roles",
                   "e.g. NoCamping: anyone with one of these never sees it, even if invited.",
+                ],
+                [
+                  "resultsRoleIds",
+                  "Who sees results",
+                  "Form editors always do. Add roles (e.g. DriverVC) who should see the answers too.",
                 ],
               ] as const
             ).map(([key, label, help]) => (

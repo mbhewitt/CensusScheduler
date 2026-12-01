@@ -183,6 +183,10 @@ export const Header = () => {
               ...pageListAdmin.filter(({ path }) => path === "/drafts"),
             ]
           : []),
+        // #940 R1: a form's results roles reach its answers from Forms
+        ...(permissions?.has("form_results") && !isAdmin
+          ? pageListAdmin.filter(({ path }) => path === "/forms")
+          : []),
         ...(permissions?.has("volunteer_passcode:reset") && !isAdmin
           ? pageListAdmin.filter(({ path }) => path === "/passcode-reset")
           : []),

@@ -50,6 +50,8 @@ export interface IForm {
   hiddenRoleIds: number[];
   intro: string;
   inviteRoleIds: number[];
+  // #940 R1: roles that see the results, besides FormEditors
+  resultsRoleIds: number[];
   isOpen: boolean;
   opensAt: string | null;
   questions: IFormQuestion[];

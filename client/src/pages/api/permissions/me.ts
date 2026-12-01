@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 
+import { resultsFormIds } from "@/lib/formResults";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { can } from "@/lib/permissions";
 import { PERMISSIONS, type Permission } from "@/lib/permissions.logic";
@@ -15,8 +16,15 @@ const me = async (
 ) => {
   const onPlaya = isOnPlayaRequest(req.cookies);
   const all = Object.keys(PERMISSIONS) as Permission[];
-  const held = await Promise.all(all.map((p) => can(session, p, { onPlaya })));
-  return res.status(200).json({ permissions: all.filter((_, i) => held[i]) });
+  const [held, forms] = await Promise.all([
+    Promise.all(all.map((p) => can(session, p, { onPlaya }))),
+    resultsFormIds(session.shiftboardId),
+  ]);
+  return res.status(200).json({
+    permissions: all.filter((_, i) => held[i]),
+    // #940 R1: sees some form's results (the Forms page)
+    seesFormResults: forms === "all" || forms.size > 0,
+  });
 };
 
 export default withAuth(me);
