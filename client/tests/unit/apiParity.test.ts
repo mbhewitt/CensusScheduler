@@ -12,6 +12,7 @@ const NOT_CALLED_BY_THE_APP: Record<string, string> = {
   "/api/admin/backfill-notify": "one-off admin script (CRON_SECRET)",
   "/api/census-reminders/[file]": "public files linked from emails",
   "/api/content/images/[id]": "image URLs stored inside saved HTML",
+  "/api/cron/content-calendar": "daily reminder cron (CRON_SECRET)",
   "/api/cron/email-queue": "ETL cron (CRON_SECRET)",
   "/api/cron/reconcile-ids": "ETL cron (CRON_SECRET)",
   "/api/cron/shift-lead-nudge": "ETL cron (CRON_SECRET)",
