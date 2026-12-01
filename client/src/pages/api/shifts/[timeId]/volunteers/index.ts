@@ -32,6 +32,7 @@ import { isAdmin } from "@/lib/authz";
 import { hiddenFilterSql, hiddenFromSql } from "@/lib/exclusions";
 import { isProvisionedDevice } from "@/lib/device";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
+import { canEach } from "@/lib/permissions";
 import { readSessionFromRequest } from "@/lib/session";
 import { pool } from "lib/database";
 
@@ -201,6 +202,57 @@ const shiftVolunteers = async (
           return resShiftPositionItem;
         }
       );
+      // #940: reviews by grant (a shift's leads see + review its non-leads;
+      // VCs, Managers, Admins everyone). Nobody sees or reviews their own.
+      const viewer = sessionGet?.shiftboardId ?? 0;
+      const ctx = { onPlaya: isOnPlaya, shiftTimesId: Number(timeId) };
+      const people = dbShiftVolunteerList.map((v) => Number(v.shiftboard_id));
+      const [
+        seeReview,
+        writeReview,
+        [canAdd],
+        [canCheckIn],
+        [canRemove],
+        [canCancel],
+      ] = await Promise.all([
+        canEach(sessionGet, "reviews:view", ctx, people),
+        canEach(sessionGet, "reviews:write", ctx, people),
+        canEach(sessionGet, "shift_volunteers:add", ctx, [undefined]),
+        canEach(sessionGet, "shift_volunteers:check_in", ctx, [undefined]),
+        canEach(sessionGet, "shift_volunteers:remove", ctx, [undefined]),
+        canEach(sessionGet, "shift:cancel", ctx, [undefined]),
+      ]);
+      const sees = (i: number) => seeReview[i] && people[i] !== viewer;
+      // R5: past reviews from this same shift (e.g. earlier Gate Sampling);
+      // a lead never sees one written about a lead position, unless they may
+      // see everyone's (their grant isn't tied to this shift)
+      const [broad] = await canEach(
+        sessionGet,
+        "reviews:view",
+        { onPlaya: isOnPlaya },
+        [undefined]
+      );
+      const pastFor = people.filter((_, i) => sees(i));
+      const [pastRows] = pastFor.length
+        ? await pool.query<RowDataPacket[]>(
+            `SELECT vs.shiftboard_id, DATE_FORMAT(st.start_time, '%Y-%m-%d') AS date,
+               COALESCE(NULLIF(stp.position_alias, ''), pt.position) AS position,
+               vs.rating, vs.notes
+             FROM op_volunteer_shifts AS vs
+             JOIN op_shift_time_position AS stp
+               ON stp.time_position_id = vs.time_position_id
+             JOIN op_position_type AS pt
+               ON pt.position_type_id = stp.position_type_id
+             JOIN op_shift_times AS st
+               ON st.shift_times_id = stp.shift_times_id
+             WHERE st.shift_name_id = ? AND st.shift_times_id <> ?
+               AND NOT vs.remove_shift AND vs.shiftboard_id IN (?)
+               AND (vs.rating IS NOT NULL OR COALESCE(vs.notes, '') <> '')
+               ${broad ? "" : "AND NOT COALESCE(pt.`lead`, 0)"}
+             ORDER BY st.start_time DESC`,
+            [resShiftPositionFirst.shift_name_id, Number(timeId), pastFor]
+          )
+        : [[]];
       const resShiftVolunteerList = dbShiftVolunteerList
         // #848: nobody else's roster on a position hidden from this viewer
         .filter(
@@ -225,15 +277,32 @@ const shiftVolunteers = async (
             world_name,
           }) => {
             const resShiftVolunteerItem: IResShiftVolunteerRowItem = {
+              canReview:
+                writeReview[people.indexOf(Number(shiftboard_id))] &&
+                Number(shiftboard_id) !== viewer,
               bsSigned: !isAdminViewer || Boolean(bs_signed),
               critical: Boolean(critical),
               isCheckedIn: Boolean(checked_in),
               // #848: on a shift type/position hidden from them (admins only)
               isExcluded: isAdminViewer && Boolean(is_excluded),
-              notes: isAdminViewer ? (notes ?? "") : "",
+              notes: sees(people.indexOf(Number(shiftboard_id)))
+                ? (notes ?? "")
+                : "",
+              pastReviews: pastRows
+                .filter(
+                  (r) => Number(r.shiftboard_id) === Number(shiftboard_id)
+                )
+                .map((r) => ({
+                  date: r.date,
+                  notes: r.notes ?? "",
+                  position: r.position,
+                  rating: r.rating,
+                })),
               playaName: playa_name,
               positionName: position,
-              rating: isAdminViewer ? rating : null,
+              rating: sees(people.indexOf(Number(shiftboard_id)))
+                ? rating
+                : null,
               shiftboardId: shiftboard_id,
               timePositionId: time_position_id,
               worldName: world_name,
@@ -252,6 +321,12 @@ const shiftVolunteers = async (
       });
 
       const resShiftVolunteerDetails: IResShiftVolunteerInformation = {
+        can: {
+          add: canAdd,
+          cancel: canCancel,
+          checkIn: canCheckIn,
+          remove: canRemove,
+        },
         positionList: resShiftPositionList,
         shift: {
           canceled: Boolean(resShiftPositionFirst.canceled),

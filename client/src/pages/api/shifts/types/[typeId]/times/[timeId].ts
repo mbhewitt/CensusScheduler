@@ -168,4 +168,7 @@ const updateShiftTime = async (req: NextApiRequest, res: NextApiResponse) => {
 };
 
 // ponytail: same level as the Shift Types form (SuperAdmin); see times/index.ts.
-export default withWriteGuard(updateShiftTime, "superadmin", { draft: true });
+export default withWriteGuard(updateShiftTime, "superadmin", {
+  draft: true,
+  permission: "shift_setup:update",
+});

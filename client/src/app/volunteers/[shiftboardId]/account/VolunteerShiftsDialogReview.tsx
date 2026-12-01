@@ -109,8 +109,6 @@ export const VolunteerShiftsDialogReview = ({
       await trigger({ body, method: "PATCH" });
       // emit event
       socket.emit(UPDATE_REVIEW_REQ, {
-        notes,
-        rating,
         shiftboardId,
         timePositionId,
       });

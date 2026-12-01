@@ -4,6 +4,7 @@ import type { Pool, PoolConnection } from "mysql2/promise";
 import { CHECK_IN_BEFORE_HOURS } from "@/constants";
 import { actor, actorDevice } from "@/lib/actor";
 import { isAdmin } from "@/lib/authz";
+import { canOnPosition } from "@/lib/permissions";
 import { hiddenFromSql } from "@/lib/exclusions";
 import { EMBARGOED_UNTIL_SQL, PUBLISH_CLOSED_SQL } from "@/lib/shiftRelease";
 
@@ -73,12 +74,20 @@ export async function checkShiftAdd(
   };
   const actorIsAdmin = await isAdmin(actorShiftboardId);
 
-  // Off-playa, adding *another* volunteer is admin-only. Checked first and
-  // alone so a non-admin learns nothing about someone else's schedule.
-  if (!isOnPlaya && shiftboardId !== actorShiftboardId && !actorIsAdmin) {
+  // Adding *someone else* takes a grant (#940: a shift's leads, VCs,
+  // Managers, Admins; any lead inside the check-in window). Checked first and
+  // alone so nobody else learns anything about someone else's schedule.
+  if (
+    shiftboardId !== actorShiftboardId &&
+    !(await canOnPosition(
+      { shiftboardId: actorShiftboardId },
+      "shift_volunteers:add",
+      { onPlaya: isOnPlaya, subjectShiftboardId: shiftboardId, timePositionId }
+    ))
+  ) {
     result.blockers.push({
       code: "admin-only",
-      message: "Adding another volunteer is restricted to admins.",
+      message: "You can't add other people to this shift.",
     });
     return result;
   }

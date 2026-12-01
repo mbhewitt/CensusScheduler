@@ -1,6 +1,9 @@
 import { extractActingAsToken } from "@/lib/actingAs";
 import { isAdmin, isFormEditor, isSuperAdmin } from "@/lib/authz";
 import { PUBLISH_HEADER } from "@/lib/drafts";
+import { isOnPlayaRequest } from "@/lib/onPlaya";
+import { can } from "@/lib/permissions";
+import type { Permission } from "@/lib/permissions.logic";
 import { withAuth, type ApiHandlerWithSession } from "@/lib/withAuth";
 
 // Gate MUTATIONS (non-GET) on an API route to a role, enforced server-side.
@@ -10,20 +13,28 @@ import { withAuth, type ApiHandlerWithSession } from "@/lib/withAuth";
 // write: "admin" (Admin or SuperAdmin) or "superadmin" (SuperAdmin only).
 // `draft` (#907): the route's writes are setup edits that go through
 // /api/drafts; a write is only taken as the publish of a draft (the publish
-// header), and FormEditors publish (Mew 2026-11-29).
+// header), and FormEditors publish (Mew 2026-11-29). `permission` (#940):
+// holding it also allows the write, and the publish (e.g. ShiftEditor).
 export function withWriteGuard(
   handler: ApiHandlerWithSession,
   level: "admin" | "superadmin",
-  { draft = false } = {}
+  {
+    draft = false,
+    permission,
+  }: { draft?: boolean; permission?: Permission } = {}
 ) {
   return withAuth(async (req, res, session) => {
+    const held = () =>
+      permission
+        ? can(session, permission, { onPlaya: isOnPlayaRequest(req.cookies) })
+        : false;
     // Mew 2026-11-29 (B): pumpkin publishes directly; withAuth has already
     // verified its Bearer, and it still needs a FormEditor acting-as user
     const publish =
       req.headers[PUBLISH_HEADER] ||
       extractActingAsToken(req.headers.authorization);
     if (draft && publish && req.method !== "GET") {
-      if (!(await isFormEditor(session.shiftboardId))) {
+      if (!(await isFormEditor(session.shiftboardId)) && !(await held())) {
         return res
           .status(403)
           .json({ statusCode: 403, message: "FormEditor role required" });
@@ -32,9 +43,9 @@ export function withWriteGuard(
     }
     if (req.method && req.method !== "GET") {
       const ok =
-        level === "superadmin"
+        (level === "superadmin"
           ? await isSuperAdmin(session.shiftboardId)
-          : await isAdmin(session.shiftboardId);
+          : await isAdmin(session.shiftboardId)) || (await held());
       if (!ok) {
         return res.status(403).json({
           statusCode: 403,

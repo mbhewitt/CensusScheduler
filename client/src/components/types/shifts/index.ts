@@ -59,12 +59,22 @@ export interface IResShiftPositionCountItem {
 export interface IResShiftVolunteerRowItem {
   // signed the Behavioral Standards; the UI shows it to admins/leads only
   bsSigned: boolean;
+  // #940: the viewer may leave this person a review here
+  canReview: boolean;
   // position is critical=1 — drives the #308 acknowledge-the-gap warning
   critical: boolean;
   isCheckedIn: boolean;
   // #848: on a shift type/position hidden from them; admins only
   isExcluded: boolean;
   notes: string;
+  // #940 R5: their reviews from earlier times of this same shift, if the
+  // viewer may see them
+  pastReviews: {
+    date: string;
+    notes: string;
+    position: string;
+    rating: null | number;
+  }[];
   playaName: string;
   positionName: string;
   rating: number;
@@ -73,6 +83,8 @@ export interface IResShiftVolunteerRowItem {
   worldName: string;
 }
 export interface IResShiftVolunteerInformation {
+  // #940: what the viewer may do to other people on this shift, now
+  can: { add: boolean; cancel: boolean; checkIn: boolean; remove: boolean };
   positionList: IResShiftPositionCountItem[];
   shift: {
     canceled: boolean;

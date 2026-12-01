@@ -9,7 +9,10 @@ const ShiftCategoriesPage = () => {
   // render
   // ------------------------------------------------------------
   return (
-    <AuthGate accountTypeToCheck={ACCOUNT_TYPE_SUPER_ADMIN}>
+    <AuthGate
+      accountTypeToCheck={ACCOUNT_TYPE_SUPER_ADMIN}
+      permission="shift_setup:update"
+    >
       <ShiftCategories />
     </AuthGate>
   );

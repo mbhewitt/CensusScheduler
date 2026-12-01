@@ -62,6 +62,7 @@ interface IShiftVolunteersDialogAddProps {
   handleDialogClose: () => void;
   isDialogOpen: boolean;
   shiftVolunteersItem: {
+    can: { add: boolean };
     positionList: IResShiftPositionCountItem[];
     shift: {
       date: string;
@@ -87,6 +88,7 @@ export const ShiftVolunteersDialogAdd = ({
   handleDialogClose,
   isDialogOpen,
   shiftVolunteersItem: {
+    can: { add: addsOthers },
     positionList,
     shift: { date, dateName, details, endTime, startTime, typeName },
     timeId: timeIdShift,
@@ -323,7 +325,8 @@ export const ShiftVolunteersDialogAdd = ({
   switch (checkInType) {
     case SHIFT_FUTURE: {
       // display volunteer list
-      if (isAdmin) {
+      // #940: leads on their shift, VCs and Admins add other people
+      if (addsOthers) {
         volunteerListDisplay = dataVolunteerList.map(
           ({ playaName, shiftboardId, worldName }) => ({
             label: `${playaName} "${worldName}"`,
@@ -940,7 +943,7 @@ export const ShiftVolunteersDialogAdd = ({
             type="submit"
             variant="contained"
           >
-            {isAdmin ? "Add volunteer" : "Add this shift"}
+            {addsOthers ? "Add volunteer" : "Add this shift"}
           </Button>
         </DialogActions>
       </form>

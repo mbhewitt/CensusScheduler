@@ -8,7 +8,10 @@ export const metadata = {
 
 // SuperAdmins + FormEditors; the API enforces it (#907)
 const DraftsPage = () => (
-  <AuthGate accountTypeToCheck={ACCOUNT_TYPE_ADMIN}>
+  <AuthGate
+    accountTypeToCheck={ACCOUNT_TYPE_ADMIN}
+    permission="shift_setup:update"
+  >
     <Drafts />
   </AuthGate>
 );

@@ -56,8 +56,12 @@ const socket = (_req: NextApiRequest, res: INextApiResponseWithSocket) => {
         socket.broadcast.emit(TOGGLE_CHECK_IN_RES, data);
       });
       // update shift volunteer review
+      // #940: never the review itself (everyone with the roster open hears
+      // this); clients refetch, and the server filters what each may see
       socket.on(UPDATE_REVIEW_REQ, (data) => {
-        socket.broadcast.emit(UPDATE_REVIEW_RES, data);
+        socket.broadcast.emit(UPDATE_REVIEW_RES, {
+          shiftboardId: Number(data?.shiftboardId),
+        });
       });
     });
 

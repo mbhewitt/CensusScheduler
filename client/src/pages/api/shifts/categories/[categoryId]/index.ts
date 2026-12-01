@@ -78,4 +78,7 @@ const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
 };
 
 // Super admin only, like the setup pages' AuthGate (#535, #687).
-export default withWriteGuard(shiftCategories, "superadmin", { draft: true });
+export default withWriteGuard(shiftCategories, "superadmin", {
+  draft: true,
+  permission: "shift_setup:update",
+});

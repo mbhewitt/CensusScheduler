@@ -5,6 +5,8 @@ import type { IResVolunteerShiftItem } from "@/components/types/volunteers";
 import { pool } from "lib/database";
 import { withAuth } from "@/lib/withAuth";
 import { isOwnerOrAdmin } from "@/lib/authz";
+import { isOnPlayaRequest } from "@/lib/onPlaya";
+import { can } from "@/lib/permissions";
 import {
   shiftVolunteerRemove,
   shiftVolunteerUpdate,
@@ -25,6 +27,14 @@ const volunteerShifts = async (
     // get
     // ------------------------------------------------------------
     case "GET": {
+      // #940: nobody sees their own reviews; others by grant (VCs,
+      // Managers, Admins)
+      const seesReviews =
+        Number(shiftboardId) !== session.shiftboardId &&
+        (await can(session, "reviews:view", {
+          onPlaya: isOnPlayaRequest(req.cookies),
+          subjectShiftboardId: Number(shiftboardId),
+        }));
       // get all volunteer shifts
       const [dbVolunteerShiftList] = await pool.query<RowDataPacket[]>(
         `SELECT
@@ -102,8 +112,8 @@ const volunteerShifts = async (
             },
             volunteer: {
               isCheckedIn: Boolean(checked_in),
-              notes: notes ?? "",
-              rating,
+              notes: seesReviews ? (notes ?? "") : "",
+              rating: seesReviews ? rating : null,
             },
           };
 

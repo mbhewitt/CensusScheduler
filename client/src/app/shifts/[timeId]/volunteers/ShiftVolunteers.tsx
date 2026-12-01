@@ -208,12 +208,14 @@ export const ShiftVolunteers = ({
               const dataMutate = structuredClone(dataShiftVolunteersItem);
               dataMutate.volunteerList.push({
                 bsSigned,
+                canReview: false,
                 // socket payload has no critical flag; mutate() revalidates
                 // right after, which fills in the real value
                 critical: false,
                 isCheckedIn,
                 isExcluded: false,
                 notes,
+                pastReviews: [],
                 playaName,
                 positionName,
                 rating,
@@ -249,32 +251,10 @@ export const ShiftVolunteers = ({
             }
           }
         );
-        socket.on(
-          UPDATE_REVIEW_RES,
-          ({
-            notes,
-            rating,
-            shiftboardId,
-          }: {
-            notes: string;
-            rating: number;
-            shiftboardId: number;
-          }) => {
-            if (dataShiftVolunteersItem) {
-              const dataMutate = structuredClone(dataShiftVolunteersItem);
-              const shiftVolunteerItemUpdate = dataMutate.volunteerList.find(
-                (volunteerItem: IResShiftVolunteerRowItem) =>
-                  volunteerItem.shiftboardId === shiftboardId
-              );
-              if (shiftVolunteerItemUpdate) {
-                shiftVolunteerItemUpdate.notes = notes;
-                shiftVolunteerItemUpdate.rating = rating;
-              }
-
-              mutateShiftVolunteersItem(dataMutate);
-            }
-          }
-        );
+        // #940: carries no review; refetch what this viewer may see
+        socket.on(UPDATE_REVIEW_RES, () => {
+          mutateShiftVolunteersItem();
+        });
         socket.on(REMOVE_SHIFT_VOLUNTEER_RES, ({ shiftboardId }) => {
           if (dataShiftVolunteersItem) {
             const dataMutate = structuredClone(dataShiftVolunteersItem);
@@ -315,6 +295,11 @@ export const ShiftVolunteers = ({
     isAuthenticatedSession
   );
   const isAdmin = checkIsAdmin(accountType, roleList);
+  // #940: the server says what this viewer may do to others on this shift
+  const can = dataShiftVolunteersItem.can;
+  const hasReviewColumn = dataShiftVolunteersItem.volunteerList.some(
+    (volunteerItem) => volunteerItem.canReview
+  );
   const isSuperAdmin = checkIsSuperAdmin(accountType, roleList);
 
   const handleCheckInToggle = async ({
@@ -394,7 +379,7 @@ export const ShiftVolunteers = ({
       // Admins add other volunteers; a non-admin self-signs-up, but only if
       // they're not already on the shift and a slot is open.
       isVolunteerAddAvailable =
-        isAdmin ||
+        can.add ||
         (isAuthenticated &&
           !isSignedUp &&
           dataShiftVolunteersItem.positionList.some(
@@ -407,13 +392,13 @@ export const ShiftVolunteers = ({
       // On-playa: whoever is running the shift can check people in and a
       // non-admin can still self-add unless already on it. Off-playa both are
       // admin-only (enforced server-side in the API route too).
-      isVolunteerAddAvailable = isAdmin || (isOnPlaya && !isSignedUp);
-      isCheckInAvailable = isOnPlaya || isAdmin;
+      isVolunteerAddAvailable = can.add || (isOnPlaya && !isSignedUp);
+      isCheckInAvailable = can.checkIn;
       break;
     }
     case SHIFT_PAST: {
-      isVolunteerAddAvailable = isAdmin;
-      isCheckInAvailable = isAdmin;
+      isVolunteerAddAvailable = can.add;
+      isCheckInAvailable = can.checkIn;
       break;
     }
     default: {
@@ -524,8 +509,10 @@ export const ShiftVolunteers = ({
       name: "Behavioral Standards",
       options: { filter: false, sortThirdClickReset: true },
     });
+  }
+  if (hasReviewColumn) {
     columnListVolunteers.push({
-      name: "Admin review",
+      name: "Review",
       options: {
         filter: false,
         searchable: false,
@@ -540,10 +527,10 @@ export const ShiftVolunteers = ({
   // stay in lockstep with the pushed columns — MUIDataTable maps cells to
   // columns by index and silently drops extras.
   const hasActionsColumn =
-    isAdmin || (isSignedUp && isSelfRemoveAvailable(shiftboardId));
+    can.remove || (isSignedUp && isSelfRemoveAvailable(shiftboardId));
   if (hasActionsColumn) {
     columnListVolunteers.push({
-      name: isAdmin ? "Admin actions" : "Actions",
+      name: can.remove ? "Roster actions" : "Actions",
       options: {
         filter: false,
         searchable: false,
@@ -556,6 +543,7 @@ export const ShiftVolunteers = ({
   const dataTableVolunteers = dataShiftVolunteersItem.volunteerList.map(
     ({
       bsSigned,
+      canReview,
       critical,
       isCheckedIn,
       isExcluded,
@@ -599,46 +587,48 @@ export const ShiftVolunteers = ({
           ""
         ),
       ];
-      if (isAdmin) {
-        row.push(bsSigned ? "" : BS_UNSIGNED_TEXT);
+      if (isAdmin) row.push(bsSigned ? "" : BS_UNSIGNED_TEXT);
+      if (hasReviewColumn) {
         // Reviews are available to admins/leads AT ANY TIME — especially AFTER
         // the shift, which is exactly when the lead nudge email asks for them.
         // NOT tied to isCheckInAvailable / the check-in clock: a stale or frozen
         // clock (#739) must never hide the review control, and reviewing has no
         // walk-up window the way check-in does. See #749.
         row.push(
-          <IconButton
-            aria-label="Review"
-            onClick={() => {
-              setDialogCurrent({
-                dialogItem: DialogList.Review,
-                shift: {
-                  critical,
-                  positionName,
-                  timePositionId,
-                },
-                volunteer: {
-                  notes,
-                  playaName,
-                  rating,
-                  shiftboardId,
-                  worldName,
-                },
-              });
-              setIsDialogOpen(true);
-            }}
-          >
-            {rating ? (
-              <ChatIcon color="primary" />
-            ) : (
-              <ChatIcon color="disabled" />
-            )}
-          </IconButton>
+          canReview && (
+            <IconButton
+              aria-label="Review"
+              onClick={() => {
+                setDialogCurrent({
+                  dialogItem: DialogList.Review,
+                  shift: {
+                    critical,
+                    positionName,
+                    timePositionId,
+                  },
+                  volunteer: {
+                    notes,
+                    playaName,
+                    rating,
+                    shiftboardId,
+                    worldName,
+                  },
+                });
+                setIsDialogOpen(true);
+              }}
+            >
+              {rating ? (
+                <ChatIcon color="primary" />
+              ) : (
+                <ChatIcon color="disabled" />
+              )}
+            </IconButton>
+          )
         );
       }
       if (hasActionsColumn) {
         row.push(
-          (isAdmin || isSelfRemoveAvailable(shiftboardId)) && (
+          (can.remove || isSelfRemoveAvailable(shiftboardId)) && (
             <MoreMenu
               Icon={<MoreHorizIcon />}
               key={`${shiftboardId}-menu`}
@@ -678,7 +668,7 @@ export const ShiftVolunteers = ({
                       <PersonRemoveIcon />
                     </ListItemIcon>
                     <ListItemText>
-                      {isAdmin ? "Remove volunteer" : "Remove shift"}
+                      {can.remove ? "Remove volunteer" : "Remove shift"}
                     </ListItemText>
                   </MenuItem>
                 </MenuList>
@@ -832,7 +822,7 @@ export const ShiftVolunteers = ({
                 type="button"
                 variant="contained"
               >
-                {isAdmin ? "Add volunteer" : "Add this shift"}
+                {can.add ? "Add volunteer" : "Add this shift"}
               </Button>
               <ShareButton
                 title="Black Rock City Census shift"
@@ -848,6 +838,42 @@ export const ShiftVolunteers = ({
                 size="small"
               />
             </Stack>
+          )}
+          {can.cancel && (
+            // #940 R7: whoever may cancel this shift (on playa its leads,
+            // VCs, Managers) does it here, right away
+            <Button
+              color={isShiftCanceled ? "primary" : "error"}
+              onClick={async () => {
+                if (
+                  !window.confirm(
+                    isShiftCanceled
+                      ? "Restore this shift? Everyone on it is emailed."
+                      : "Cancel this shift? Everyone on it is emailed."
+                  )
+                ) {
+                  return;
+                }
+                try {
+                  await fetcherTrigger(`/api/shifts/${timeIdParam}/cancel`, {
+                    arg: {
+                      body: { canceled: !isShiftCanceled },
+                      method: "PATCH",
+                    },
+                  });
+                  mutateShiftVolunteersItem();
+                } catch (error) {
+                  if (error instanceof Error) {
+                    enqueueSnackbar(error.message, { variant: "error" });
+                  }
+                }
+              }}
+              size="small"
+              sx={{ mb: 2 }}
+              variant="outlined"
+            >
+              {isShiftCanceled ? "Restore shift" : "Cancel shift"}
+            </Button>
           )}
           {/*
            * Suppress any row whose right-column value is empty so we
@@ -951,6 +977,7 @@ export const ShiftVolunteers = ({
               {dataShiftVolunteersItem.volunteerList.map(
                 ({
                   bsSigned,
+                  canReview,
                   critical,
                   isCheckedIn,
                   isExcluded,
@@ -1027,7 +1054,7 @@ export const ShiftVolunteers = ({
                         {/* Reviews available any time (see #749) — not gated on
                             the check-in clock, so tablets can review after a
                             shift / when the clock is stale. */}
-                        {isAdmin && (
+                        {canReview && (
                           <IconButton
                             aria-label="Review"
                             onClick={() => {
@@ -1056,7 +1083,8 @@ export const ShiftVolunteers = ({
                             )}
                           </IconButton>
                         )}
-                        {(isAdmin || isSelfRemoveAvailable(shiftboardId)) && (
+                        {(can.remove ||
+                          isSelfRemoveAvailable(shiftboardId)) && (
                           <MoreMenu
                             Icon={<MoreHorizIcon />}
                             MenuList={
@@ -1097,7 +1125,7 @@ export const ShiftVolunteers = ({
                                     <PersonRemoveIcon />
                                   </ListItemIcon>
                                   <ListItemText>
-                                    {isAdmin
+                                    {can.remove
                                       ? "Remove volunteer"
                                       : "Remove shift"}
                                   </ListItemText>
@@ -1149,6 +1177,13 @@ export const ShiftVolunteers = ({
           handleDialogClose={() => setIsDialogOpen(false)}
           isDialogOpen={
             dialogCurrent.dialogItem === DialogList.Review && isDialogOpen
+          }
+          pastReviews={
+            dataShiftVolunteersItem.volunteerList.find(
+              (volunteerItem) =>
+                volunteerItem.shiftboardId ===
+                dialogCurrent.volunteer.shiftboardId
+            )?.pastReviews ?? []
           }
           shift={{ ...dialogCurrent.shift, timeId: timeIdParam }}
           volunteer={dialogCurrent.volunteer}
