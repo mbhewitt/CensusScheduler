@@ -95,6 +95,16 @@ test.describe.serial("Training quizzes (#817)", () => {
     ).text();
     expect(text).toContain(String(quizzes[0].questions[0].id));
     expect(text).not.toContain('"correct"');
+    // signed out, practice still works (nothing is recorded)
+    const res = await request.post("/api/training/quiz", {
+      data: JSON.stringify({
+        answers: answersFor(quizzes[0], true),
+        course: COURSE,
+        quizId: quizzes[0].id,
+      }),
+    });
+    expect(res.status()).toBe(200);
+    expect((await res.json()).passed).toBe(true);
   });
 
   test("completion waits until every quiz is passed", async ({ request }) => {

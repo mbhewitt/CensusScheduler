@@ -156,7 +156,13 @@ const TRAINING_ALLOWLIST = [
 // /api/shifts/types/1.webmanifest skip auth and reach unguarded dynamic
 // handlers. The exact allowlist serves the one static file without opening that
 // hole. The PWA icons/sw.js are safe via the extension exclusion (.png/.js).
-const PUBLIC_PATHS = new Set(["/", "/manifest.webmanifest"]);
+// /api/training/quiz (#817): the course pages are public, so anyone can check
+// answers; the route records a pass only for a signed-in volunteer.
+const PUBLIC_PATHS = new Set([
+  "/",
+  "/manifest.webmanifest",
+  "/api/training/quiz",
+]);
 
 // On-playa the offline course pages are readable without a session, so a
 // walk-up volunteer at the Lab can study before signing in. Deliberately NOT
