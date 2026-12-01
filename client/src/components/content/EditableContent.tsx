@@ -27,6 +27,7 @@ import { ContentHtml, FormattedText } from "@/components/general/FormattedText";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
+import { usePermissions } from "@/hooks/usePermissions";
 import { checkIsContentEditor } from "@/utils/checkIsRoleExist";
 import { fetcherGet } from "@/utils/fetcher";
 import { htmlDiff } from "@/utils/htmlDiff";
@@ -72,7 +73,11 @@ export const EditableContent = ({
       user: { roleList },
     },
   } = useContext(SessionContext);
-  const isEditor = checkIsContentEditor(accountType, roleList);
+  // #817: training editors get the training.* pages (server checks too)
+  const permissions = usePermissions(slug.startsWith("training."));
+  const isEditor =
+    checkIsContentEditor(accountType, roleList) ||
+    Boolean(permissions?.has("training:edit"));
   const { enqueueSnackbar } = useSnackbar();
   const { data, mutate } = useSWR<Record<string, { html: string; id: number }>>(
     "/api/content",

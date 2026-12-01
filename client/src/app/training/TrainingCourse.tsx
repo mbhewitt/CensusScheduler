@@ -93,7 +93,9 @@ const BlockView = ({ block }: { block: IBlock }) => {
     case "paragraph":
       return (
         <>
-          <Typography sx={{ mb: block.links?.length ? 0.5 : 1.5 }}>{block.text}</Typography>
+          <Typography sx={{ mb: block.links?.length ? 0.5 : 1.5 }}>
+            {block.text}
+          </Typography>
           {block.links?.length ? <ParagraphLinks links={block.links} /> : null}
         </>
       );
@@ -119,7 +121,14 @@ const BlockView = ({ block }: { block: IBlock }) => {
           src={block.src}
           alt={block.alt}
           loading="lazy"
-          sx={{ display: "block", width: "100%", maxWidth: 720, height: "auto", borderRadius: 1, my: 2 }}
+          sx={{
+            display: "block",
+            width: "100%",
+            maxWidth: 720,
+            height: "auto",
+            borderRadius: 1,
+            my: 2,
+          }}
         />
       );
 
@@ -158,7 +167,12 @@ const BlockView = ({ block }: { block: IBlock }) => {
           sx={{ my: 1, justifyContent: "flex-start", textTransform: "none" }}
         >
           {block.title}
-          <Typography component="span" color="text.secondary" variant="caption" sx={{ ml: 1 }}>
+          <Typography
+            component="span"
+            color="text.secondary"
+            variant="caption"
+            sx={{ ml: 1 }}
+          >
             PDF, {block.sizeKb} KB
           </Typography>
         </Button>
@@ -179,7 +193,13 @@ const Blocks = ({ blocks }: { blocks: IBlock[] }) => (
 
 // #795 4e: trainers edit a lesson/section in place; the Hive export shows
 // until a version is published. Quizzes stay as exported.
-const EditableBlocks = ({ blocks, slug }: { blocks: IBlock[]; slug: string }) => (
+const EditableBlocks = ({
+  blocks,
+  slug,
+}: {
+  blocks: IBlock[];
+  slug: string;
+}) => (
   <EditableContent fallbackHtml={blocksToHtml(blocks)} slug={slug}>
     <Blocks blocks={blocks} />
   </EditableContent>
@@ -191,7 +211,13 @@ const Audio = ({ clips }: { clips: INode["audio"] }) =>
       {clips.map((clip) => (
         <Box key={clip.src}>
           <Typography variant="caption">{clip.name}</Typography>
-          <Box component="audio" controls preload="none" src={clip.src} sx={{ width: "100%" }} />
+          <Box
+            component="audio"
+            controls
+            preload="none"
+            src={clip.src}
+            sx={{ width: "100%" }}
+          />
         </Box>
       ))}
     </Stack>
@@ -203,19 +229,39 @@ const LessonView = ({ course, lesson }: { course: string; lesson: INode }) => (
       {lesson.title}
     </Typography>
     <Audio clips={lesson.audio} />
-    <EditableBlocks blocks={lesson.blocks} slug={`training.${course}.${lesson.id}`} />
+    <EditableBlocks
+      blocks={lesson.blocks}
+      slug={`training.${course}.${lesson.id}`}
+    />
   </Box>
 );
 
-// Self-check only — the answer key ships in the JSON, so this is practice
-// rather than assessment.
-const QuizView = ({ quiz }: { quiz: IQuiz }) => {
+// #817: graded on the server (the answer key never ships). Every answer
+// right = passed, which "Record my completion" needs; retries are unlimited.
+const QuizView = ({ course, quiz }: { course: string; quiz: IQuiz }) => {
   const [picked, setPicked] = useState<Record<number, number>>({});
-  const [checked, setChecked] = useState(false);
-
-  const correctCount = quiz.questions.filter((q) =>
-    q.choices.some((c) => c.id === picked[q.id] && c.correct)
-  ).length;
+  const [graded, setGraded] = useState<null | {
+    passed: boolean;
+    results: Record<number, boolean>;
+  }>(null);
+  const [failed, setFailed] = useState(false);
+  const correctCount = graded
+    ? Object.values(graded.results).filter(Boolean).length
+    : 0;
+  const check = async () => {
+    setFailed(false);
+    try {
+      const res = await fetch("/api/training/quiz", {
+        body: JSON.stringify({ answers: picked, course, quizId: quiz.id }),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
+      });
+      if (!res.ok) throw new Error();
+      setGraded(await res.json());
+    } catch {
+      setFailed(true);
+    }
+  };
 
   return (
     <Card sx={{ my: 2 }}>
@@ -241,20 +287,38 @@ const QuizView = ({ quiz }: { quiz: IQuiz }) => {
                 src={question.image}
                 alt=""
                 loading="lazy"
-                sx={{ display: "block", width: "100%", maxWidth: 560, height: "auto", mb: 1 }}
+                sx={{
+                  display: "block",
+                  width: "100%",
+                  maxWidth: 560,
+                  height: "auto",
+                  mb: 1,
+                }}
               />
             )}
 
             <Stack spacing={1}>
               {question.choices.map((choice) => {
                 const isPicked = picked[question.id] === choice.id;
-                const reveal = checked && isPicked;
+                const reveal = graded !== null && isPicked;
                 return (
                   <Button
                     key={choice.id}
                     variant={isPicked ? "contained" : "outlined"}
-                    color={reveal ? (choice.correct ? "success" : "error") : "primary"}
-                    onClick={() => setPicked((prev) => ({ ...prev, [question.id]: choice.id }))}
+                    color={
+                      reveal
+                        ? graded.results[question.id]
+                          ? "success"
+                          : "error"
+                        : "primary"
+                    }
+                    onClick={() => {
+                      setPicked((prev) => ({
+                        ...prev,
+                        [question.id]: choice.id,
+                      }));
+                      setGraded(null);
+                    }}
                     sx={{ justifyContent: "flex-start", textTransform: "none" }}
                   >
                     {choice.text}
@@ -267,12 +331,19 @@ const QuizView = ({ quiz }: { quiz: IQuiz }) => {
 
         <Divider sx={{ my: 2 }} />
         <Stack direction="row" spacing={2} alignItems="center">
-          <Button variant="contained" onClick={() => setChecked(true)}>
+          <Button variant="contained" onClick={check}>
             Check answers
           </Button>
-          {checked && (
+          {graded && (
             <Typography>
-              {correctCount} of {quiz.questions.length} correct
+              {graded.passed
+                ? "Passed: all correct."
+                : `${correctCount} of ${quiz.questions.length} correct. Fix the red ones and check again.`}
+            </Typography>
+          )}
+          {failed && (
+            <Typography color="error">
+              Couldn&apos;t check. Try again.
             </Typography>
           )}
         </Stack>
@@ -289,15 +360,21 @@ const QuizView = ({ quiz }: { quiz: IQuiz }) => {
 // Note: /training/confirmation/[code] confirms on visit, with no second
 // click. On a shared lab tablet that means whoever is signed in at that moment
 // gets the credit, so this deliberately sits behind its own tap.
-const CompletionCta = ({ code, courseTitle }: { code: string; courseTitle: string }) => (
+const CompletionCta = ({
+  code,
+  courseTitle,
+}: {
+  code: string;
+  courseTitle: string;
+}) => (
   <Card sx={{ my: 3 }}>
     <CardContent>
       <Typography component="h2" variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
         Record your completion of this course
       </Typography>
       <Typography sx={{ mb: 2 }}>
-        This marks <strong>{courseTitle}</strong> complete on your volunteer account.
-        Make sure you are signed in as yourself before continuing.
+        This marks <strong>{courseTitle}</strong> complete on your volunteer
+        account. Make sure you are signed in as yourself before continuing.
       </Typography>
       <Button
         component={NextLink}
@@ -363,7 +440,7 @@ const CourseOrderBanner = ({
           <Button
             component={isOnPlaya ? NextLink : "a"}
             endIcon={isOnPlaya ? undefined : <OpenInNewIcon />}
-            href={isOnPlaya ? "/training/basics" : basicsHiveUrl ?? hiveUrl}
+            href={isOnPlaya ? "/training/basics" : (basicsHiveUrl ?? hiveUrl)}
             size="large"
             variant="contained"
             {...(isOnPlaya
@@ -404,7 +481,10 @@ export const TrainingCourse = ({
 }) => (
   <>
     <Hero
-      imageStyles={{ backgroundImage: "url(/banners/question-seamless.jpg)", backgroundSize: "300px 300px" }}
+      imageStyles={{
+        backgroundImage: "url(/banners/question-seamless.jpg)",
+        backgroundSize: "300px 300px",
+      }}
       text={course.title}
     />
 
@@ -421,7 +501,10 @@ export const TrainingCourse = ({
         <Box component="section" sx={{ mb: 3 }}>
           <Card>
             <CardContent>
-              <EditableBlocks blocks={course.overview.blocks} slug={`training.${course.slug}.overview`} />
+              <EditableBlocks
+                blocks={course.overview.blocks}
+                slug={`training.${course.slug}.overview`}
+              />
             </CardContent>
           </Card>
         </Box>
@@ -432,18 +515,30 @@ export const TrainingCourse = ({
           <Accordion key={section.id} disableGutters defaultExpanded>
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
               <Stack direction="row" spacing={1} alignItems="center">
-                <Typography sx={{ fontWeight: 700 }}>{section.title}</Typography>
-                <Chip size="small" label={`${section.lessons.length} lessons`} />
+                <Typography sx={{ fontWeight: 700 }}>
+                  {section.title}
+                </Typography>
+                <Chip
+                  size="small"
+                  label={`${section.lessons.length} lessons`}
+                />
               </Stack>
             </AccordionSummary>
 
             <AccordionDetails>
-              <EditableBlocks blocks={section.blocks} slug={`training.${course.slug}.${section.id}`} />
+              <EditableBlocks
+                blocks={section.blocks}
+                slug={`training.${course.slug}.${section.id}`}
+              />
               {section.lessons.map((lesson) => (
-                <LessonView course={course.slug} key={lesson.id} lesson={lesson} />
+                <LessonView
+                  course={course.slug}
+                  key={lesson.id}
+                  lesson={lesson}
+                />
               ))}
               {section.quizzes.map((quiz) => (
-                <QuizView key={quiz.id} quiz={quiz} />
+                <QuizView course={course.slug} key={quiz.id} quiz={quiz} />
               ))}
             </AccordionDetails>
           </Accordion>
@@ -455,7 +550,10 @@ export const TrainingCourse = ({
               <Typography sx={{ fontWeight: 700 }}>{lesson.title}</Typography>
             </AccordionSummary>
             <AccordionDetails>
-              <EditableBlocks blocks={lesson.blocks} slug={`training.${course.slug}.${lesson.id}`} />
+              <EditableBlocks
+                blocks={lesson.blocks}
+                slug={`training.${course.slug}.${lesson.id}`}
+              />
             </AccordionDetails>
           </Accordion>
         ))}
@@ -468,11 +566,14 @@ export const TrainingCourse = ({
             <AccordionSummary expandIcon={<ExpandMoreIcon />}>
               <Stack direction="row" spacing={1} alignItems="center">
                 <Typography sx={{ fontWeight: 700 }}>{quiz.title}</Typography>
-                <Chip size="small" label={`${quiz.questions.length} questions`} />
+                <Chip
+                  size="small"
+                  label={`${quiz.questions.length} questions`}
+                />
               </Stack>
             </AccordionSummary>
             <AccordionDetails>
-              <QuizView quiz={quiz} />
+              <QuizView course={course.slug} quiz={quiz} />
             </AccordionDetails>
           </Accordion>
         ))}

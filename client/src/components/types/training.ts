@@ -23,7 +23,7 @@ export interface IQuestion {
   id: number;
   text: string;
   image: string | null;
-  choices: { id: number; text: string; correct: boolean }[];
+  choices: { id: number; text: string }[]; // the answer key is server-only (#817)
 }
 
 export interface INode {

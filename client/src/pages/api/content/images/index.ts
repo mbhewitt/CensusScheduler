@@ -47,4 +47,4 @@ const images = async (req: NextApiRequest, res: NextApiResponse) => {
   });
 };
 
-export default withContentEditor(images);
+export default withContentEditor(images, { images: true });

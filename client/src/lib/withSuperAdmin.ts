@@ -1,4 +1,6 @@
 import { isContentEditor, isSuperAdmin } from "@/lib/authz";
+import { isOnPlayaRequest } from "@/lib/onPlaya";
+import { can } from "@/lib/permissions";
 import { withAuth, type ApiHandlerWithSession } from "@/lib/withAuth";
 
 // Wrap an API handler so it requires a valid session AND the SuperAdmin role.
@@ -16,9 +18,24 @@ export function withSuperAdmin(handler: ApiHandlerWithSession) {
 }
 
 // #795: same, for SuperAdmin or ContentEditor (app copy and email text).
-export function withContentEditor(handler: ApiHandlerWithSession) {
+// #817: training:edit also opens the training.* pages (and image uploads,
+// which the training editor needs too).
+export function withContentEditor(
+  handler: ApiHandlerWithSession,
+  { images = false } = {}
+) {
   return withAuth(async (req, res, session) => {
-    if (!(await isContentEditor(session.shiftboardId))) {
+    const training =
+      images || String(req.query.slug ?? "").startsWith("training.");
+    if (
+      !(await isContentEditor(session.shiftboardId)) &&
+      !(
+        training &&
+        (await can(session, "training:edit", {
+          onPlaya: isOnPlayaRequest(req.cookies),
+        }))
+      )
+    ) {
       return res
         .status(403)
         .json({ statusCode: 403, message: "Content editor role required" });
