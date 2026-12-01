@@ -20,6 +20,7 @@ export interface IReqRoleDisplayItem {
 // row table
 // ------------------------------------------------------------
 export interface IResRoleRowItem {
+  discord: boolean;
   display: boolean;
   id: number;
   name: string;

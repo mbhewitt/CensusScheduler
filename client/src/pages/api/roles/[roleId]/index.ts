@@ -23,6 +23,7 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
       // get role
       const [dbRoleList] = await pool.query<RowDataPacket[]>(
         `SELECT
+          discord,
           display,
           role,
           role_id
@@ -31,8 +32,9 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
         [roleId]
       );
       const [resRoleFirst] = dbRoleList.map(
-        ({ display, role, role_id }: RowDataPacket) => {
+        ({ discord, display, role, role_id }: RowDataPacket) => {
           const resRoleItem: IResRoleRowItem = {
+            discord: Boolean(discord),
             display: Boolean(display),
             id: role_id,
             name: role,
