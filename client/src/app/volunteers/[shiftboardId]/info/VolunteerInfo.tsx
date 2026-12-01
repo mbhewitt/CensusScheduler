@@ -67,10 +67,7 @@ import type {
   IResVolunteerAccount,
   IResVolunteerRoleItem,
 } from "@/components/types/volunteers";
-import {
-  ROLE_ADMIN_ID,
-  ROLE_SUPER_ADMIN_ID,
-} from "@/constants";
+import { ROLE_ADMIN_ID, ROLE_SUPER_ADMIN_ID } from "@/constants";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { checkIsAdmin } from "@/utils/checkIsRoleExist";
@@ -1206,7 +1203,7 @@ export const VolunteerInfo = ({
             </Box>
             <Box>
               <Typography color="text.secondary" variant="body2">
-                World Name
+                Default World Name
               </Typography>
               <Typography>{volunteer.worldName || "\u2014"}</Typography>
             </Box>

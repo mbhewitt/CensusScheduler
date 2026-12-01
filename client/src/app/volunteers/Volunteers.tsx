@@ -68,7 +68,7 @@ export const Volunteers = () => {
       },
     },
     {
-      name: "World name",
+      name: "Default world name",
       options: {
         filter: false,
         sortThirdClickReset: true,

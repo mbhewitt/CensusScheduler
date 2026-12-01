@@ -226,8 +226,8 @@ export const Account = ({ shiftboardId }: IAccountProps) => {
             <Card>
               <CardContent>
                 <Typography>
-                  World name and email fields are displayed for reference only.
-                  You can update your playa name below for this
+                  Default world name and email fields are displayed for
+                  reference only. You can update your playa name below for this
                   Census season, but it won&apos;t affect your Burner profile or
                   carry over to future seasons.
                 </Typography>

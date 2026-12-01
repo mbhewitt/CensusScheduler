@@ -73,7 +73,7 @@ interface IPhoto {
 const MAX_BATCH = 200;
 const CREDITS = [
   { label: "My playa name", value: "playa" },
-  { label: "My world name", value: "world" },
+  { label: "My default world name", value: "world" },
   { label: "No credit", value: "none" },
 ];
 // Mew 11/30: a release they can't take back once a photo is approved

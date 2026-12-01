@@ -31,7 +31,7 @@ export const helpChecklistPage: IHelpPage = {
         },
         {
           name: "Avatar circle",
-          text: "The circle on the right shows the first letter of your playa name (or the initials of your world name if you have no playa name). Tap it to open your account menu.",
+          text: "The circle on the right shows the first letter of your playa name (or the initials of your default world name if you have no playa name). Tap it to open your account menu.",
         },
         {
           name: "My profile",
@@ -358,7 +358,7 @@ export const helpProfile: IHelpPage = {
           text: "Your playa name as it appears on your Burner Profile. A dash means none is on file.",
         },
         {
-          name: "World Name",
+          name: "Default World Name",
           text: "Your world (legal) name from your Burner Profile. A dash means none is on file.",
         },
         {
