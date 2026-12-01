@@ -101,7 +101,12 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
   } = useContext(DeveloperModeContext);
   const {
     sessionState: {
-      user: { roleList, playaName, worldName },
+      user: {
+        roleList,
+        playaName,
+        shiftboardId: shiftboardIdViewer,
+        worldName,
+      },
     },
   } = useContext(SessionContext);
   // Check-in is a walk-up (on-playa) feature; a provisioned tablet counts as
@@ -188,32 +193,10 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
             }
           }
         );
-        socket.on(
-          UPDATE_REVIEW_RES,
-          ({
-            notes,
-            rating,
-            timePositionId,
-          }: {
-            notes: string;
-            rating: number;
-            timePositionId: number;
-          }) => {
-            if (data) {
-              const dataMutate = structuredClone(data);
-              const volunteerShiftItemFound = dataMutate.find(
-                (volunteerShiftItem: IResVolunteerShiftItem) =>
-                  volunteerShiftItem.shift.timePositionId === timePositionId
-              );
-              if (volunteerShiftItemFound) {
-                volunteerShiftItemFound.volunteer.notes = notes;
-                volunteerShiftItemFound.volunteer.rating = rating;
-              }
-
-              mutate(dataMutate);
-            }
-          }
-        );
+        // #940: carries no review; refetch what this viewer may see
+        socket.on(UPDATE_REVIEW_RES, () => {
+          mutate();
+        });
         socket.on(REMOVE_SHIFT_VOLUNTEER_RES, ({ timePositionId }) => {
           if (data) {
             const dataMutate = structuredClone(data);
@@ -265,6 +248,8 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
     );
 
   const isAdmin = checkIsAdmin(accountType, roleList);
+  // #940: nobody reviews (or sees reviews of) themselves
+  const canReview = isAdmin && shiftboardIdViewer !== shiftboardId;
   const handleCheckInToggle = async ({
     shift: { positionName, timePositionId },
     volunteer: { isCheckedIn, playaName, shiftboardId, worldName },
@@ -521,7 +506,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
 
         // if volunteer is admin
         // then display volunteer shift review and volunteer menu
-        isAdmin ? (
+        canReview ? (
           <IconButton
             onClick={() => {
               setDialogCurrent({
@@ -718,7 +703,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                           }
                         />
                       )}
-                      {isAdmin && (
+                      {canReview && (
                         <IconButton
                           onClick={() => {
                             setDialogCurrent({

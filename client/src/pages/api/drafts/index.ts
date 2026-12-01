@@ -4,6 +4,8 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { actorLabel } from "@/lib/actor";
 import { isFormEditor } from "@/lib/authz";
 import { isDraftPath } from "@/lib/drafts";
+import { isOnPlayaRequest } from "@/lib/onPlaya";
+import { can } from "@/lib/permissions";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
@@ -23,12 +25,22 @@ const drafts = async (
   res: NextApiResponse,
   session: { shiftboardId: number }
 ) => {
-  if (!(await isFormEditor(session.shiftboardId))) {
+  // #940: without FormEditor, shift_setup:update (ShiftEditor) still works
+  // on shift drafts, and only those
+  const shiftsOnly = !(await isFormEditor(session.shiftboardId));
+  if (
+    shiftsOnly &&
+    !(await can(session, "shift_setup:update", {
+      onPlaya: isOnPlayaRequest(req.cookies),
+    }))
+  ) {
     return res.status(403).json({ statusCode: 403, message: "Forbidden" });
   }
+  const SHIFTS = "/api/shifts/";
 
   if (req.method === "GET") {
-    const prefix = String(req.query.prefix ?? "");
+    let prefix = String(req.query.prefix ?? "");
+    if (shiftsOnly && !prefix.startsWith(SHIFTS)) prefix = SHIFTS;
     const [rows] = await pool.query<RowDataPacket[]>(
       `SELECT d.draft_id, d.path, d.method, d.label, d.before_json,
          d.after_json, d.changed_by, v.playa_name,
@@ -60,6 +72,7 @@ const drafts = async (
     if (
       typeof path !== "string" ||
       !isDraftPath(path) ||
+      (shiftsOnly && !path.startsWith(SHIFTS)) ||
       !METHODS.includes(method) ||
       typeof label !== "string" ||
       !label.trim()
@@ -90,9 +103,10 @@ const drafts = async (
   }
 
   if (req.method === "DELETE") {
-    await pool.query("DELETE FROM op_drafts WHERE draft_id = ?", [
-      Number(req.query.id),
-    ]);
+    await pool.query(
+      `DELETE FROM op_drafts WHERE draft_id = ?${shiftsOnly ? " AND path LIKE '/api/shifts/%'" : ""}`,
+      [Number(req.query.id)]
+    );
     return res.status(200).json({ statusCode: 200, message: "OK" });
   }
 

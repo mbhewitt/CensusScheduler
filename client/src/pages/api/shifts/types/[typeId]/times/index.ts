@@ -174,4 +174,7 @@ const addShiftTime = async (req: NextApiRequest, res: NextApiResponse) => {
 
 // ponytail: same level as the Shift Types form (SuperAdmin); "admin" here
 // would let every Admin create shifts — Mew's call.
-export default withWriteGuard(addShiftTime, "superadmin", { draft: true });
+export default withWriteGuard(addShiftTime, "superadmin", {
+  draft: true,
+  permission: "shift_setup:update",
+});

@@ -5,7 +5,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import type { IReqReviewValues, IReqSwitchValues } from "@/components/types";
 import { UPDATE_TYPE_CHECK_IN, UPDATE_TYPE_REVIEW } from "@/constants";
 import { extractActingAsToken } from "@/lib/actingAs";
-import { isAdmin, isOwnerOrAdmin } from "@/lib/authz";
+import { canOnPosition } from "@/lib/permissions";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { enqueueEmail } from "lib/mail";
 import {
@@ -123,20 +123,40 @@ export const shiftVolunteerUpdate = async (
   res: NextApiResponse,
   session: { shiftboardId: number }
 ) => {
-  // Off-playa: check-in and review are admin-only. Guarded here (not per-route)
-  // so both mounts are covered — /api/volunteers/[shiftboardId]/shifts only
-  // checks the URL's id, not the body's shiftboardId being written.
+  // Grants decide (#940): check-in for a shift's leads, VCs/Managers/Admins,
+  // anyone signed in on playa inside the check-in window, tablets in the
+  // walk-up window;
+  // reviews for VCs/Managers/Admins, and a shift's leads for its non-leads.
+  // Guarded here (not per-route) so both mounts are covered —
+  // /api/volunteers/[shiftboardId]/shifts only checks the URL's id, not the
+  // body's shiftboardId being written.
+  const {
+    shiftboardId: subject,
+    timePositionId,
+    updateType,
+  } = JSON.parse(req.body);
+  const permission =
+    updateType === UPDATE_TYPE_REVIEW
+      ? "reviews:write"
+      : "shift_volunteers:check_in";
   if (
-    !isOnPlayaRequest(req.cookies) &&
-    !(await isAdmin(session.shiftboardId))
+    // nobody reviews themselves (#804 hard rule)
+    (permission === "reviews:write" &&
+      Number(subject) === session.shiftboardId) ||
+    !(await canOnPosition(session, permission, {
+      onPlaya: isOnPlayaRequest(req.cookies),
+      subjectShiftboardId: Number(subject),
+      timePositionId: Number(timePositionId),
+    }))
   ) {
     return res.status(403).json({
       statusCode: 403,
-      message: "Check-in is restricted to admins.",
+      message:
+        permission === "reviews:write"
+          ? "You can't review this person on this shift."
+          : "You can't check people in on this shift right now.",
     });
   }
-
-  const { updateType } = JSON.parse(req.body);
 
   switch (updateType) {
     // patch - shift volunteer check-in
@@ -200,37 +220,26 @@ export const shiftVolunteerRemove = async (
 ) => {
   const { shiftboardId, timePositionId } = JSON.parse(req.body);
 
-  // Object-level authz: a volunteer may only remove THEMSELVES; admins can
-  // remove anyone. Guarded here (not per-route) so both mounts —
-  // /api/shifts/[timeId]/volunteers and /api/volunteers/[shiftboardId]/shifts —
-  // are covered by the one check.
-  if (!(await isOwnerOrAdmin(session, Number(shiftboardId)))) {
-    return res.status(403).json({ statusCode: 403, message: "Forbidden" });
+  // Grants decide (#940): yourself until a day after the shift ends (the
+  // self_drop window: skew between the server clock and playa-local times
+  // never blocks a legitimate during/just-after drop); a shift's leads, VCs,
+  // Managers and Admins anyone, any time. Guarded here (not per-route) so
+  // both mounts are covered.
+  if (
+    !(await canOnPosition(session, "shift_volunteers:remove", {
+      onPlaya: isOnPlayaRequest(req.cookies),
+      subjectShiftboardId: Number(shiftboardId),
+      timePositionId: Number(timePositionId),
+    }))
+  ) {
+    return res.status(403).json({
+      statusCode: 403,
+      message:
+        Number(shiftboardId) === session.shiftboardId
+          ? "Past shifts can only be removed by an admin"
+          : "Forbidden",
+    });
   }
-  // Past shifts are admin-only to remove — same rule every UI enforces.
-  // Backstop it server-side so a direct API call can't erase an
-  // already-worked signup from fill reports and prior-year counts.
-  // 24h grace past end_time: skew between the server clock and playa-local
-  // shift times can never block a legitimate during/just-after self-drop.
-  if (!(await isAdmin(session.shiftboardId))) {
-    const [endRows] = await pool.query<RowDataPacket[]>(
-      `SELECT st.end_time
-      FROM op_shift_time_position AS stp
-      JOIN op_shift_times AS st
-      ON st.shift_times_id=stp.shift_times_id
-      WHERE stp.time_position_id=?`,
-      [timePositionId]
-    );
-    const endTime = endRows[0]?.end_time;
-    const endMs = endTime ? new Date(endTime).getTime() : NaN;
-    if (!Number.isNaN(endMs) && Date.now() - endMs > 24 * 60 * 60 * 1000) {
-      return res.status(403).json({
-        statusCode: 403,
-        message: "Past shifts can only be removed by an admin",
-      });
-    }
-  }
-
   await pool.query<RowDataPacket[]>(
     `UPDATE op_volunteer_shifts
     SET

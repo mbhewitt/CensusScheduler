@@ -46,6 +46,7 @@ import {
 } from "@/components/layout/pageList";
 import { IDLE_MINUTES } from "@/constants";
 import { useDeviceProvisioned } from "@/hooks/useDeviceProvisioned";
+import { usePermissions } from "@/hooks/usePermissions";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import {
@@ -169,6 +170,16 @@ export const Header = () => {
   // ------------------------------------------------------------
   const isAdmin = checkIsAdmin(accountType, roleList);
   const isSuperAdmin = checkIsSuperAdmin(accountType, roleList);
+  // #940: ShiftEditors get the shift setup pages without being an admin
+  const permissions = usePermissions(isAuthenticated && !isSuperAdmin);
+  const shiftEditorPages =
+    !isSuperAdmin && permissions?.has("shift_setup:update")
+      ? [
+          ...(pageListSuperAdmin.find(({ label }) => label === "Shifts")
+            ?.children ?? []),
+          ...pageListAdmin.filter(({ path }) => path === "/drafts"),
+        ]
+      : [];
 
   const handleCollapseNavClick = (label: string) => {
     setCollapseNavOpen((prev) => ({
@@ -390,6 +401,23 @@ export const Header = () => {
                 <Divider />
                 <List subheader={<ListSubheader>Admin</ListSubheader>}>
                   {pageListAdmin.map(({ icon, label, path }) => (
+                    <ListItem disablePadding key={path}>
+                      <Link href={path} onClick={handleDrawerClose}>
+                        <ListItemButton selected={pathname === path}>
+                          <ListItemIcon>{icon}</ListItemIcon>
+                          <ListItemText primary={label} />
+                        </ListItemButton>
+                      </Link>
+                    </ListItem>
+                  ))}
+                </List>
+              </>
+            )}
+            {shiftEditorPages.length > 0 && (
+              <>
+                <Divider />
+                <List subheader={<ListSubheader>Shift setup</ListSubheader>}>
+                  {shiftEditorPages.map(({ icon, label, path }) => (
                     <ListItem disablePadding key={path}>
                       <Link href={path} onClick={handleDrawerClose}>
                         <ListItemButton selected={pathname === path}>
