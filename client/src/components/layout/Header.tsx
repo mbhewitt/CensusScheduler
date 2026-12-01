@@ -54,6 +54,8 @@ import {
   checkIsLeadRound,
   checkIsAuthenticated,
   checkIsBehavioralStandardsSigned,
+  checkIsContentEditor,
+  checkIsFormEditor,
   checkIsSuperAdmin,
 } from "@/utils/checkIsRoleExist";
 import { signOut } from "@/utils/signOut";
@@ -186,6 +188,11 @@ export const Header = () => {
         // #940 R1/R9: a form's results roles reach its answers in Results
         ...(permissions?.has("form_results") && !isAdmin
           ? pageListAdmin.filter(({ path }) => path === "/results")
+          : []),
+        // #850: content and form editors own the yearly text
+        ...(checkIsContentEditor(accountType, roleList) ||
+        checkIsFormEditor(accountType, roleList)
+          ? pageListAdmin.filter(({ path }) => path === "/content-calendar")
           : []),
         ...(permissions?.has("volunteer_passcode:reset") && !isAdmin
           ? pageListAdmin.filter(({ path }) => path === "/passcode-reset")
