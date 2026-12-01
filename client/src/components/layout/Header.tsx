@@ -170,16 +170,23 @@ export const Header = () => {
   // ------------------------------------------------------------
   const isAdmin = checkIsAdmin(accountType, roleList);
   const isSuperAdmin = checkIsSuperAdmin(accountType, roleList);
-  // #940: ShiftEditors get the shift setup pages without being an admin
+  // #940: pages someone reaches by a permission rather than being an admin
+  // (ShiftEditor, ResetPassword)
   const permissions = usePermissions(isAuthenticated && !isSuperAdmin);
-  const shiftEditorPages =
-    !isSuperAdmin && permissions?.has("shift_setup:update")
-      ? [
-          ...(pageListSuperAdmin.find(({ label }) => label === "Shifts")
-            ?.children ?? []),
-          ...pageListAdmin.filter(({ path }) => path === "/drafts"),
-        ]
-      : [];
+  const permissionPages = isSuperAdmin
+    ? []
+    : [
+        ...(permissions?.has("shift_setup:update")
+          ? [
+              ...(pageListSuperAdmin.find(({ label }) => label === "Shifts")
+                ?.children ?? []),
+              ...pageListAdmin.filter(({ path }) => path === "/drafts"),
+            ]
+          : []),
+        ...(permissions?.has("volunteer_passcode:reset") && !isAdmin
+          ? pageListAdmin.filter(({ path }) => path === "/passcode-reset")
+          : []),
+      ];
 
   const handleCollapseNavClick = (label: string) => {
     setCollapseNavOpen((prev) => ({
@@ -413,11 +420,11 @@ export const Header = () => {
                 </List>
               </>
             )}
-            {shiftEditorPages.length > 0 && (
+            {permissionPages.length > 0 && (
               <>
                 <Divider />
-                <List subheader={<ListSubheader>Shift setup</ListSubheader>}>
-                  {shiftEditorPages.map(({ icon, label, path }) => (
+                <List subheader={<ListSubheader>Tools</ListSubheader>}>
+                  {permissionPages.map(({ icon, label, path }) => (
                     <ListItem disablePadding key={path}>
                       <Link href={path} onClick={handleDrawerClose}>
                         <ListItemButton selected={pathname === path}>

@@ -12,6 +12,7 @@ import {
   Help as HelpIcon,
   Home as HomeIcon,
   Inventory2 as Inventory2Icon,
+  LockReset as LockResetIcon,
   Notes as NotesIcon,
   AssignmentInd as AssignmentIndIcon,
   PhotoLibrary as PhotoLibraryIcon,
@@ -93,6 +94,12 @@ export const pageListAdmin = [
     icon: <EditNoteIcon />,
     label: "Drafts",
     path: "/drafts",
+  },
+  {
+    // #940 R2: look someone up and reset their passcode
+    icon: <LockResetIcon />,
+    label: "Reset passcode",
+    path: "/passcode-reset",
   },
   {
     // the signed-out Home, so its copy can be edited (#795); admins see it,

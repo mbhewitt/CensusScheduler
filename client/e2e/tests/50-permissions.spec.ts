@@ -34,6 +34,7 @@ const PAST_TIME = IDS.testShiftTime + 50;
 const PAST_WORK = IDS.testTimePosition + 51;
 const PAST_LEAD = IDS.testTimePosition + 52;
 const SHIFT_EDITOR_ROLE = 2000058;
+const RESET_PASSWORD_ROLE = 2000059;
 
 const as = (shiftboardId: number) =>
   request.newContext({
@@ -209,5 +210,26 @@ test.describe("Permissions (#940)", () => {
     expect(me.permissions).toContain("shift_setup:update");
     expect((await draft(path)).status()).toBe(201);
     expect((await draft("/api/roles/1")).status()).toBe(400);
+  });
+
+  test("ResetPassword finds someone (masked email) and resets them", async () => {
+    const api = await as(LEAD.shiftboardId);
+    const find = () =>
+      api.get(`/api/passcode-reset?q=${encodeURIComponent(WORKER.playaName)}`);
+    const reset = () =>
+      api.patch(`/api/volunteers/${WORKER.shiftboardId}/account/passcode`, {
+        data: JSON.stringify({ passcode: "654321" }),
+      });
+    expect((await find()).status()).toBe(403);
+    expect((await reset()).status()).toBe(403);
+    await assignRole(LEAD.shiftboardId, RESET_PASSWORD_ROLE);
+    const [match] = await (await find()).json();
+    expect(match).toEqual({
+      email: expect.stringMatching(/^e•••@t•••\.local$/),
+      playaName: WORKER.playaName,
+      shiftboardId: WORKER.shiftboardId,
+      worldName: WORKER.worldName,
+    });
+    expect((await reset()).status()).toBe(200);
   });
 });
