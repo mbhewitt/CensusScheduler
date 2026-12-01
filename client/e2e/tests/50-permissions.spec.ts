@@ -220,7 +220,7 @@ test.describe("Permissions (#940)", () => {
       api.get(`/api/passcode-reset?q=${encodeURIComponent(WORKER.playaName)}`);
     const reset = () =>
       api.patch(`/api/volunteers/${WORKER.shiftboardId}/account/passcode`, {
-        data: JSON.stringify({ passcode: "654321" }),
+        data: JSON.stringify({ passcode: "6543" }),
       });
     expect((await find()).status()).toBe(403);
     expect((await reset()).status()).toBe(403);
@@ -236,7 +236,7 @@ test.describe("Permissions (#940)", () => {
     // never an Admin's passcode (no account takeover)
     const admin = await api.patch(
       `/api/volunteers/${ADMIN_VOLUNTEER.shiftboardId}/account/passcode`,
-      { data: JSON.stringify({ passcode: "654321" }) }
+      { data: JSON.stringify({ passcode: "6543" }) }
     );
     expect(admin.status()).toBe(403);
   });

@@ -1,7 +1,11 @@
 import type { RowDataPacket } from "mysql2";
 import type { Pool, PoolConnection } from "mysql2/promise";
 
-import { CHECK_IN_BEFORE_HOURS } from "@/constants";
+import {
+  CHECK_IN_BEFORE_HOURS,
+  CHECK_OUT_AFTER_HOURS,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
+} from "@/constants";
 import { actor, actorDevice } from "@/lib/actor";
 import { isAdmin } from "@/lib/authz";
 import { canOnPosition } from "@/lib/permissions";
@@ -29,7 +33,9 @@ export interface IShiftAddBlocker {
     | "max-per-volunteer"
     | "min-csp"
     | "embargoed"
-    | "publish-closed";
+    | "publish-closed"
+    | "started"
+    | "behavioral-standards";
   message: string;
 }
 export interface IShiftAddCheck {
@@ -124,6 +130,11 @@ export async function checkShiftAdd(
            AND vr.remove_role = false)) AS missing_role,
        (CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles')
          < DATE_SUB(st.start_time, INTERVAL ? HOUR)) AS is_future,
+       (CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles')
+         > DATE_ADD(st.end_time, INTERVAL ? HOUR)) AS is_past,
+       EXISTS (SELECT 1 FROM op_volunteer_roles bs
+         WHERE bs.shiftboard_id = ? AND bs.role_id = ?
+           AND NOT bs.remove_role) AS signed_bs,
        ${hiddenFromSql("?")} AS is_hidden,
        ${EMBARGOED_UNTIL_SQL} AS embargoed_until,
        ${PUBLISH_CLOSED_SQL} AS publish_closed
@@ -143,6 +154,9 @@ export async function checkShiftAdd(
       shiftboardId,
       shiftboardId,
       CHECK_IN_BEFORE_HOURS,
+      CHECK_OUT_AFTER_HOURS,
+      shiftboardId,
+      ROLE_BEHAVIORAL_STANDARDS_ID,
       shiftboardId,
       shiftboardId,
       timePositionId,
@@ -190,6 +204,33 @@ export async function checkShiftAdd(
 
   // Findings that block a non-admin and only warn an admin.
   const findings: IShiftAddBlocker[] = [];
+  // #852, the roster's timing rule (getCheckInType): before the shift anyone
+  // signs up; while it runs only on playa; after it, only someone who adds
+  // other people to this shift (its leads, VCs, Managers).
+  if (
+    !position.is_future &&
+    (position.is_past || !isOnPlaya) &&
+    !(await canOnPosition(
+      { shiftboardId: actorShiftboardId },
+      "shift_volunteers:add",
+      { onPlaya: isOnPlaya, timePositionId }
+    ))
+  ) {
+    findings.push({
+      code: "started",
+      message: position.is_past
+        ? "This shift is over."
+        : "This shift has started; only its leads can add people now.",
+    });
+  }
+  // #852: on playa, signing yourself up needs the Behavioral Standards
+  // signed (the app sends you to sign them first)
+  if (isOnPlaya && shiftboardId === actorShiftboardId && !position.signed_bs) {
+    findings.push({
+      code: "behavioral-standards",
+      message: "Please sign the Behavioral Standards first.",
+    });
+  }
   if (position.embargoed_until) {
     findings.push({
       code: "embargoed",

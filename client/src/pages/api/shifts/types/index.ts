@@ -10,6 +10,7 @@ import { actor } from "@/lib/actor";
 import { toDescriptionHtml } from "@/lib/content";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { generateId } from "@/utils/generateId";
+import { shiftTypeProblem } from "@/lib/setupRules";
 import { pool } from "lib/database";
 
 interface IHandleTimeListAdd {
@@ -151,6 +152,11 @@ const shiftTypes = async (req: NextApiRequest, res: NextApiResponse) => {
     // post
     // ------------------------------------------------------------
     case "POST": {
+      // #852: the shift type form's required fields and limits
+      const problem = shiftTypeProblem(JSON.parse(req.body));
+      if (problem) {
+        return res.status(400).json({ statusCode: 400, message: problem });
+      }
       // create shift type
       const {
         information: {

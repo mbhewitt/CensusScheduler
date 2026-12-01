@@ -106,11 +106,18 @@ test.describe("soft deletes (#876)", () => {
       `/api/shifts/positions/${shift.positionTypeId}`,
       `/api/shifts/types/${shift.shiftNameId}`,
       `/api/dates/${dateId}`,
-      `/api/roles/${ROLE_BEHAVIORAL_STANDARDS_ID}`,
     ]) {
       const res = await request.delete(url, { headers: admin() });
       expect(res.status(), url).toBe(409);
     }
+    // a built-in role is refused before any dependency check (#852)
+    const bs = await request.delete(
+      `/api/roles/${ROLE_BEHAVIORAL_STANDARDS_ID}`,
+      {
+        headers: admin(),
+      }
+    );
+    expect(bs.status()).toBe(403);
   });
 
   test("a deleted volunteer can't sign in and isn't listed", async ({

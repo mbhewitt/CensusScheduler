@@ -37,12 +37,7 @@ import type {
   IReqRoleDisplayItem,
   IResRoleRowItem,
 } from "@/components/types/roles";
-import {
-  ROLE_ADMIN_ID,
-  ROLE_BEHAVIORAL_STANDARDS_ID,
-  ROLE_CORE_CREW_ID,
-  ROLE_SUPER_ADMIN_ID,
-} from "@/constants";
+import { PROTECTED_ROLE_IDS } from "@/constants";
 import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import {
   setCellHeaderPropsCenter,
@@ -164,12 +159,7 @@ export const Roles = () => {
   const dataTable = data.map(({ display, id, name }) => {
     // if role ID is super admin, admin, or behavioral standards
     // then disable actions
-    if (
-      id === ROLE_ADMIN_ID ||
-      id === ROLE_CORE_CREW_ID ||
-      id === ROLE_BEHAVIORAL_STANDARDS_ID ||
-      id === ROLE_SUPER_ADMIN_ID
-    ) {
+    if (PROTECTED_ROLE_IDS.includes(id)) {
       return [
         name,
         <Switch disabled checked={display} key={`${id}-role`} />,

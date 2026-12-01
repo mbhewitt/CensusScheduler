@@ -67,33 +67,15 @@ import type {
   IResVolunteerAccount,
   IResVolunteerRoleItem,
 } from "@/components/types/volunteers";
-import { ROLE_ADMIN_ID, ROLE_SUPER_ADMIN_ID } from "@/constants";
+import {
+  ARRIVAL_DATENAMES,
+  ROLE_ADMIN_ID,
+  ROLE_SUPER_ADMIN_ID,
+} from "@/constants";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { checkIsAdmin } from "@/utils/checkIsRoleExist";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
-
-// valid arrival datenames in display order
-const ARRIVAL_DATENAMES = [
-  "EarlyThur",
-  "EarlyFri",
-  "EarlyMan",
-  "PreSun",
-  "PreMon",
-  "PreTue",
-  "PreWed",
-  "PreThur",
-  "PreFri",
-  "PreSat",
-  "OpenSun",
-  "Mon",
-  "Tue",
-  "Wed",
-  "Thur",
-  "Fri",
-  "BurnSat",
-  "TempleSun",
-];
 
 // human-readable display names for internal role identifiers
 const ROLE_DISPLAY_NAMES: Record<string, string> = {

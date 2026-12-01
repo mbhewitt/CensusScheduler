@@ -5,6 +5,7 @@ import type {
   IReqVolunteerInfoUpdate,
   IResVolunteerInfo,
 } from "@/components/types/volunteer-info";
+import { ARRIVAL_DATENAMES } from "@/constants";
 import { pool } from "lib/database";
 import { withAuth } from "@/lib/withAuth";
 import { isOwnerOrAdmin } from "@/lib/authz";
@@ -293,7 +294,9 @@ const volunteerInfo = async (
         }
       }
 
-      const burnerProfileUpdated = roleIdSet.has(ROLE_BURNER_PROFILE_UPDATED_ID);
+      const burnerProfileUpdated = roleIdSet.has(
+        ROLE_BURNER_PROFILE_UPDATED_ID
+      );
       const welcomeComplete = roleIdSet.has(ROLE_WELCOME_COMPLETE_ID);
       const behavioralStandardsSigned = roleIdSet.has(
         ROLE_BEHAVIORAL_STANDARDS_ID
@@ -319,7 +322,7 @@ const volunteerInfo = async (
         requiredDays,
         hasPreOpenShift: isPreOpenShift(
           firstCspShiftDate,
-          openSunRow ? String(openSunRow.date) : null,
+          openSunRow ? String(openSunRow.date) : null
         ),
         hasDateOverride: hasSapFile,
       }).requirementsMet;
@@ -340,10 +343,10 @@ const volunteerInfo = async (
           ? (dateToDatename.get(earnedSapDate) ?? null)
           : null;
       // Strict (add_role=true AND remove_role=false) so the checkbox state
-       // matches the queue's send-time filter in client/lib/mail/queue.ts
+      // matches the queue's send-time filter in client/lib/mail/queue.ts
       // exactly. The bulk role-list query above is intentionally looser to
-       // keep parity with the rest of this endpoint (other-sap, profile-updated,
-       // behavioral-standards, etc.).
+      // keep parity with the rest of this endpoint (other-sap, profile-updated,
+      // behavioral-standards, etc.).
       const [dbUnsubRow] = await pool.query<RowDataPacket[]>(
         `SELECT 1
         FROM op_volunteer_roles
@@ -412,6 +415,19 @@ const volunteerInfo = async (
         req.body
       );
 
+      // #852, the page's rule: one of the arrival days (or none)
+      if (arrivalDateId != null) {
+        const [[day]] = await pool.query<RowDataPacket[]>(
+          `SELECT 1 FROM op_dates
+          WHERE date_id = ? AND delete_date = false AND datename IN (?)`,
+          [arrivalDateId, ARRIVAL_DATENAMES]
+        );
+        if (!day) {
+          return res
+            .status(400)
+            .json({ statusCode: 400, message: "Not an arrival day" });
+        }
+      }
       if (arrivalDateId !== undefined) {
         // Volunteer set arrival themselves → clear the auto-set flag so the
         // "we set this for you" warning header no longer shows.

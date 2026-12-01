@@ -19,6 +19,7 @@ import { canFlipCanceled } from "@/lib/permissions";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { handleTimeListAdd } from "@/pages/api/shifts/types";
 import { generateId } from "@/utils/generateId";
+import { shiftTypeProblem } from "@/lib/setupRules";
 import { pool } from "lib/database";
 
 const shiftTypeUpdate = async (
@@ -231,6 +232,11 @@ const shiftTypeUpdate = async (
     // patch
     // ------------------------------------------------------------
     case "PATCH": {
+      // #852: the shift type form's required fields and limits
+      const problem = shiftTypeProblem(JSON.parse(req.body));
+      if (problem) {
+        return res.status(400).json({ statusCode: 400, message: problem });
+      }
       // update shift type
       const {
         information: {

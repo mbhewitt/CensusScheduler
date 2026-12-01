@@ -14,6 +14,20 @@ const account = async (req: NextApiRequest, res: NextApiResponse) => {
       // create volunteer account
       const { email, location, passcodeCreate, playaName, worldName } =
         JSON.parse(req.body);
+      // #852, the sign-up form's rules: names, an email and a 4-digit passcode
+      const text = (v: unknown) =>
+        typeof v === "string" && v.trim() !== "" && v.length <= 255;
+      if (
+        !text(playaName) ||
+        !text(worldName) ||
+        !text(email) ||
+        !/^[^\s@<>,]+@[^\s@<>,]+\.[^\s@<>,]+$/.test(String(email).trim()) ||
+        !/^\d{4}$/.test(String(passcodeCreate ?? "")) ||
+        (location != null &&
+          (typeof location !== "string" || location.length > 255))
+      ) {
+        return res.status(400).json({ statusCode: 400, message: "Bad fields" });
+      }
 
       // #207: refuse a second account for the same email (case-insensitive)
       const [dbEmailList] = await pool.query<RowDataPacket[]>(
