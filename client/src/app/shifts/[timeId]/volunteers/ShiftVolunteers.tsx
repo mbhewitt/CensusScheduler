@@ -445,10 +445,7 @@ export const ShiftVolunteers = ({
     isOnPlaya &&
     !isAuthenticated &&
     !isShiftCanceled &&
-    isCheckInWindowOpen(
-      dayjs(dataShiftVolunteersItem.shift.startTime),
-      now
-    )
+    isCheckInWindowOpen(dayjs(dataShiftVolunteersItem.shift.startTime), now)
   ) {
     isCheckInAvailable = true;
   }
@@ -507,7 +504,7 @@ export const ShiftVolunteers = ({
       options: { filter: false, sortThirdClickReset: true },
     },
     {
-      name: "World name",
+      name: "Default world name",
       options: { filter: false, sortThirdClickReset: true },
     },
     { name: "Position", options: { sortThirdClickReset: true } },
@@ -711,7 +708,9 @@ export const ShiftVolunteers = ({
         text="Shift Detail"
       />
       <Container component="main">
-        <DraftBanner prefix={`/api/shifts/types/${dataShiftVolunteersItem.shift.typeId}/times/${timeIdParam}`} />
+        <DraftBanner
+          prefix={`/api/shifts/types/${dataShiftVolunteersItem.shift.typeId}/times/${timeIdParam}`}
+        />
         {isAdmin && (
           <Box component="section">
             <BreadcrumbsNav>

@@ -26,7 +26,7 @@ const FIELD_HELP: Record<string, string> = {
   decision: 'the choice made, e.g. "Census Lab"',
   form: "the form's title",
   link: "a link into the app",
-  name: "playa name (or world name)",
+  name: "playa name (or default world name)",
   opens: 'when it opens, e.g. " It opens 2027-01-15." (blank once open)',
   shift: "the shift's name, day, time, notes and location",
   via: "a note when it came through pumpkin, otherwise blank",
