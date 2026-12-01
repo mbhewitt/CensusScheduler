@@ -128,6 +128,12 @@ export const pageListAdmin = [
     path: "/shared-text",
   },
   {
+    // yearly text: owners, due dates, release (#850)
+    icon: <EventNoteIcon />,
+    label: "Content calendar",
+    path: "/content-calendar",
+  },
+  {
     icon: <SettingsIcon />,
     label: "Settings",
     path: "/settings",

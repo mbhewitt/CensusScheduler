@@ -74,6 +74,13 @@ export const EMAIL_TEMPLATES = [
     subject: "Census: you're invited to fill in {{form}}",
   },
   {
+    fields: ["name", "title", "due", "link"],
+    html: "<p>Hi {{name}},</p><p>Yearly text you own is due for its update {{due}}: {{title}}.</p><p>Update it, send it for review, then mark it published on the content calendar: {{link}}</p>",
+    label: "Content calendar reminder (to the owner, #850)",
+    slug: "email.calendar-reminder",
+    subject: "Census: update due {{due}}: {{title}}",
+  },
+  {
     fields: ["name", "form", "decision", "link"],
     html: "<p>Hi {{name}},</p><p>Good news about your {{form}}: {{decision}}.</p><p>Watch your Census checklist for what's next: {{link}}</p>",
     label: "Form decision (only choices marked to email)",

@@ -209,6 +209,10 @@ export const VolunteerInfo = ({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mutate: any;
   } = useSWR(`/api/volunteers/${shiftboardId}/account`, fetcherGet);
+  const { data: hiddenItems } = useSWR<string[]>(
+    "/api/content-calendar?hidden=1",
+    fetcherGet
+  );
   const { isMutating: isAccountMutating, trigger: triggerAccount } =
     useSWRMutation(`/api/volunteers/${shiftboardId}/account`, fetcherTrigger);
 
@@ -1166,8 +1170,12 @@ export const VolunteerInfo = ({
     });
   }
 
-  const incompleteItems = checklistItems.filter((item) => !item.done);
-  const completedItems = checklistItems.filter((item) => item.done);
+  // #469 / #850: items the content calendar holds back until release
+  const shownItems = checklistItems.filter(
+    (item) => !hiddenItems?.includes(item.id)
+  );
+  const incompleteItems = shownItems.filter((item) => !item.done);
+  const completedItems = shownItems.filter((item) => item.done);
 
   // show CSP bar when relevant
   // Staff are CSP-exempt across the whole checklist (per Mew 2026-05-25),
