@@ -445,7 +445,7 @@ export const Header = () => {
             {isSuperAdmin && (
               <>
                 <Divider />
-                <List subheader={<ListSubheader>Super admin</ListSubheader>}>
+                <List subheader={<ListSubheader>Admin setup</ListSubheader>}>
                   {pageListSuperAdmin.map(({ children, icon, label, path }) => {
                     if (children) {
                       const isGroupOpen = collapseNavOpen[label] ?? true;

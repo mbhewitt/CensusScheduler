@@ -178,7 +178,7 @@ export const Footer = () => {
                   }}
                   variant="h6"
                 >
-                  Super admin
+                  Admin setup
                 </Typography>
                 <List sx={{ p: 0 }}>
                   {pageListSuperAdmin.map(({ children, label, path }) => {

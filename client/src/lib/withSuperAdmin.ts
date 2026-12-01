@@ -9,7 +9,7 @@ export function withSuperAdmin(handler: ApiHandlerWithSession) {
     if (!(await isSuperAdmin(session.shiftboardId))) {
       return res
         .status(403)
-        .json({ statusCode: 403, message: "Super admin role required" });
+        .json({ statusCode: 403, message: "Admin role required" });
     }
     return handler(req, res, session);
   });

@@ -51,7 +51,7 @@ export function withWriteGuard(
           statusCode: 403,
           message:
             level === "superadmin"
-              ? "Super admin role required"
+              ? "Admin role required"
               : "Admin role required",
         });
       }

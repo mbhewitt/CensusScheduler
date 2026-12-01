@@ -236,9 +236,9 @@ test.describe("Permissions (#940)", () => {
   });
 
   test("/permissions: Admins only, can't lock themselves out", async () => {
-    const api = await as(ADMIN_VOLUNTEER.shiftboardId);
+    const api = await as(WORKER.shiftboardId);
     expect((await api.get("/api/permissions")).status()).toBe(403);
-    await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_SUPER_ADMIN_ID);
+    await assignRole(WORKER.shiftboardId, ROLE_SUPER_ADMIN_ID);
     const data = await (await api.get("/api/permissions")).json();
     const manage = data.grants.find(
       (g: { permission: string }) => g.permission === "permissions:manage"
