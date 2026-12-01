@@ -74,9 +74,11 @@ test.describe("Admin Role Management", () => {
     await page.goto("/roles");
 
     // Wait for page to fully load
-    await expect(page.getByRole("button", { name: "Create role" })).toBeVisible({
-      timeout: 10_000,
-    });
+    await expect(page.getByRole("button", { name: "Create role" })).toBeVisible(
+      {
+        timeout: 10_000,
+      }
+    );
 
     await page.getByRole("button", { name: "Create role" }).click();
 
@@ -84,10 +86,7 @@ test.describe("Admin Role Management", () => {
       page.getByRole("heading", { name: "Create role" })
     ).toBeVisible();
 
-    await page
-      .getByRole("dialog")
-      .getByLabel("Name")
-      .fill("E2E Test Role");
+    await page.getByRole("dialog").getByLabel("Name").fill("E2E Test Role");
 
     await page
       .getByRole("dialog")
@@ -112,13 +111,11 @@ test.describe("Admin Role Management", () => {
 
     await page.goto("/roles");
 
-    const row = page
-      .getByRole("row")
-      .filter({ hasText: "E2E Test Role" });
+    const row = page.getByRole("row").filter({ hasText: "E2E Test Role" });
     await expect(row.first()).toBeVisible({ timeout: 10_000 });
 
     // Role display toggle uses MUI Switch (role="switch")
-    const switchEl = row.getByRole("switch");
+    const switchEl = row.getByRole("switch", { name: / display$/ });
     const wasOn = await switchEl.isChecked();
     await switchEl.click();
     await expect(page.getByText(/saved as a draft/i)).toBeVisible({
@@ -127,7 +124,10 @@ test.describe("Admin Role Management", () => {
     await publishDrafts(page);
     await page.reload();
     await expect(
-      page.getByRole("row").filter({ hasText: "E2E Test Role" }).getByRole("switch")
+      page
+        .getByRole("row")
+        .filter({ hasText: "E2E Test Role" })
+        .getByRole("switch", { name: / display$/ })
     ).toBeChecked({ checked: !wasOn });
   });
 

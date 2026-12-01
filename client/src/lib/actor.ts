@@ -41,6 +41,7 @@ export const actor = (): string => {
 // fixed negative id per job, so row history names the job instead of blaming
 // whoever wrote last. "hand-fix" is for one-off SQL fixes, each logged in #875.
 export const SYSTEM_ACTORS = {
+  "discord-roles": -3,
   "email-queue": -2,
   "hand-fix": -9,
   "reconcile-id": -1,

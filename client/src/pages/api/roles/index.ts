@@ -16,6 +16,7 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
       // get all roles
       const [dbRoleList] = await pool.query<RowDataPacket[]>(
         `SELECT
+          discord,
           display,
           role,
           role_id
@@ -23,15 +24,18 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
         WHERE delete_role=false
         ORDER BY role COLLATE utf8mb4_general_ci`
       );
-      const resRoleList = dbRoleList.map(({ display, role, role_id }) => {
-        const resRoleItem: IResRoleRowItem = {
-          display: Boolean(display),
-          id: role_id,
-          name: role,
-        };
+      const resRoleList = dbRoleList.map(
+        ({ discord, display, role, role_id }) => {
+          const resRoleItem: IResRoleRowItem = {
+            discord: Boolean(discord),
+            display: Boolean(display),
+            id: role_id,
+            name: role,
+          };
 
-        return resRoleItem;
-      });
+          return resRoleItem;
+        }
+      );
 
       return res.status(200).json(resRoleList);
     }

@@ -51,6 +51,7 @@ enum DialogList {
 }
 interface IRoleDisplay {
   checked: boolean;
+  field?: "discord" | "display";
   id: number;
   name: string;
 }
@@ -61,6 +62,7 @@ export const Roles = () => {
   const [dialogCurrent, setDialogCurrent] = useState({
     dialogItem: 0,
     role: {
+      discord: false,
       display: true,
       id: 0,
       name: "",
@@ -88,18 +90,24 @@ export const Roles = () => {
   if (error) return <ErrorPage />;
   if (!data) return <Loading />;
 
-  const handleDisplayToggle = async ({ checked, id, name }: IRoleDisplay) => {
+  const handleDisplayToggle = async ({
+    checked,
+    field = "display",
+    id,
+    name,
+  }: IRoleDisplay) => {
+    const what = field === "discord" ? "Discord sync" : "display";
     try {
       const body: IReqRoleDisplayItem = {
         checked,
       };
 
-      await fetcherTrigger(`/api/roles/${id}/display`, {
+      await fetcherTrigger(`/api/roles/${id}/${field}`, {
         arg: {
           body,
           draft: {
             before: { checked: !checked },
-            label: `Role "${name}": display ${checked ? "on" : "off"}`,
+            label: `Role "${name}": ${what} ${checked ? "on" : "off"}`,
           },
           method: "PATCH",
         },
@@ -108,7 +116,7 @@ export const Roles = () => {
 
       enqueueSnackbar(
         <SnackbarText>
-          <strong>{name}</strong> role display {checked ? "on" : "off"}{" "}
+          <strong>{name}</strong> role {what} {checked ? "on" : "off"}{" "}
           {DRAFT_SAVED}
         </SnackbarText>,
         {
@@ -148,6 +156,14 @@ export const Roles = () => {
       },
     },
     {
+      name: "Discord",
+      options: {
+        setCellHeaderProps: setCellHeaderPropsCenter,
+        setCellProps: setCellPropsCenter,
+        sort: false,
+      },
+    },
+    {
       name: "Actions",
       options: {
         setCellHeaderProps: setCellHeaderPropsCenter,
@@ -156,13 +172,32 @@ export const Roles = () => {
       },
     },
   ];
-  const dataTable = data.map(({ display, id, name }) => {
+  const dataTable = data.map(({ discord, display, id, name }) => {
+    // #414: any role, built-in or not, can be mirrored to Discord
+    const discordSwitch = (
+      <Switch
+        checked={discord}
+        slotProps={{
+          input: { "aria-label": `${name} Discord sync`, role: "switch" },
+        }}
+        key={`${id}-discord`}
+        onChange={(event) =>
+          handleDisplayToggle({
+            checked: event.target.checked,
+            field: "discord",
+            id,
+            name,
+          })
+        }
+      />
+    );
     // if role ID is super admin, admin, or behavioral standards
     // then disable actions
     if (PROTECTED_ROLE_IDS.includes(id)) {
       return [
         name,
         <Switch disabled checked={display} key={`${id}-role`} />,
+        discordSwitch,
         <MoreMenu
           Icon={<MoreHorizIcon />}
           key={`${id}-menu`}
@@ -187,6 +222,9 @@ export const Roles = () => {
       name,
       <Switch
         checked={display}
+        slotProps={{
+          input: { "aria-label": `${name} display`, role: "switch" },
+        }}
         onChange={(event) =>
           handleDisplayToggle({
             checked: event.target.checked,
@@ -196,6 +234,7 @@ export const Roles = () => {
         }
         key={`${id}-role`}
       />,
+      discordSwitch,
       <MoreMenu
         Icon={<MoreHorizIcon />}
         key={`${id}-menu`}
@@ -213,7 +252,7 @@ export const Roles = () => {
               onClick={() => {
                 setDialogCurrent({
                   dialogItem: DialogList.Update,
-                  role: { display, id, name },
+                  role: { discord, display, id, name },
                 });
                 setIsDialogOpen(true);
               }}
@@ -227,7 +266,7 @@ export const Roles = () => {
               onClick={() => {
                 setDialogCurrent({
                   dialogItem: DialogList.Delete,
-                  role: { display, id, name },
+                  role: { discord, display, id, name },
                 });
                 setIsDialogOpen(true);
               }}
@@ -270,6 +309,7 @@ export const Roles = () => {
                 setDialogCurrent({
                   dialogItem: DialogList.Create,
                   role: {
+                    discord: false,
                     display: true,
                     id: 0,
                     name: "",
