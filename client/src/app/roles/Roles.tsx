@@ -102,16 +102,21 @@ export const Roles = () => {
         checked,
       };
 
-      await fetcherTrigger(`/api/roles/${id}/${field}`, {
-        arg: {
-          body,
-          draft: {
-            before: { checked: !checked },
-            label: `Role "${name}": ${what} ${checked ? "on" : "off"}`,
+      await fetcherTrigger(
+        field === "discord"
+          ? `/api/roles/${id}/discord`
+          : `/api/roles/${id}/display`,
+        {
+          arg: {
+            body,
+            draft: {
+              before: { checked: !checked },
+              label: `Role "${name}": ${what} ${checked ? "on" : "off"}`,
+            },
+            method: "PATCH",
           },
-          method: "PATCH",
-        },
-      });
+        }
+      );
       mutate("/api/roles");
 
       enqueueSnackbar(
