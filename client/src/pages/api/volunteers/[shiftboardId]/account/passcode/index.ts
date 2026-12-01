@@ -4,7 +4,8 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import type { IReqPasscode } from "@/components/types/volunteers";
 import { pool } from "lib/database";
 import { withAuth } from "@/lib/withAuth";
-import { isOwnerOrAdmin } from "@/lib/authz";
+import { isOnPlayaRequest } from "@/lib/onPlaya";
+import { can } from "@/lib/permissions";
 import { actor } from "@/lib/actor";
 
 const volunteers = async (
@@ -51,9 +52,14 @@ const volunteers = async (
     // patch
     // ------------------------------------------------------------
     case "PATCH": {
-      // Owner-or-admin gate (#350): a volunteer may set their own passcode;
-      // admins may reset anyone's.
-      if (!(await isOwnerOrAdmin(session, Number(shiftboardId)))) {
+      // #940 R2: by grant — everyone sets their own; Admins and ResetPassword
+      // reset anyone's
+      if (
+        !(await can(session, "volunteer_passcode:reset", {
+          onPlaya: isOnPlayaRequest(req.cookies),
+          subjectShiftboardId: Number(shiftboardId),
+        }))
+      ) {
         return res.status(403).json({ statusCode: 403, message: "Forbidden" });
       }
 

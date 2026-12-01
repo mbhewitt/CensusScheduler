@@ -2,6 +2,7 @@ import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { isFormEditor } from "@/lib/authz";
+import { seesResults } from "@/lib/formResults";
 import { sanitizeContent } from "@/lib/content";
 import {
   checkAnswers,
@@ -30,7 +31,7 @@ const DATETIME_RE = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/;
 // PUT   { answers } → save the signed-in volunteer's answers; open forms only.
 //         Editable until the form closes.
 // PATCH (SuperAdmin / FormEditor) { title?, intro?, questions?, status?,
-//         opensAt?, closesAt?, inviteRoleIds?, hiddenRoleIds?, decisions? }; then sends any
+//         opensAt?, closesAt?, inviteRoleIds?, hiddenRoleIds?, resultsRoleIds?, decisions? }; then sends any
 //         invite emails now due (lib/formInvites)
 const form = async (
   req: NextApiRequest,
@@ -52,7 +53,8 @@ const form = async (
 
   switch (req.method) {
     case "GET": {
-      if (!canSee && !(await isFormEditor(session.shiftboardId)))
+      // FormEditors and the results audience (#940 R1) see it as well
+      if (!canSee && !(await seesResults(session.shiftboardId, formId)))
         return notFound();
       const [mine] = await pool.query<RowDataPacket[]>(
         `SELECT answers FROM op_form_responses
@@ -157,6 +159,7 @@ const form = async (
       for (const [key, col] of [
         ["inviteRoleIds", "invite_role_ids"],
         ["hiddenRoleIds", "hidden_role_ids"],
+        ["resultsRoleIds", "results_role_ids"],
       ] as const) {
         const v = body[key];
         if (v === undefined) continue;

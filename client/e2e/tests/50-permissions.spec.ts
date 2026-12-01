@@ -17,6 +17,7 @@ import {
   makeTestVolunteer,
   ROLE_ADMIN_ID,
   ROLE_BEHAVIORAL_STANDARDS_ID,
+  ROLE_SUPER_ADMIN_ID,
   SHIFT_VOLUNTEER,
 } from "../fixtures/test-data";
 import { buildSessionCookieHeader } from "../helpers/session";
@@ -34,6 +35,7 @@ const PAST_TIME = IDS.testShiftTime + 50;
 const PAST_WORK = IDS.testTimePosition + 51;
 const PAST_LEAD = IDS.testTimePosition + 52;
 const SHIFT_EDITOR_ROLE = 2000058;
+const RESET_PASSWORD_ROLE = 2000059;
 
 const as = (shiftboardId: number) =>
   request.newContext({
@@ -209,5 +211,91 @@ test.describe("Permissions (#940)", () => {
     expect(me.permissions).toContain("shift_setup:update");
     expect((await draft(path)).status()).toBe(201);
     expect((await draft("/api/roles/1")).status()).toBe(400);
+  });
+
+  test("ResetPassword finds someone (masked email) and resets them", async () => {
+    const api = await as(LEAD.shiftboardId);
+    const find = () =>
+      api.get(`/api/passcode-reset?q=${encodeURIComponent(WORKER.playaName)}`);
+    const reset = () =>
+      api.patch(`/api/volunteers/${WORKER.shiftboardId}/account/passcode`, {
+        data: JSON.stringify({ passcode: "654321" }),
+      });
+    expect((await find()).status()).toBe(403);
+    expect((await reset()).status()).toBe(403);
+    await assignRole(LEAD.shiftboardId, RESET_PASSWORD_ROLE);
+    const [match] = await (await find()).json();
+    expect(match).toEqual({
+      email: expect.stringMatching(/^e•••@t•••\.local$/),
+      playaName: WORKER.playaName,
+      shiftboardId: WORKER.shiftboardId,
+      worldName: WORKER.worldName,
+    });
+    expect((await reset()).status()).toBe(200);
+  });
+
+  test("/permissions: Admins only, can't lock themselves out", async () => {
+    const api = await as(ADMIN_VOLUNTEER.shiftboardId);
+    expect((await api.get("/api/permissions")).status()).toBe(403);
+    await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_SUPER_ADMIN_ID);
+    const data = await (await api.get("/api/permissions")).json();
+    const manage = data.grants.find(
+      (g: { permission: string }) => g.permission === "permissions:manage"
+    );
+    // removing every grant for the page still leaves Admins on it
+    expect(
+      (await api.delete(`/api/permissions?grantId=${manage.id}`)).status()
+    ).toBe(200);
+    expect((await api.get("/api/permissions")).status()).toBe(200);
+    const { id: _id, ...grant } = manage;
+    expect(
+      (
+        await api.post("/api/permissions", {
+          data: JSON.stringify({ grant }),
+        })
+      ).status()
+    ).toBe(201);
+    expect(
+      (
+        await api.post("/api/permissions", {
+          data: JSON.stringify({ grant: { ...grant, permission: "nope" } }),
+        })
+      ).status()
+    ).toBe(400);
+  });
+
+  test("R1: a form's results roles see its answers (cascading), read-only", async () => {
+    const db = getPool();
+    const [ins] = await db.query(
+      `INSERT INTO op_forms (slug, year, title, questions, status, changed_by)
+       VALUES ('e2e-results', 2099, 'E2E results', '[]', 'published', -9)`
+    );
+    const formId = (ins as { insertId: number }).insertId;
+    try {
+      await db.query(
+        "INSERT INTO op_form_responses (form_id, shiftboard_id, answers) VALUES (?, ?, '{}')",
+        [formId, LEAD2.shiftboardId]
+      );
+      const api = await as(LEAD2.shiftboardId);
+      const answers = () => api.get(`/api/forms/${formId}/responses`);
+      expect((await answers()).status()).toBe(403);
+      // results for any VolunteerCoordinator; SamplingVC includes it
+      await db.query(
+        "UPDATE op_forms SET results_role_ids = ? WHERE form_id = ?",
+        [JSON.stringify([2000052]), formId]
+      );
+      await assignRole(LEAD2.shiftboardId, 2000053);
+      const res = await answers();
+      expect(res.status()).toBe(200);
+      const [row] = await res.json();
+      expect(row).toMatchObject({ score: 0, shiftboardId: LEAD2.shiftboardId });
+      const list = await (await api.get("/api/forms?all=1")).json();
+      expect(list.map((f: { formId: number }) => f.formId)).toEqual([formId]);
+    } finally {
+      await db.query("DELETE FROM op_form_responses WHERE form_id = ?", [
+        formId,
+      ]);
+      await db.query("DELETE FROM op_forms WHERE form_id = ?", [formId]);
+    }
   });
 });

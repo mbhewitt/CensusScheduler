@@ -2,12 +2,14 @@ import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { isFormEditor } from "@/lib/authz";
+import { seesResults } from "@/lib/formResults";
 import { parseJson } from "@/lib/formsDb";
 import { involvementScores } from "@/lib/involvementScore";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
-// GET /api/forms/[formId]/responses (#844), SuperAdmin / FormEditor only (Mew 2026-11-29): every answer to one
+// GET /api/forms/[formId]/responses (#844), SuperAdmin / FormEditor and the
+// form's results roles (#940 R1): every answer to one
 // form, with who gave it. Totals and the CSV are worked out on the page.
 const responses = async (
   req: NextApiRequest,
@@ -18,8 +20,9 @@ const responses = async (
     return res
       .status(405)
       .json({ statusCode: 405, message: "Method not allowed" });
-  if (!(await isFormEditor(session.shiftboardId)))
+  if (!(await seesResults(session.shiftboardId, Number(req.query.formId))))
     return res.status(403).json({ statusCode: 403, message: "Forbidden" });
+  const isEditor = await isFormEditor(session.shiftboardId);
   const [rows] = await pool.query<RowDataPacket[]>(
     `SELECT r.shiftboard_id, r.answers, r.submitted_at, v.playa_name, v.world_name
     FROM op_form_responses r
@@ -43,11 +46,13 @@ const responses = async (
     "SELECT year FROM op_forms WHERE form_id = ?",
     [Number(req.query.formId)]
   );
-  // #771: admin-only (credit is never an incentive), so only on this page
-  const scores = await involvementScores(
-    rows.map((r) => r.shiftboard_id),
-    form[0]?.year ?? new Date().getFullYear()
-  );
+  // #771: admin-only (credit is never an incentive), so FormEditors only
+  const scores = isEditor
+    ? await involvementScores(
+        rows.map((r) => r.shiftboard_id),
+        form[0]?.year ?? new Date().getFullYear()
+      )
+    : new Map<number, number>();
   return res.status(200).json(
     rows.map((r) => ({
       answers: parseJson(r.answers, {}),

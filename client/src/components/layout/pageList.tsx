@@ -12,6 +12,8 @@ import {
   Help as HelpIcon,
   Home as HomeIcon,
   Inventory2 as Inventory2Icon,
+  LockReset as LockResetIcon,
+  AdminPanelSettings as AdminPanelSettingsIcon,
   Notes as NotesIcon,
   AssignmentInd as AssignmentIndIcon,
   PhotoLibrary as PhotoLibraryIcon,
@@ -95,6 +97,12 @@ export const pageListAdmin = [
     path: "/drafts",
   },
   {
+    // #940 R2: look someone up and reset their passcode
+    icon: <LockResetIcon />,
+    label: "Reset passcode",
+    path: "/passcode-reset",
+  },
+  {
     // the signed-out Home, so its copy can be edited (#795); admins see it,
     // SuperAdmins + ContentEditors edit it
     icon: <HomeIcon />,
@@ -130,6 +138,12 @@ export const pageListSuperAdmin = [
     icon: <EventAvailableIcon />,
     label: "Publishing",
     path: "/publishing",
+  },
+  {
+    // #940 R12: who may do what
+    icon: <AdminPanelSettingsIcon />,
+    label: "Permissions",
+    path: "/permissions",
   },
   {
     // access log + browser telemetry (roadmap item 9)
