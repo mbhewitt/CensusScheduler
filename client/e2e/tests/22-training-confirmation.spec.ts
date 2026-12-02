@@ -6,9 +6,19 @@
 // expected shape, POST → 201 + role written, GET-after-POST →
 // alreadyConfirmed:true, POST is idempotent.
 
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import { test, expect, request } from "@playwright/test";
 
-import { closePool, cleanupAllTestData, getPool, insertVolunteer } from "../helpers/db";
+import { coursePages } from "../../src/lib/trainingPages";
+
+import {
+  closePool,
+  cleanupAllTestData,
+  getPool,
+  insertVolunteer,
+} from "../helpers/db";
 import { buildSessionCookieHeader } from "../helpers/session";
 import { IDS, makeTestVolunteer } from "../fixtures/test-data";
 
@@ -49,6 +59,10 @@ test.describe("Training confirmation endpoint", () => {
   test.afterAll(async () => {
     const db = getPool();
     await db.execute(
+      "DELETE FROM op_training_progress WHERE shiftboard_id = ?",
+      [seedVolunteer.shiftboardId]
+    );
+    await db.execute(
       `DELETE FROM op_volunteer_roles WHERE shiftboard_id = ? AND role_id = ?`,
       [seedVolunteer.shiftboardId, TRAINING_ROLE_ID]
     );
@@ -67,9 +81,7 @@ test.describe("Training confirmation endpoint", () => {
 
   test("GET with valid code returns training + alreadyConfirmed=false", async () => {
     const ctx = await authedContext();
-    const res = await ctx.get(
-      `/api/training/confirmation/${TRAINING_CODE}`
-    );
+    const res = await ctx.get(`/api/training/confirmation/${TRAINING_CODE}`);
     expect(res.status()).toBe(200);
     const body = await res.json();
     await ctx.dispose();
@@ -101,22 +113,47 @@ test.describe("Training confirmation endpoint", () => {
 
   test("POST assigns the role; subsequent GET shows alreadyConfirmed; idempotent", async () => {
     const ctx = await authedContext();
+    // #954: completion needs every page of the course read first
+    const pages = coursePages(
+      JSON.parse(
+        readFileSync(
+          path.join(__dirname, "../../public/training/courses/basics.json"),
+          "utf8"
+        )
+      )
+    );
+    expect(
+      (
+        await ctx.post(`/api/training/confirmation/${TRAINING_CODE}`, {
+          data: { shiftboardId: seedVolunteer.shiftboardId },
+        })
+      ).status()
+    ).toBe(409);
+    for (const p of pages)
+      expect(
+        (
+          await ctx.post("/api/training/progress", {
+            data: { course: "basics", pageId: p.id },
+          })
+        ).status()
+      ).toBe(200);
 
     const post = await ctx.post(`/api/training/confirmation/${TRAINING_CODE}`, {
       data: { shiftboardId: seedVolunteer.shiftboardId },
     });
     expect([200, 201]).toContain(post.status());
 
-    const get = await ctx.get(
-      `/api/training/confirmation/${TRAINING_CODE}`
-    );
+    const get = await ctx.get(`/api/training/confirmation/${TRAINING_CODE}`);
     expect(get.status()).toBe(200);
     const body = await get.json();
     expect(body.alreadyConfirmed).toBe(true);
 
-    const post2 = await ctx.post(`/api/training/confirmation/${TRAINING_CODE}`, {
-      data: { shiftboardId: seedVolunteer.shiftboardId },
-    });
+    const post2 = await ctx.post(
+      `/api/training/confirmation/${TRAINING_CODE}`,
+      {
+        data: { shiftboardId: seedVolunteer.shiftboardId },
+      }
+    );
     expect([200, 201]).toContain(post2.status());
 
     await ctx.dispose();

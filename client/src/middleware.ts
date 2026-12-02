@@ -162,6 +162,7 @@ const PUBLIC_PATHS = new Set([
   "/",
   "/manifest.webmanifest",
   "/api/training/quiz",
+  "/api/training/progress", // #954, same: records only when signed in
 ]);
 
 // On-playa the offline course pages are readable without a session, so a
@@ -169,7 +170,7 @@ const PUBLIC_PATHS = new Set([
 // a plain "/training" allowlist prefix: /training/confirmation/[code] records
 // completion against the signed-in volunteer and must stay gated.
 const isPublicTrainingPage = (pathname: string) =>
-  /^\/training(\/[a-z0-9-]+)?$/.test(pathname) &&
+  /^\/training(\/[a-z0-9-]+(\/\d+)?)?$/.test(pathname) &&
   !pathname.startsWith("/training/confirmation");
 
 function isAllowlisted(pathname: string, onPlaya: boolean): boolean {
