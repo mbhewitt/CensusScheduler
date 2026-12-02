@@ -25,7 +25,7 @@ export interface IResTrainingConfirmation {
   alreadyConfirmed: boolean;
   availableShifts: IResTrainingShiftItem[];
   course: null | string; // the in-app course slug, if there is one
-  quizzesLeft: string[]; // #817: quiz titles still to pass
+  pagesLeft: string[]; // #954: page and quiz titles still to finish
 }
 
 export interface IReqTrainingConfirm {
