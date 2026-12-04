@@ -28,15 +28,30 @@ interface IFormattedTextProps {
   text: string;
 }
 
+// A bare URL, minus trailing sentence punctuation ("…/photos." links /photos).
+const URL_RE = /(https?:\/\/[^\s<>]*[^\s<>.,;:!?'")\]])/g;
+
+// Bare URLs become links (OfflineLink, so tablets offer to email them).
+const linkify = (text: string): ReactNode =>
+  text
+    .split(URL_RE)
+    .map((part, index) =>
+      index % 2 ? (
+        <OfflineLink asMuiLink href={part} key={index} label={part} />
+      ) : (
+        <Fragment key={index}>{part}</Fragment>
+      )
+    );
+
 // Turn inline **bold** markers into <strong>. Simple, non-nested.
-const renderInline = (text: string): ReactNode => {
+export const renderInline = (text: string): ReactNode => {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
   return parts.map((part, index) => {
     const bold = part.match(/^\*\*([^*]+)\*\*$/);
     return bold ? (
-      <strong key={index}>{bold[1]}</strong>
+      <strong key={index}>{linkify(bold[1])}</strong>
     ) : (
-      <Fragment key={index}>{part}</Fragment>
+      <Fragment key={index}>{linkify(part)}</Fragment>
     );
   });
 };

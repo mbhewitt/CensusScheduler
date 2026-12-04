@@ -6,17 +6,18 @@ import {
 } from "@mui/icons-material";
 import {
   Alert,
+  Box,
   Button,
   Checkbox,
   Container,
   FormControl,
   FormControlLabel,
   FormGroup,
-  FormLabel,
   IconButton,
   List,
   ListItem,
   ListItemText,
+  Paper,
   Radio,
   RadioGroup,
   Stack,
@@ -28,7 +29,11 @@ import { useEffect, useState } from "react";
 import useSWR from "swr";
 
 import { ErrorPage } from "@/components/general/ErrorPage";
-import { ContentHtml } from "@/components/general/FormattedText";
+import {
+  ContentHtml,
+  FormattedText,
+  renderInline,
+} from "@/components/general/FormattedText";
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
@@ -42,6 +47,39 @@ import {
 } from "@/lib/forms";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
+// The label's first line is the question, in bold; lines after it (camping's
+// "two options" notes) and the help text are body text. Bare URLs link.
+const QuestionText = ({ id, q }: { id: string; q: IFormQuestion }) => {
+  const [title, ...rest] = q.label.split("\n");
+  const notes = [rest.join("\n"), q.help ?? ""].filter((t) => t.trim());
+  return (
+    <Box sx={{ mb: q.type === "info" ? 0 : 1.5 }}>
+      <Typography
+        component="h2"
+        id={id}
+        sx={{ fontWeight: 600, lineHeight: 1.4 }}
+        variant="subtitle1"
+      >
+        {renderInline(title)}
+        {q.required && (
+          <Box component="span" sx={{ color: "error.main" }}>
+            {" *"}
+          </Box>
+        )}
+      </Typography>
+      {notes.map((t) => (
+        <Box
+          color="text.secondary"
+          key={t}
+          sx={{ mt: 1, overflowWrap: "anywhere", "& > :last-child": { mb: 0 } }}
+        >
+          <FormattedText text={t} />
+        </Box>
+      ))}
+    </Box>
+  );
+};
+
 const Question = ({
   onChange,
   q,
@@ -52,31 +90,24 @@ const Question = ({
   value: string | string[] | undefined;
 }) => {
   const choices = choicesOf(q);
-  const label = `${q.label}${q.required ? " *" : ""}`;
-  if (q.type === "info")
-    return (
-      <>
-        <Typography sx={{ whiteSpace: "pre-line" }} variant="subtitle1">
-          {q.label}
-        </Typography>
-        {q.help && (
-          <Typography color="text.secondary" sx={{ whiteSpace: "pre-line" }}>
-            {q.help}
-          </Typography>
-        )}
-      </>
-    );
+  const labelId = `q-${q.id}`;
+  const header = <QuestionText id={labelId} q={q} />;
+  if (q.type === "info") return header;
   if (!choices)
     return (
-      <TextField
-        fullWidth
-        helperText={q.help}
-        label={label}
-        minRows={q.type === "textarea" ? 3 : undefined}
-        multiline={q.type === "textarea"}
-        onChange={(e) => onChange(e.target.value)}
-        value={value ?? ""}
-      />
+      <>
+        {header}
+        <TextField
+          fullWidth
+          inputProps={{ "aria-labelledby": labelId }}
+          minRows={q.type === "textarea" ? 3 : undefined}
+          multiline={q.type === "textarea"}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="Your answer"
+          size="small"
+          value={value ?? ""}
+        />
+      </>
     );
   const picked = Array.isArray(value) ? value : [];
   // "Other: ___": the typed text rides in the answer after OTHER
@@ -86,15 +117,8 @@ const Question = ({
   const single = typeof value === "string" ? value : "";
   const order = picked.length ? picked : choices;
   return (
-    <FormControl component="fieldset" fullWidth>
-      <FormLabel component="legend" sx={{ whiteSpace: "pre-line" }}>
-        {label}
-      </FormLabel>
-      {q.help && (
-        <Typography color="text.secondary" variant="body2">
-          {q.help}
-        </Typography>
-      )}
+    <FormControl aria-labelledby={labelId} fullWidth role="group">
+      {header}
       {q.type === "ranking" ? (
         <List dense>
           {order.map((c, i) => (
@@ -287,24 +311,42 @@ export const FormFill = ({ formId }: { formId: number }) => {
           </Alert>
         )}
         {form.intro && (
-          <Typography component="div" sx={{ mb: 3 }}>
-            <ContentHtml html={form.intro} />
-          </Typography>
+          <Paper
+            sx={{ borderTop: 6, borderTopColor: "secondary.main", mb: 2, p: 3 }}
+            variant="outlined"
+          >
+            <Typography component="div">
+              <ContentHtml html={form.intro} />
+            </Typography>
+          </Paper>
         )}
         {form.questions
           .filter((q) => isShown(form.questions, answers, q))
           .map((q) => (
-            <Container disableGutters key={q.id} sx={{ mb: 3 }}>
+            <Paper
+              key={q.id}
+              sx={{
+                ...(q.type === "info" && {
+                  borderLeft: 6,
+                  borderLeftColor: "secondary.main",
+                }),
+                mb: 2,
+                p: { sm: 3, xs: 2 },
+              }}
+              variant="outlined"
+            >
               <Question
                 onChange={(v) => setAnswers({ ...answers, [q.id]: v })}
                 q={q}
                 value={answers[q.id]}
               />
-            </Container>
+            </Paper>
           ))}
         <Button
           disabled={!form.isOpen || isSaving}
           onClick={save}
+          size="large"
+          sx={{ mt: 1 }}
           variant="contained"
         >
           {data.answers ? "Save changes" : "Submit"}
