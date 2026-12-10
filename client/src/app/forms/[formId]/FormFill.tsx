@@ -250,6 +250,7 @@ export const FormFill = ({ formId }: { formId: number }) => {
   const { data, error, mutate } = useSWR<{
     answers: FormAnswers | null;
     form: IForm;
+    hiddenQuestionIds: string[];
   }>(`/api/forms/${formId}`, fetcherGet);
   const { enqueueSnackbar } = useSnackbar();
   const [answers, setAnswers] = useState<FormAnswers>({});
@@ -260,7 +261,12 @@ export const FormFill = ({ formId }: { formId: number }) => {
 
   if (error) return <ErrorPage />;
   if (!data) return <Loading />;
-  const { form } = data;
+  const { hiddenQuestionIds } = data;
+  // drop the questions this volunteer's roles hide (e.g. camping for NoCamping)
+  const questions = data.form.questions.filter(
+    (q) => !hiddenQuestionIds.includes(q.id)
+  );
+  const form = { ...data.form, questions };
 
   const save = async () => {
     setIsSaving(true);

@@ -39,9 +39,6 @@ import {
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import Link from "next/link";
-
-import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
-import { trainingMaterialHref, WELCOME_HIVE_URL } from "@/lib/training";
 import { useSnackbar } from "notistack";
 import { useCallback, useContext, useEffect, useState } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
@@ -53,16 +50,15 @@ import { PasscodeReveal } from "@/app/volunteers/[shiftboardId]/account/Passcode
 import { VolunteerShifts } from "@/app/volunteers/[shiftboardId]/account/VolunteerShifts";
 import { GetInvolved } from "@/app/volunteers/[shiftboardId]/info/GetInvolved";
 import { LifetimeStats } from "@/app/volunteers/[shiftboardId]/info/LifetimeStats";
-import { OfflineLink } from "@/components/general/OfflineLink";
 import { BreadcrumbsNav } from "@/components/general/BreadcrumbsNav";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
+import { OfflineLink } from "@/components/general/OfflineLink";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { helpChecklistPage } from "@/components/help/helpContent";
 import { Hero } from "@/components/layout/Hero";
-import type { IResVolunteerInfo } from "@/components/types/volunteer-info";
 import type { IResRoleRowItem } from "@/components/types/roles";
-import type { IForm } from "@/lib/forms";
+import type { IResVolunteerInfo } from "@/components/types/volunteer-info";
 import type {
   IResVolunteerAccount,
   IResVolunteerRoleItem,
@@ -72,6 +68,10 @@ import {
   ROLE_ADMIN_ID,
   ROLE_SUPER_ADMIN_ID,
 } from "@/constants";
+import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
+import type { IForm } from "@/lib/forms";
+import type { Pref } from "@/lib/leadRound";
+import { trainingMaterialHref, WELCOME_HIVE_URL } from "@/lib/training";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { checkIsAdmin } from "@/utils/checkIsRoleExist";
@@ -208,6 +208,15 @@ export const VolunteerInfo = ({
   // yearly forms open now (#844), each a checklist item
   const { data: openForms }: { data: IForm[] | undefined } = useSWR(
     `/api/forms?for=${shiftboardId}`,
+    fetcherGet
+  );
+
+  // #760: invited leads + drivers get a to-do linking to /lead-shifts (it
+  // only answers for the signed-in volunteer, so self-view only)
+  const {
+    data: leadRound,
+  }: { data: { shifts: { pref: null | Pref }[] } | undefined } = useSWR(
+    isSelfView && !isOnPlaya ? "/api/lead-round" : null,
     fetcherGet
   );
 
@@ -699,6 +708,34 @@ export const VolunteerInfo = ({
             {f.submittedAt
               ? "See or change your answers"
               : `Fill in ${f.title}`}
+          </Link>
+        </Box>
+      ),
+    });
+  }
+
+  if (leadRound?.shifts.length) {
+    const left = leadRound.shifts.filter((x) => !x.pref).length;
+    checklistItems.push({
+      id: "lead-shifts",
+      label: "Lead shifts",
+      done: left === 0,
+      content: (
+        <Box>
+          <Typography sx={{ mb: 1 }}>
+            {left
+              ? `You're invited to lead. Mark each shift Preferred, Only if needed, or Can\u2019t do (${left} left).`
+              : "Thanks, you've answered every shift. You can still change your answers."}
+          </Typography>
+          <Link
+            href="/lead-shifts"
+            style={{
+              color: theme.palette.primary.main,
+              fontWeight: 500,
+              textDecoration: "underline",
+            }}
+          >
+            {left ? "Pick your lead shifts" : "See or change your answers"}
           </Link>
         </Box>
       ),

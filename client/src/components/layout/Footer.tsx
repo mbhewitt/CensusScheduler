@@ -23,8 +23,8 @@ import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import {
   checkIsAdmin,
-  checkIsLeadRound,
   checkIsAuthenticated,
+  checkIsLeadScheduler,
   checkIsSuperAdmin,
 } from "@/utils/checkIsRoleExist";
 
@@ -72,7 +72,7 @@ export const Footer = () => {
       path === "/lead-shifts" &&
       (!isAuthenticated ||
         isOnPlaya ||
-        !checkIsLeadRound(accountType, roleList))
+        !checkIsLeadScheduler(accountType, roleList))
     ) {
       return false;
     }
@@ -267,7 +267,7 @@ export const Footer = () => {
               color: theme.palette.common.white,
             }}
           >
-            2027.G.00960.C
+            2027.G.00961.C
           </Typography>
         </Stack>
       </Container>
