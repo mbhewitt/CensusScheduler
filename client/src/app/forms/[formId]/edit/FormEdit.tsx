@@ -26,12 +26,12 @@ import useSWR from "swr";
 
 import { DecisionsEditor } from "@/app/forms/[formId]/edit/DecisionsEditor";
 import { DescriptionField } from "@/components/content/DescriptionField";
+import { DraftBanner } from "@/components/drafts/DraftBanner";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
 import type { IResRoleRowItem } from "@/components/types/roles";
-import { DraftBanner } from "@/components/drafts/DraftBanner";
 import {
   choicesOf,
   type IForm,
@@ -289,6 +289,34 @@ export const FormEdit = ({ formId }: { formId: number }) => {
                     )}
                   </TextField>
                 )}
+                <TextField
+                  helperText="e.g. NoCamping: anyone with one of these roles doesn't see this question."
+                  label="Hidden from roles"
+                  onChange={(e) => {
+                    const ids = (e.target.value as unknown as number[]).map(
+                      Number
+                    );
+                    setQ(i, { hiddenRoleIds: ids.length ? ids : undefined });
+                  }}
+                  select
+                  SelectProps={{
+                    multiple: true,
+                    renderValue: (ids) =>
+                      (ids as number[])
+                        .map(
+                          (id) => roles?.find((r) => r.id === id)?.name ?? id
+                        )
+                        .join(", "),
+                  }}
+                  size="small"
+                  value={q.hiddenRoleIds ?? []}
+                >
+                  {(roles ?? []).map((r) => (
+                    <MenuItem key={r.id} value={r.id}>
+                      {r.name}
+                    </MenuItem>
+                  ))}
+                </TextField>
                 <Stack alignItems="center" direction="row">
                   <Box sx={{ flexGrow: 1 }}>
                     {q.type !== "info" && (

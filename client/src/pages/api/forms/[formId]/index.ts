@@ -2,16 +2,18 @@ import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { isFormEditor } from "@/lib/authz";
-import { seesResults } from "@/lib/formResults";
 import { sanitizeContent } from "@/lib/content";
+import { PUBLISH_HEADER } from "@/lib/drafts";
+import { sendFormInvites } from "@/lib/formInvites";
+import { seesResults } from "@/lib/formResults";
 import {
   checkAnswers,
   checkDecisions,
   checkQuestions,
   type IFormQuestion,
+  questionsFor,
   tidyQuestions,
 } from "@/lib/forms";
-import { sendFormInvites } from "@/lib/formInvites";
 import {
   canSeeSql,
   FORM_COLS,
@@ -19,14 +21,16 @@ import {
   parseJson,
   toForm,
 } from "@/lib/formsDb";
+import { roleIdsOf } from "@/lib/permissions";
 import { withAuth } from "@/lib/withAuth";
-import { PUBLISH_HEADER } from "@/lib/drafts";
 import { pool } from "lib/database";
 
 const DATETIME_RE = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/;
 
 // /api/forms/[formId] (#844)
-// GET   → { form, answers } — answers = the signed-in volunteer's, or null.
+// GET   → { form, answers, hiddenQuestionIds } — answers = the signed-in
+//         volunteer's, or null; hiddenQuestionIds = questions their roles
+//         hide (form.questions stays whole for the editor + answers pages).
 //         Drafts are FormEditor only (the preview is the leadership review step).
 // PUT   { answers } → save the signed-in volunteer's answers; open forms only.
 //         Editable until the form closes.
@@ -68,9 +72,18 @@ const form = async (
         WHERE form_id = ? AND shiftboard_id = ?`,
         [formId, session.shiftboardId]
       );
+      const shown = new Set(
+        questionsFor(
+          found.questions,
+          await roleIdsOf(session.shiftboardId)
+        ).map((q) => q.id)
+      );
       return res.status(200).json({
         answers: mine[0] ? parseJson(mine[0].answers, {}) : null,
         form: found,
+        hiddenQuestionIds: found.questions
+          .filter((q) => !shown.has(q.id))
+          .map((q) => q.id),
       });
     }
     case "PUT": {
@@ -79,8 +92,9 @@ const form = async (
         return res
           .status(409)
           .json({ statusCode: 409, message: "This form isn't open." });
+      // questions hidden from their roles aren't answered or saved
       const checked = checkAnswers(
-        found.questions,
+        questionsFor(found.questions, await roleIdsOf(session.shiftboardId)),
         parseBody(req.body).answers
       );
       if ("error" in checked)
