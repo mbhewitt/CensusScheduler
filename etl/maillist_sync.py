@@ -223,6 +223,22 @@ def main() -> int:
             vol_group: volunteers_with_shift(db, vol_win[0], vol_win[1]),
             NEW_GROUP: new_volunteers(db, new_since),
         }
+        # #848: DoNotContact role (2000043) is never added to any list
+        with db.cursor() as cur:
+            cur.execute(
+                "SELECT v.shiftboard_id AS sb, LOWER(TRIM(v.email)) AS email"
+                " FROM op_volunteer_roles vr JOIN op_volunteers v"
+                " ON v.shiftboard_id = vr.shiftboard_id"
+                " WHERE vr.role_id = 2000043 AND vr.remove_role = 0"
+            )
+            dnc = cur.fetchall()
+        dnc_sb = {str(r["sb"]) for r in dnc}
+        dnc_em = {r["email"] for r in dnc if r["email"]}
+        for group in should:
+            should[group] = {
+                sb: em for sb, em in should[group].items()
+                if sb not in dnc_sb and em not in dnc_em
+            }
     finally:
         db.close()
 
