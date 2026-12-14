@@ -65,8 +65,8 @@ human used to do by hand): Cloud Identity Groups API `memberships.create`, actin
 as Mew (group owner) via an OAuth refresh token in `secrets/groups_token.json`
 (GCP project "Census – Google Groups Sync", Internal consent screen, scope
 `cloud-identity.groups`). Marks `done` = `X`; already-a-member counts as done;
-a permanent refusal writes `can't auto add (<code>)` for a human; 429/5xx stay
-pending. At most 30 adds per run (6 runs/day stays under Google's ~200/day).
+403 (no permission on the group) and 429/5xx stay pending; any other refusal writes `can't auto add (<code>)` for a human.
+At most 30 adds per run (6 runs/day stays under Google's ~200/day).
 Dry run by default; `--live` acts. Cron (after maillist_sync and
 onboarding_processor): `50 2-22/4 * * *`.
 

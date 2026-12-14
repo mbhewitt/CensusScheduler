@@ -8,7 +8,8 @@ This adds each pending email to its group via the Cloud Identity Groups API,
 acting as Mew (group owner) with an OAuth refresh token, then marks done = "X".
 
   * already a member (HTTP 409)       -> done "X"
-  * permanent refusal (other 4xx)     -> done "can't auto add (<code>)", for a human
+  * no permission on the group (403)  -> left pending (account-wide, not this person)
+  * other refusal (other 4xx)         -> done "can't auto add (<code>)", for a human
   * transient (429 / 5xx / network)   -> left pending, retried next run
 
 Run:
@@ -63,8 +64,8 @@ def add_member(s: AuthorizedSession, group: str, email: str) -> str | None:
     )
     if r.ok or r.status_code == 409:
         return "X"
-    if r.status_code == 429 or r.status_code >= 500:
-        log.warning("  transient %s for %s, retry next run", r.status_code, email)
+    if r.status_code in (403, 429) or r.status_code >= 500:
+        log.warning("  %s for %s, left pending: %s", r.status_code, email, r.text[:200])
         return None
     log.warning("  refused %s for %s: %s", r.status_code, email, r.text[:200])
     return f"can't auto add ({r.status_code})"
