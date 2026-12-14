@@ -59,6 +59,17 @@ Extra env (`secrets/etl.env`) + deps beyond Phase 2: `MAILLIST_SHEET_ID`,
 `GOOGLE_CREDENTIALS_FILE` (path to the `vccensus@…` service-account JSON, which
 must be shared as Editor on the sheet); `pip install gspread google-auth`.
 
+## Google Groups sync (`groups_sync.py`)
+Processes the sheet's **pending** rows into the real Google Groups (the step a
+human used to do by hand): Cloud Identity Groups API `memberships.create`, acting
+as Mew (group owner) via an OAuth refresh token in `secrets/groups_token.json`
+(GCP project "Census – Google Groups Sync", Internal consent screen, scope
+`cloud-identity.groups`). Marks `done` = `X`; already-a-member counts as done;
+a permanent refusal writes `can't auto add (<code>)` for a human; 429/5xx stay
+pending. At most 30 adds per run (6 runs/day stays under Google's ~200/day).
+Dry run by default; `--live` acts. Cron (after maillist_sync and
+onboarding_processor): `50 2-22/4 * * *`.
+
 ## Shiftboard shifts ETL (`etl_sb_shifts.py`)
 Pulls the Shiftboard **coverage report** (shift signups) into a prod `sb_shifts`
 table, so the mailing-list generator counts shifts signed up directly in
