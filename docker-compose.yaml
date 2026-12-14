@@ -29,7 +29,7 @@ services:
     security_opt:
       - apparmor:unconfined
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"  # host nginx proxies; public bind bypasses ufw
     restart: always
 
 volumes:
