@@ -3,9 +3,11 @@
 the actual Google Groups (the step a human used to do by hand).
 
 maillist_sync.py / onboarding_processor.py append rows
-  [Date, add_emails_to_groups, email, groupname, shiftboard, done=""]
-This adds each pending email to its group via the Cloud Identity Groups API,
-acting as Mew (group owner) with an OAuth refresh token, then marks done = "X".
+  [Date, add_emails_to_groups | remove_emails_from_groups, email, groupname, shiftboard, done=""]
+This applies each pending row via the Cloud Identity Groups API, acting as Mew
+(group owner) with an OAuth refresh token, then marks done = "X".
+Adds run on cron. Removals run only with --removals, by hand, after Mew has
+reviewed the pending remove rows (Mew 2026-12-14). Staff lists are never touched.
 
   * already a member (HTTP 409)       -> done "X"
   * refused (other 4xx)               -> done "can't auto add (<code>)", for a human
@@ -15,6 +17,7 @@ Run:
     cd ~/census-etl && source venv/bin/activate
     python groups_sync.py            # DRY RUN (default): list what would be added
     python groups_sync.py --live     # add + mark rows
+    python groups_sync.py --live --removals   # also remove (after review)
 
 Token: secrets/groups_token.json (authorized-user JSON, scope cloud-identity.groups,
 Internal consent screen in GCP project "Census – Google Groups Sync").
@@ -30,7 +33,7 @@ from pathlib import Path
 from google.auth.transport.requests import AuthorizedSession
 from google.oauth2.credentials import Credentials
 
-from maillist_sync import ADD_FUNC, open_sheet
+from maillist_sync import ADD_FUNC, REMOVE_FUNC, open_sheet
 
 HERE = Path(__file__).resolve().parent
 TOKEN_FILE = HERE / "secrets" / "groups_token.json"
@@ -38,6 +41,12 @@ API = "https://cloudidentity.googleapis.com/v1"
 # ponytail: per-run cap, not a daily counter. Cron runs 6x/day -> 6*30 = 180,
 # under Google's ~200 adds/day. Track a real daily count if the cadence changes.
 MAX_ADDS_PER_RUN = 30
+# Staff lists: never automated, whatever the sheet says.
+STAFF_GROUPS = {
+    "census@burningman.org",
+    "censusleadership@burningman.org",
+    "censusvolunteercoordinators@burningman.org",
+}
 
 log = logging.getLogger("groups_sync")
 
@@ -53,6 +62,43 @@ def group_name(s: AuthorizedSession, email: str, cache: dict[str, str]) -> str:
         r.raise_for_status()
         cache[email] = r.json()["name"]
     return cache[email]
+
+
+def group_members(s: AuthorizedSession, email: str) -> set[str] | None:
+    """Lowercased member addresses, or None if the group can't be read."""
+    try:
+        name = group_name(s, email.lower(), {})
+    except Exception as e:
+        log.warning("lookup %s failed: %s", email, e)
+        return None
+    out: set[str] = set()
+    token = ""
+    while True:
+        r = s.get(f"{API}/{name}/memberships", params={"pageSize": 500, "pageToken": token})
+        if not r.ok:
+            log.warning("members of %s: %s", email, r.status_code)
+            return None
+        j = r.json()
+        out |= {m["preferredMemberKey"]["id"].lower() for m in j.get("memberships", [])}
+        token = j.get("nextPageToken")
+        if not token:
+            return out
+
+
+def remove_member(s: AuthorizedSession, group: str, email: str) -> str | None:
+    """Return the done-cell value, or None to leave the row pending."""
+    r = s.get(f"{API}/{group}/memberships:lookup", params={"memberKey.id": email})
+    if r.status_code in (403, 404):  # not a member
+        return "X"
+    if r.ok:
+        r = s.delete(f"{API}/{r.json()['name']}")
+        if r.ok or r.status_code == 404:
+            return "X"
+    if r.status_code == 429 or r.status_code >= 500:
+        log.warning("  %s removing %s, retry next run", r.status_code, email)
+        return None
+    log.warning("  refused %s removing %s: %s", r.status_code, email, r.text[:200])
+    return f"can't auto remove ({r.status_code})"
 
 
 def add_member(s: AuthorizedSession, group: str, email: str) -> str | None:
@@ -78,20 +124,25 @@ def main() -> int:
         level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
     )
     ap = argparse.ArgumentParser()
-    ap.add_argument("--live", action="store_true", help="add members + mark rows")
+    ap.add_argument("--live", action="store_true", help="apply rows + mark them")
+    ap.add_argument("--removals", action="store_true", help="also do remove rows (after review)")
     args = ap.parse_args()
+
+    funcs = {ADD_FUNC: add_member}
+    if args.removals:
+        funcs[REMOVE_FUNC] = remove_member
 
     ws = open_sheet()
     rows = ws.get_all_values()
     # header: Date, function, email, groupname, shiftboard, done  (sheet row = index + 1)
     pending = [
-        (i + 1, r[2].strip().lower(), r[3].strip())
+        (i + 1, r[1].strip(), r[2].strip().lower(), r[3].strip())
         for i, r in enumerate(rows)
         if i
         and len(r) >= 4
-        and r[1].strip() == ADD_FUNC
+        and r[1].strip() in funcs
         and r[2].strip()
-        and r[3].strip()
+        and r[3].strip().lower() not in STAFF_GROUPS
         and not (len(r) > 5 and r[5].strip())
     ]
     log.info("%s: %d pending rows", "LIVE" if args.live else "DRY RUN", len(pending))
@@ -105,28 +156,27 @@ def main() -> int:
         )
 
     if not args.live:
-        for row, email, group in batch:
-            log.info("  would add %s -> %s (sheet row %d)", email, group, row)
+        for row, func, email, group in batch:
+            log.info("  would %s %s -> %s (sheet row %d)", func, email, group, row)
         return 0
 
     s = session()
     groups: dict[str, str] = {}
     marks = []
-    for row, email, group in batch:
+    for row, func, email, group in batch:
         try:
-            done = add_member(s, group_name(s, group.lower(), groups), email)
+            done = funcs[func](s, group_name(s, group.lower(), groups), email)
         except Exception as e:  # network / lookup failure: leave pending
             log.warning("  error for %s -> %s: %s", email, group, e)
             continue
         if done:
             marks.append({"range": f"F{row}", "values": [[done]]})
-            log.info("  %s -> %s: %s", email, group, done)
+            log.info("  %s %s -> %s: %s", func, email, group, done)
 
     if marks:
         ws.batch_update(marks, value_input_option="RAW")
     log.info("marked %d rows", len(marks))
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

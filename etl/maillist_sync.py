@@ -10,18 +10,28 @@ What it does, idempotently, each run:
        - gates-open Sunday  = Labor Day(Y) - 8 days
        - "burn end"         = Labor Day(Y) + 7 days (one week after close)
      (Labor Day = first Monday of September.)
-  2. Compute who SHOULD be on each list from the prod DB:
+  2. Compute who SHOULD be on each list from the prod DB (Mew 2026-12-14):
        - CensusVolunteers{Y}@  : anyone with a shift dated in
-         [burn_end(Y-1), burn_end(Y)] (op_volunteer_shifts). All op_ shifts
-         are the current event, so in practice this is every current signup.
-       - CensusNewVolunteers@  : anyone whose first-seen (MIN sb_pinfo.valid_from)
-         falls in [gates_open(Y-1), gates_open(Y)] — i.e. joined the census team
-         since last burn.
-     (The general CensusVolunteers@ list is rolled over manually — not touched.)
-  3. Read the sheet, dedupe against rows already present for that group (by
-     shiftboard_id OR email), and append a PENDING row (done blank) for anyone
-     missing. A human-in-the-loop processes pending rows into the actual Google
-     Groups — writing the sheet does not email anyone.
+         [burn_end(Y-1), burn_end(Y)] (app op_volunteer_shifts or Shiftboard
+         sb_shifts).
+       - CensusVolunteers{Y-1}@: last burn year's volunteers (op_shift_history),
+         so a changed address lands on last year's list too.
+       - CensusVolunteers@     : anyone with a shift in the past 8 burn years
+         (op_shift_history, the combined Shiftboard + legacy + app record).
+       - CensusNewVolunteers@  : joined the census team since last year's
+         gates-open Sunday (Shiftboard, or app-only account).
+       - CensusCampers@        : CensusLabCamp or CounterCultureCamp role.
+     Staff lists (census@, censusleadership@, censusvolunteercoordinators@) and
+     censusdatanerds@ / censusyearround@ are not automated.
+     Address = the app email, else the current Shiftboard email. Never added:
+     app accounts with DoNotContact or NoLogin; people not in the app whose
+     Shiftboard "Receives Email" or "Receives Notifications" is No.
+  3. Read the sheet and the groups' real members (Cloud Identity, read-only),
+     and append a PENDING add row for each address that is in neither, so a
+     changed address is added alongside the old one. Append a PENDING remove
+     row for every address of an excluded person that is still in a group.
+     groups_sync.py processes the rows: adds on cron, removals only by hand
+     after review. Writing the sheet never emails anyone.
 
 Run:
     cd ~/census-etl && source venv/bin/activate
@@ -52,7 +62,13 @@ logging.basicConfig(
 log = logging.getLogger("maillist_sync")
 
 NEW_GROUP = "CensusNewVolunteers@burningman.org"
+OVERALL_GROUP = "CensusVolunteers@burningman.org"
+CAMPERS_GROUP = "CensusCampers@burningman.org"
+OVERALL_YEARS = 8
 ADD_FUNC = "add_emails_to_groups"
+REMOVE_FUNC = "remove_emails_from_groups"
+DNC_ROLE, NOLOGIN_ROLE = 2000043, 2000040
+CAMP_ROLES = (2000008, 2000009)  # CounterCultureCamp, CensusLabCamp
 SHEET_TAB = "Sheet1"
 
 
@@ -181,6 +197,79 @@ def new_volunteers(db, since: dt.date) -> dict[str, str]:
     return out
 
 
+def emails_for(db, sbs: set[str]) -> dict[str, str]:
+    """{shiftboard_id: address}: the app email, else the current Shiftboard one."""
+    if not sbs:
+        return {}
+    out: dict[str, str] = {}
+    ids = sorted(sbs)
+    marks = ",".join(["%s"] * len(ids))
+    with db.cursor() as cur:
+        cur.execute(
+            "SELECT shiftboard_id AS sb, LOWER(TRIM(email)) AS email FROM sb_pinfo"
+            f" WHERE valid_to IS NULL AND email <> '' AND shiftboard_id IN ({marks})",
+            ids,
+        )
+        out.update({str(r["sb"]): r["email"] for r in cur.fetchall()})
+        cur.execute(
+            "SELECT shiftboard_id AS sb, LOWER(TRIM(email)) AS email FROM op_volunteers"
+            " WHERE delete_volunteer = 0 AND email IS NOT NULL AND email <> ''"
+            f" AND shiftboard_id IN ({marks})",
+            ids,
+        )
+        out.update({str(r["sb"]): r["email"] for r in cur.fetchall()})  # app wins
+    return out
+
+
+def history_volunteers(db, first_year: int, last_year: int) -> dict[str, str]:
+    """Everyone with a shift in burn years [first_year, last_year] (op_shift_history)."""
+    with db.cursor() as cur:
+        cur.execute(
+            "SELECT DISTINCT shiftboard_id AS sb FROM op_shift_history"
+            " WHERE shiftboard_id > 0 AND is_placeholder = 0 AND burn_year BETWEEN %s AND %s",
+            (first_year, last_year),
+        )
+        return emails_for(db, {str(r["sb"]) for r in cur.fetchall()})
+
+
+def role_holders(db, role_ids) -> set[str]:
+    marks = ",".join(["%s"] * len(role_ids))
+    with db.cursor() as cur:
+        cur.execute(
+            "SELECT DISTINCT shiftboard_id AS sb FROM op_volunteer_roles"
+            f" WHERE remove_role = 0 AND role_id IN ({marks})",
+            list(role_ids),
+        )
+        return {str(r["sb"]) for r in cur.fetchall()}
+
+
+def excluded(db) -> tuple[set[str], set[str]]:
+    """(shiftboard_ids, every address they've had) never to be on a list.
+
+    App accounts: DoNotContact or NoLogin role (Shiftboard flags ignored).
+    Not in the app: Shiftboard Receives Email / Receives Notifications = No.
+    """
+    with db.cursor() as cur:
+        cur.execute("SELECT shiftboard_id AS sb FROM op_volunteers WHERE delete_volunteer = 0")
+        app = {str(r["sb"]) for r in cur.fetchall()}
+        cur.execute(
+            "SELECT shiftboard_id AS sb FROM sb_pinfo WHERE valid_to IS NULL"
+            " AND (receives_email = 'No' OR receives_notifications = 'No')"
+        )
+        sb_no = {str(r["sb"]) for r in cur.fetchall()} - app
+        sbs = (role_holders(db, (DNC_ROLE, NOLOGIN_ROLE)) & app) | sb_no
+        if not sbs:
+            return set(), set()
+        ids = sorted(sbs)
+        marks = ",".join(["%s"] * len(ids))
+        cur.execute(
+            f"SELECT LOWER(TRIM(email)) AS email FROM sb_pinfo WHERE shiftboard_id IN ({marks})"
+            f" UNION SELECT LOWER(TRIM(email)) FROM op_volunteers WHERE shiftboard_id IN ({marks})",
+            ids + ids,
+        )
+        return sbs, {r["email"] for r in cur.fetchall() if r["email"]}
+
+
 def open_sheet():
     cred_file = os.environ["GOOGLE_CREDENTIALS_FILE"]
     sheet_id = os.environ["MAILLIST_SHEET_ID"]
@@ -190,23 +279,30 @@ def open_sheet():
     return gspread.authorize(creds).open_by_key(sheet_id).worksheet(SHEET_TAB)
 
 
-def existing_membership(rows: list[list[str]]) -> dict[str, tuple[set[str], set[str]]]:
-    """group -> (set of shiftboard_ids present, set of emails present)."""
+def sheet_rows(rows: list[list[str]]):
+    """(add, pending_remove, sb_by_email): add = group -> {(sb, email)} of add rows;
+    pending_remove = {(group, email)} remove rows not yet done."""
     # header: Date, function, email, groupname, shiftboard, done
-    by_group: dict[str, tuple[set[str], set[str]]] = {}
+    add: dict[str, set[tuple[str, str]]] = {}
+    pending_remove: set[tuple[str, str]] = set()
+    sb_by_email: dict[str, str] = {}
     for r in rows[1:]:
         if len(r) < 5:
             continue
-        email, group, sb = r[2].strip().lower(), r[3].strip(), r[4].strip()
-        sbs, ems = by_group.setdefault(group, (set(), set()))
-        if sb:
-            sbs.add(sb)
-        if email:
-            ems.add(email)
-    return by_group
+        func, email, group, sb = r[1].strip(), r[2].strip().lower(), r[3].strip(), r[4].strip()
+        done = len(r) > 5 and r[5].strip()
+        if sb and email:
+            sb_by_email.setdefault(email, sb)
+        if func == ADD_FUNC:
+            add.setdefault(group.lower(), set()).add((sb, email))
+        elif func == REMOVE_FUNC and not done:
+            pending_remove.add((group.lower(), email))
+    return add, pending_remove, sb_by_email
 
 
 def main() -> int:
+    from groups_sync import group_members, session
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="report, don't write")
     args = ap.parse_args()
@@ -215,64 +311,64 @@ def main() -> int:
     try:
         year = current_burn_year(db)
         vol_group = f"CensusVolunteers{year}@burningman.org"
+        last_group = f"CensusVolunteers{year - 1}@burningman.org"
         vol_win = (burn_end(year - 1), burn_end(year))
         new_since = gates_open(year - 1)  # start of last year's burn
         log.info("burn year=%s | volunteers window=%s | new since=%s", year, vol_win, new_since)
 
         should = {
             vol_group: volunteers_with_shift(db, vol_win[0], vol_win[1]),
+            last_group: history_volunteers(db, year - 1, year - 1),
+            OVERALL_GROUP: history_volunteers(db, year - OVERALL_YEARS + 1, year),
             NEW_GROUP: new_volunteers(db, new_since),
+            CAMPERS_GROUP: emails_for(db, role_holders(db, CAMP_ROLES)),
         }
-        # #848: DoNotContact role (2000043) is never added to any list
-        with db.cursor() as cur:
-            cur.execute(
-                "SELECT v.shiftboard_id AS sb, LOWER(TRIM(v.email)) AS email"
-                " FROM op_volunteer_roles vr JOIN op_volunteers v"
-                " ON v.shiftboard_id = vr.shiftboard_id"
-                " WHERE vr.role_id = 2000043 AND vr.remove_role = 0"
-            )
-            dnc = cur.fetchall()
-        dnc_sb = {str(r["sb"]) for r in dnc}
-        dnc_em = {r["email"] for r in dnc if r["email"]}
+        ex_sb, ex_em = excluded(db)
         for group in should:
             should[group] = {
-                sb: em for sb, em in should[group].items()
-                if sb not in dnc_sb and em not in dnc_em
+                sb: em for sb, em in should[group].items() if sb not in ex_sb and em not in ex_em
             }
     finally:
         db.close()
 
     ws = open_sheet()
-    have = existing_membership(ws.get_all_values())
+    add_rows, pending_remove, sb_by_email = sheet_rows(ws.get_all_values())
+    s = session()
 
     now = dt.datetime.now().strftime("%B %-d, %Y at %I:%M%p")
     to_append: list[list[str]] = []
     for group, members in should.items():
-        sbs, ems = have.get(group, (set(), set()))
-        added = 0
+        in_group = group_members(s, group)
+        if in_group is None:  # group missing / unreadable: don't guess, retry next run
+            log.warning("%s: can't read members, skipped this run", group)
+            continue
+        on_sheet = {em for _, em in add_rows.get(group.lower(), ())}
+        adds = removes = 0
         for sb, email in members.items():
-            if sb in sbs or email in ems:
+            if email in on_sheet or email in in_group:
                 continue
             to_append.append([now, ADD_FUNC, email, group, sb, ""])
-            added += 1
-        log.info("%s: should=%d already=%d to_add=%d", group, len(members), len(members) - added, added)
+            adds += 1
+        for email in sorted(in_group & ex_em):
+            if (group.lower(), email) not in pending_remove:
+                to_append.append([now, REMOVE_FUNC, email, group, sb_by_email.get(email, ""), ""])
+                removes += 1
+        log.info(
+            "%s: should=%d in_group=%d to_add=%d to_remove=%d",
+            group, len(members), len(in_group), adds, removes,
+        )
 
     if not to_append:
         log.info("nothing to add — sheet already current.")
         return 0
 
     if args.dry_run:
-        log.info("DRY RUN — would append %d rows:", len(to_append))
-        for row in to_append[:20]:
-            log.info("  + %s -> %s (%s)", row[2], row[3], row[4])
-        if len(to_append) > 20:
-            log.info("  ... and %d more", len(to_append) - 20)
+        log.info("DRY RUN — would append %d rows (addresses not logged)", len(to_append))
         return 0
 
     ws.append_rows(to_append, value_input_option="RAW")
     log.info("appended %d pending rows.", len(to_append))
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

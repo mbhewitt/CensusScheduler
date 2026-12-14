@@ -59,16 +59,33 @@ Extra env (`secrets/etl.env`) + deps beyond Phase 2: `MAILLIST_SHEET_ID`,
 `GOOGLE_CREDENTIALS_FILE` (path to the `vccensus@…` service-account JSON, which
 must be shared as Editor on the sheet); `pip install gspread google-auth`.
 
-## Google Groups sync (`groups_sync.py`)
-Processes the sheet's **pending** rows into the real Google Groups (the step a
-human used to do by hand): Cloud Identity Groups API `memberships.create`, acting
-as Mew (group owner) via an OAuth refresh token in `secrets/groups_token.json`
-(GCP project "Census – Google Groups Sync", Internal consent screen, scope
-`cloud-identity.groups`). Marks `done` = `X`; already-a-member counts as done;
-429/5xx stay pending; any refusal (4xx) writes `can't auto add (<code>)` for a human.
-At most 30 adds per run (6 runs/day stays under Google's ~200/day).
-Dry run by default; `--live` acts. Cron (after maillist_sync and
-onboarding_processor): `50 2-22/4 * * *`.
+## Google Groups sync (`maillist_sync.py` + `groups_sync.py`)
+Rules (Mew 2026-12-14). `maillist_sync.py` computes who belongs on each list:
+- **CensusVolunteers{Y}@**: a shift in burn year Y (app or Shiftboard).
+- **CensusVolunteers{Y-1}@**: last burn year's volunteers (`op_shift_history`).
+- **CensusVolunteers@**: a shift in the past 8 burn years (`op_shift_history`).
+- **CensusNewVolunteers@**: joined since last year's gates-open Sunday.
+- **CensusCampers@**: CensusLabCamp / CounterCultureCamp role.
+- Not automated: census@, censusleadership@, censusvolunteercoordinators@
+  (staff, also hard-blocked in `groups_sync.py`), censusdatanerds@, censusyearround@.
+
+Address = app email, else current Shiftboard email. Never added: app accounts
+with DoNotContact / NoLogin; people not in the app whose Shiftboard "Receives
+Email" or "Receives Notifications" is No (`sb_pinfo.receives_*`, migration 053).
+It reads each group's real members (Cloud Identity, read-only) and appends a
+pending **add** row for any address in neither the sheet nor the group (so a
+changed address is added alongside the old one), and a pending **remove** row
+for every address of an excluded person still in a group.
+
+`groups_sync.py` applies pending rows as Mew (group owner) via the OAuth refresh
+token in `secrets/groups_token.json` (GCP project "Census – Google Groups Sync",
+Internal consent, scope `cloud-identity.groups`). Marks `done` = `X`;
+already-a-member / not-a-member count as done; 429/5xx stay pending; any other
+refusal writes `can't auto add|remove (<code>)` for a human. At most 30 rows per
+run (6 runs/day stays under Google's ~200/day). Dry run by default; `--live`
+applies adds; removals only with `--live --removals`, run by hand after Mew
+reviews the pending remove rows. Cron (after maillist_sync and
+onboarding_processor): `50 2-22/4 * * *  ... groups_sync.py --live`.
 
 ## Shiftboard shifts ETL (`etl_sb_shifts.py`)
 Pulls the Shiftboard **coverage report** (shift signups) into a prod `sb_shifts`

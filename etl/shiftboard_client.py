@@ -328,6 +328,8 @@ def _parse_profile_xlsx(content: bytes) -> list[dict[str, Any]]:
             "bpguid": _to_str(row.get("BPGUID")),
             "standing": _to_str(row.get("Standing")),
             "email": email,
+            "receives_email": _to_str(row.get("Receives Email")) or None,
+            "receives_notifications": _to_str(row.get("Receives Notifications")) or None,
             "phone_mobile": _to_str(row.get("Mobile Phone")),
             "phone_home": _to_str(row.get("Home Phone")),
             "address": _to_str(row.get("Address")),
