@@ -64,8 +64,12 @@ Rules (Mew 2026-12-14). `maillist_sync.py` computes who belongs on each list:
 - **CensusVolunteers{Y}@**: a shift in burn year Y (app or Shiftboard).
 - **CensusVolunteers{Y-1}@**: last burn year's volunteers (`op_shift_history`).
 - **CensusVolunteers@**: a shift in the past 8 burn years (`op_shift_history`).
-- **CensusNewVolunteers@**: joined since last year's gates-open Sunday.
-- **CensusCampers@**: CensusLabCamp / CounterCultureCamp role.
+- **CensusNewVolunteers@**: joined (Shiftboard, or app-only account created)
+  since the latest gates-open Sunday. Reset yearly on the Saturday before gates
+  open: everyone but owners/managers is removed automatically
+  (`reset_new_volunteers_{year}` rows), and the window moves to the next day.
+- **CensusCampers@**: mirrors the CensusLabCamp / CounterCultureCamp roles, no
+  years; members without a role (not owners/managers) get reviewed remove rows.
 - Not automated: census@, censusleadership@, censusvolunteercoordinators@
   (staff, also hard-blocked in `groups_sync.py`), censusdatanerds@, censusyearround@.
 

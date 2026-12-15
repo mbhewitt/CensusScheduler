@@ -18,9 +18,12 @@ What it does, idempotently, each run:
          so a changed address lands on last year's list too.
        - CensusVolunteers@     : anyone with a shift in the past 8 burn years
          (op_shift_history, the combined Shiftboard + legacy + app record).
-       - CensusNewVolunteers@  : joined the census team since last year's
-         gates-open Sunday (Shiftboard, or app-only account).
-       - CensusCampers@        : CensusLabCamp or CounterCultureCamp role.
+       - CensusNewVolunteers@  : joined the census team since the latest
+         gates-open Sunday (Shiftboard, or app-only account). Reset once a year
+         on the Saturday before gates open: every member except owners/managers
+         is removed (automatic), and the window moves to the next day.
+       - CensusCampers@        : mirrors the CensusLabCamp / CounterCultureCamp
+         roles. No years; members without a role get remove rows (reviewed).
      Staff lists (census@, censusleadership@, censusvolunteercoordinators@) and
      censusdatanerds@ / censusyearround@ are not automated.
      Address = the app email, else the current Shiftboard email. Never added:
@@ -56,9 +59,7 @@ from google.oauth2.service_account import Credentials
 HERE = Path(__file__).resolve().parent
 load_dotenv(HERE / "secrets" / "etl.env")
 
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
-)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("maillist_sync")
 
 NEW_GROUP = "CensusNewVolunteers@burningman.org"
@@ -67,6 +68,7 @@ CAMPERS_GROUP = "CensusCampers@burningman.org"
 OVERALL_YEARS = 8
 ADD_FUNC = "add_emails_to_groups"
 REMOVE_FUNC = "remove_emails_from_groups"
+RESET_FUNC = "reset_new_volunteers_{year}"  # annual NEW_GROUP reset, applied automatically
 DNC_ROLE, NOLOGIN_ROLE = 2000043, 2000040
 CAMP_ROLES = (2000008, 2000009)  # CounterCultureCamp, CensusLabCamp
 SHEET_TAB = "Sheet1"
@@ -97,6 +99,13 @@ def gates_open(year: int) -> dt.date:
 
 def burn_end(year: int) -> dt.date:
     return labor_day(year) + dt.timedelta(days=7)  # one week after close
+
+
+def new_since(today: dt.date) -> dt.date:
+    """Start of the 'new volunteer' window: the latest gates-open Sunday, switching
+    over on the Saturday before (when CensusNewVolunteers@ is reset)."""
+    y = today.year if today >= gates_open(today.year) - dt.timedelta(days=1) else today.year - 1
+    return gates_open(y)
 
 
 def current_burn_year(db) -> int:
@@ -156,8 +165,9 @@ def new_volunteers(db, since: dt.date) -> dict[str, str]:
         sb_pinfo row with source='shiftboard_etl' AND no historical_seed row for
         that shiftboard_id (a genuinely new member, not an email-change re-version
         of a seeded one), whose first etl valid_from is >= `since`.
-    (B) added to the app with an unknown shiftboard id — an op_volunteers row
-        with no sb_pinfo profile at all (the okta callback generated a random id).
+    (B) added to the app with an unknown shiftboard id since `since` — an
+        op_volunteers row with no sb_pinfo profile at all (the okta callback
+        generated a random id), created on or after `since`.
 
     NOTE: do NOT use MIN(valid_from) across all sources as a join date — most
     people have a single seeded row whose valid_from is a profile-snapshot date,
@@ -189,8 +199,10 @@ def new_volunteers(db, since: dt.date) -> dict[str, str]:
             FROM op_volunteers v
             WHERE v.delete_volunteer = 0
               AND v.email IS NOT NULL AND v.email <> ''
+              AND v.created_at >= %s
               AND NOT EXISTS (SELECT 1 FROM sb_pinfo p WHERE p.shiftboard_id = v.shiftboard_id)
-            """
+            """,
+            (since,),
         )
         for r in cur.fetchall():
             out.setdefault(str(r["sb"]), r["email"])
@@ -243,6 +255,21 @@ def role_holders(db, role_ids) -> set[str]:
         return {str(r["sb"]) for r in cur.fetchall()}
 
 
+def all_addresses(db, sbs: set[str]) -> set[str]:
+    """Every address these people have had (Shiftboard history + app)."""
+    if not sbs:
+        return set()
+    ids = sorted(sbs)
+    marks = ",".join(["%s"] * len(ids))
+    with db.cursor() as cur:
+        cur.execute(
+            f"SELECT LOWER(TRIM(email)) AS email FROM sb_pinfo WHERE shiftboard_id IN ({marks})"
+            f" UNION SELECT LOWER(TRIM(email)) FROM op_volunteers WHERE shiftboard_id IN ({marks})",
+            ids + ids,
+        )
+        return {r["email"] for r in cur.fetchall() if r["email"]}
+
+
 def excluded(db) -> tuple[set[str], set[str]]:
     """(shiftboard_ids, every address they've had) never to be on a list.
 
@@ -257,17 +284,8 @@ def excluded(db) -> tuple[set[str], set[str]]:
             " AND (receives_email = 'No' OR receives_notifications = 'No')"
         )
         sb_no = {str(r["sb"]) for r in cur.fetchall()} - app
-        sbs = (role_holders(db, (DNC_ROLE, NOLOGIN_ROLE)) & app) | sb_no
-        if not sbs:
-            return set(), set()
-        ids = sorted(sbs)
-        marks = ",".join(["%s"] * len(ids))
-        cur.execute(
-            f"SELECT LOWER(TRIM(email)) AS email FROM sb_pinfo WHERE shiftboard_id IN ({marks})"
-            f" UNION SELECT LOWER(TRIM(email)) FROM op_volunteers WHERE shiftboard_id IN ({marks})",
-            ids + ids,
-        )
-        return sbs, {r["email"] for r in cur.fetchall() if r["email"]}
+    sbs = (role_holders(db, (DNC_ROLE, NOLOGIN_ROLE)) & app) | sb_no
+    return sbs, all_addresses(db, sbs)
 
 
 def open_sheet():
@@ -280,24 +298,27 @@ def open_sheet():
 
 
 def sheet_rows(rows: list[list[str]]):
-    """(add, pending_remove, sb_by_email): add = group -> {(sb, email)} of add rows;
-    pending_remove = {(group, email)} remove rows not yet done."""
+    """(add, pending_remove, sb_by_email, funcs): add = group -> {(sb, email)} of add
+    rows; pending_remove = {(group, email)} remove rows not yet done; funcs = every
+    function name seen."""
     # header: Date, function, email, groupname, shiftboard, done
     add: dict[str, set[tuple[str, str]]] = {}
     pending_remove: set[tuple[str, str]] = set()
     sb_by_email: dict[str, str] = {}
+    funcs: set[str] = set()
     for r in rows[1:]:
         if len(r) < 5:
             continue
         func, email, group, sb = r[1].strip(), r[2].strip().lower(), r[3].strip(), r[4].strip()
         done = len(r) > 5 and r[5].strip()
+        funcs.add(func)
         if sb and email:
             sb_by_email.setdefault(email, sb)
         if func == ADD_FUNC:
             add.setdefault(group.lower(), set()).add((sb, email))
         elif func == REMOVE_FUNC and not done:
             pending_remove.add((group.lower(), email))
-    return add, pending_remove, sb_by_email
+    return add, pending_remove, sb_by_email, funcs
 
 
 def main() -> int:
@@ -313,16 +334,18 @@ def main() -> int:
         vol_group = f"CensusVolunteers{year}@burningman.org"
         last_group = f"CensusVolunteers{year - 1}@burningman.org"
         vol_win = (burn_end(year - 1), burn_end(year))
-        new_since = gates_open(year - 1)  # start of last year's burn
-        log.info("burn year=%s | volunteers window=%s | new since=%s", year, vol_win, new_since)
+        today = dt.date.today()
+        since = new_since(today)
+        log.info("burn year=%s | volunteers window=%s | new since=%s", year, vol_win, since)
 
         should = {
             vol_group: volunteers_with_shift(db, vol_win[0], vol_win[1]),
             last_group: history_volunteers(db, year - 1, year - 1),
             OVERALL_GROUP: history_volunteers(db, year - OVERALL_YEARS + 1, year),
-            NEW_GROUP: new_volunteers(db, new_since),
+            NEW_GROUP: new_volunteers(db, since),
             CAMPERS_GROUP: emails_for(db, role_holders(db, CAMP_ROLES)),
         }
+        campers_keep = all_addresses(db, set(should[CAMPERS_GROUP]))
         ex_sb, ex_em = excluded(db)
         for group in should:
             should[group] = {
@@ -332,15 +355,26 @@ def main() -> int:
         db.close()
 
     ws = open_sheet()
-    add_rows, pending_remove, sb_by_email = sheet_rows(ws.get_all_values())
+    add_rows, pending_remove, sb_by_email, funcs = sheet_rows(ws.get_all_values())
+    reset_func = RESET_FUNC.format(year=since.year)
+    # Due from the Saturday before gates open, for a week (covers a missed cron run;
+    # never fires retroactively for a past year).
+    reset_due = (today - since).days >= -1 and (today - since).days < 6 and reset_func not in funcs
     s = session()
 
     now = dt.datetime.now().strftime("%B %-d, %Y at %I:%M%p")
     to_append: list[list[str]] = []
     for group, members in should.items():
-        in_group = group_members(s, group)
-        if in_group is None:  # group missing / unreadable: don't guess, retry next run
+        got = group_members(s, group)
+        if got is None:  # group missing / unreadable: don't guess, retry next run
             log.warning("%s: can't read members, skipped this run", group)
+            continue
+        in_group, managers = got
+        if group == NEW_GROUP and reset_due:
+            # Annual reset: everyone but owners/managers comes off; adds wait a run.
+            gone = sorted(in_group - managers)
+            to_append += [[now, reset_func, em, group, sb_by_email.get(em, ""), ""] for em in gone]
+            log.info("%s: annual reset, %d to remove", group, len(gone))
             continue
         on_sheet = {em for _, em in add_rows.get(group.lower(), ())}
         adds = removes = 0
@@ -349,13 +383,20 @@ def main() -> int:
                 continue
             to_append.append([now, ADD_FUNC, email, group, sb, ""])
             adds += 1
-        for email in sorted(in_group & ex_em):
+        drop = in_group & ex_em
+        if group == CAMPERS_GROUP:
+            drop |= in_group - managers - campers_keep
+        for email in sorted(drop):
             if (group.lower(), email) not in pending_remove:
                 to_append.append([now, REMOVE_FUNC, email, group, sb_by_email.get(email, ""), ""])
                 removes += 1
         log.info(
             "%s: should=%d in_group=%d to_add=%d to_remove=%d",
-            group, len(members), len(in_group), adds, removes,
+            group,
+            len(members),
+            len(in_group),
+            adds,
+            removes,
         )
 
     if not to_append:
@@ -370,5 +411,17 @@ def main() -> int:
     log.info("appended %d pending rows.", len(to_append))
     return 0
 
+
+def _selftest() -> None:
+    d = dt.date
+    assert new_since(d(2026, 12, 15)) == d(2026, 8, 30)  # Mew 2026-12-14
+    assert new_since(d(2027, 8, 27)) == d(2026, 8, 30)  # Friday before: still last year
+    assert new_since(d(2027, 8, 28)) == d(2027, 8, 29)  # Saturday before: switches
+    assert gates_open(2027) - dt.timedelta(days=1) == d(2027, 8, 28)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["selftest"]:
+        _selftest()
+        sys.exit(print("ok"))
     sys.exit(main())

@@ -6,8 +6,9 @@ maillist_sync.py / onboarding_processor.py append rows
   [Date, add_emails_to_groups | remove_emails_from_groups, email, groupname, shiftboard, done=""]
 This applies each pending row via the Cloud Identity Groups API, acting as Mew
 (group owner) with an OAuth refresh token, then marks done = "X".
-Adds run on cron. Removals run only with --removals, by hand, after Mew has
-reviewed the pending remove rows (Mew 2026-12-14). Staff lists are never touched.
+Adds and the annual CensusNewVolunteers@ reset rows run on cron. Other removals
+run only with --removals, by hand, after Mew has reviewed the pending remove rows
+(Mew 2026-12-14). Staff lists are never touched.
 
   * already a member (HTTP 409)       -> done "X"
   * refused (other 4xx)               -> done "can't auto add (<code>)", for a human
@@ -33,7 +34,7 @@ from pathlib import Path
 from google.auth.transport.requests import AuthorizedSession
 from google.oauth2.credentials import Credentials
 
-from maillist_sync import ADD_FUNC, REMOVE_FUNC, open_sheet
+from maillist_sync import ADD_FUNC, REMOVE_FUNC, RESET_FUNC, open_sheet
 
 HERE = Path(__file__).resolve().parent
 TOKEN_FILE = HERE / "secrets" / "groups_token.json"
@@ -64,25 +65,34 @@ def group_name(s: AuthorizedSession, email: str, cache: dict[str, str]) -> str:
     return cache[email]
 
 
-def group_members(s: AuthorizedSession, email: str) -> set[str] | None:
-    """Lowercased member addresses, or None if the group can't be read."""
+def group_members(s: AuthorizedSession, email: str) -> tuple[set[str], set[str]] | None:
+    """(member addresses, owner/manager addresses), lowercased, or None if the
+    group can't be read."""
     try:
         name = group_name(s, email.lower(), {})
     except Exception as e:
         log.warning("lookup %s failed: %s", email, e)
         return None
     out: set[str] = set()
+    managers: set[str] = set()
     token = ""
     while True:
-        r = s.get(f"{API}/{name}/memberships", params={"pageSize": 500, "pageToken": token})
+        r = s.get(
+            f"{API}/{name}/memberships",
+            params={"pageSize": 500, "pageToken": token, "view": "FULL"},
+        )
         if not r.ok:
             log.warning("members of %s: %s", email, r.status_code)
             return None
         j = r.json()
-        out |= {m["preferredMemberKey"]["id"].lower() for m in j.get("memberships", [])}
+        for m in j.get("memberships", []):
+            em = m["preferredMemberKey"]["id"].lower()
+            out.add(em)
+            if any(r["name"] in ("OWNER", "MANAGER") for r in m.get("roles", [])):
+                managers.add(em)
         token = j.get("nextPageToken")
         if not token:
-            return out
+            return out, managers
 
 
 def remove_member(s: AuthorizedSession, group: str, email: str) -> str | None:
@@ -128,9 +138,14 @@ def main() -> int:
     ap.add_argument("--removals", action="store_true", help="also do remove rows (after review)")
     args = ap.parse_args()
 
-    funcs = {ADD_FUNC: add_member}
-    if args.removals:
-        funcs[REMOVE_FUNC] = remove_member
+    reset_prefix = RESET_FUNC.split("{")[0]
+
+    def func_for(name: str):
+        if name == ADD_FUNC:
+            return add_member
+        if name.startswith(reset_prefix) or (args.removals and name == REMOVE_FUNC):
+            return remove_member
+        return None
 
     ws = open_sheet()
     rows = ws.get_all_values()
@@ -140,7 +155,7 @@ def main() -> int:
         for i, r in enumerate(rows)
         if i
         and len(r) >= 4
-        and r[1].strip() in funcs
+        and func_for(r[1].strip())
         and r[2].strip()
         and r[3].strip().lower() not in STAFF_GROUPS
         and not (len(r) > 5 and r[5].strip())
@@ -149,10 +164,11 @@ def main() -> int:
     if not pending:
         return 0
 
-    batch = pending[:MAX_ADDS_PER_RUN]
-    if len(pending) > len(batch):
+    adds = [p for p in pending if p[1] == ADD_FUNC]
+    batch = [p for p in pending if p[1] != ADD_FUNC] + adds[:MAX_ADDS_PER_RUN]
+    if len(adds) > MAX_ADDS_PER_RUN:
         log.info(
-            "capped at %d this run; %d left for later runs", len(batch), len(pending) - len(batch)
+            "adds capped at %d this run; %d left", MAX_ADDS_PER_RUN, len(adds) - MAX_ADDS_PER_RUN
         )
 
     if not args.live:
@@ -165,7 +181,7 @@ def main() -> int:
     marks = []
     for row, func, email, group in batch:
         try:
-            done = funcs[func](s, group_name(s, group.lower(), groups), email)
+            done = func_for(func)(s, group_name(s, group.lower(), groups), email)
         except Exception as e:  # network / lookup failure: leave pending
             log.warning("  error for %s -> %s: %s", email, group, e)
             continue
@@ -177,6 +193,7 @@ def main() -> int:
         ws.batch_update(marks, value_input_option="RAW")
     log.info("marked %d rows", len(marks))
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())
