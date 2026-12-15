@@ -137,16 +137,23 @@ def upsert_sb_pinfo(
 
 
 def set_names(db: pymysql.connections.Connection, p: dict) -> None:
-    """Refresh name fields on the current row.
+    """Refresh name fields + Shiftboard mail flags on the current row.
 
     ponytail: updated in place, not versioned -- the SCD2 history here tracks
     email only. Version these too if a name-change audit is ever needed.
     """
     with db.cursor() as cur:
         cur.execute(
-            "UPDATE sb_pinfo SET first_name=%s, last_name=%s, playa_name=%s, bpguid=%s "
-            "WHERE shiftboard_id=%s AND valid_to IS NULL",
-            tuple((p.get(k) or "").strip() or None for k in ("first", "last", "playaname", "bpguid"))
+            "UPDATE sb_pinfo SET first_name=%s, last_name=%s, playa_name=%s, bpguid=%s,"
+            " receives_email=%s, receives_notifications=%s"
+            " WHERE shiftboard_id=%s AND valid_to IS NULL",
+            tuple(
+                (p.get(k) or "").strip() or None
+                for k in (
+                    "first", "last", "playaname", "bpguid",
+                    "receives_email", "receives_notifications",
+                )
+            )
             + (p["shiftboard_id"],),
         )
 

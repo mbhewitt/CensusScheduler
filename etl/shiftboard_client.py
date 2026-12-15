@@ -195,28 +195,97 @@ class ShiftboardClient:
 
     # ----------------------------------------------------- group membership
 
-    def add_member_to_census(self, shiftboard_id: int) -> bool:
-        """Move a volunteer into the Active Census Team group."""
-        # Shiftboard's group-membership admin endpoint POSTs to security.cgi
-        # with form fields matching the admin UI. See censusload.php
-        # addmembers() for the original PHP version.
-        url = "https://www.shiftboard.com/servola/admin/security.cgi"
-        return self._post(url, {
-            "group": str(CENSUS_TEAM_GROUP),
-            "memnum": str(shiftboard_id),
-            "ss": self._ss,
-            "action": "add_member",
+    @staticmethod
+    def _memnum_from_view(view: str) -> str:
+        """Shiftboard's internal member number from a profile 'View' URL — the
+        digits after the last '=' in the trailing chars (ports findmemnum() in
+        censuslib.php). This memnum, NOT the shiftboard_id, is what security.cgi's
+        group-membership forms key on (target_user/member)."""
+        tail = (view or "")[-12:]
+        i = tail.rfind("=")
+        return (tail[i + 1:] if i >= 0 else tail).strip()
+
+    def download_group_members(self, group_id: int) -> list[dict[str, Any]]:
+        """Download the tab-delimited group_member report for a group. Includes
+        'Membership Level' (manager/member) and 'View' (-> memnum)."""
+        url = (
+            "https://www.shiftboard.com/servola/reporting/report.cgi"
+            f"?type=group_member&group={group_id}&profile_type=&sort=last_name,first_name"
+            f"&ss={self._ss}&order=0&pending_status=0&format=tab_delimited"
+            "&report=all&include=all_fields&download=Download"
+        )
+        content = self._get_bytes(url)
+        if content is None:
+            raise ShiftboardError(f"download_group_members({group_id}) returned empty content")
+        rows: list[dict[str, Any]] = []
+        for r in csv.DictReader(io.StringIO(content.decode("utf-8-sig", errors="replace")), delimiter="\t"):
+            sb = (r.get("Shiftboard ID") or "").strip()
+            if not sb:
+                continue
+            rows.append({
+                "shiftboard_id": sb,
+                "memnum": self._memnum_from_view(r.get("View", "")),
+                "level": (r.get("Membership Level") or "").strip().lower(),
+                "email": (r.get("Email") or "").strip(),
+                "first": (r.get("First Name") or "").strip(),
+                "last": (r.get("Last Name") or "").strip(),
+                "screen": (r.get("Screen Name") or "").strip(),
+            })
+        return rows
+
+    def _post_form(self, url: str, data: dict) -> str:
+        """POST a security.cgi form (following redirects) and return the response
+        body. security.cgi returns HTTP 200 even on failure, so callers MUST
+        verify a success string in the body."""
+        if not self._cookies:
+            raise ShiftboardError("not authenticated; call authenticate() first")
+        with httpx.Client(
+            headers=_HEADERS, cookies=self._cookies, timeout=self._timeout,
+            follow_redirects=True,
+        ) as client:
+            return client.post(url, data=data).text
+
+    _SEC_URL = "https://www.shiftboard.com/servola/security/security.cgi"
+
+    def add_to_group(self, memnum: str, group_id: int = CENSUS_TEAM_GROUP) -> bool:
+        """Add a member (by memnum from download_group_members) to a group with
+        member-level access. Ports censusload.php addmembers()."""
+        body = self._post_form(self._SEC_URL, {
+            "group": str(group_id), "target_user": str(memnum), "level": "member",
+            "add_members": "Add Selected Members", "notify": "on",
         })
+        return "with member level access" in body
+
+    def remove_from_group(self, memnum: str, group_id: int = INTAKE_GROUP) -> bool:
+        """Remove a member (by memnum) from a group. Ports deletemembers()."""
+        body = self._post_form(self._SEC_URL, {
+            "remove_members": "1", "group": str(group_id), "member": str(memnum),
+            "confirm": "1", "Complete": "Complete",
+        })
+        return ("Memberships removed" in body) or ("is not a member of the" in body)
+
+    def _resolve_memnum(self, shiftboard_id: int, group_id: int) -> str | None:
+        for m in self.download_group_members(group_id):
+            if m["shiftboard_id"] == str(shiftboard_id):
+                return m["memnum"] or None
+        return None
+
+    def add_member_to_census(self, shiftboard_id: int) -> bool:
+        """Move a volunteer (by shiftboard_id) into the Active Census Team group.
+        Resolves the memnum via the intake group_member report first."""
+        memnum = self._resolve_memnum(shiftboard_id, INTAKE_GROUP)
+        if not memnum:
+            logger.error("add_member_to_census: no memnum for %s in intake", shiftboard_id)
+            return False
+        return self.add_to_group(memnum, CENSUS_TEAM_GROUP)
 
     def remove_member_from_intake(self, shiftboard_id: int) -> bool:
-        """Remove a volunteer from the Intake group."""
-        url = "https://www.shiftboard.com/servola/admin/security.cgi"
-        return self._post(url, {
-            "group": str(INTAKE_GROUP),
-            "memnum": str(shiftboard_id),
-            "ss": self._ss,
-            "action": "remove_member",
-        })
+        """Remove a volunteer (by shiftboard_id) from the Intake group."""
+        memnum = self._resolve_memnum(shiftboard_id, INTAKE_GROUP)
+        if not memnum:
+            logger.error("remove_member_from_intake: no memnum for %s in intake", shiftboard_id)
+            return False
+        return self.remove_from_group(memnum, INTAKE_GROUP)
 
 
 # --------------------------------------------------------- TSV parsing
@@ -259,6 +328,8 @@ def _parse_profile_xlsx(content: bytes) -> list[dict[str, Any]]:
             "bpguid": _to_str(row.get("BPGUID")),
             "standing": _to_str(row.get("Standing")),
             "email": email,
+            "receives_email": _to_str(row.get("Receives Email")) or None,
+            "receives_notifications": _to_str(row.get("Receives Notifications")) or None,
             "phone_mobile": _to_str(row.get("Mobile Phone")),
             "phone_home": _to_str(row.get("Home Phone")),
             "address": _to_str(row.get("Address")),
