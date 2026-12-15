@@ -23,7 +23,8 @@ What it does, idempotently, each run:
          on the Saturday before gates open: every member except owners/managers
          is removed (automatic), and the window moves to the next day.
        - CensusCampers@        : mirrors the CensusLabCamp / CounterCultureCamp
-         roles. No years; members without a role get remove rows (reviewed).
+         roles. No years; members without a role get remove rows (reviewed),
+         only Feb..Aug so last burn's campers stay on through the off-season.
      Staff lists (census@, censusleadership@, censusvolunteercoordinators@) and
      censusdatanerds@ / censusyearround@ are not automated.
      Address = the app email, else the current Shiftboard email. Never added:
@@ -384,7 +385,9 @@ def main() -> int:
             to_append.append([now, ADD_FUNC, email, group, sb, ""])
             adds += 1
         drop = in_group & ex_em
-        if group == CAMPERS_GROUP:
+        # Mew 2026-12-15: last burn's campers stay on through the off-season; drop
+        # people without a camp role only Feb..Aug (reviewed remove rows).
+        if group == CAMPERS_GROUP and 2 <= today.month <= 8:
             drop |= in_group - managers - campers_keep
         for email in sorted(drop):
             if (group.lower(), email) not in pending_remove:

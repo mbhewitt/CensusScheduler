@@ -69,7 +69,9 @@ Rules (Mew 2026-12-14). `maillist_sync.py` computes who belongs on each list:
   open: everyone but owners/managers is removed automatically
   (`reset_new_volunteers_{year}` rows), and the window moves to the next day.
 - **CensusCampers@**: mirrors the CensusLabCamp / CounterCultureCamp roles, no
-  years; members without a role (not owners/managers) get reviewed remove rows.
+  years; members without a role (not owners/managers) get reviewed remove rows,
+  Feb..Aug only (last burn's campers stay through the off-season). Yearly record:
+  "Campers by Year" tab on the reports sheet.
 - Not automated: census@, censusleadership@, censusvolunteercoordinators@
   (staff, also hard-blocked in `groups_sync.py`), censusdatanerds@, censusyearround@.
 
