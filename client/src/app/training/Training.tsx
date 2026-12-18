@@ -90,6 +90,21 @@ export const Training = ({ courses }: ITrainingProps) => {
             </Card>
           </Box>
         )}
+        <Box component="section" sx={{ mb: 3 }}>
+          <Card>
+            <CardActionArea component={NextLink} href="/training/sampling-bag">
+              <CardContent>
+                <Typography component="h2" variant="h6">
+                  What&apos;s in the sampling bag?
+                </Typography>
+                <Typography color="text.secondary">
+                  Pack the bag for a Random Sampling shift. Drag in what belongs
+                  and find out why the rest doesn&apos;t.
+                </Typography>
+              </CardContent>
+            </CardActionArea>
+          </Card>
+        </Box>
         {/* Hold off until the tablet check resolves, so off playa doesn't
             flash the offline layout's course links first. */}
         {isOnPlaya === undefined ? null : hiveFirst ? (
@@ -154,7 +169,10 @@ export const Training = ({ courses }: ITrainingProps) => {
                 {offlineCourses.map((course, i) => (
                   <span key={course.slug}>
                     {i > 0 && " · "}
-                    <Link component={NextLink} href={`/training/${course.slug}`}>
+                    <Link
+                      component={NextLink}
+                      href={`/training/${course.slug}`}
+                    >
                       {course.title}
                     </Link>
                   </span>
