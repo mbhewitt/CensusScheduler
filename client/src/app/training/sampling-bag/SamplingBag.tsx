@@ -10,6 +10,7 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Snackbar,
   Stack,
   Typography,
 } from "@mui/material";
@@ -155,7 +156,7 @@ const ITEMS: Item[] = [
 ];
 const NEED = ITEMS.filter((i) => i.inBag).length;
 
-const DRAG_PX = 6; // less than this is a click, not a drag
+const DRAG_PX = 10; // less than this is a tap, not a drag (finger wobble)
 const FLY_MS = 500;
 const shake = keyframes`20%, 60% { transform: translateX(-8px) } 40%, 80% { transform: translateX(8px) }`;
 
@@ -211,6 +212,7 @@ export const SamplingBag = () => {
   const [shaking, setShaking] = useState<null | string>(null);
   const [over, setOver] = useState(false);
   const start = useRef<null | Offset>(null);
+  const dragEnded = useRef(0); // the click a mouse sends after a drag isn't a tap
   const bag = useRef<HTMLDivElement>(null);
 
   const overBag = (x: number, y: number) => {
@@ -283,7 +285,7 @@ export const SamplingBag = () => {
               position: "sticky",
               py: { md: 0, xs: 1 },
               textAlign: "center",
-              top: { md: 16, xs: 0 },
+              top: { md: 80, sm: 64, xs: 56 }, // under the fixed header
               width: { md: 260 },
               zIndex: 5,
             }}
@@ -325,15 +327,6 @@ export const SamplingBag = () => {
           </Box>
 
           <Box sx={{ flexGrow: 1 }}>
-            {note && (
-              <Alert
-                onClose={() => setNote(null)}
-                severity={note.ok ? "success" : "error"}
-                sx={{ mb: 2 }}
-              >
-                {note.text}
-              </Alert>
-            )}
             {done && (
               <Alert
                 action={<Button onClick={again}>Play again</Button>}
@@ -361,6 +354,12 @@ export const SamplingBag = () => {
                       aria-label={item.name}
                       id={`bag-item-${item.id}`}
                       key={item.id}
+                      // open on click, not pointerup: on touch the click
+                      // lands after pointerup and would hit (and close) the
+                      // dialog's backdrop
+                      onClick={() => {
+                        if (Date.now() - dragEnded.current > 400) setOpen(item);
+                      }}
                       onKeyDown={(e) => {
                         if (e.key === "Enter" || e.key === " ") {
                           e.preventDefault();
@@ -394,7 +393,8 @@ export const SamplingBag = () => {
                       onPointerUp={(e) => {
                         if (!start.current) return;
                         start.current = null;
-                        if (!drag) return setOpen(item);
+                        if (!drag) return;
+                        dragEnded.current = Date.now();
                         setDrag(null);
                         setOver(false);
                         if (overBag(e.clientX, e.clientY)) drop(item, drag);
@@ -412,7 +412,7 @@ export const SamplingBag = () => {
                         cursor: drag?.id === item.id ? "grabbing" : "grab",
                         display: "flex",
                         flexDirection: "column",
-                        height: 150,
+                        height: { sm: 150, xs: 132 },
                         justifyContent: "space-between",
                         opacity: fly?.id === item.id ? 0 : 1,
                         p: 1,
@@ -426,7 +426,7 @@ export const SamplingBag = () => {
                             ? "none"
                             : `transform ${FLY_MS}ms ease-in, opacity ${FLY_MS}ms ease-in`,
                         userSelect: "none",
-                        width: 128,
+                        width: { sm: 128, xs: 104 },
                         zIndex: moving ? 10 : 0,
                       }}
                       tabIndex={0}
@@ -437,7 +437,7 @@ export const SamplingBag = () => {
                           alignItems: "center",
                           display: "flex",
                           flexGrow: 1,
-                          fontSize: 56,
+                          fontSize: { sm: 56, xs: 48 },
                           justifyContent: "center",
                         }}
                       >
@@ -456,6 +456,21 @@ export const SamplingBag = () => {
           </Box>
         </Stack>
       </Container>
+
+      {/* fixed at the bottom so it shows wherever you've scrolled to */}
+      <Snackbar
+        anchorOrigin={{ horizontal: "center", vertical: "bottom" }}
+        open={!!note}
+      >
+        <Alert
+          onClose={() => setNote(null)}
+          severity={note?.ok ? "success" : "error"}
+          sx={{ boxShadow: 6, maxWidth: 600 }}
+          variant="filled"
+        >
+          {note?.text}
+        </Alert>
+      </Snackbar>
 
       <Dialog onClose={() => setOpen(null)} open={!!open}>
         {open && (
