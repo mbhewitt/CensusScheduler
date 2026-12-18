@@ -205,7 +205,8 @@ export const SamplingBag = () => {
   const [order, setOrder] = useState(ITEMS);
   const [packed, setPacked] = useState<string[]>([]);
   const [bonks, setBonks] = useState(0);
-  const [note, setNote] = useState<null | { ok: boolean; text: string }>(null);
+  const [note, setNote] = useState<null | string>(null);
+  const [wrong, setWrong] = useState<Item | null>(null);
   const [open, setOpen] = useState<Item | null>(null);
   const [drag, setDrag] = useState<null | Offset>(null);
   const [fly, setFly] = useState<null | Offset>(null);
@@ -225,13 +226,14 @@ export const SamplingBag = () => {
     if (!item.inBag) {
       bonk();
       setBonks((n) => n + 1);
-      setNote({ ok: false, text: item.why });
+      setNote(null);
+      setWrong(item); // a popup like the item info, not the small note (Mew 12/17)
       setShaking(item.id);
       setTimeout(() => setShaking(null), 500);
       return;
     }
     chime();
-    setNote({ ok: true, text: item.why });
+    setNote(item.why);
     const r = document
       .getElementById(`bag-item-${item.id}`)
       ?.getBoundingClientRect();
@@ -464,13 +466,42 @@ export const SamplingBag = () => {
       >
         <Alert
           onClose={() => setNote(null)}
-          severity={note?.ok ? "success" : "error"}
+          severity="success"
           sx={{ boxShadow: 6, maxWidth: 600 }}
           variant="filled"
         >
-          {note?.text}
+          {note}
         </Alert>
       </Snackbar>
+
+      <Dialog onClose={() => setWrong(null)} open={!!wrong}>
+        {wrong && (
+          <>
+            <DialogTitle sx={{ color: "error.main" }}>
+              Bonk! {wrong.name}
+            </DialogTitle>
+            <DialogContent>
+              <Box
+                aria-hidden
+                sx={{
+                  display: "flex",
+                  fontSize: 72,
+                  justifyContent: "center",
+                  mb: 1,
+                }}
+              >
+                {wrong.pic}
+              </Box>
+              <Typography>{wrong.why}</Typography>
+            </DialogContent>
+            <DialogActions>
+              <Button onClick={() => setWrong(null)} variant="contained">
+                Got it
+              </Button>
+            </DialogActions>
+          </>
+        )}
+      </Dialog>
 
       <Dialog onClose={() => setOpen(null)} open={!!open}>
         {open && (
