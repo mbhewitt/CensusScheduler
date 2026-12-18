@@ -138,12 +138,12 @@ const ITEMS: Item[] = [
     why: "Yes! When you collect the forms and pencils, hand out data sheets and stickers.",
   },
   {
-    about: "Cards with a lane's skip number and interval number.",
+    about: "Cards with the interval numbers on them.",
     id: "interval-cards",
     inBag: true,
     name: "Interval cards",
     pic: "🔢",
-    why: "Yes! The interval card gives your skip and interval numbers, so your clicker picks the right vehicles.",
+    why: "Yes! The interval card has the interval numbers, so your clicker picks the right vehicles.",
   },
   {
     about: "A cold, sticky snow cone.",
