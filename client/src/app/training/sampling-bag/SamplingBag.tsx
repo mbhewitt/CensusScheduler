@@ -16,6 +16,14 @@ import {
 import { keyframes } from "@mui/system";
 import { type ReactNode, useRef, useState } from "react";
 
+import {
+  Bag,
+  BlankFormsBox,
+  DataSheet,
+  FoldedForms,
+  LastShiftForms,
+  Pencils,
+} from "@/app/training/sampling-bag/art";
 import { Clicker } from "@/app/training/sampling-game/art";
 import { Hero } from "@/components/layout/Hero";
 
@@ -32,35 +40,6 @@ interface Item {
   pic: ReactNode;
   why: string; // on drop
 }
-
-// Mew 12/17: blank forms come in a box, standing on end
-const FormsBox = () => (
-  <svg height="72" viewBox="0 0 60 80" width="54">
-    {[14, 20, 26].map((x) => (
-      <rect
-        fill="#fff"
-        height="40"
-        key={x}
-        stroke="#999"
-        width="22"
-        x={x}
-        y={4 + (x % 4)}
-      />
-    ))}
-    <rect
-      fill="#c8a165"
-      height="56"
-      stroke="#7a5c2e"
-      strokeWidth="2"
-      width="44"
-      x="8"
-      y="22"
-    />
-    <text fontSize="9" fontWeight="bold" textAnchor="middle" x="30" y="54">
-      FORMS
-    </text>
-  </svg>
-);
 
 const ITEMS: Item[] = [
   {
@@ -80,7 +59,7 @@ const ITEMS: Item[] = [
     id: "last-shift-forms",
     inBag: false,
     name: "Forms from the last Random Sampling shift",
-    pic: "📋",
+    pic: <LastShiftForms />,
     why: "Not in the bag. Every shift hands its completed forms to the Shift Lead at the end of that shift. Mixed in with yours, they'd be counted under the wrong shift and lane.",
   },
   {
@@ -88,7 +67,7 @@ const ITEMS: Item[] = [
     id: "blank-forms",
     inBag: true,
     name: "Blank sampling forms",
-    pic: <FormsBox />,
+    pic: <BlankFormsBox />,
     why: "Yes! One form for each person in a sampled vehicle who agrees, kids included.",
   },
   {
@@ -108,11 +87,11 @@ const ITEMS: Item[] = [
     why: "Not in the bag. Funny, but the bag is for sampling supplies, so you can find things fast.",
   },
   {
-    about: "A handful of pencils.",
+    about: "A handful of cheap mechanical pencils.",
     id: "pencils",
     inBag: true,
     name: "Pencils",
-    pic: "✏️",
+    pic: <Pencils />,
     why: "Yes! Hand out a pencil with each form, and collect it back with the form.",
   },
   {
@@ -129,7 +108,7 @@ const ITEMS: Item[] = [
     id: "this-shift-forms",
     inBag: true,
     name: "Folded-in-half forms from this shift",
-    pic: "📨",
+    pic: <FoldedForms />,
     why: "Yes! Fold finished forms in half and keep them in the bag until you hand them to your Shift Lead at the end of your shift.",
   },
   {
@@ -138,7 +117,7 @@ const ITEMS: Item[] = [
     inBag: true,
     name: "Stickers",
     pic: "⭐",
-    why: "Yes! When you collect the forms and pencils, hand out stickers and data cards.",
+    why: "Yes! When you collect the forms and pencils, hand out stickers and data sheets.",
   },
   {
     about: "A big brass bell.",
@@ -149,12 +128,13 @@ const ITEMS: Item[] = [
     why: "Not in the bag. Ringing people in is the Greeters' job. Ours is the clicker and the forms.",
   },
   {
-    about: "Little cards to give people once they've finished their forms.",
-    id: "data-cards",
+    about:
+      "Pink half-sheets with the Census logo and some numbers about Black Rock City.",
+    id: "data-sheets",
     inBag: true,
-    name: "Data cards",
-    pic: "📇",
-    why: "Yes! When you collect the forms and pencils, hand out data cards and stickers.",
+    name: "Data sheets",
+    pic: <DataSheet />,
+    why: "Yes! When you collect the forms and pencils, hand out data sheets and stickers.",
   },
   {
     about: "Cards with a lane's skip number and interval number.",
@@ -319,40 +299,7 @@ export const SamplingBag = () => {
                 width: { md: 200, xs: 110 },
               }}
             >
-              <svg viewBox="0 0 160 170" width="100%">
-                <path
-                  d="M52 52 C52 8 108 8 108 52"
-                  fill="none"
-                  stroke="#7a5c2e"
-                  strokeWidth="8"
-                />
-                <path
-                  d="M18 50 H142 L130 166 H30 Z"
-                  fill={over ? "#d4b37a" : "#bc9958"}
-                  stroke="#7a5c2e"
-                  strokeWidth="3"
-                />
-                <rect
-                  fill="#fff"
-                  height="38"
-                  stroke="#555"
-                  width="96"
-                  x="32"
-                  y="84"
-                />
-                <text
-                  fontSize="12"
-                  fontWeight="bold"
-                  textAnchor="middle"
-                  x="80"
-                  y="100"
-                >
-                  CENSUS
-                </text>
-                <text fontSize="10" textAnchor="middle" x="80" y="114">
-                  Random Sampling
-                </text>
-              </svg>
+              <Bag hot={over} />
             </Box>
             <Typography sx={{ fontWeight: "bold", mt: 1 }}>
               {packed.length} of {NEED} packed
