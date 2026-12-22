@@ -19,6 +19,7 @@ import { useContext, useEffect, useState } from "react";
 
 import { VolunteerInfo } from "@/app/volunteers/[shiftboardId]/info/VolunteerInfo";
 import { EditableContent } from "@/components/content/EditableContent";
+import { SeasonBanner } from "@/components/general/SeasonBanner";
 import { Hero } from "@/components/layout/Hero";
 import { useDeviceProvisioned } from "@/hooks/useDeviceProvisioned";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
@@ -89,10 +90,7 @@ export const Home = ({ isPublicView = false }: { isPublicView?: boolean }) => {
       <Container component="main">
         <Box component="section">
           <Box sx={{ mb: 2, "& h2": { typography: "h4" } }}>
-            <EditableContent
-              fallbackHtml="<h2>2027 Black Rock City Census volunteer shifts will be released in June.</h2>"
-              slug="home.headline"
-            />
+            <SeasonBanner />
           </Box>
           {isOnPlaya ? (
             <EditableContent

@@ -47,7 +47,26 @@ interface IEditableContentProps {
   // the copy as built into the app; shown until someone publishes a version
   fallbackHtml: string;
   slug: string;
+  // {name} in the copy is replaced on screen (#784: {year}, {survey}); the
+  // editor keeps the placeholder
+  vars?: Record<string, string>;
 }
+
+const ESCAPES: Record<string, string> = {
+  '"': "&quot;",
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+};
+const fill = (html: string, vars: Record<string, string> = {}) =>
+  Object.entries(vars).reduce(
+    (out, [name, value]) =>
+      out.replaceAll(
+        `{${name}}`,
+        value.replace(/["&<>]/g, (c) => ESCAPES[c])
+      ),
+    html
+  );
 
 const when = (v: IContentVersion) => v.savedAt.slice(0, 16);
 const post = (slug: string, body: object) =>
@@ -64,6 +83,7 @@ export const EditableContent = ({
   children,
   fallbackHtml,
   slug,
+  vars,
 }: IEditableContentProps) => {
   const {
     developerModeState: { accountType },
@@ -134,7 +154,7 @@ export const EditableContent = ({
       ) : children && !data?.[slug] ? (
         children
       ) : (
-        <ContentHtml html={html} />
+        <ContentHtml html={fill(html, vars)} />
       )}
       {isEditor && mode !== "edit" && draft && (
         <Alert
