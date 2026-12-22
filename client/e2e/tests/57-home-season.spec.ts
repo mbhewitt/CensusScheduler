@@ -47,14 +47,23 @@ const restoreDates = async () => {
     ]);
   }
 };
-// move the whole event calendar so its last day is `daysAgo` days back
+// the Pacific day, `daysAgo` days back (the database may be on UTC)
+const day = (daysAgo: number) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(
+    Date.now() - daysAgo * 86_400_000
+  );
+// make the event one day long, `daysAgo` days back: the same answer whatever
+// dates earlier specs left behind
 const endEvent = async (daysAgo: number) => {
   await restoreDates();
-  await getPool().execute(
-    "UPDATE op_dates SET date = DATE_ADD(date, INTERVAL DATEDIFF(CURDATE(), '2026-09-09') - ? DAY)",
-    [daysAgo]
-  );
+  await getPool().execute("UPDATE op_dates SET date = ?", [day(daysAgo)]);
 };
+// shift setup adds a row like this for an off-season meeting day
+const MEETING_DATE_ID = 9_000_784;
+const removeMeetingDay = () =>
+  getPool().execute("DELETE FROM op_dates WHERE date_id = ?", [
+    MEETING_DATE_ID,
+  ]);
 const clearContent = () =>
   getPool().execute(
     "DELETE FROM op_content WHERE slug = 'fact.survey.link' OR slug LIKE 'home.season.%'"
@@ -75,6 +84,7 @@ test.describe("Home season (#784)", () => {
   });
 
   test.afterEach(async () => {
+    await removeMeetingDay();
     await restoreDates();
     await clearContent();
     await deleteFullShift(SHIFT);
@@ -88,7 +98,15 @@ test.describe("Home season (#784)", () => {
   test("API (public): off season, survey, event, shifts open and full", async ({
     request,
   }) => {
+    await endEvent(100);
     expect((await season(request)).season).toBe("off");
+    // an off-season meeting day is not "the Census is happening now"
+    await getPool().execute(
+      "INSERT INTO op_dates (date_id, date, datename) VALUES (?, ?, ?)",
+      [MEETING_DATE_ID, day(0), day(0)]
+    );
+    expect((await season(request)).season).toBe("off");
+    await removeMeetingDay();
 
     await endEvent(10);
     expect(await season(request)).toMatchObject({
