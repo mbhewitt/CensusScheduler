@@ -75,7 +75,7 @@ test.describe("description change email (#421)", () => {
     // the shift type form needs the time on a calendar date, and reads the
     // text copies of the start and end
     await getPool().execute(
-      "UPDATE op_shift_times SET start_time_text = DATE_FORMAT(start_time, '%Y-%m-%d %H:%i'), end_time_text = DATE_FORMAT(end_time, '%Y-%m-%d %H:%i') WHERE shift_times_id = ?",
+      "UPDATE op_shift_times SET start_time_text = DATE_FORMAT(start_time, '%H:%i'), end_time_text = DATE_FORMAT(end_time, '%H:%i') WHERE shift_times_id = ?",
       [FUTURE_SHIFT.shiftTimesId]
     );
     const day = FUTURE_SHIFT.startTime.slice(0, 10);
