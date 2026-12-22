@@ -15,7 +15,7 @@ export interface ISeason {
 }
 
 export interface ISeasonData {
-  eventEnd: string | null; // YYYY-MM-DD: op_dates without Training
+  eventEnd: string | null; // YYYY-MM-DD: the op_dates event days
   eventStart: string | null;
   nextShift: string | null; // first upcoming released on-playa shift
   openPositions: number; // upcoming released positions with room

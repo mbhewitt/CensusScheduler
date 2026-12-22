@@ -1,12 +1,24 @@
 import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
+import { ARRIVAL_DATENAMES } from "@/constants";
 import { NOW_PT } from "@/lib/content";
 import { getFact } from "@/lib/facts";
 import { getSeasonFor, SEASON_SETTING } from "@/lib/season";
 import { EMBARGOED_UNTIL_SQL, PUBLISH_CLOSED_SQL } from "@/lib/shiftRelease";
 import { htmlToText } from "@/utils/richText";
 import { pool } from "lib/database";
+
+// The event calendar's own day names. op_dates also gets a row, named after its
+// date, for any off-season shift day (lib/shiftTimes): those aren't the event.
+const EVENT_DAYS = [
+  ...ARRIVAL_DATENAMES,
+  "PostMon",
+  "PostTue",
+  "PostWed",
+  "PostThur",
+  "PostFri",
+];
 
 // GET /api/season → { season, auto, chosen, year, surveyLink } for the Home
 // message (#784). Editors choose through /api/content/setting.home.season.
@@ -21,7 +33,8 @@ const season = async (req: NextApiRequest, res: NextApiResponse) => {
     `SELECT DATE_FORMAT(MIN(date), '%Y-%m-%d') AS eventStart,
        DATE_FORMAT(MAX(date), '%Y-%m-%d') AS eventEnd,
        DATE_FORMAT(${NOW_PT}, '%Y-%m-%d') AS today
-     FROM op_dates WHERE delete_date = false AND datename <> 'Training'`
+     FROM op_dates WHERE delete_date = false AND datename IN (?)`,
+    [EVENT_DAYS]
   );
   // upcoming on-playa shifts anyone could see: released, not canceled, not
   // training; a position is open while filled < slots
