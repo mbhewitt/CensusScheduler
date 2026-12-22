@@ -258,7 +258,7 @@ export const FormFill = ({ formId }: { formId: number }) => {
     if (data?.answers) setAnswers(data.answers);
   }, [data?.answers]);
 
-  if (error) return <ErrorPage />;
+  if (error) return <ErrorPage error={error} />;
   if (!data) return <Loading />;
   const { form } = data;
 

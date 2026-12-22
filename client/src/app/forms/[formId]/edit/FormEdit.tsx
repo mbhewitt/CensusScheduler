@@ -59,7 +59,7 @@ export const FormEdit = ({ formId }: { formId: number }) => {
     if (data) setForm(data.form);
   }, [data]);
 
-  if (error) return <ErrorPage />;
+  if (error) return <ErrorPage error={error} />;
   if (!form) return <Loading />;
 
   const setQ = (i: number, patch: Partial<IFormQuestion>) =>

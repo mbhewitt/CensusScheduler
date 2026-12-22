@@ -3,9 +3,10 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useContext, useEffect } from "react";
 
-import { Container, Typography } from "@mui/material";
+import { Container } from "@mui/material";
 
 import { Loading } from "@/components/general/Loading";
+import { NoAccess } from "@/components/general/NoAccess";
 import { usePermissions } from "@/hooks/usePermissions";
 import type { Permission } from "@/lib/permissions.logic";
 import {
@@ -110,18 +111,8 @@ export const AuthGate = ({
 
   if (hasSession) {
     return (
-      <Container
-        component="main"
-        sx={{
-          alignItems: "center",
-          display: "flex",
-          justifyContent: "center",
-          mt: 4,
-        }}
-      >
-        <Typography>
-          You don&apos;t have permission to view this page.
-        </Typography>
+      <Container component="main" maxWidth="md">
+        <NoAccess />
       </Container>
     );
   }

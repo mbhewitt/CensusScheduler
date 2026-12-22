@@ -4,6 +4,20 @@ import { PUBLISH_HEADER } from "@/lib/drafts";
 // server response text too (#105). Server never sends DB details to anyone.
 export const errorDetail = { show: false };
 
+// the status rides along so a page can tell "you may not see this" from a fault
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number
+  ) {
+    super(message);
+  }
+}
+export const refusedStatus = (error: unknown) =>
+  error instanceof ApiError && (error.status === 401 || error.status === 403)
+    ? error.status
+    : null;
+
 // One place that turns a failed response into an Error for the toasts (#105):
 // the server's JSON `message` if there is one, else "Database error" for a
 // 5xx / non-JSON body (e.g. Next's plain "Internal Server Error"), else a
@@ -23,7 +37,7 @@ const throwApiError = async (res: Response): Promise<never> => {
     !message && errorDetail.show
       ? ` (${res.status}${text.trim() ? `: ${text.trim().slice(0, 300)}` : ""})`
       : "";
-  throw new Error(friendly + detail);
+  throw new ApiError(friendly + detail, res.status);
 };
 
 export const fetcherGet = async (url: string) => {

@@ -68,7 +68,7 @@ export const ShiftPositionsCreate = () => {
 
   // logic
   // ------------------------------------------------------------
-  if (errorDefaults) return <ErrorPage />;
+  if (errorDefaults) return <ErrorPage error={errorDefaults} />;
   if (!dataDefaults) return <Loading />;
 
   // form submission

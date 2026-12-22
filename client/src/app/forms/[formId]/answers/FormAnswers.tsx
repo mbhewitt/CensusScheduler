@@ -37,7 +37,7 @@ import {
 } from "@/lib/forms";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
-import { checkIsFormEditor } from "@/utils/checkIsRoleExist";
+import { checkIsAdmin, checkIsFormEditor } from "@/utils/checkIsRoleExist";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 interface IResponse {
@@ -86,6 +86,7 @@ export const FormAnswers = ({
     },
   } = useContext(SessionContext);
   const isEditor = checkIsFormEditor(accountType, roleList);
+  const isAdmin = checkIsAdmin(accountType, roleList);
   const { data: formData, error: formError } = useSWR<{ form: IForm }>(
     `/api/forms/${formId}`,
     fetcherGet
@@ -121,7 +122,7 @@ export const FormAnswers = ({
     [byScore, decidedFilter, form, rows, filter]
   );
 
-  if (formError || rowsError) return <ErrorPage />;
+  if (formError || rowsError) return <ErrorPage error={formError || rowsError} />;
   if (!form || !rows) return <Loading />;
 
   const answerable = form.questions.filter((q) => q.type !== "info");
@@ -450,9 +451,14 @@ export const FormAnswers = ({
                     </TableCell>
                   )}
                   <TableCell>
-                    <Link href={`/volunteers/${r.shiftboardId}/account`}>
-                      {name(r)}
-                    </Link>
+                    {/* don't link a name the viewer cannot open (UX-20) */}
+                    {isAdmin ? (
+                      <Link href={`/volunteers/${r.shiftboardId}/account`}>
+                        {name(r)}
+                      </Link>
+                    ) : (
+                      name(r)
+                    )}
                   </TableCell>
                   {isEditor && <TableCell>{r.score}</TableCell>}
                   {form.decisions.map((d) => (

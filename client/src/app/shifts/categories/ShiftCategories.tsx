@@ -73,7 +73,7 @@ export const ShiftCategories = () => {
 
   // logic
   // ------------------------------------------------------------
-  if (error) return <ErrorPage />;
+  if (error) return <ErrorPage error={error} />;
   if (!data) return <Loading />;
 
   // prepare datatable

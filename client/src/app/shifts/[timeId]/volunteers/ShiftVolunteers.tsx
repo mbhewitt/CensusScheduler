@@ -287,7 +287,7 @@ export const ShiftVolunteers = ({
 
   // logic
   // ------------------------------------------------------------
-  if (errorShiftVolunteersItem) return <ErrorPage />;
+  if (errorShiftVolunteersItem) return <ErrorPage error={errorShiftVolunteersItem} />;
   if (!dataShiftVolunteersItem) return <Loading />;
 
   const isAuthenticated = checkIsAuthenticated(

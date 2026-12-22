@@ -226,7 +226,7 @@ export const Doodle = () => {
 
   // logic
   // ------------------------------------------------------------
-  if (error) return <ErrorPage />;
+  if (error) return <ErrorPage error={error} />;
 
   // render
   // ------------------------------------------------------------

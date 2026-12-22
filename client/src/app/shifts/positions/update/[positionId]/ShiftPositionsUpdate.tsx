@@ -117,7 +117,7 @@ export const ShiftPositionsUpdate = ({
 
   // logic
   // ------------------------------------------------------------
-  if (errorDefaults || errorCurrent) return <ErrorPage />;
+  if (errorDefaults || errorCurrent) return <ErrorPage error={errorDefaults || errorCurrent} />;
   if (!dataDefaults || !dataCurrent) return <Loading />;
 
   // form submission

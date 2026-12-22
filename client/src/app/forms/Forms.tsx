@@ -51,7 +51,7 @@ export const Forms = () => {
     year: String(new Date().getFullYear() + 1),
   });
 
-  if (error) return <ErrorPage />;
+  if (error) return <ErrorPage error={error} />;
   if (!data) return <Loading />;
 
   const create = async () => {

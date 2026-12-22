@@ -88,7 +88,7 @@ export const BehavioralStandards = ({
 
   // logic
   // ------------------------------------------------------------
-  if (error) return <ErrorPage />;
+  if (error) return <ErrorPage error={error} />;
   if (!data) return <Loading />;
 
   const handleDecline = async () => {
