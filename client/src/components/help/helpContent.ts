@@ -436,7 +436,7 @@ export const helpSettings: IHelpPage = {
         },
         {
           name: "Unsubscribe link in emails",
-          text: 'Emails end with a "Click here to unsubscribe" link. It opens a page with one Unsubscribe button and works without signing in. Older emails have a link that asks you to sign in first. Either way it turns this checkbox off.',
+          text: 'Each shift email ends with a "Click here to unsubscribe" link. After you sign in, it turns this checkbox off for you, and you land back here to see the result.',
         },
         {
           name: "Turning emails back on",
