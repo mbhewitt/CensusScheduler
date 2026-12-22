@@ -220,7 +220,7 @@ export const BehavioralStandards = ({
                   sx={{ mr: 1 }}
                 />
                 <Typography>
-                  All members of the BRC Census volunteer team are asked to
+                  All members of the Black Rock City (BRC) Census volunteer team are asked to
                   review and digitally sign this document.
                 </Typography>
               </Stack>

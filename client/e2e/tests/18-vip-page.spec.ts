@@ -215,7 +215,7 @@ test.describe("VIP Page", () => {
 
     // PreWed arrival should show the SAP shift requirements checklist item
     await expect(
-      page.getByText(/pre-event shifts to earn a Census SAP/i).first()
+      page.getByText(/pre-event shifts to earn a Census Setup Access Pass \(SAP\)/i).first()
     ).toBeVisible({ timeout: 10_000 });
   });
 

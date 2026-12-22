@@ -38,7 +38,7 @@ const INDIVIDUAL: { label: string; when: string; file: string }[] = [
 ];
 
 const SHARE_TEXT =
-  "Help count Black Rock City! Add a reminder to fill out the 2026 BRC Census survey:";
+  "Help count Black Rock City (BRC)! Add a reminder to fill out the 2026 BRC Census survey:";
 
 export const CensusSurveyReminders = () => {
   const pageUrl =
@@ -82,7 +82,7 @@ export const CensusSurveyReminders = () => {
             <CardContent>
               <Typography component="div" sx={{ mb: 2 }}>
                 <EditableContent
-                  fallbackHtml={"<p>Help us count Black Rock City! Add a calendar reminder now so you don't forget to fill out the <strong>2026 BRC Census survey</strong> after the event. You can add these to any calendar app — no login needed — and share this page with other Burners.</p>"}
+                  fallbackHtml={"<p>Help us count Black Rock City (BRC)! Add a calendar reminder now so you don't forget to fill out the <strong>2026 BRC Census survey</strong> after the event. You can add these to any calendar app — no login needed — and share this page with other Burners.</p>"}
                   slug="reminders.intro"
                 />
               </Typography>

@@ -772,7 +772,7 @@ export const VolunteerInfo = ({
     checklistItems.push({
       id: "sap-requirements",
       label:
-        "Sign up for pre-event shifts to earn a Census SAP for early entry",
+        "Sign up for pre-event shifts to earn a Census Setup Access Pass (SAP) for early entry",
       done: sapDone,
       content: (
         <Box>

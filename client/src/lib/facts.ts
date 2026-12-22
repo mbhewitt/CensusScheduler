@@ -10,6 +10,12 @@ import { htmlToText } from "@/utils/richText";
 // empty falls back to the general link, so one link everywhere works too
 // (Mew: "support either").
 export const FACTS = [
+  // shown by the CSP columns, so the acronym is spelled out on those pages
+  {
+    label: "Line shown by the CSP columns",
+    slug: "fact.legend.csp",
+    value: "Census Shift Points (CSP) measure shift work.",
+  },
   {
     label: "Survey link (general)",
     slug: "fact.survey.link",
