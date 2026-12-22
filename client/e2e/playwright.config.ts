@@ -2,6 +2,8 @@ import path from "path";
 
 import { defineConfig, devices } from "@playwright/test";
 
+import { OKTA_MOCK_PORT } from "./helpers/okta";
+
 const clientDir = path.resolve(__dirname, "..");
 
 export default defineConfig({
@@ -44,15 +46,13 @@ export default defineConfig({
     timeout: 300_000,
     // Defaults let the Okta sign-in regression tests run without external
     // setup. Real deployments override these via .env.production. Tests
-    // never hit a real Okta tenant — they only assert that /api/auth/okta
-    // builds the correct 302 against whatever issuer is configured.
+    // never hit a real Okta tenant.
     env: {
       NEXT_PUBLIC_OKTA_ENABLED: process.env.NEXT_PUBLIC_OKTA_ENABLED ?? "true",
       NEXT_PUBLIC_PIN_ENABLED: process.env.NEXT_PUBLIC_PIN_ENABLED ?? "true",
       OKTA_CLIENT_ID: process.env.OKTA_CLIENT_ID ?? "test-client-id",
-      OKTA_ISSUER:
-        process.env.OKTA_ISSUER ??
-        "https://test-okta.example.com/oauth2/default",
+      // specs sign in against the stand-in in helpers/okta.ts
+      OKTA_ISSUER: `http://127.0.0.1:${OKTA_MOCK_PORT}/oauth2/default`,
       OKTA_REDIRECT_URI:
         process.env.OKTA_REDIRECT_URI ??
         "http://localhost:3000/api/auth/okta/callback",

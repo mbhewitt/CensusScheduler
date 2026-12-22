@@ -17,6 +17,7 @@ import {
   AdminPanelSettings as AdminPanelSettingsIcon,
   Notes as NotesIcon,
   AssignmentInd as AssignmentIndIcon,
+  CallMerge as CallMergeIcon,
   PhotoLibrary as PhotoLibraryIcon,
   Print as PrintIcon,
   QrCode2 as QrCode2Icon,
@@ -163,6 +164,12 @@ export const pageListSuperAdmin = [
     icon: <AdminPanelSettingsIcon />,
     label: "Permissions",
     path: "/permissions",
+  },
+  {
+    // #435: one person, two Shiftboard ids
+    icon: <CallMergeIcon />,
+    label: "Merge accounts",
+    path: "/merge-accounts",
   },
   {
     // access log + browser telemetry (roadmap item 9)

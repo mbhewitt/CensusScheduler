@@ -106,11 +106,13 @@ export const roundSchedule = async () => {
   );
   // Q4 default: same position, all years, on-playa, worked
   const [history] = await pool.query<RowDataPacket[]>(
-    `SELECT h.shiftboard_id AS shiftboardId, h.position, COUNT(*) AS n
-     FROM op_shift_history h JOIN ${INVITEES_SQL} i USING (shiftboard_id)
+    `SELECT i.shiftboard_id AS shiftboardId, h.position, COUNT(*) AS n
+     FROM op_shift_history h
+     LEFT JOIN op_volunteer_aliases a ON a.secondary_shiftboard_id = h.shiftboard_id
+     JOIN ${INVITEES_SQL} i ON i.shiftboard_id = COALESCE(a.primary_shiftboard_id, h.shiftboard_id)
      WHERE h.checked_in AND NOT h.canceled AND NOT h.off_playa
        AND h.position IS NOT NULL
-     GROUP BY h.shiftboard_id, h.position`
+     GROUP BY i.shiftboard_id, h.position`
   );
   // invitees' live signups (any shift, for overlaps) + everyone in a slot
   const [signups] = await pool.query<RowDataPacket[]>(

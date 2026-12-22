@@ -7,6 +7,7 @@ import { hasRole } from "@/lib/authz";
 import { ROLE_NO_LOGIN_ID } from "@/constants";
 import { generatePasscode } from "@/utils/generatePasscode";
 import { safeReturnTo } from "@/utils/safeReturnTo";
+import { resolveAlias } from "@/lib/aliases";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
 
@@ -286,6 +287,14 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
 
     // try to find existing volunteer by okta_id first, then by email
     let shiftboardId: number | null = null;
+    // #435: this sign-in belongs to an id that was merged into another account.
+    // It reaches that account without rewriting its profile.
+    let viaMerged = false;
+    const follow = async (id: number) => {
+      const primary = await resolveAlias(id);
+      viaMerged = primary !== id;
+      return primary;
+    };
 
     // 1. check by okta_id
     const [byOktaId] = await pool.query<RowDataPacket[]>(
@@ -293,8 +302,9 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
       [oktaId]
     );
     if (byOktaId.length > 0) {
-      shiftboardId = byOktaId[0].shiftboard_id;
-
+      shiftboardId = await follow(byOktaId[0].shiftboard_id);
+    }
+    if (shiftboardId && !viaMerged) {
       // sync profile data from Okta
       await pool.query(
         `UPDATE op_volunteers
@@ -312,8 +322,9 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
         [email]
       );
       if (byEmail.length > 0) {
-        shiftboardId = byEmail[0].shiftboard_id;
-
+        shiftboardId = await follow(byEmail[0].shiftboard_id);
+      }
+      if (shiftboardId && !viaMerged) {
         // link okta_id and sync profile
         await pool.query(
           `UPDATE op_volunteers
@@ -343,8 +354,12 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
            LIMIT 1`,
           [email]
         );
-        if (bySbPinfo.length > 0) {
-          const canonicalId = bySbPinfo[0].shiftboard_id;
+        const canonicalId = bySbPinfo.length
+          ? await follow(bySbPinfo[0].shiftboard_id)
+          : 0;
+        if (viaMerged) {
+          shiftboardId = canonicalId;
+        } else if (canonicalId) {
 
           // Does op_volunteers already have this canonical id (e.g. from
           // a prior DB seed) but with no Okta link yet? Link and sync.
@@ -410,7 +425,7 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
     // every branch above. COALESCE keeps what we have when Okta omits a claim.
     // Wrapped so a box without the columns (migrations 019/020) never blocks a login.
     try {
-      await pool.query(
+      if (!viaMerged) await pool.query(
         `UPDATE op_volunteers
         SET changed_by = ${actor()}, bpguid=COALESCE(?, bpguid), first_name=COALESCE(?, first_name), last_name=COALESCE(?, last_name)
         WHERE shiftboard_id=?`,
