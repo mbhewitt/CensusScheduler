@@ -113,13 +113,15 @@ const shiftPositions = async (
       await savePositionGrantRoles(Number(positionIdNew), grantIds);
       if (noSignup) {
         await pool.query(
-          "UPDATE op_position_type SET no_signup=true WHERE position_type_id=?",
+          `UPDATE op_position_type SET changed_by=${actor()}, no_signup=true
+           WHERE position_type_id=?`,
           [positionIdNew]
         );
       }
       if (enrollPositionId) {
         await pool.query(
-          "UPDATE op_position_type SET enroll_position_id=? WHERE position_type_id=?",
+          `UPDATE op_position_type SET changed_by=${actor()}, enroll_position_id=?
+           WHERE position_type_id=?`,
           [enrollPositionId, positionIdNew]
         );
       }

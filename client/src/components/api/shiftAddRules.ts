@@ -442,7 +442,7 @@ export async function insertSignup(
        ON stp.time_position_id = vs.time_position_id
      JOIN op_shift_time_position AS added
        ON added.position_type_id = stp.position_type_id
-     SET vs.excused = false
+     SET vs.changed_by = ${actor()}, vs.excused = false
      WHERE added.time_position_id = ? AND vs.shiftboard_id = ? AND vs.excused`,
     [timePositionId, shiftboardId]
   );
