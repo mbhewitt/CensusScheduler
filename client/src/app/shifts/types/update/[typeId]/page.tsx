@@ -4,15 +4,20 @@ import { ACCOUNT_TYPE_SUPER_ADMIN } from "@/constants";
 
 interface IShiftTypesUpdatePageProps {
   params: Promise<{ typeId: string }>;
+  searchParams: Promise<{ preview?: string }>;
 }
 
 export const metadata = {
   title: "Census | Update shift type",
 };
-const ShiftTypesUpdatePage = async ({ params }: IShiftTypesUpdatePageProps) => {
+const ShiftTypesUpdatePage = async ({
+  params,
+  searchParams,
+}: IShiftTypesUpdatePageProps) => {
   // logic
   // ------------------------------------------------------------
   const { typeId } = await params;
+  const { preview } = await searchParams;
 
   // render
   // ------------------------------------------------------------
@@ -21,7 +26,7 @@ const ShiftTypesUpdatePage = async ({ params }: IShiftTypesUpdatePageProps) => {
       accountTypeToCheck={ACCOUNT_TYPE_SUPER_ADMIN}
       permission="shift_setup:update"
     >
-      <ShiftTypesUpdate typeId={typeId} />
+      <ShiftTypesUpdate compact={preview === "compact"} typeId={typeId} />
     </AuthGate>
   );
 };

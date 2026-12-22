@@ -55,10 +55,14 @@ enum DialogList {
   TimeRemove,
 }
 interface IShiftTypesUpdateProps {
+  compact?: boolean; // UX-42 preview, ?preview=compact
   typeId: string;
 }
 
-export const ShiftTypesUpdate = ({ typeId }: IShiftTypesUpdateProps) => {
+export const ShiftTypesUpdate = ({
+  compact,
+  typeId,
+}: IShiftTypesUpdateProps) => {
   // state
   // ------------------------------------------------------------
   const [dialogActive, setDialogActive] = useState({
@@ -370,6 +374,7 @@ export const ShiftTypesUpdate = ({ typeId }: IShiftTypesUpdateProps) => {
           <form autoComplete="off" noValidate onSubmit={handleSubmit(onSubmit)}>
             <ShiftTypesForm
               clearErrors={clearErrors}
+              compact={compact}
               control={control}
               dataDefaults={dataDefaults}
               errors={errors}
@@ -390,8 +395,10 @@ export const ShiftTypesUpdate = ({ typeId }: IShiftTypesUpdateProps) => {
               watch={watch}
             />
 
-            {/* actions */}
-            <Card>
+            {/* actions; the compact preview keeps them on screen */}
+            <Card
+              sx={compact ? { bottom: 0, position: "sticky", zIndex: 2 } : null}
+            >
               <CardActions
                 sx={{
                   justifyContent: "flex-end",
