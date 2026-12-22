@@ -1147,7 +1147,7 @@ export const ROUNDS: Round[] = [
               ),
               no(
                 "One form, with Skip circled.",
-                "A Skip is when we decide not to sample a vehicle. This driver decided, so it is a Vehicle Veto.",
+                "A Skip is our choice, not based on who is inside. This driver made the choice, which could bias the sample, so it is a Vehicle Veto.",
                 "But we never got to ask them."
               ),
               no(
@@ -1163,7 +1163,7 @@ export const ROUNDS: Round[] = [
         id: "wontstop",
         passes: true,
         place: "gate",
-        rule: "A sample that won't stop: let it pass. It is clicked and gets one Vehicle Veto form, not a Skip: the driver made the choice. A Skip is when we make it.",
+        rule: "A sample that won't stop: let it pass. It is clicked and gets one Vehicle Veto form, not a Skip. The driver made that choice, which could bias the sample. A Skip is our choice, not based on who is inside, so it adds no bias.",
         setup:
           "Your sample doesn't slow down. The driver stares ahead and keeps rolling.",
         tip: "Safety first, then the paperwork.",
