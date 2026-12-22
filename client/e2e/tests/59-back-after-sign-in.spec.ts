@@ -1,8 +1,17 @@
 import { test, expect } from "@playwright/test";
 
-import { closePool, cleanupAllTestData, insertVolunteer } from "../helpers/db";
+import {
+  assignRole,
+  closePool,
+  cleanupAllTestData,
+  insertVolunteer,
+} from "../helpers/db";
 import { buildSessionCookieValue } from "../helpers/session";
-import { IDS, makeTestVolunteer } from "../fixtures/test-data";
+import {
+  IDS,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
+  makeTestVolunteer,
+} from "../fixtures/test-data";
 
 // #478: after signing in through Burner Profile, the first "back" tap must not
 // leave the app. about:blank stands in for the login page.
@@ -15,6 +24,8 @@ const volunteer = makeTestVolunteer({
 test.beforeAll(async () => {
   await cleanupAllTestData();
   await insertVolunteer(volunteer);
+  // unsigned volunteers are sent to the standards page instead
+  await assignRole(volunteer.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
 });
 
 test.afterAll(async () => {
@@ -36,7 +47,7 @@ test("the first back after sign-in stays in the app, the second leaves", async (
   const account = encodeURIComponent(
     JSON.stringify({
       playaName: volunteer.playaName,
-      roleList: [],
+      roleList: [{ id: ROLE_BEHAVIORAL_STANDARDS_ID, name: "Signed" }],
       shiftboardId: volunteer.shiftboardId,
       worldName: volunteer.worldName,
     })
