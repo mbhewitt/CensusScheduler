@@ -218,12 +218,26 @@ const Audio = ({ clips }: { clips: INode["audio"] }) =>
         <Box key={clip.src}>
           <Typography variant="caption">{clip.name}</Typography>
           <Box
+            aria-label={clip.name}
             component="audio"
             controls
             preload="none"
             src={clip.src}
             sx={{ width: "100%" }}
           />
+          {clip.transcript && (
+            <Box component="details">
+              <Box component="summary" sx={{ cursor: "pointer" }}>
+                Read the transcript: {clip.name}
+              </Box>
+              <Typography sx={{ mt: 1 }} variant="body2">
+                {clip.transcript}
+              </Typography>
+              <Typography color="text.secondary" variant="caption">
+                Written out by machine from the recording.
+              </Typography>
+            </Box>
+          )}
         </Box>
       ))}
     </Stack>

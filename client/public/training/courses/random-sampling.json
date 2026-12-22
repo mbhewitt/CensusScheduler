@@ -93,8 +93,9 @@
       "image": "/training/assets/default_header_10-890fb563acf29a72599952197f03937504db0f59f25b84895b429a363ddaa9ac.jpg",
       "audio": [
         {
-          "name": "Audio",
-          "src": "/training/assets/58c3a581-_course_overview.mp3"
+          "name": "Course overview",
+          "src": "/training/assets/58c3a581-_course_overview.mp3",
+          "transcript": "Welcome to this online training for collecting census data at Burning Man. First, we'll tell you how to prepare to be a random sampler. Then we'll describe a random sampler shift so you'll know what to expect. We'll explain in detail the procedures you will follow during your shift, including what to say, three important numbers to remember, and how to complete the top portion of the census form. This is all critical information for you to know, so you can collect valid, useful data. We'll also talk about how to be safe while working in traffic."
         }
       ],
       "attachments": [],
@@ -469,8 +470,9 @@
           "image": "/training/assets/c4ceceea-1715815824806.png",
           "audio": [
             {
-              "name": "Audio",
-              "src": "/training/assets/2596875d-bagmaterials.mp3"
+              "name": "What is in the sampling bag",
+              "src": "/training/assets/2596875d-bagmaterials.mp3",
+              "transcript": "Each sampling pair will be given a bag filled with lots of goodies. A clicker. You'll use this to count and keep track of the vehicles you sample. Surveys and pencils. You'll fill out the top part of each survey and burners will fill out the rest. More about that later. Stickers and a card with results from last year. You'll give these to burners after they've completed the survey. If you run low on any supplies during your shift, flag down your shift leader."
             }
           ],
           "attachments": [
@@ -538,8 +540,9 @@
           "image": "/training/assets/5e1a3151-Census_Lanes_Sunrise.jpg",
           "audio": [
             {
-              "name": "Audio",
-              "src": "/training/assets/f8b95d1b-script.mp3"
+              "name": "Sampler script read aloud",
+              "src": "/training/assets/f8b95d1b-script.mp3",
+              "transcript": "There's a script in your Random Samplers guide. I'll read this example now. Hello! Welcome home! We are the Black Rock City Census. Your car has been randomly selected to participate in our Confidential 9 Questions Survey. Isn't that exciting? Participation is voluntary, and you may choose to skip any question you don't want to answer. No identifying information will be collected. Are you willing to participate? Great! How many of you are in the car? Please fill out this questionnaire front and back. Your participation is crucial to creating an accurate description of the people who attend Burning Man. Thank you, but this is just the beginning. Please go online after the burn to complete the full census survey. This sticker will remind you. The greeters are next. Have a great burn!"
             }
           ],
           "attachments": [
@@ -661,8 +664,9 @@
           "image": "/training/assets/00de5328-Census_Lanes_2.jpg",
           "audio": [
             {
-              "name": "Audio",
-              "src": "/training/assets/e573ed3c-Non-Sampled_Vehicles.mp3"
+              "name": "Vehicles that are not sampled",
+              "src": "/training/assets/e573ed3c-Non-Sampled_Vehicles.mp3",
+              "transcript": "When your clicker does not indicate that a car should be sampled, just wave the car on. It's important to keep the line moving. Say thanks! You can continue to the greeters. Try to avoid engaging further. If the driver insists upon knowing what is going on, keep it brief. Say something like, We are volunteers for the Black Rock City Census and we are conducting random sampling. Your car was not selected for sampling through our random process, and we would love you to complete the Census survey online after the burn. This sticker will remind you."
             }
           ],
           "attachments": [
@@ -1248,20 +1252,24 @@
           "image": "/training/assets/b39595e5-form_2.jpeg",
           "audio": [
             {
-              "name": "Audio",
-              "src": "/training/assets/be82fd32-car_veto.mp3"
+              "name": "Vehicle veto",
+              "src": "/training/assets/be82fd32-car_veto.mp3",
+              "transcript": "Next, let's consider some special circumstances you might encounter, such as when people refuse to take the census. If everyone in the car refuses, you just complete the top part of one survey form to represent the whole car. It doesn't matter whether there are two people in the car or ten. Complete the port of entry, shift, lane number, and clicker number the same as usual. But leave the person counter blank and circle vehicle veto. This indicates that the whole car refused."
             },
             {
-              "name": "Audio",
-              "src": "/training/assets/df4dc99d-adult_veto.mp3"
+              "name": "Adult veto",
+              "src": "/training/assets/df4dc99d-adult_veto.mp3",
+              "transcript": "But what if some people in the car agree to participate in the census, but some refuse? In that case, you must complete the top of the survey form for each person in the car. Complete the person counter the same as usual. For this car, one of the people will be identified as one of two and the other as two of two. But on the survey form of the one who refused, you will circle adult next to veto. The rest of the form, of course, will be blank."
             },
             {
-              "name": "Audio",
-              "src": "/training/assets/9d9add22-child_vetol.mp3"
+              "name": "Child veto",
+              "src": "/training/assets/9d9add22-child_vetol.mp3",
+              "transcript": "Another special circumstance is when a child refuses to participate or an adult refuses on behalf of the child. It is particularly important to count children at Burning Man, so when a child refuses, circle child next to veto so we know it was a child. When a child participates, there is no need to mark the form in any special way. We will know from the answers on the survey that it is a child. If you are uncertain whether the refusing person is a child, treat it as an adult refusal. We can't ask the person's age because they have not given their consent."
             },
             {
-              "name": "Audio",
-              "src": "/training/assets/bdc53940-skip_car.mp3"
+              "name": "Skipped vehicle",
+              "src": "/training/assets/bdc53940-skip_car.mp3",
+              "transcript": "Now let's assume that a car that your clicker tells you to sample was skipped. Perhaps it was driving by too quickly and didn't stop, or traffic is getting backed up so your shift leader tells you to skip a car. In this case, we fill out the top of one form to represent the car, the same as with a whole car refusal. We note the port of entry, shift, lane number, and clicker number. We don't know how many people are in the car, so we leave the person counter blank. We circle skip to indicate that this car was skipped. After skipping a car, do not go on to survey the next car in your lane. Let your clicker tell you what car to survey next, depending on your interval number."
             }
           ],
           "attachments": [
