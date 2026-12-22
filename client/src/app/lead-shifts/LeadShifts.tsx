@@ -31,6 +31,7 @@ import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { checkIsAdmin, checkIsFormEditor } from "@/utils/checkIsRoleExist";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { spellDateName } from "@/utils/formatDateTime";
 
 // #760 (Mew 2026-11-30): invitees mark every lead/driver shift Preferred /
 // Only if needed / Can't do; the scheduler sees answers, history and
@@ -71,7 +72,8 @@ interface ISchedule {
 }
 
 const dayOf = (s: IRoundShift) =>
-  [s.datename, s.date].filter(Boolean).join(" ") || "Date to be set";
+  [s.datename && spellDateName(s.datename), s.date].filter(Boolean).join(" ") ||
+  "Date to be set";
 const nameOf = (p?: { playaName: null | string; worldName: null | string }) =>
   p?.playaName || p?.worldName || "(no name)";
 // strict overlap, like the add rules (#424)

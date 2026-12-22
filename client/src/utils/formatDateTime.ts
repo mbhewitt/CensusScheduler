@@ -13,8 +13,35 @@ export const formatDateYear = (date: string) => {
 export const formatDateDay = (date: string) => {
   return dayjs(date).format("dddd");
 };
+// op_dates.datename is an internal short code (PreFri, BurnSat); people get it
+// spelled out (#615). A name that is not a code (Training) is shown as it is.
+const WEEKDAYS: Record<string, string> = {
+  Sun: "Sunday",
+  Mon: "Monday",
+  Tue: "Tuesday",
+  Wed: "Wednesday",
+  Thur: "Thursday",
+  Fri: "Friday",
+  Sat: "Saturday",
+};
+const SPECIAL_DAYS: Record<string, string> = {
+  EarlyMan: "Pre-event Saturday",
+  OpenSun: "Opening Sunday",
+  BurnSat: "Man Burn Saturday",
+  TempleSun: "Temple Burn Sunday",
+};
+export const spellDateName = (dateName: string) => {
+  if (SPECIAL_DAYS[dateName]) return SPECIAL_DAYS[dateName];
+  const [, phase, day] =
+    dateName.match(/^(Early|Pre|Post)?(Sun|Mon|Tue|Wed|Thur|Fri|Sat)$/) ?? [];
+  if (!day) return dateName;
+  if (!phase) return WEEKDAYS[day];
+  return `${phase === "Post" ? "Post" : "Pre"}-event ${WEEKDAYS[day]}`;
+};
 export const formatDateName = (date: string, dateName?: string) => {
-  return dateName ? `${formatDate(date)} - ${dateName}` : formatDate(date);
+  return dateName
+    ? `${formatDate(date)} - ${spellDateName(dateName)}`
+    : formatDate(date);
 };
 export const formatTime = (startTime: string, endTime: string) => {
   // Accepts either "HH:mm" or "YYYY-MM-DD HH:mm" -- if a date is present, strip it.

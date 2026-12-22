@@ -9,6 +9,7 @@ import { pool } from "lib/database";
 import { CHECKLISTS, loadChecklists } from "@/lib/sheetChecklists";
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { ROLE_BEHAVIORAL_STANDARDS_ID } from "@/constants";
+import { spellDateName } from "@/utils/formatDateTime";
 import { drawBusMarker } from "@/utils/pdfMarkers";
 
 // Shift sheets — port of the legacy VCcensus schedPrint pages
@@ -600,7 +601,7 @@ class Pdf {
   // (24-hour times; we add the datename)
   title(sheet: Sheet, suffix = "Roster") {
     this.text(
-      `${sheet.yr} ${sheet.name} Shift --- ${sheet.datename} (${sheet.dowMd}) ${sheet.start} - ${sheet.end}${suffix ? ` ${suffix}` : ""}`,
+      `${sheet.yr} ${sheet.name} Shift --- ${spellDateName(sheet.datename)} (${sheet.dowMd}) ${sheet.start} - ${sheet.end}${suffix ? ` ${suffix}` : ""}`,
       M,
       this.y - 14,
       15,
@@ -1092,7 +1093,7 @@ const dailySheets = (
     pdf.newPage();
     const first = dayList[0];
     pdf.text(
-      `Census ${first.yr} - ${first.datename} (${first.dowMd}) Roster`,
+      `Census ${first.yr} - ${spellDateName(first.datename)} (${first.dowMd}) Roster`,
       M,
       pdf.y - 14,
       15,
@@ -1238,7 +1239,7 @@ const checkInSheets = async (pdf: Pdf, marks: Map<number, Marks>) => {
 
   const byDay = new Map<string, CheckInRow[]>();
   for (const row of rowList) {
-    const key = `${row.datename ?? ""} (${row.dow_md})`;
+    const key = `${spellDateName(row.datename ?? "")} (${row.dow_md})`;
     const list = byDay.get(key) ?? [];
     list.push(row);
     byDay.set(key, list);
