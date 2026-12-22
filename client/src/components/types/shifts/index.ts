@@ -24,6 +24,17 @@ export interface IResShiftRowItem {
   startTime: string;
   type: string;
 }
+// GET /api/volunteers/[shiftboardId]/shift-eligibility (#520): only shifts with
+// a position the volunteer lacks the role for, keyed by shift time id.
+export interface IResShiftEligibilityItem {
+  // an open spot in a position they may take
+  isOpen: boolean;
+  // roles that would open a spot (empty when isOpen)
+  roles: string[];
+  // counts over the positions they may take; 0 total = none
+  slotsFilled: number;
+  slotsTotal: number;
+}
 export interface IReqShiftVolunteerItem {
   id: number;
   shiftboardId: number;
