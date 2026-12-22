@@ -725,9 +725,14 @@ export const ShiftVolunteers = ({
         disableGutters={isPanel}
       >
         {isPanel && (
-          <Link href={`/shifts/${timeIdParam}/volunteers`}>
+          <Button
+            component={Link}
+            href={`/shifts/${timeIdParam}/volunteers`}
+            size="small"
+            variant="outlined"
+          >
             Open as a full page
-          </Link>
+          </Button>
         )}
         <DraftBanner
           prefix={`/api/shifts/types/${dataShiftVolunteersItem.shift.typeId}/times/${timeIdParam}`}
