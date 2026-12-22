@@ -8,9 +8,20 @@
 
 import { test, expect, request } from "@playwright/test";
 
-import { closePool, cleanupAllTestData, getPool, insertVolunteer } from "../helpers/db";
+import {
+  assignRole,
+  closePool,
+  cleanupAllTestData,
+  getPool,
+  insertVolunteer,
+} from "../helpers/db";
 import { buildSessionCookieHeader } from "../helpers/session";
-import { IDS, makeTestVolunteer } from "../fixtures/test-data";
+import {
+  IDS,
+  makeTestVolunteer,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
+  signInAs,
+} from "../fixtures/test-data";
 
 const TRAINING_CODE = "XQDDG";
 const TRAINING_ROLE_ID = 2000001;
@@ -90,6 +101,60 @@ test.describe("Training confirmation endpoint", () => {
     const status = res.status();
     await ctx.dispose();
     expect(status).toBe(404);
+  });
+
+  // #973: a failed request used to bounce between this page and sign-in forever
+  test.describe("page", () => {
+    test.beforeAll(async () => {
+      await assignRole(
+        seedVolunteer.shiftboardId,
+        ROLE_BEHAVIORAL_STANDARDS_ID
+      );
+    });
+
+    test("unknown code says so and stays put", async ({ page }) => {
+      await signInAs(page, seedVolunteer);
+      await page.goto("/training/confirmation/NOPE");
+      await expect(page.getByText("code isn’t valid")).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: "Back to your volunteer checklist" })
+      ).toHaveAttribute(
+        "href",
+        `/volunteers/${seedVolunteer.shiftboardId}/info`
+      );
+      await page.waitForTimeout(2_000);
+      expect(page.url()).toContain("/training/confirmation/NOPE");
+    });
+
+    test("a server error offers Retry, which recovers", async ({ page }) => {
+      await signInAs(page, seedVolunteer);
+      const url = `**/api/training/confirmation/${TRAINING_CODE}*`;
+      await page.route(url, (route) => route.fulfill({ status: 500 }));
+      await page.goto(`/training/confirmation/${TRAINING_CODE}`);
+      await expect(
+        page.getByText("couldn’t confirm this training")
+      ).toBeVisible();
+      expect(page.url()).toContain(`/training/confirmation/${TRAINING_CODE}`);
+      await page.unroute(url);
+      await page.getByRole("button", { name: "Retry" }).click();
+      await expect(
+        page.getByText("for confirming completion of Census Basics")
+      ).toBeVisible();
+    });
+
+    test("an expired session goes to sign-in and stays there", async ({
+      page,
+    }) => {
+      await signInAs(page, seedVolunteer);
+      await page.route("**/api/training/confirmation/**", (route) =>
+        route.fulfill({ status: 401 })
+      );
+      await page.goto(`/training/confirmation/${TRAINING_CODE}`);
+      await page.waitForURL(/\/sign-in\?returnTo=/);
+      await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+      await page.waitForTimeout(2_000);
+      expect(page.url()).toContain("/sign-in");
+    });
   });
 
   test("unauthenticated request gets 401 (withAuth gate)", async ({
