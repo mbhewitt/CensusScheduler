@@ -5,6 +5,7 @@ import { expect, test } from "@playwright/test";
 
 import {
   ADMIN_VOLUNTEER,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
   ROLE_SUPER_ADMIN_ID,
   signInAs,
   makeTestVolunteer,
@@ -36,6 +37,7 @@ test.describe.serial("SAP shift exemption (#580)", () => {
     await insertVolunteer(volunteer);
     await insertVolunteer(ADMIN_VOLUNTEER);
     await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_SUPER_ADMIN_ID);
+    await assignRole(volunteer.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
   });
 
   test.afterAll(async () => {
