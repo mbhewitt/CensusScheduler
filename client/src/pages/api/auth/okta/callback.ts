@@ -4,10 +4,12 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { generateNewUserShiftboardId } from "@/lib/newUserId";
 import { buildSessionCookie } from "@/lib/session";
 import { hasRole } from "@/lib/authz";
+import { sendWelcomeEmail } from "@/lib/welcomeEmail";
 import { ROLE_NO_LOGIN_ID } from "@/constants";
 import { generatePasscode } from "@/utils/generatePasscode";
 import { safeReturnTo } from "@/utils/safeReturnTo";
 import { pool } from "lib/database";
+import { enqueueEmail } from "lib/mail";
 import { actor } from "@/lib/actor";
 
 interface OktaTokenResponse {
@@ -286,6 +288,8 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
 
     // try to find existing volunteer by okta_id first, then by email
     let shiftboardId: number | null = null;
+    // someone Census has never seen: gets the welcome email (#752)
+    let isNewVolunteer = false;
 
     // 1. check by okta_id
     const [byOktaId] = await pool.query<RowDataPacket[]>(
@@ -404,6 +408,7 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
         [newId, playaName, worldName, email, oktaId, passcode]
       );
       shiftboardId = newId;
+      isNewVolunteer = true;
     }
 
     // Burner Profile GUID + separate first/last name: one write here covers
@@ -497,6 +502,15 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
     // #848: excluded from logging in
     if (await hasRole(shiftboardId, ROLE_NO_LOGIN_ID)) {
       return res.redirect("/sign-in?error=please_contact_Census");
+    }
+
+    // best-effort: a mail problem never blocks the sign-in
+    if (isNewVolunteer) {
+      await sendWelcomeEmail(pool, enqueueEmail, {
+        email,
+        name: playaName,
+        shiftboardId,
+      }).catch((err) => console.warn("welcome email skipped:", err));
     }
 
     // build the account response (same shape as passcode sign-in)

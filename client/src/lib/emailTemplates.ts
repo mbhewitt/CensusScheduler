@@ -146,9 +146,17 @@ export const EMAIL_TEMPLATES = [
   {
     fields: ["name", "year", "unsubscribe"],
     html: "<p>Hi {{name}}, and welcome to Black Rock City Census!</p><p>Thank you for signing up to volunteer with Census — we're the team that answers the question, “Who is Black Rock City?” Every year we run the only real demographic survey of Burning Man: actual social science, gathered by volunteers like you.</p><p>You've joined us between seasons, so here's what to expect:</p><ul><li><p>We start populating your Census volunteer to-do list in January.</p></li><li><p>{{year}} shifts open up in June — that's when you'll pick your shifts.</p></li></ul><p>There's nothing you need to do right now — we'll email you when it's time. Keep an eye out in the new year!</p><p>volunteers.census.burningman.org is your one-stop shop for all Census volunteering — bookmark it.</p><p>See you in the dust, and thank you for volunteering with Census.<br>— Census Volunteer Coordinators</p><p>— — —<br>Don't want these emails? Click here to unsubscribe:<br>{{unsubscribe}}</p>",
-    label: "Welcome: first app sign-in, off-season (prod ETL)",
+    label: "Welcome: first app sign-in, off-season (app and prod ETL)",
     slug: "email.welcome.offseason-login",
     subject: "Welcome to Black Rock City Census — here's what's next",
+  },
+  {
+    // #752: queued when signing in creates the account, while the season is on
+    fields: ["name", "link"],
+    html: "<p>Hi {{name}}, and welcome to Black Rock City Census.</p><p>Thank you for signing up to volunteer. Census runs the demographic survey of Black Rock City.</p><p>Next steps:</p><ol><li><p>Work through the checklist on your Account page.</p></li><li><p>Look at the schedule and pick your shifts.</p></li></ol><p>Start here: {{link}}</p><p>Questions? Reply to this email.</p><p>— Census Volunteer Coordinators</p>",
+    label: "Welcome: first app sign-in, in season",
+    slug: "email.welcome.app",
+    subject: "Welcome to Black Rock City Census",
   },
 ] as const;
 
