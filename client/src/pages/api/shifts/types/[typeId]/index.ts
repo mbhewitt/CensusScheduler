@@ -128,9 +128,11 @@ const shiftTypeUpdate = async (
         }
       );
       // get current times and time positions
+      // #432: a time with no date link still has its day in start_time; without
+      // it the form refused the whole save, notes and all
       const [dbTimeList] = await pool.query<RowDataPacket[]>(
         `SELECT
-          d.date,
+          COALESCE(d.date, DATE(st.start_time)) AS date,
           pt.position,
           pt.position_type_id,
           st.canceled,
@@ -155,7 +157,7 @@ const shiftTypeUpdate = async (
         AND st.remove_shift_time=false
         AND stp.remove_time_position=false
         ORDER BY
-          d.date,
+          date,
           st.start_time_text,
           pt.position COLLATE utf8mb4_general_ci`,
         [typeId]
