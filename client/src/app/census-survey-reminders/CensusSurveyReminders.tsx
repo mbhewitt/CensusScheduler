@@ -16,6 +16,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import { useSyncExternalStore } from "react";
 import { enqueueSnackbar } from "notistack";
 
 import { EditableContent } from "@/components/content/EditableContent";
@@ -26,6 +27,12 @@ const RECOMMENDED = `${BASE}2026-census-reminders-recommended.ics`;
 const ALL = `${BASE}2026-census-reminders-all.ics`;
 const QR_PNG = `${BASE}2026-census-reminder-offline-qr.png`;
 const QR_SVG = `${BASE}2026-census-reminder-offline-qr.svg`;
+
+// The last of this year's reminders. After it the page says the next dates are
+// not set; move it when new dates (and files) are added.
+const LAST_REMINDER = new Date("2026-10-06T12:00:00-07:00");
+const noSubscribe = () => () => {};
+const isOver = () => Date.now() > LAST_REMINDER.getTime();
 
 // Individual reminders (label -> file), in the order requested in #589.
 const INDIVIDUAL: { label: string; when: string; file: string }[] = [
@@ -41,6 +48,8 @@ const SHARE_TEXT =
   "Help count Black Rock City! Add a reminder to fill out the 2026 BRC Census survey:";
 
 export const CensusSurveyReminders = () => {
+  // decided in the browser: the page is built ahead of time
+  const over = useSyncExternalStore(noSubscribe, isOver, () => false);
   const pageUrl =
     typeof window !== "undefined"
       ? window.location.href
@@ -67,15 +76,39 @@ export const CensusSurveyReminders = () => {
     }
   };
 
+  const hero = (
+    <Hero
+      imageStyles={{
+        backgroundImage: "url(/banners/question-seamless.jpg)",
+        backgroundSize: "300px 300px",
+      }}
+      text="Census survey reminders"
+    />
+  );
+
+  if (over) {
+    return (
+      <>
+        {hero}
+        <Container component="main" sx={{ mb: 6 }}>
+          <Card>
+            <CardContent>
+              <Typography component="div">
+                <EditableContent
+                  fallbackHtml={"<p>The 2026 reminder dates have passed, and the dates for the next survey are not set yet. Check back closer to next year's event.</p>"}
+                  slug="reminders.ended"
+                />
+              </Typography>
+            </CardContent>
+          </Card>
+        </Container>
+      </>
+    );
+  }
+
   return (
     <>
-      <Hero
-        imageStyles={{
-          backgroundImage: "url(/banners/question-seamless.jpg)",
-          backgroundSize: "300px 300px",
-        }}
-        text="Census survey reminders"
-      />
+      {hero}
       <Container component="main" sx={{ mb: 6 }}>
         <Box component="section" sx={{ mb: 3 }}>
           <Card>
