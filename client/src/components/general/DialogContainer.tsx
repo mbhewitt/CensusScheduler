@@ -14,6 +14,8 @@ interface IDialogContainerProps {
   children: ReactNode;
   handleDialogClose: () => void;
   isDialogOpen: boolean;
+  // the dialog keeps what's typed server-side, so closing loses nothing
+  keepsDraft?: boolean;
   text: string;
 }
 
@@ -21,6 +23,7 @@ export const DialogContainer = ({
   children,
   handleDialogClose,
   isDialogOpen,
+  keepsDraft,
   text,
 }: IDialogContainerProps) => {
   // other hooks
@@ -42,7 +45,9 @@ export const DialogContainer = ({
             <CloseIcon />
           </IconButton>
         </Stack>
-        <DialogContent onInput={guard.onInput}>{children}</DialogContent>
+        <DialogContent onInput={keepsDraft ? undefined : guard.onInput}>
+          {children}
+        </DialogContent>
       </Dialog>
       {guard.prompt}
     </>

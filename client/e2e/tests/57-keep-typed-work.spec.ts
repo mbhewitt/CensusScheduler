@@ -70,16 +70,14 @@ test.describe("Typed work is kept", () => {
     await closePool();
   });
 
-  test("a typed review survives Escape, an outside tap and the X", async ({
+  // the review dialogs keep a draft instead (spec 59); every other one asks
+  test("typed dialog text survives Escape, an outside tap and the X", async ({
     page,
   }) => {
     await signInAsBuiltinAdmin(page);
     await page.goto(`/shifts/${FUTURE_SHIFT.shiftTimesId}/volunteers`);
-    const review = page
-      .getByRole("row")
-      .filter({ hasText: "E2E Shifty" })
-      .getByRole("button", { name: "Review" });
-    const dialog = page.getByRole("dialog", { name: "Update review" });
+    const edit = page.getByRole("button", { name: "Edit this shift" });
+    const dialog = page.getByRole("dialog", { name: "Edit this shift" });
     const prompt = page.getByRole("dialog", { name: "Close without saving?" });
     const notes = page.getByLabel("Notes");
     const keep = async () => {
@@ -89,12 +87,12 @@ test.describe("Typed work is kept", () => {
     };
 
     // nothing typed: closes at once
-    await review.click();
+    await edit.click();
     await expect(notes).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(notes).toBeHidden();
 
-    await review.click();
+    await edit.click();
     await notes.fill("typed and not saved yet");
     await page.keyboard.press("Escape");
     await keep();
@@ -108,7 +106,7 @@ test.describe("Typed work is kept", () => {
     await expect(notes).toBeHidden();
 
     // Cancel is a deliberate discard: no question
-    await review.click();
+    await edit.click();
     await notes.fill("thrown away on purpose");
     await dialog.getByRole("button", { name: "Cancel" }).click();
     await expect(notes).toBeHidden();
