@@ -18,6 +18,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSnackbar } from "notistack";
 import { useContext, useState } from "react";
@@ -37,7 +38,9 @@ import {
   SESSION_ROLE_ITEM_ADD,
 } from "@/constants";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
+import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
 import { SessionContext } from "@/state/session/context";
+import { checkIsBehavioralStandardsSigned } from "@/utils/checkIsRoleExist";
 import { ensure } from "@/utils/ensure";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import { signOut } from "@/utils/signOut";
@@ -55,7 +58,7 @@ export const BehavioralStandards = ({
     sessionDispatch,
     sessionState: {
       settings: { isAuthenticated },
-      user: { playaName, worldName },
+      user: { playaName, roleList, worldName },
     },
   } = useContext(SessionContext);
 
@@ -85,6 +88,7 @@ export const BehavioralStandards = ({
   // ------------------------------------------------------------
   const router = useRouter();
   const { enqueueSnackbar } = useSnackbar();
+  const isOnPlaya = useIsOnPlaya();
 
   // logic
   // ------------------------------------------------------------
@@ -197,6 +201,11 @@ export const BehavioralStandards = ({
       throw error;
     }
   };
+
+  // #267: off-playa only. On playa the agreement is required at first sign-in
+  // (#647, Header redirects back here), so there is nothing to skip to.
+  const canSkip =
+    isOnPlaya === false && !checkIsBehavioralStandardsSigned(roleList);
 
   // render
   // ------------------------------------------------------------
@@ -531,13 +540,25 @@ export const BehavioralStandards = ({
               />
             </CardContent>
             <CardActions
+              disableSpacing
               sx={{
+                flexWrap: "wrap",
+                gap: 1,
                 justifyContent: "flex-end",
                 pb: 2,
                 pt: 0,
                 pr: 2,
               }}
             >
+              {canSkip && (
+                <Button
+                  component={Link}
+                  disabled={isMutating}
+                  href={`/volunteers/${shiftboardId}/info`}
+                >
+                  Skip for now
+                </Button>
+              )}
               <Button
                 disabled={isMutating}
                 onClick={handleDecline}
