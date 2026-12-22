@@ -149,11 +149,11 @@ const shiftTypeUpdate = async (
         ON d.date_id=st.start_date_id
         LEFT JOIN op_shift_time_position AS stp
         ON stp.shift_times_id=st.shift_times_id
+        AND stp.remove_time_position=false
         LEFT JOIN op_position_type AS pt
         ON pt.position_type_id=stp.position_type_id
         WHERE st.shift_name_id=?
         AND st.remove_shift_time=false
-        AND stp.remove_time_position=false
         ORDER BY
           d.date,
           st.start_time_text,
@@ -161,7 +161,7 @@ const shiftTypeUpdate = async (
         [typeId]
       );
 
-      const resTimeMap: { [key: string]: boolean } = {};
+      const resTimeMap: { [key: string]: IResShiftTypeTimeItem } = {};
       const resTimeList: IResShiftTypeTimeItem[] = [];
 
       dbTimeList.forEach(
@@ -181,42 +181,31 @@ const shiftTypeUpdate = async (
           start_time_text,
           time_position_id,
         }) => {
-          if (resTimeMap[shift_times_id]) {
-            const resTimeFound = resTimeList.find(
-              (resTimeItem) => resTimeItem.timeId === shift_times_id
-            );
-
-            resTimeFound?.positionList.push({
-              alias: position_alias,
-              name: position,
-              positionId: position_type_id,
-              sapPoints: sap_points,
-              slots,
-              timePositionId: time_position_id,
-            });
-          } else {
-            resTimeMap[shift_times_id] = true;
-            resTimeList.push({
+          if (!resTimeMap[shift_times_id]) {
+            resTimeMap[shift_times_id] = {
               canceled: Boolean(canceled),
               date: date,
               endTime: end_time_text,
               instance: shift_instance,
               meal: meal === "" ? "None" : meal,
               notes: notes ?? "",
-              positionList: [
-                {
-                  alias: position_alias,
-                  name: position,
-                  positionId: position_type_id,
-                  sapPoints: sap_points,
-                  slots,
-                  timePositionId: time_position_id,
-                },
-              ],
+              positionList: [],
               startTime: start_time_text,
               timeId: shift_times_id,
-            });
+            };
+            resTimeList.push(resTimeMap[shift_times_id]);
           }
+          // a time with no live positions still belongs in the form: the save
+          // removes every time the form doesn't send back
+          if (!time_position_id) return;
+          resTimeMap[shift_times_id].positionList.push({
+            alias: position_alias,
+            name: position,
+            positionId: position_type_id,
+            sapPoints: sap_points,
+            slots,
+            timePositionId: time_position_id,
+          });
         }
       );
 
