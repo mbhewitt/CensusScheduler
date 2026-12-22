@@ -28,7 +28,15 @@ export const PositionDescription = ({ text }: { text: string | null }) => {
     <Box sx={{ color: "text.secondary", fontWeight: 400, mt: 0.5 }}>
       <Box
         ref={ref}
-        sx={isOpen ? {} : { maxHeight: "2.9em", overflow: "hidden" }}
+        sx={{
+          typography: "body2",
+          // clipped to two whole lines, so no gaps between paragraphs
+          ...(!isOpen && {
+            "&& li, && ol, && p, && ul": { my: 0 },
+            maxHeight: "2.86em",
+            overflow: "hidden",
+          }),
+        }}
       >
         <FormattedText text={text} />
       </Box>
