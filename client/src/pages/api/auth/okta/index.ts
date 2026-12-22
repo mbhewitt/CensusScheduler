@@ -25,8 +25,11 @@ const oktaAuthorize = async (req: NextApiRequest, res: NextApiResponse) => {
     });
   }
 
-  // generate CSRF state token
-  const state = crypto.randomBytes(32).toString("hex");
+  // generate CSRF state token. The prefix marks the callback's one automatic
+  // restart (#499).
+  const state =
+    (req.query.retry === "1" ? "retry-" : "") +
+    crypto.randomBytes(32).toString("hex");
 
   // generate PKCE code verifier and challenge
   const codeVerifier = crypto.randomBytes(32).toString("base64url");

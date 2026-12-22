@@ -193,6 +193,26 @@ async function buildAccountResponse(shiftboardId: number) {
   };
 }
 
+// #499: a lost or stale state cookie (closed private window, a second tab, a
+// slow Okta login) is cured by starting over, so do that once ourselves. The
+// code in hand is never exchanged. "Already restarted" rides the state through
+// Okta rather than a cookie: a browser that drops cookies would loop.
+const restartOnce = (
+  res: NextApiResponse,
+  state: string,
+  error: string,
+  isPwa = false
+) => {
+  const [random, ...rest] = state.split("|");
+  const restarted = random.startsWith("retry-");
+  const params = new URLSearchParams(
+    restarted ? { error } : { retry: "1" }
+  );
+  if (rest.length) params.set("returnTo", rest.join("|"));
+  if (isPwa && !restarted) params.set("pwa", "1");
+  return res.redirect(`${restarted ? "/sign-in" : "/api/auth/okta"}?${params}`);
+};
+
 // GET /api/auth/okta/callback — handle Okta OIDC callback
 const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method !== "GET") {
@@ -222,7 +242,7 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
   // validate state and retrieve code verifier from cookie
   const oauthCookie = req.cookies.oauth_state;
   if (!oauthCookie) {
-    return res.redirect("/sign-in?error=missing_state");
+    return restartOnce(res, String(state), "missing_state");
   }
 
   let storedState: string;
@@ -242,7 +262,7 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
       "raw cookie:",
       oauthCookie.slice(0, 80)
     );
-    return res.redirect("/sign-in?error=invalid_state");
+    return restartOnce(res, String(state), "invalid_state");
   }
 
   // extract returnTo from state param (format: "randomhex|/path/to/page")
@@ -252,7 +272,7 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
   const returnTo = pipeIndex >= 0 ? stateStr.substring(pipeIndex + 1) : "";
 
   if (receivedState !== storedState) {
-    return res.redirect("/sign-in?error=state_mismatch");
+    return restartOnce(res, stateStr, "state_mismatch", isPwa);
   }
 
   // clear the oauth cookie
