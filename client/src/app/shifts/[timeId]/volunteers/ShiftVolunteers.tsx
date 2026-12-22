@@ -38,6 +38,7 @@ import useSWR, { KeyedMutator } from "swr";
 import useSWRMutation from "swr/mutation";
 
 import { FormattedText } from "@/components/general/FormattedText";
+import { ShiftChecklist } from "@/app/shifts/[timeId]/volunteers/ShiftChecklist";
 import { ShiftVolunteersDialogAdd } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogAdd";
 import { ShiftVolunteersDialogEdit } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogEdit";
 import { ShiftVolunteersDialogRemove } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogRemove";
@@ -918,6 +919,7 @@ export const ShiftVolunteers = ({
               </Card>
             );
           })()}
+          {isAuthenticated && <ShiftChecklist timeId={Number(timeIdParam)} />}
         </Box>
         <Box component="section">
           <Typography component="h2" variant="h4" sx={{ mb: 2 }}>

@@ -12,6 +12,7 @@ export const PERMISSIONS = {
   "reviews:view": "See reviews",
   "reviews:write": "Leave reviews",
   "shift:cancel": "Cancel a shift",
+  "shift_checklist:use": "Tick the shift checklist",
   "shift_setup:update": "Edit shifts",
   "shift_volunteers:add": "Add someone to a shift",
   "shift_volunteers:check_in": "Check someone in",
