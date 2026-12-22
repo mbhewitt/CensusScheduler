@@ -637,7 +637,14 @@ export const Clicker = ({
                 width: 15,
               }}
             >
-              <Box key={`${i}-${d}`} sx={{ animation: `${roll} .2s ease-out` }}>
+              <Box
+                key={`${i}-${d}`}
+                sx={{
+                  "@media (prefers-reduced-motion: no-preference)": {
+                    animation: `${roll} .2s ease-out`,
+                  },
+                }}
+              >
                 {d}
               </Box>
             </Box>
