@@ -57,7 +57,7 @@ export const BehavioralStandards = ({
     sessionDispatch,
     sessionState: {
       settings: { isAuthenticated },
-      user: { playaName, worldName },
+      user: { playaName, shiftboardId: userShiftboardId, worldName },
     },
   } = useContext(SessionContext);
 
@@ -529,8 +529,30 @@ export const BehavioralStandards = ({
             Acknowledgement
           </Typography>
           {isSigned ? (
-            // signing is done: no Decline to remove it by accident
-            <Alert severity="success">
+            // signing is done: taking it back is its own, asked-first button
+            <Alert
+              action={
+                // your own only: it signs out whoever is signed in
+                String(userShiftboardId) === String(shiftboardId) && (
+                  <Button
+                    color="inherit"
+                    disabled={isMutating}
+                    onClick={() =>
+                      confirm({
+                        body: "This removes your signature and signs you out. You can sign again the next time you sign in.",
+                        confirmLabel: "Withdraw and sign out",
+                        onConfirm: handleDecline,
+                        title: "Withdraw signature",
+                      })
+                    }
+                    size="small"
+                  >
+                    Withdraw signature
+                  </Button>
+                )
+              }
+              severity="success"
+            >
               This agreement is signed
               {account?.playaName && ` by ${account.playaName}`}.
             </Alert>

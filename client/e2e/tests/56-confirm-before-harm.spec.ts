@@ -233,6 +233,30 @@ test.describe("Confirm before harm", () => {
     );
   });
 
+  test("withdrawing a signature asks first", async ({ page }) => {
+    await getPool().query(
+      "DELETE FROM op_volunteer_roles WHERE shiftboard_id = ? AND role_id = ?",
+      [person.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID]
+    );
+    await assignRole(person.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
+    const signed = () =>
+      holds(person.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
+    await signInAs(page, person);
+    await page.goto(`/roles/behavioral-standards/${person.shiftboardId}`);
+    const dialog = page.getByRole("dialog");
+    const withdraw = page.getByRole("button", { name: "Withdraw signature" });
+
+    await withdraw.click();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+    expect(await signed()).toBe(1);
+
+    await withdraw.click();
+    await dialog.getByRole("button", { name: "Withdraw and sign out" }).click();
+    await page.waitForURL(/\/sign-in/);
+    expect(await signed()).toBe(0);
+  });
+
   test("delete role says what else uses the role", async ({
     page,
     request,
