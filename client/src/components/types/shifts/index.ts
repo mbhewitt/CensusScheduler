@@ -19,6 +19,9 @@ export interface IResShiftRowItem {
   endTime: string;
   id: number;
   isOffPlaya: boolean;
+  // #828: per position (by the name shown, alias first), for the Position
+  // filter
+  positions: { filled: number; name: string; slots: number }[];
   slotsFilled: number;
   slotsTotal: number;
   startTime: string;

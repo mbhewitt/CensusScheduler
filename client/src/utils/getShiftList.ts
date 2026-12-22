@@ -14,7 +14,8 @@ import type { IResShiftRowItem } from "@/components/types/shifts";
 // (Observed 2026-05-23 on prod: Data Entry and Airport Sampling both at
 // Aug 31 09:00 → each appeared twice on /shifts.)
 export const getShiftList = (dbShiftList: RowDataPacket[]) => {
-  const timePositionSeen: Set<number> = new Set();
+  const positionSeen: Map<number, IResShiftRowItem["positions"][number]> =
+    new Map();
   const shiftMap: Map<number, IResShiftRowItem> = new Map();
 
   dbShiftList.forEach((row: RowDataPacket) => {
@@ -27,6 +28,7 @@ export const getShiftList = (dbShiftList: RowDataPacket[]) => {
       end_time,
       end_time_text,
       off_playa,
+      position,
       sap_points,
       shift_category_id,
       shift_name,
@@ -52,6 +54,7 @@ export const getShiftList = (dbShiftList: RowDataPacket[]) => {
         endTime: end_time ?? end_time_text,
         id: shift_times_id,
         isOffPlaya: Boolean(off_playa),
+        positions: [],
         slotsFilled: 0,
         slotsTotal: 0,
         startTime: start_time ?? start_time_text,
@@ -63,8 +66,11 @@ export const getShiftList = (dbShiftList: RowDataPacket[]) => {
     // slotsTotal + cspMin/Max: each distinct position contributes its `slots`
     // and `sap_points` once. (LEFT JOIN op_volunteer_shifts multiplies rows
     // per position when several volunteers are assigned.)
-    if (!timePositionSeen.has(time_position_id)) {
-      timePositionSeen.add(time_position_id);
+    let spots = positionSeen.get(time_position_id);
+    if (!spots) {
+      spots = { filled: 0, name: position ?? "", slots };
+      positionSeen.set(time_position_id, spots);
+      shift.positions.push(spots);
       shift.slotsTotal += slots;
       const csp = Number(sap_points ?? 0);
       if (csp < shift.cspMin) shift.cspMin = csp;
@@ -73,6 +79,7 @@ export const getShiftList = (dbShiftList: RowDataPacket[]) => {
 
     // slotsFilled: each row with a non-null shiftboard_id is one assignment
     if (shiftboard_id) {
+      spots.filled += 1;
       shift.slotsFilled += 1;
     }
   });

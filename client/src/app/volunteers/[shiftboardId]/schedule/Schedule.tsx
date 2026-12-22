@@ -63,6 +63,8 @@ interface IAgendaItem {
   critical?: boolean;
   state: "mine" | "open" | "full" | "conflict" | "ineligible";
   slots?: { filled: number; total: number };
+  // open rows only, for the Position filter (#828)
+  positions?: IResShiftRowItem["positions"];
   conflictWith?: string;
   ineligibleReason?: string;
 }
@@ -190,6 +192,7 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
                 ? "conflict"
                 : "open",
         slots: { filled: o.slotsFilled, total: o.slotsTotal },
+        positions: o.positions ?? [],
         conflictWith: clash ? clash.shift.positionName : undefined,
         // Shown even when full (Chipper 2026-07-07): both facts are useful —
         // if it's full AND they lack the role, they know not to check back
@@ -219,6 +222,7 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
   const [showFilters, setShowFilters] = useState(false);
   const [timeline, setTimeline] = useState<string[]>(["future"]); // "future" | "past"
   const [types, setTypes] = useState<string[]>([]);
+  const [positions, setPositions] = useState<string[]>([]);
   const [dates, setDates] = useState<string[]>([]);
   const [availability, setAvailability] = useState<string[]>([]); // "open" | "full"
   const [myShiftsOnly, setMyShiftsOnly] = useState(false);
@@ -232,6 +236,7 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
   const removeAllFilters = () => {
     setTimeline(["future"]);
     setTypes([]);
+    setPositions([]);
     setDates([]);
     setAvailability([]);
     setMyShiftsOnly(false);
@@ -250,6 +255,7 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
       if (saved && typeof saved === "object") {
         if (Array.isArray(saved.timeline)) setTimeline(saved.timeline);
         if (Array.isArray(saved.types)) setTypes(saved.types);
+        if (Array.isArray(saved.positions)) setPositions(saved.positions);
         if (Array.isArray(saved.dates)) setDates(saved.dates);
         if (Array.isArray(saved.availability)) setAvailability(saved.availability);
         if (typeof saved.myShiftsOnly === "boolean") setMyShiftsOnly(saved.myShiftsOnly);
@@ -266,12 +272,19 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
     try {
       sessionStorage.setItem(
         FILTER_KEY,
-        JSON.stringify({ timeline, types, dates, availability, myShiftsOnly })
+        JSON.stringify({
+          availability,
+          dates,
+          myShiftsOnly,
+          positions,
+          timeline,
+          types,
+        })
       );
     } catch {
       /* ignore storage disabled */
     }
-  }, [timeline, types, dates, availability, myShiftsOnly]);
+  }, [timeline, types, positions, dates, availability, myShiftsOnly]);
 
   // Sentinel value for the "Select all" menu item. It's routed through the
   // Select's onChange (below) rather than a plain onClick — an onClick fights
@@ -305,6 +318,25 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
     () => Array.from(new Set(items.map((i) => i.type))).sort(),
     [items]
   );
+  const positionOptions = useMemo(
+    () =>
+      Array.from(
+        new Set(items.flatMap((i) => i.positions?.map((p) => p.name) ?? []))
+      )
+        .filter(Boolean)
+        .sort(),
+    [items]
+  );
+  // the positions of a shift that the Position filter picked
+  const picked = (i: IAgendaItem) =>
+    i.positions?.filter((p) => positions.includes(p.name)) ?? [];
+  // With a Position filter, Open / Full are about those positions ("show me
+  // open Traffic Tamer spots"), unless the whole shift is unavailable anyway.
+  const availabilityOf = (i: IAgendaItem) => {
+    if (positions.length === 0) return i.state;
+    if (i.state === "conflict" || i.state === "ineligible") return i.state;
+    return picked(i).some((p) => p.filled < p.slots) ? "open" : "full";
+  };
   // Keep dates in date order (items is already date-sorted).
   const dateOptions = useMemo(() => {
     const seen = new Set<string>();
@@ -362,13 +394,17 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
           if (dates.length > 0 && !dates.includes(i.dateName)) return false;
           if (i.state !== "mine") {
             if (types.length > 0 && !types.includes(i.type)) return false;
-            if (availability.length > 0 && !availability.includes(i.state))
+            if (positions.length > 0 && picked(i).length === 0) return false;
+            if (
+              availability.length > 0 &&
+              !availability.includes(availabilityOf(i))
+            )
               return false;
           }
           return true;
         })
       ),
-    [items, timeline, types, dates, availability, myShiftsOnly]
+    [items, timeline, types, positions, dates, availability, myShiftsOnly]
   );
 
   // Bottom "My Shifts" section: the volunteer's full schedule for this time
@@ -535,6 +571,18 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
                     <Typography variant="body2">CSP: {item.csp}</Typography>
                   )}
                 </Stack>
+
+                {/* #828: the filtered positions' own spots */}
+                {positions.length > 0 &&
+                  picked(item).map((p, index) => (
+                    <Typography
+                      key={`${p.name}-${index}`}
+                      sx={{ fontWeight: 600, mt: 0.5 }}
+                      variant="body2"
+                    >
+                      {p.name}: {p.filled} / {p.slots} filled
+                    </Typography>
+                  ))}
 
                 {/* Gray-out reasons: explain why a shift can't be taken
                     (Mew 2026-07-09). Show every reason that applies. */}
@@ -760,6 +808,38 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
               </FormControl>
 
               <FormControl size="small" fullWidth>
+                <InputLabel id="position-label" shrink>
+                  Position
+                </InputLabel>
+                <Select
+                  labelId="position-label"
+                  label="Position"
+                  multiple
+                  displayEmpty
+                  value={positions}
+                  MenuProps={menuProps}
+                  onChange={(e) =>
+                    onMultiChange(
+                      e.target.value,
+                      positions,
+                      positionOptions,
+                      setPositions
+                    )
+                  }
+                  renderValue={(selected) =>
+                    selected.length === 0 ? "All" : selected.join(", ")
+                  }
+                >
+                  <MenuItem value={SELECT_ALL}>Select all</MenuItem>
+                  {positionOptions.map((p) => (
+                    <MenuItem key={p} value={p}>
+                      {p}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+
+              <FormControl size="small" fullWidth>
                 <InputLabel id="date-label" shrink>
                   Date
                 </InputLabel>
@@ -861,6 +941,14 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
               label={t}
               size="small"
               onDelete={() => setTypes(types.filter((x) => x !== t))}
+            />
+          ))}
+          {positions.map((p) => (
+            <Chip
+              key={`chip-position-${p}`}
+              label={p}
+              size="small"
+              onDelete={() => setPositions(positions.filter((x) => x !== p))}
             />
           ))}
           {dates.map((d) => (

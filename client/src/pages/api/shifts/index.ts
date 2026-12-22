@@ -33,6 +33,7 @@ const shifts = async (req: NextApiRequest, res: NextApiResponse) => {
             sc.department,
             sc.shift_category_id,
             sn.shift_name,
+            COALESCE(NULLIF(stp.position_alias, ''), pt.position) AS position,
             ${EMBARGOED_UNTIL_SQL} AS embargoed_until,
             st.end_time,
             st.end_time_text,
@@ -57,6 +58,8 @@ const shifts = async (req: NextApiRequest, res: NextApiResponse) => {
           JOIN op_shift_time_position AS stp
           ON stp.remove_time_position=false
           AND stp.shift_times_id=st.shift_times_id
+          LEFT JOIN op_position_type AS pt
+          ON pt.position_type_id=stp.position_type_id
           LEFT JOIN op_volunteer_shifts AS vs
           ON vs.remove_shift=false
           AND vs.time_position_id=stp.time_position_id
@@ -82,6 +85,7 @@ const shifts = async (req: NextApiRequest, res: NextApiResponse) => {
             sc.shift_category_id,
             sn.off_playa,
             sn.shift_name,
+            COALESCE(NULLIF(stp.position_alias, ''), pt.position) AS position,
             ${EMBARGOED_UNTIL_SQL} AS embargoed_until,
             st.canceled,
             st.end_time,
@@ -106,6 +110,8 @@ const shifts = async (req: NextApiRequest, res: NextApiResponse) => {
           JOIN op_shift_time_position AS stp
           ON stp.remove_time_position=false
           AND stp.shift_times_id=st.shift_times_id
+          LEFT JOIN op_position_type AS pt
+          ON pt.position_type_id=stp.position_type_id
           LEFT JOIN op_volunteer_shifts AS vs
           ON vs.remove_shift=false
           AND vs.time_position_id=stp.time_position_id
