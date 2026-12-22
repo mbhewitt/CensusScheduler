@@ -224,7 +224,7 @@ function renderShiftBody(
   if (notBlank(ctx.shift_details)) {
     lines.push(
       "",
-      "About this shift type:",
+      "About this shift:",
       `  ${htmlToText(ctx.shift_details)}`
     );
   }
