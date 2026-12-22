@@ -67,7 +67,7 @@ const volunteers = async (req: NextApiRequest, res: NextApiResponse) => {
             ON vr.shiftboard_id=v.shiftboard_id
             AND vr.remove_role=false
             WHERE v.delete_volunteer=false
-            ORDER BY playa_name COLLATE utf8mb4_general_ci`
+            ORDER BY playa_name COLLATE utf8mb4_general_ci, v.shiftboard_id`
           );
           break;
         }
