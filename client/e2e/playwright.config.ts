@@ -67,6 +67,8 @@ export default defineConfig({
       ENTRY_DATA_KEY:
         process.env.ENTRY_DATA_KEY ??
         "ZTJlLWVudHJ5LWtleS1ub3QtZm9yLXByb2QtMDAwMDA=",
+      // the e2e build is on-playa, where uploads are closed; spec 48 uploads
+      PHOTO_UPLOADS_ON_PLAYA: "true",
       // #762: uploaded photos go to local disk when Drive isn't configured
       PHOTOS_DIR: process.env.PHOTOS_DIR ?? "/tmp/census-e2e-photos/",
     },

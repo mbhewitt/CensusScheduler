@@ -15,6 +15,7 @@ import {
   toStoredJpeg,
   toThumb,
 } from "@/lib/photos";
+import { photoUploadsClosed } from "@/lib/onPlaya";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
@@ -73,6 +74,13 @@ const photosHandler = async (
     return res
       .status(405)
       .json({ statusCode: 405, message: "Method not allowed" });
+
+  if (photoUploadsClosed(req.cookies))
+    return res.status(403).json({
+      statusCode: 403,
+      message:
+        "Photos can't be uploaded from a Census tablet or on playa. Add them from your own phone or computer when you are online.",
+    });
 
   const form = formidable({ maxFileSize: MAX_PHOTO_BYTES });
   let fields, files;
