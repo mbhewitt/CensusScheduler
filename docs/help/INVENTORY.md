@@ -160,7 +160,9 @@ Help quotes what is on main. When one of these merges, update the topic named.
 | #989, #1029 | Per-requirement exemptions, early entry wording | home.checklist |
 | #1050 | Sign-in page wording | account.sign-in |
 | #1011, #996, #1002 | The blue shift-release notice on Home becomes a season message; public Home wording | home.checklist, home.public |
+| #1064 | Acronyms spelled out on screens; it also edits the old help file this change removes | topics that quote a changed label |
 | #815 (in progress) | Camping and early entry become a summary with Add my plans / Change my plans, opening My plans for this year in My profile | home.checklist, account.profile |
+| not yet open | Survey reminder dates come from the Dates page, future ones only | public.survey-reminders |
 | #1033 | Check-in without a connection | shifts.check-in |
 | #1040, #998, #990, #1005, #1032, #1043 | Training: test out, scenarios, quick checks | training.course |
 | #1049, #1034, #1016, #1015, #1012, #986 | New practice games (new pages) | new topics (training) |
