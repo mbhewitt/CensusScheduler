@@ -68,7 +68,9 @@ test.describe.serial("Training one page at a time (#954)", () => {
   test("the next page opens once this one is read", async ({ page }) => {
     await signInAs(page, reader);
     await page.goto("/training/basics");
-    const rows = page.locator("main a[href^='/training/basics/']");
+    const rows = page.locator(
+      "main a.MuiListItemButton-root[href^='/training/basics/']"
+    );
     await expect(rows).toHaveCount(1); // only the first page is open
     await expect(
       page.getByRole("img", { name: "Locked" }).first()

@@ -1,21 +1,30 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import useSWR from "swr";
 
+import { SessionContext } from "@/state/session/context";
 import { fetcherGet } from "@/utils/fetcher";
 
 // #954: pages done in a course. Signed in, the server keeps it (and checks
 // the order); signed out it lasts for this visit only (sessionStorage).
+// The browser copy is per person: Lab tablets are shared, and one person's
+// pages must not look read to the next (the server would refuse to go on).
 export const useTrainingProgress = (course: string) => {
   const { data, mutate } = useSWR<{ completed: boolean; done: number[] }>(
     `/api/training/progress?course=${course}`,
     fetcherGet
   );
-  const key = `census-training-done:${course}`;
+  const {
+    sessionState: {
+      user: { shiftboardId },
+    },
+  } = useContext(SessionContext);
+  const key = `census-training-done:${course}:${shiftboardId || 0}`;
   const [local, setLocal] = useState<number[]>([]);
   useEffect(() => {
     try {
       setLocal(JSON.parse(sessionStorage.getItem(key) ?? "[]"));
     } catch {
+      setLocal([]);
       // private mode etc.: progress lasts until the page reloads
     }
   }, [key]);
