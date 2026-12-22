@@ -587,9 +587,10 @@
               "text": "In the 30-second video below, Census volunteer Autumn explains the goal of BRC Census and why it is important."
             },
             {
-              "type": "image",
-              "src": "/training/assets/d913c984-index_census.png",
-              "alt": ""
+              "type": "video",
+              "url": "https://www.youtube.com/watch?v=YMSBmKyU58k",
+              "poster": "/training/assets/d913c984-index_census.png",
+              "title": "How Census data are used"
             }
           ],
           "updatedAt": "2026-07-16T15:59:14Z"

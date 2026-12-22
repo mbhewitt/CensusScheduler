@@ -36,6 +36,13 @@ export const blocksToHtml = (blocks: IBlock[]) =>
           const img = `<img src="${esc(b.src)}" alt="${esc(b.alt)}">`;
           return b.href ? `<p><a href="${esc(b.href)}">${img}</a></p>` : img;
         }
+        case "audio":
+          return `<p><a href="${esc(b.src)}">${esc(b.title)}</a></p>`;
+        case "video":
+          return (
+            (b.poster ? `<img src="${esc(b.poster)}" alt="">` : "") +
+            `<p><a href="${esc(b.url)}">Watch video: ${esc(b.title)}</a> (needs internet)</p>`
+          );
         case "quote":
           return `<blockquote><p>${esc(b.text)}</p></blockquote>`;
         case "table":

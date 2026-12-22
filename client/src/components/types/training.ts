@@ -21,6 +21,8 @@ export type IBlock =
       links?: ILink[];
     }
   | { type: "image"; src: string; alt: string; href?: string }
+  | { type: "audio"; src: string; title: string }
+  | { type: "video"; url: string; title: string; poster?: string }
   | { type: "quote"; text: string }
   | { type: "table"; rows: string[][] }
   | { type: "document"; title: string; href: string; sizeKb: number };
@@ -29,6 +31,7 @@ export interface IQuestion {
   id: number;
   text: string;
   image: string | null;
+  imageAlt?: string; // describes the picture without giving away the answer
   choices: { id: number; text: string }[]; // the answer key is server-only (#817)
 }
 

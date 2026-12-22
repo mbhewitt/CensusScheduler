@@ -91,12 +91,7 @@
       "title": "Sampling Basics: Roles, Timeline and Safety",
       "position": 1,
       "image": "/training/assets/default_header_10-890fb563acf29a72599952197f03937504db0f59f25b84895b429a363ddaa9ac.jpg",
-      "audio": [
-        {
-          "name": "Audio",
-          "src": "/training/assets/58c3a581-_course_overview.mp3"
-        }
-      ],
+      "audio": [],
       "attachments": [],
       "blocks": [
         {
@@ -104,15 +99,9 @@
           "text": "Use the link below to listen to an overview of this course:"
         },
         {
-          "type": "paragraph",
-          "text": "course overview.mp3",
-          "links": [
-            {
-              "text": "course overview.mp3",
-              "href": "/training/assets/58c3a581-_course_overview.mp3",
-              "kind": "asset"
-            }
-          ]
+          "type": "audio",
+          "src": "/training/assets/58c3a581-_course_overview.mp3",
+          "title": "Audio: Course overview"
         },
         {
           "type": "paragraph",
@@ -467,12 +456,7 @@
           "title": "Your Sample Team and Materials",
           "position": 1,
           "image": "/training/assets/c4ceceea-1715815824806.png",
-          "audio": [
-            {
-              "name": "Audio",
-              "src": "/training/assets/2596875d-bagmaterials.mp3"
-            }
-          ],
+          "audio": [],
           "attachments": [
             {
               "name": "",
@@ -510,9 +494,13 @@
                 "Stickers for participants.",
                 "Data Sheets from the previous year if available.",
                 "Extra supplies are kept on the Data Beast; let your shift lead know if you're running low on anything (pencils, forms. stickers) and they can bring you more.",
-                "Use the link below if you'd like to listen to an audio clip of this information",
-                "bagmaterials.mp3"
+                "Use the link below if you'd like to listen to an audio clip of this information"
               ]
+            },
+            {
+              "type": "audio",
+              "src": "/training/assets/2596875d-bagmaterials.mp3",
+              "title": "Audio: What is in a sampling bag"
             },
             {
               "type": "paragraph",
@@ -536,12 +524,7 @@
           "title": "Sampler Script",
           "position": 2,
           "image": "/training/assets/5e1a3151-Census_Lanes_Sunrise.jpg",
-          "audio": [
-            {
-              "name": "Audio",
-              "src": "/training/assets/f8b95d1b-script.mp3"
-            }
-          ],
+          "audio": [],
           "attachments": [
             {
               "name": "",
@@ -599,8 +582,9 @@
               "text": "Here is an audio file of a volunteer reading the script. ( NOTE: this is from a few years back, and it doesn't include putting the vehicle in PARK)."
             },
             {
-              "type": "paragraph",
-              "text": "script.mp3"
+              "type": "audio",
+              "src": "/training/assets/f8b95d1b-script.mp3",
+              "title": "Audio: Sampler script"
             },
             {
               "type": "paragraph",
@@ -659,12 +643,7 @@
           "title": "Counting Vehicles",
           "position": 4,
           "image": "/training/assets/00de5328-Census_Lanes_2.jpg",
-          "audio": [
-            {
-              "name": "Audio",
-              "src": "/training/assets/e573ed3c-Non-Sampled_Vehicles.mp3"
-            }
-          ],
+          "audio": [],
           "attachments": [
             {
               "name": "",
@@ -677,15 +656,9 @@
               "text": "One team member will have a clicker to count vehicles as they pass the sampling point. Advance the clicker for every car that passes. If they aren’t supposed to be sampled, wave them through (but still click that clicker). Never sample a non-sampled vehicle or passenger, even if they ask! If they stop anyway, briefly explain that they haven't been selected for sampling, and feel free to give out stickers and a data sheet to those interested. Here is an audio file with more information:"
             },
             {
-              "type": "paragraph",
-              "text": "Non-Sampled Vehicles.mp3",
-              "links": [
-                {
-                  "text": "Non-Sampled Vehicles.mp3",
-                  "href": "/training/assets/e573ed3c-Non-Sampled_Vehicles.mp3",
-                  "kind": "asset"
-                }
-              ]
+              "type": "audio",
+              "src": "/training/assets/e573ed3c-Non-Sampled_Vehicles.mp3",
+              "title": "Audio: Vehicles that are not sampled"
             },
             {
               "type": "paragraph",
@@ -1267,24 +1240,7 @@
           "title": "Form Entries, Gate - Part 3",
           "position": 3,
           "image": "/training/assets/b39595e5-form_2.jpeg",
-          "audio": [
-            {
-              "name": "Audio",
-              "src": "/training/assets/be82fd32-car_veto.mp3"
-            },
-            {
-              "name": "Audio",
-              "src": "/training/assets/df4dc99d-adult_veto.mp3"
-            },
-            {
-              "name": "Audio",
-              "src": "/training/assets/9d9add22-child_vetol.mp3"
-            },
-            {
-              "name": "Audio",
-              "src": "/training/assets/bdc53940-skip_car.mp3"
-            }
-          ],
+          "audio": [],
           "attachments": [
             {
               "name": "",
@@ -1322,15 +1278,9 @@
               "alt": ""
             },
             {
-              "type": "paragraph",
-              "text": "car veto.mp3",
-              "links": [
-                {
-                  "text": "car veto.mp3",
-                  "href": "/training/assets/be82fd32-car_veto.mp3",
-                  "kind": "asset"
-                }
-              ]
+              "type": "audio",
+              "src": "/training/assets/be82fd32-car_veto.mp3",
+              "title": "Audio: Vehicle veto"
             },
             {
               "type": "paragraph",
@@ -1364,26 +1314,14 @@
               "text": "Also, unless there is a veto, you will not circle whether a person is an adult or child as the first question on the form asks for year of birth."
             },
             {
-              "type": "paragraph",
-              "text": "adult veto.mp3",
-              "links": [
-                {
-                  "text": "adult veto.mp3",
-                  "href": "/training/assets/df4dc99d-adult_veto.mp3",
-                  "kind": "asset"
-                }
-              ]
+              "type": "audio",
+              "src": "/training/assets/df4dc99d-adult_veto.mp3",
+              "title": "Audio: Adult veto"
             },
             {
-              "type": "paragraph",
-              "text": "child vetol.mp3",
-              "links": [
-                {
-                  "text": "child vetol.mp3",
-                  "href": "/training/assets/9d9add22-child_vetol.mp3",
-                  "kind": "asset"
-                }
-              ]
+              "type": "audio",
+              "src": "/training/assets/9d9add22-child_vetol.mp3",
+              "title": "Audio: Child veto"
             },
             {
               "type": "paragraph",
@@ -1411,15 +1349,9 @@
               "text": "NOTE: Ignoring a vehicle and skipping a vehicle are different things. Vehicles that are ignored are always ignored and you don't need to click or fill out a form. Skips are almost always at the discretion of shift leads and you need to both click and fill out a form."
             },
             {
-              "type": "paragraph",
-              "text": "skip car.mp3",
-              "links": [
-                {
-                  "text": "skip car.mp3",
-                  "href": "/training/assets/bdc53940-skip_car.mp3",
-                  "kind": "asset"
-                }
-              ]
+              "type": "audio",
+              "src": "/training/assets/bdc53940-skip_car.mp3",
+              "title": "Audio: Skipped vehicle"
             }
           ],
           "updatedAt": "2026-07-04T22:11:30Z"
@@ -1536,6 +1468,7 @@
               "id": 104631256,
               "text": "Which of the pictured images has the correct form entires for a Gate Shift on the Tuesday of Event Week, for which you've been assigned to lane 5?  Google Form",
               "image": "/training/assets/8ece76c1-Q3-1v2.PNG",
+              "imageAlt": "Three filled-in form tops, A, B and C. All circle Gate and lane 5. A circles Tuesday the 20th. B circles Tuesday the 27th and also the car symbol. C circles Tuesday the 27th.",
               "choices": [
                 {
                   "id": 6782089,
@@ -1578,6 +1511,7 @@
               "id": 104631257,
               "text": "Which of the pictured images has the correct form entires for a sampled car (vehicle # 16) with only one passenger, an adult male, who agrees to participate? Google Form",
               "image": "/training/assets/3b40b6f3-Q3-2v2.PNG",
+              "imageAlt": "Three filled-in form sections, each with Clicker # 16. A: Person # 1 of (blank), nothing circled. B: Person # 1 of 1, nothing circled. C: Person # 1 of 1, Veto: Adult circled.",
               "choices": [
                 {
                   "id": 6782092,
@@ -1597,6 +1531,7 @@
               "id": 100845562,
               "text": "Imagine a scenario in which a vehicle has been selected for sampling and 3 of 4 occupants (all adults) have agreed to participate. How would you indicate the decision of the participant who declined?",
               "image": "/training/assets/5b641139-IMG_0163.jpeg",
+              "imageAlt": "Blank top section of the sampling form, completed by the Census volunteer: BxB (Burner Express Bus), Airport or Gate; the day; Clicker #; Skip; Vehicle Veto; Person # __ of __; Veto: Adult or Child; and lane numbers 1 to 10.",
               "choices": [
                 {
                   "id": 6407705,
@@ -1616,6 +1551,7 @@
               "id": 100845558,
               "text": "Imagine a scenario in which a vehicle has been selected for sampling and 2 of 3 occupants (all adults) have agreed to participate. For the person counter -- Person # _x_ of _y_, what number would you put in place of \"y?\"",
               "image": "/training/assets/28c3efa7-IMG_0163.jpeg",
+              "imageAlt": "Blank top section of the sampling form, completed by the Census volunteer: BxB (Burner Express Bus), Airport or Gate; the day; Clicker #; Skip; Vehicle Veto; Person # __ of __; Veto: Adult or Child; and lane numbers 1 to 10.",
               "choices": [
                 {
                   "id": 6407692,
@@ -1635,6 +1571,7 @@
               "id": 104631258,
               "text": "Which of the pictured images does NOT belong in your form entries for a sampled car (#16) in which there were three adults, two of whom agreed to be sampled, and one declined? Google Form",
               "image": "/training/assets/842bac4d-Q3-3v2.PNG",
+              "imageAlt": "Three filled-in form sections, each with Clicker # 16. A: Person # 1 of 3, nothing circled. B: Person # 2 of 3, Veto: Adult circled. C: Person # 3 of 3, Skip circled.",
               "choices": [
                 {
                   "id": 6782095,
@@ -1654,6 +1591,7 @@
               "id": 100845554,
               "text": "Imagine a scenario in which a vehicle has been selected for sampling, but ALL of the occupants have declined to participate. How would you indicate their decision?",
               "image": "/training/assets/087cd174-IMG_0163.jpeg",
+              "imageAlt": "Blank top section of the sampling form, completed by the Census volunteer: BxB (Burner Express Bus), Airport or Gate; the day; Clicker #; Skip; Vehicle Veto; Person # __ of __; Veto: Adult or Child; and lane numbers 1 to 10.",
               "choices": [
                 {
                   "id": 6407678,
@@ -1677,6 +1615,7 @@
               "id": 104631259,
               "text": "You've just finished working an Airport shift where the interval number was 2, when a shift lead tells you that person #20 (an adult) rushed by them without taking an interval card.  What should you do?",
               "image": "/training/assets/8a7d1ce7-IMG_0163.jpeg",
+              "imageAlt": "Blank top section of the sampling form, completed by the Census volunteer: BxB (Burner Express Bus), Airport or Gate; the day; Clicker #; Skip; Vehicle Veto; Person # __ of __; Veto: Adult or Child; and lane numbers 1 to 10.",
               "choices": [
                 {
                   "id": 6782098,
@@ -1700,6 +1639,7 @@
               "id": 104631260,
               "text": "Imagine a scenario in which a vehicle has been selected for sampling. There are 4 occupants, 2 who appear to be adults and 2 who are obviously children. Both adults and one child agree to participate. You give the participating occupants the forms labeled \"1 of 4,\"  \"2 of 4,\" and \"3 of 4\" in the People # section.  What would you put in that section for the non-participating child?",
               "image": "/training/assets/b88f7345-IMG_0163.jpeg",
+              "imageAlt": "Blank top section of the sampling form, completed by the Census volunteer: BxB (Burner Express Bus), Airport or Gate; the day; Clicker #; Skip; Vehicle Veto; Person # __ of __; Veto: Adult or Child; and lane numbers 1 to 10.",
               "choices": [
                 {
                   "id": 6782102,
@@ -1838,9 +1778,10 @@
           "text": "Once there, we will take some time to make sure all forms are filled out correctly and put in numerical order by clicker number, and if there was more than one passenger, the forms for that clicker number should also be placed in numerical order (e.g., 1 of 3, 2 of 3, 3 of 3.) To assist the Data Entry Team, Gate Sampling Forms from the same vehicle should be folded in half together. Like this:"
         },
         {
-          "type": "image",
-          "src": "/training/assets/24983337-oar2.jpg",
-          "alt": ""
+          "type": "video",
+          "url": "https://www.youtube.com/watch?v=5d-g1Qq3XRY",
+          "poster": "/training/assets/24983337-oar2.jpg",
+          "title": "Closing the shift"
         },
         {
           "type": "paragraph",
@@ -1930,9 +1871,10 @@
               "text": "Here's a video of one our past volunteers going over this information:"
             },
             {
-              "type": "image",
-              "src": "/training/assets/c9456d3a-Screenshot_2024-05-29_at_4.47.13_PM.png",
-              "alt": ""
+              "type": "video",
+              "url": "https://www.youtube.com/watch?v=rOQ8Dqm6yiI",
+              "poster": "/training/assets/c9456d3a-Screenshot_2024-05-29_at_4.47.13_PM.png",
+              "title": "Burners who decline"
             }
           ],
           "updatedAt": "2026-07-04T22:11:30Z"

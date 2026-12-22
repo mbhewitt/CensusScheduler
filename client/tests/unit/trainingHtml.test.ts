@@ -37,3 +37,14 @@ test("nested lists, list links and linked pictures survive the editor", () => {
       '<p><a href="/training/confirmation/X"><img src="/i.png" alt=""></a></p>'
   );
 });
+
+test("audio and video survive the editor as links", () => {
+  assert.equal(
+    blocksToHtml([
+      { src: "/a.mp3", title: "Clip", type: "audio" },
+      { poster: "/p.jpg", title: "V", type: "video", url: "https://youtu.be/x" },
+    ]),
+    '<p><a href="/a.mp3">Clip</a></p><img src="/p.jpg" alt="">' +
+      '<p><a href="https://youtu.be/x">Watch video: V</a> (needs internet)</p>'
+  );
+});

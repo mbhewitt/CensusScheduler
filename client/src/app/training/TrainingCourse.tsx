@@ -39,6 +39,7 @@ import { slugToTrainingCode } from "@/lib/training";
 import { SessionContext } from "@/state/session/context";
 import { fetcherGet } from "@/utils/fetcher";
 import { blocksToHtml } from "@/utils/trainingHtml";
+import { AudioClip, VideoLink } from "./TrainingMedia";
 
 // Renders a course exported from Burning Man Hive. Everything referenced here
 // lives under /training, so it renders with no network access.
@@ -217,6 +218,18 @@ const BlockView = ({ block }: { block: IBlock }) => {
         </Button>
       );
 
+    case "audio":
+      return <AudioClip src={block.src} title={block.title} />;
+
+    case "video":
+      return (
+        <VideoLink
+          poster={block.poster}
+          title={block.title}
+          url={block.url}
+        />
+      );
+
     default:
       return null;
   }
@@ -324,7 +337,7 @@ const QuizView = ({ course, quiz }: { course: string; quiz: IQuiz }) => {
               <Box
                 component="img"
                 src={question.image}
-                alt=""
+                alt={question.imageAlt ?? ""}
                 loading="lazy"
                 sx={{
                   display: "block",
