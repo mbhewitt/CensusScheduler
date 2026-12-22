@@ -19,6 +19,7 @@ import {
   pageListDefault,
   pageListSuperAdmin,
 } from "@/components/layout/pageList";
+import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import {
@@ -54,8 +55,8 @@ export const Footer = () => {
     accountType,
     isAuthenticatedSession
   );
-  // NEXT_PUBLIC_* inlines at build time so this is a static decision.
-  const isOnPlaya = process.env.NEXT_PUBLIC_PIN_ENABLED !== "false";
+  // same test as the menu in Header.tsx
+  const isOnPlaya = useIsOnPlaya() === true;
 
   // render
   // ------------------------------------------------------------

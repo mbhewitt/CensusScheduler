@@ -5,6 +5,7 @@ import {
   FormGroup,
   Grid,
   Switch,
+  Typography,
 } from "@mui/material";
 import { useSnackbar } from "notistack";
 import { useContext } from "react";
@@ -15,9 +16,12 @@ import {
   DEVELOPER_MODE_ACCOUNT_TYPE,
   DEVELOPER_MODE_DATE_TIME,
   DEVELOPER_MODE_DISABLE_IDLE,
+  DEVELOPER_MODE_ON_PLAYA_PREVIEW,
   DEVELOPER_MODE_RESET,
+  ROLE_SUPER_ADMIN_ID,
 } from "@/constants";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
+import { SessionContext } from "@/state/session/context";
 import { formatDateTime } from "@/utils/formatDateTime";
 
 export const DeveloperMode = () => {
@@ -29,8 +33,16 @@ export const DeveloperMode = () => {
       accountType: { isEnabled: isAccountTypeEnabled },
       dateTime: { isEnabled: isDateTimeEnabled },
       disableIdle: { isEnabled: isDisableIdleEnabled },
+      onPlayaPreview,
     },
   } = useContext(DeveloperModeContext);
+  const {
+    sessionState: {
+      user: { roleList },
+    },
+  } = useContext(SessionContext);
+  // #645: super admins only, by real role
+  const isSuperAdmin = roleList.some(({ id }) => id === ROLE_SUPER_ADMIN_ID);
 
   // other hooks
   // ------------------------------------------------------------
@@ -120,8 +132,35 @@ export const DeveloperMode = () => {
             }
             label="Disable idle logout"
           />
+          {isSuperAdmin && (
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={Boolean(onPlayaPreview?.isEnabled)}
+                  color="secondary"
+                  onChange={(event) => {
+                    developerModeDispatch({
+                      payload: { isEnabled: event.target.checked },
+                      type: DEVELOPER_MODE_ON_PLAYA_PREVIEW,
+                    });
+                  }}
+                />
+              }
+              label="On-playa preview"
+            />
+          )}
         </FormGroup>
       </Grid>
+      {isSuperAdmin && (
+        <Grid size={12}>
+          <Typography color="text.secondary" variant="body2">
+            On-playa preview shows the screens a lab tablet shows, in this
+            browser tab only, until you turn it off, sign out or close the tab.
+            It changes what you see, not what the server allows, and anything
+            you save is real.
+          </Typography>
+        </Grid>
+      )}
       <Grid
         container
         justifyContent="flex-end"

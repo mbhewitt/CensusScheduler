@@ -32,6 +32,7 @@ export const legendList = [
 export const DEVELOPER_MODE_ACCOUNT_TYPE = "developerModeAccountType";
 export const DEVELOPER_MODE_DATE_TIME = "developerModeDateTime";
 export const DEVELOPER_MODE_DISABLE_IDLE = "developerModeDisableIdle";
+export const DEVELOPER_MODE_ON_PLAYA_PREVIEW = "developerModeOnPlayaPreview";
 export const DEVELOPER_MODE_RESET = "developerModeReset";
 export const DEVELOPER_MODE_STATE_STORAGE = "developerModeStateStorage";
 

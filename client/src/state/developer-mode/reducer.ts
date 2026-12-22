@@ -2,6 +2,7 @@ import {
   DEVELOPER_MODE_ACCOUNT_TYPE,
   DEVELOPER_MODE_DATE_TIME,
   DEVELOPER_MODE_DISABLE_IDLE,
+  DEVELOPER_MODE_ON_PLAYA_PREVIEW,
   DEVELOPER_MODE_RESET,
   DEVELOPER_MODE_STATE_STORAGE,
 } from "@/constants";
@@ -22,6 +23,7 @@ export interface IDeveloperModeState {
   accountType: IAccountTypePayload;
   dateTime: IDateTimePayload;
   disableIdle: IDisableIdlePayload;
+  onPlayaPreview: { isEnabled: boolean }; // #645
 }
 
 export type IDeveloperModeAction =
@@ -36,6 +38,10 @@ export type IDeveloperModeAction =
   | {
       payload: IDisableIdlePayload;
       type: typeof DEVELOPER_MODE_DISABLE_IDLE;
+    }
+  | {
+      payload: { isEnabled: boolean };
+      type: typeof DEVELOPER_MODE_ON_PLAYA_PREVIEW;
     }
   | {
       type: typeof DEVELOPER_MODE_RESET;
@@ -68,6 +74,12 @@ export const developerModeReducer = (
         disableIdle: action.payload,
       });
     }
+    case DEVELOPER_MODE_ON_PLAYA_PREVIEW: {
+      return structuredClone({
+        ...state,
+        onPlayaPreview: action.payload,
+      });
+    }
     case DEVELOPER_MODE_RESET: {
       return {
         accountType: {
@@ -79,6 +91,9 @@ export const developerModeReducer = (
           value: formatDateTime(),
         },
         disableIdle: {
+          isEnabled: false,
+        },
+        onPlayaPreview: {
           isEnabled: false,
         },
       };

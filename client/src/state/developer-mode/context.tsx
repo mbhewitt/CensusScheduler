@@ -39,6 +39,9 @@ const developerModeInitial: IDeveloperModeState = {
   disableIdle: {
     isEnabled: false,
   },
+  onPlayaPreview: {
+    isEnabled: false,
+  },
 };
 
 export const DeveloperModeProvider = ({
@@ -70,7 +73,8 @@ export const DeveloperModeProvider = ({
     if (
       developerModeStateStorage.accountType?.isEnabled ||
       developerModeStateStorage.dateTime?.isEnabled ||
-      developerModeStateStorage.disableIdle?.isEnabled
+      developerModeStateStorage.disableIdle?.isEnabled ||
+      developerModeStateStorage.onPlayaPreview?.isEnabled
     ) {
       developerModeDispatch({
         payload: developerModeStateStorage,
