@@ -1,0 +1,2 @@
+# the content checkout's history stays out of the image (#978)
+training-content/.git

@@ -16,6 +16,11 @@ RUN yarn install --frozen-lockfile --network-timeout 600000 && yarn cache clean
 
 COPY . /client
 
+# #978: course content kept outside this repository, when it is checked out
+# into training-content/ (public/training/README.md). A checkout that can't be
+# used fails the build.
+RUN sh scripts/place-training.sh
+
 RUN yarn build
 
 EXPOSE 3000

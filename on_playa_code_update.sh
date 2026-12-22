@@ -9,6 +9,13 @@ git pull
 # Fetch the real objects explicitly — this must happen while still on a
 # network, since there is nothing to fetch from once we're offline on playa.
 git lfs pull || echo "WARNING: git lfs pull failed - training images/PDFs may be pointer files"
+# Course content from the private repository, if this box has it checked out
+# (#978). Needs the network too.
+if [ -d client/training-content/.git ]; then
+  git -C client/training-content pull --ff-only &&
+    git -C client/training-content lfs pull ||
+    echo "WARNING: training content update failed - building what is on disk"
+fi
 V2_TAG=$(< new_current_version.txt)
 DC_found=`sudo docker images|grep $V2_TAG|wc|awk '{print $1}'`
 echo "tags $V1_TAG -> $V2_TAG DC_Tag Found $DC_found"

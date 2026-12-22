@@ -36,3 +36,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# private course content, checked out here to be built into the app (#978)
+client/training-content/

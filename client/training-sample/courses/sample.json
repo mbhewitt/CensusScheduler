@@ -1,0 +1,190 @@
+{
+  "slug": "sample",
+  "spaceId": 0,
+  "title": "Sample Course: Counting Rubber Ducks",
+  "titleFromHive": "Sample Course: Counting Rubber Ducks",
+  "titleWasTruncatedInHive": false,
+  "summary": "A made-up course for tests and for people working on the training player.",
+  "sourceUrl": "",
+  "exportedAt": "2026-01-01T00:00:00Z",
+  "overview": {
+    "id": 9100001,
+    "slug": "sample-overview",
+    "title": "Overview",
+    "position": 0,
+    "image": null,
+    "audio": [],
+    "attachments": [],
+    "blocks": [
+      {
+        "type": "paragraph",
+        "text": "Everything in this sample course is made up. Ducks & decoys are both counted."
+      }
+    ],
+    "updatedAt": "2026-01-01T00:00:00Z"
+  },
+  "sections": [
+    {
+      "id": 9100002,
+      "slug": "sample-pond",
+      "title": "At the pond",
+      "position": 1,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Arrive before the ducks do."
+        }
+      ],
+      "updatedAt": "2026-01-01T00:00:00Z",
+      "lessons": [
+        {
+          "id": 9100003,
+          "slug": "sample-gear",
+          "title": "Gear up",
+          "position": 1,
+          "image": null,
+          "audio": [
+            {
+              "name": "A quiet quack",
+              "src": "/training/assets/sample-quack.mp3"
+            }
+          ],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "heading",
+              "level": 4,
+              "text": "What to bring"
+            },
+            {
+              "type": "paragraph",
+              "text": "Bring a clicker and a towel.",
+              "links": [
+                {
+                  "text": "Sample guide",
+                  "href": "/training/guides/sample-guide.pdf",
+                  "kind": "asset"
+                }
+              ]
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Clicker",
+                "Towel",
+                "Waterproof pencil"
+              ]
+            },
+            {
+              "type": "image",
+              "src": "/training/assets/sample-duck.png",
+              "alt": "A plain yellow square standing in for a duck"
+            },
+            {
+              "type": "quote",
+              "text": "Count twice, splash once."
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "Duck",
+                  "Counts as"
+                ],
+                [
+                  "Yellow",
+                  "One"
+                ],
+                [
+                  "Blue",
+                  "One"
+                ]
+              ],
+              "key": "numbers"
+            },
+            {
+              "type": "document",
+              "title": "Sample guide",
+              "href": "/training/guides/sample-guide.pdf",
+              "sizeKb": 1
+            },
+            {
+              "type": "scenario",
+              "situation": "A duck swims past twice.",
+              "choices": [
+                {
+                  "text": "Count it once",
+                  "outcome": "The tally matches.",
+                  "best": true
+                },
+                {
+                  "text": "Count it twice",
+                  "outcome": "The pond gains a duck."
+                }
+              ],
+              "why": "One duck is one duck."
+            }
+          ],
+          "updatedAt": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "quizzes": []
+    }
+  ],
+  "ungroupedQuizzes": [
+    {
+      "id": 9100004,
+      "slug": "sample-quiz",
+      "title": "Duck check",
+      "position": 2,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [],
+      "updatedAt": "2026-01-01T00:00:00Z",
+      "questions": [
+        {
+          "id": 9100011,
+          "text": "A duck swims past twice. How many ducks is that?",
+          "image": null,
+          "after": "9100003",
+          "choices": [
+            {
+              "id": 9100111,
+              "text": "One"
+            },
+            {
+              "id": 9100112,
+              "text": "Two"
+            }
+          ]
+        },
+        {
+          "id": 9100012,
+          "text": "What do you bring to the pond?",
+          "image": null,
+          "choices": [
+            {
+              "id": 9100121,
+              "text": "Bread"
+            },
+            {
+              "id": 9100122,
+              "text": "A clicker and a towel"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "sections": 1,
+    "lessons": 1,
+    "quizzes": 1,
+    "questions": 2
+  }
+}

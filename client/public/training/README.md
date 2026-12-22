@@ -28,6 +28,23 @@ clips. All 98 content items from Hive are present — nothing was dropped.
 structure and acts as the jumping-off point, so it is exported the same way and
 listed first.
 
+## Content from outside this repository (#978)
+
+The Docker build takes the course content from the first of these:
+
+1. `client/training-content/`, a checkout of the private content repository
+   (ignored by git here)
+2. this folder
+3. `client/training-sample/`, a made-up course, once this folder holds none
+
+A content directory holds `index.json`, `courses/`, `assets/`, `guides/` and
+`trainingAnswers.json`. Only those are used, and the answer keys go to
+`src/lib/`, never under `public/`. A checkout that is missing the index or the
+keys, or still holds Git LFS pointers, fails the build.
+
+To build a checkout outside Docker, run `sh scripts/place-training.sh` from
+`client/`. It overwrites tracked files here: do not commit the result.
+
 ## Layout
 
 ```
