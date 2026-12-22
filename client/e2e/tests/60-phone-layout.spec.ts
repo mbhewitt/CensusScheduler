@@ -1,8 +1,15 @@
 import { test, expect, type Page } from "@playwright/test";
 
-import { closePool, cleanupAllTestData, insertVolunteer, getPool } from "../helpers/db";
+import {
+  assignRole,
+  closePool,
+  cleanupAllTestData,
+  insertVolunteer,
+  getPool,
+} from "../helpers/db";
 import {
   IDS,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
   makeTestVolunteer,
   signInAs,
   signInAsBuiltinAdmin,
@@ -30,6 +37,8 @@ const overflow = (page: Page) =>
 test.beforeAll(async () => {
   await cleanupAllTestData();
   await insertVolunteer(volunteer);
+  // unsigned volunteers are sent to the standards page instead
+  await assignRole(volunteer.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
   const db = getPool();
   await db.query("DELETE FROM op_forms WHERE slug = ?", [SLUG]);
   const [ins] = await db.query(
