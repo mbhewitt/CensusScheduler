@@ -26,6 +26,28 @@ import { SessionContext } from "@/state/session/context";
 import { checkIsAuthenticated } from "@/utils/checkIsRoleExist";
 import { isPwaStandalone } from "@/utils/isPwa";
 
+// One section of the Burning Man volunteering page template (#856).
+const HomeSection = ({
+  children,
+  id,
+  title,
+}: {
+  children: React.ReactNode;
+  id?: string;
+  title?: string;
+}) => (
+  <Box component="section" id={id}>
+    {title && (
+      <Typography component="h2" sx={{ mb: 2 }} variant="h4">
+        {title}
+      </Typography>
+    )}
+    <Card>
+      <CardContent sx={{ "& h2": { typography: "h5" } }}>{children}</CardContent>
+    </Card>
+  </Box>
+);
+
 // isPublicView: /home shows the signed-out Home to anyone, so SuperAdmins
 // can edit its copy (#795).
 export const Home = ({ isPublicView = false }: { isPublicView?: boolean }) => {
@@ -70,7 +92,6 @@ export const Home = ({ isPublicView = false }: { isPublicView?: boolean }) => {
   const isOnPlaya = isPinEnabled || isProvisionedTablet === true;
 
   // Signed in, Home is your checklist page (#814, Chipper 2026-11-27).
-  // ponytail: the signed-in copy below is now unreachable; #856 rewrites it.
   if (isAuthenticated && shiftboardId && !isPublicView) {
     return <VolunteerInfo shiftboardId={shiftboardId} />;
   }
@@ -86,7 +107,7 @@ export const Home = ({ isPublicView = false }: { isPublicView?: boolean }) => {
         }}
         text="Home"
       />
-      <Container component="main">
+      <Container component="main" maxWidth="md">
         <Box component="section">
           <Box sx={{ mb: 2, "& h2": { typography: "h4" } }}>
             <EditableContent
@@ -165,79 +186,75 @@ export const Home = ({ isPublicView = false }: { isPublicView?: boolean }) => {
               </Button>
             ) : null}
           </Stack>
-
-          <Card>
-            <CardContent>
-              <Typography component="h3" variant="h5" sx={{ mb: 1 }}>
-                Overview
-              </Typography>
-              <EditableContent
-                fallbackHtml="<p>BRC Census is a collaborative research project that started in 2002 with the goal of learning more about the participants who make up Black Rock City. We conduct a random sample of Burners entering the event, then collect online survey responses after the Burn. We combine these two data sources to get more statistically accurate data about the people who attended Burning Man that year.</p>"
-                slug="home.overview"
-              />
-              {/* External data site — dead offline (#629). */}
-              {!isOnPlaya && (
-                <EditableContent
-                  fallbackHtml={`<p>Check out the <a href="https://blackrockcitycensus.org/index.html">Black Rock City Census Population Analysis</a> to explore our data.</p>`}
-                  slug="home.overview.data"
-                />
-              )}
-            </CardContent>
-          </Card>
         </Box>
 
-        {/* Learn More (Hive) — shown on-playa too. Its links are dead offline,
-            so OfflineLink turns them into "email this to me" actions (#643,
-            #630). Off-playa they render as normal external links. */}
-        <Box component="section">
-          <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
-            Learn More about BRC Census
-          </Typography>
-          <Card>
-            <CardContent>
-              <EditableContent
-                fallbackHtml={`<p>The <a href="https://hive.burningman.org/spaces/14264554/content">Black Rock City Census Community on Hive</a> is the best place to get all the information you need about who we are and what we do. You will also get the most up-to-date information about volunteering. On Hive, you can learn about how we gather and use data, see the various roles available for volunteers, meet the leadership team, get a calendar of our upcoming events, and complete the training you need to volunteer (this varies by role). If you do not yet have a Burner Profile, create one at <a href="https://profiles.burningman.org">profiles.burningman.org</a>. Once that's done, return here and <a href="https://hive.burningman.org/spaces/14264554/">click this link</a> to log in and view our Census community on Hive.</p>`}
-                slug="home.learn-more"
-              />
-            </CardContent>
-          </Card>
-        </Box>
+        {/* Section headers from the Burning Man volunteering page template
+            (burningman.org, e.g. Greeters), copy as offered to the volunteer
+            coordinator on #856. The slug "home.overview" is kept so published
+            edits of the old Overview carry over. Recruiting sections are
+            hidden on playa (#629). */}
+        <HomeSection title="Who We Are">
+          <EditableContent
+            fallbackHtml="<p>Black Rock City (BRC) Census is an all-volunteer team that gathers data about the people who make Black Rock City: who comes, where they come from, and how the city changes from year to year. That data serves a vital purpose for Burning Man, and it&#39;s just plain interesting to know.</p>"
+            slug="home.overview"
+          />
+        </HomeSection>
 
-        {/* Recruitment-oriented sections: aimed at prospective volunteers
-            rather than people already on playa. Hidden on-playa (#629);
-            unchanged off-playa. Discord + Hive links are wired through
-            OfflineLink so behavior is identical off-playa. */}
+        <HomeSection title="What We Do">
+          <EditableContent
+            fallbackHtml="<p>On playa we randomly sample Burners as they arrive at Gate Road and BRC Airport. We enter that data in the Census Lab, and we share a preliminary report on Friday. After the event we invite everyone to the online survey, and a year-round team turns the results into the Black Rock City Census Population Analysis.</p>"
+            slug="home.what-we-do"
+          />
+          {/* External data site — dead offline (#629). */}
+          {!isOnPlaya && (
+            <EditableContent
+              fallbackHtml={`<p>Check out the <a href="https://blackrockcitycensus.org/index.html">Black Rock City Census Population Analysis</a> to explore our data.</p>`}
+              slug="home.overview.data"
+            />
+          )}
+        </HomeSection>
+
         {!isOnPlaya && (
           <>
-            <Box component="section">
-              <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
-                How to Volunteer
-              </Typography>
-              <Card>
-                <CardContent>
-                  <EditableContent
-                    fallbackHtml={`<p>We're glad you're interested in the Black Rock City Census! Each year the Census gathers data that serves a vital purpose for Burning Man, in addition to just being interesting to know. It's an all-volunteer effort, and we would love to welcome you to our happy crew!</p><p>Are you ready to become a Census volunteer? <a href="${isOAuthConfigured ? "/api/auth/okta" : "/sign-in"}">Sign in</a> above with your Burner Profile to view shift requirements and sign up. If you still have questions after reviewing our information, or if you would like to share your ideas about how to make an impact some other way, contact <a href="mailto:censusvolunteercoordinators@burningman.org">censusvolunteercoordinators@burningman.org</a> and let us know how you want to participate! You're also more than welcome to meet and chat with the team on our <a href="https://discord.gg/jcWuyYDGcn">Census Discord server</a>.</p>`}
-                    slug="home.how-to-volunteer"
-                  />
-                </CardContent>
-              </Card>
-            </Box>
+            <HomeSection id="volunteer-roles" title="How We Do It">
+              <EditableContent
+                fallbackHtml={`<p>Brief descriptions of the various volunteer roles are below. More information about roles and the training necessary for each can be found in our <a href="https://hive.burningman.org/spaces/14264554/content">Census Community on Hive</a>.</p><p><strong>Random Samplers</strong> are stationed on Gate Road or BRC Airport as Burners arrive on playa. They collect basic demographic information from randomly selected participants. Good mobility, punctuality, enthusiasm, and communication skills are essential!</p><p><strong>Traffic Tamers</strong> team up with Random Samplers on Gate Road to work the lanes of traffic ahead of the sampling point, getting participants excited about filling out the brief sampling form. Mobility, punctuality, and enthusiasm are all important traits!</p><p><strong>Census Lab Hosts</strong> welcome visitors to the Census Lab. They answer participants&apos; questions about the Census and invite them to participate in a variety of ways.</p><p><strong>Pop-up Lab Hosts</strong> travel on our Census transport vehicle, the Data Beast, to a random location on playa to educate participants about Census and invite them to write in the Field Notes Journals.</p><p><strong>Data Entry</strong> volunteers assist on playa, entering the data collected during random sampling shifts. This role calls for quick and accurate typists with good attention to detail!</p><p><strong>Data Disseminators</strong> assist with on-playa outreach, distributing our Friday preliminary report out to major areas within BRC and encouraging participants to fill out the online survey at the end of the event. These volunteers must be friendly, mobile and clear communicators.</p><p>A core team of dedicated Census volunteers work year-round to help with data analysis and visualization, blog post writing and editing, pre-Burn planning, and other tasks.</p><p>If any of these sound like good fits for you or if you would like to make an impact some other way, contact <a href="mailto:censusvolunteercoordinators@burningman.org">censusvolunteercoordinators@burningman.org</a> and let us know how you want to participate! We suggest reading through the <a href="https://hive.burningman.org/spaces/14264554/content">Black Rock City Census Community on Hive</a> first.</p>`}
+                slug="home.volunteer-roles"
+              />
+            </HomeSection>
 
-            <Box component="section" id="volunteer-roles">
-              <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
-                Volunteer Roles
-              </Typography>
-              <Card>
-                <CardContent>
-                  <EditableContent
-                    fallbackHtml={`<p>Brief descriptions of the various volunteer roles are below. More information about roles and the training necessary for each can be found in our Census Community on Hive, linked above.</p><p><strong>Random Samplers</strong> are stationed on Gate Road or BRC Airport as Burners arrive on playa. They collect basic demographic information from randomly selected participants. Good mobility, punctuality, enthusiasm, and communication skills are essential!</p><p><strong>Traffic Tamers</strong> team up with Random Samplers on Gate Road to work the lanes of traffic ahead of the sampling point, getting participants excited about filling out the brief sampling form. Mobility, punctuality, and enthusiasm are all important traits!</p><p><strong>Census Lab Hosts</strong> welcome visitors to the Census Lab. They answer participants&apos; questions about the Census and invite them to participate in a variety of ways.</p><p><strong>Pop-up Lab Hosts</strong> travel on our Census transport vehicle, the Data Beast, to a random location on playa to educate participants about Census and invite them to write in the Field Notes Journals.</p><p><strong>Data Entry</strong> volunteers assist on playa, entering the data collected during random sampling shifts. This role calls for quick and accurate typists with good attention to detail!</p><p><strong>Data Disseminators</strong> assist with on-playa outreach, distributing our Friday preliminary report out to major areas within BRC and encouraging participants to fill out the online survey at the end of the event. These volunteers must be friendly, mobile and clear communicators.</p><p>A core team of dedicated Census volunteers work year-round to help with data analysis and visualization, blog post writing and editing, pre-Burn planning, and other tasks.</p><p>If any of these sound like good fits for you or if you would like to make an impact some other way, contact <a href="mailto:censusvolunteercoordinators@burningman.org">censusvolunteercoordinators@burningman.org</a> and let us know how you want to participate! We suggest reading through the <a href="https://hive.burningman.org/spaces/14264554/content">Black Rock City Census Community on Hive</a> first.</p>`}
-                    slug="home.volunteer-roles"
-                  />
-                </CardContent>
-              </Card>
-            </Box>
+            <HomeSection title="Who You Are">
+              <EditableContent
+                fallbackHtml="<ul><li>Punctual and mobile, happy out on Gate Road at any hour</li><li>Enthusiastic communicators who can make a survey sound fun</li><li>Quick, accurate typists with an eye for detail</li><li>Curious about data and the people behind it</li></ul>"
+                slug="home.who-you-are"
+              />
+            </HomeSection>
+
+            <HomeSection title="What We Need">
+              <EditableContent
+                fallbackHtml="<p>Volunteers for on-playa shifts during the event, and a year-round crew for analysis, writing, visualization and planning. Training for each role is in our Census Community on Hive.</p>"
+                slug="home.what-we-need"
+              />
+            </HomeSection>
+
+            {/* the header is part of the copy: its wording is still open */}
+            <HomeSection>
+              <EditableContent
+                fallbackHtml={`<h2>Ready to be counted… or to do the counting?</h2><p><a href="${isOAuthConfigured ? "/api/auth/okta" : "/sign-in"}">Sign in</a> with your Burner Profile to see shifts and sign up. Questions or other ideas? <a href="/contact">Contact us</a>, or come say hi on the <a href="https://discord.gg/jcWuyYDGcn">Census Discord</a>.</p>`}
+                slug="home.cta"
+              />
+            </HomeSection>
           </>
         )}
+
+        {/* Hive links are dead offline, so OfflineLink turns them into "email
+            this to me" actions on playa (#643, #630). */}
+        <HomeSection title="Learn More about BRC Census">
+          <EditableContent
+            fallbackHtml={`<p>The <a href="https://hive.burningman.org/spaces/14264554/content">Black Rock City Census Community on Hive</a> is the best place to get all the information you need about who we are and what we do. You will also get the most up-to-date information about volunteering. On Hive, you can learn about how we gather and use data, see the various roles available for volunteers, meet the leadership team, get a calendar of our upcoming events, and complete the training you need to volunteer (this varies by role). If you do not yet have a Burner Profile, create one at <a href="https://profiles.burningman.org">profiles.burningman.org</a>. Once that's done, return here and <a href="https://hive.burningman.org/spaces/14264554/">click this link</a> to log in and view our Census community on Hive.</p>`}
+            slug="home.learn-more"
+          />
+        </HomeSection>
       </Container>
     </>
   );

@@ -175,7 +175,7 @@ test.describe("editable content (#795)", () => {
     await signInAs(page, ADMIN_VOLUNTEER);
     await page.goto("/home");
     const block = page.locator('[data-content-slug="home.overview"]');
-    await expect(block).toContainText("collaborative research project");
+    await expect(block).toContainText("all-volunteer team");
 
     await block.getByRole("button", { name: "Edit" }).click();
     const editor = block.locator('[contenteditable="true"]');
@@ -191,7 +191,7 @@ test.describe("editable content (#795)", () => {
     await block.getByRole("button", { name: "Save draft" }).click();
     // a draft: the live text stays until it's published
     await expect(block.getByText("not live yet")).toBeVisible();
-    await expect(block).toContainText("collaborative research project");
+    await expect(block).toContainText("all-volunteer team");
 
     const dialog = page.getByRole("dialog");
     await block.getByRole("button", { name: "Review & publish" }).click();
@@ -199,11 +199,11 @@ test.describe("editable content (#795)", () => {
       dialog.locator("ins", { hasText: "E2E edited" })
     ).toBeVisible();
     await expect(
-      dialog.locator("del", { hasText: "collaborative" })
+      dialog.locator("del", { hasText: "volunteer" })
     ).toBeVisible();
     await dialog.getByRole("button", { name: "Publish", exact: true }).click();
     await expect(block).toContainText("E2E edited the overview");
-    await expect(block).not.toContainText("collaborative research project");
+    await expect(block).not.toContainText("all-volunteer team");
 
     // restoring the built-in text makes it the draft; publish puts it back
     await block.getByRole("button", { name: "History" }).click();
@@ -215,7 +215,7 @@ test.describe("editable content (#795)", () => {
     await dialog.getByText("Built-in text").click();
     await dialog.getByRole("button", { name: "Restore as draft" }).click();
     await dialog.getByRole("button", { name: "Publish", exact: true }).click();
-    await expect(block).toContainText("collaborative research project");
+    await expect(block).toContainText("all-volunteer team");
     await expect(block.getByText("not live yet")).toHaveCount(0);
   });
 });
