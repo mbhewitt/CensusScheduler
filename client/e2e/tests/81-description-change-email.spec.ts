@@ -47,13 +47,13 @@ const savePosition = async (
       data: JSON.stringify({
         critical: false,
         details,
-        endTimeOffset: "00:00",
+        endTimeOffset: 0,
         hiddenRole: { id: 0 },
         lead: false,
         name: "E2E Future Position",
         prerequisite: { id: 0 },
         role: { id: 0 },
-        startTimeOffset: "00:00",
+        startTimeOffset: 0,
       }),
       headers: { cookie: buildSessionCookieHeader(1), ...extra },
     }
