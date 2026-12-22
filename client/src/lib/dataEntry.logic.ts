@@ -28,6 +28,10 @@ export interface EntryEnvelope {
 }
 
 export const ENTRY_SITES = ["BxB", "Airport", "Gate"] as const;
+// "YYYY-MM-DD HH:MM:SS" in Black Rock City (Pacific) time, whatever zone the
+// laptop or server is in; a UTC date is already tomorrow by 5 pm there.
+export const pacificNow = (d = new Date()) =>
+  d.toLocaleString("sv-SE", { timeZone: "America/Los_Angeles" });
 export const BLANK = ".";
 const MAX_TEXT = 200;
 

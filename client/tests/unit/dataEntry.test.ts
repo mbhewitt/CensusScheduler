@@ -10,6 +10,7 @@ import {
   longCsv,
   optionFromKey,
   outlier,
+  pacificNow,
   rekeyDiff,
   wideCsv,
 } from "../../src/lib/dataEntry.logic";
@@ -123,6 +124,14 @@ test("exports and the blind re-key error rate", () => {
       { answers: { q1: "35", q2: "1", q6: "2" }, seq: 1 },
     ]),
     { compared: 3, differing: 1 }
+  );
+});
+
+test("the data entry date is the Pacific one", () => {
+  // 8 pm on August 30 in Black Rock City, already the 31st in UTC
+  assert.equal(
+    pacificNow(new Date("2026-08-31T03:00:00Z")),
+    "2026-08-30 20:00:00"
   );
 });
 
