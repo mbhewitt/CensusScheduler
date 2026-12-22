@@ -377,7 +377,7 @@
         {
           "id": 95620005,
           "slug": "census-random-sampling-gate-road-go-by-the-printed-guide",
-          "title": "Gate Road: go by the printed guide",
+          "title": "Gate Road: where to stand and where vehicles stop",
           "position": 8,
           "image": null,
           "audio": [],
@@ -385,7 +385,7 @@
           "blocks": [
             {
               "type": "paragraph",
-              "text": "The printed 2026 Random Sampling Guide words three points differently from the Safety page. Follow the guide, and your Shift Lead on the day."
+              "text": "The printed 2026 Random Sampling Guide words three Gate Road points differently from the Safety page. Use these, and follow your Shift Lead on the day."
             },
             {
               "type": "list",
@@ -861,7 +861,7 @@
               "choices": [
                 {
                   "id": 956220111,
-                  "text": "Let it pass"
+                  "text": "Let it pass, and record it as a Vehicle Veto"
                 },
                 {
                   "id": 956220112,
@@ -2974,7 +2974,7 @@
             },
             {
               "id": 95622032,
-              "text": "A car you should have sampled drives past before you can stop it. What do you do?",
+              "text": "A car you are due to sample sees you, drives on and will not stop. What do you do?",
               "image": null,
               "after": "100845549",
               "choices": [
@@ -2984,7 +2984,7 @@
                 },
                 {
                   "id": 956220322,
-                  "text": "Fill out a form marked Vehicle Veto"
+                  "text": "Advance the clicker and fill out one form marked Skip"
                 },
                 {
                   "id": 956220323,
@@ -2992,7 +2992,7 @@
                 },
                 {
                   "id": 956220324,
-                  "text": "Advance the clicker and fill out one form marked Skip"
+                  "text": "Advance the clicker and fill out one form marked Vehicle Veto"
                 }
               ]
             },
@@ -3349,15 +3349,15 @@
           "blocks": [
             {
               "type": "paragraph",
-              "text": "The printed 2026 guide says: if a person who declines appears to be a teenager, make your best guess whether they are older or younger than 18, and circle \"Adult\" or \"Child\" to match. Do not ask their age."
+              "text": "If a person who declines seems to be a teenager and you are not sure whether they are 18, circle \"Adult\". Do not ask their age."
             },
             {
               "type": "paragraph",
-              "text": "The Sampling Children page says to circle \"Adult\" when you are unsure. Go by the guide, and ask your Shift Lead if you are stuck."
+              "text": "The printed 2026 guide words this differently. Go by this page, which matches the Sampling Children page."
             }
           ],
           "updatedAt": "2026-12-21T00:00:00Z",
-          "sourceNote": "Added 2026-12-21 from random-sampling-guide-2026.pdf, \"Special Circumstances: Partial Car Vetoes\". For training lead review."
+          "sourceNote": "Added 2026-12-21 for random-sampling-guide-2026.pdf, \"Special Circumstances: Partial Car Vetoes\", as corrected by the ruling on #1017: unsure means Adult. For training lead review."
         },
         {
           "id": 100845573,
