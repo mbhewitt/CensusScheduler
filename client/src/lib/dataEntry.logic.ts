@@ -56,8 +56,17 @@ export const keyStep = (
   buf: string,
   key: string
 ): KeyResult => {
-  if (key === "Backspace")
-    return buf ? { kind: "buffer", buf: buf.slice(0, -1) } : { kind: "back" };
+  if (key === "Backspace") {
+    if (!buf) return { kind: "back" };
+    // a multi-choice buffer is a list ("1,5"): drop a choice, not a character
+    return {
+      kind: "buffer",
+      buf:
+        field.type === "multi"
+          ? buf.split(",").slice(0, -1).join(",")
+          : buf.slice(0, -1),
+    };
+  }
   if (key === BLANK && !buf) return { kind: "commit", value: BLANK };
   const n = field.options?.length ?? 0;
   switch (field.type) {

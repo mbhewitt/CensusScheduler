@@ -126,6 +126,20 @@ test("exports and the blind re-key error rate", () => {
   );
 });
 
+test("backspace in a multiple-choice field drops a whole choice", () => {
+  const many: EntryField = {
+    id: "m",
+    label: "Many",
+    type: "multi",
+    options: Array.from({ length: 12 }, (_, i) => `option ${i + 1}`),
+  };
+  const back = (buf: string) => keyStep(many, buf, "Backspace");
+  assert.deepEqual(back("1,5"), { kind: "buffer", buf: "1" });
+  assert.deepEqual(back("1,12"), { kind: "buffer", buf: "1" });
+  assert.deepEqual(back("3"), { kind: "buffer", buf: "" });
+  assert.deepEqual(back(""), { kind: "back" });
+});
+
 test("answers are sealed with AES-256-GCM, bound to their form", () => {
   process.env.ENTRY_DATA_KEY = crypto.randomBytes(32).toString("base64");
   const sealed = seal({ q1: "34" }, "7:1");
