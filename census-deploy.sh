@@ -16,7 +16,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CENSUS_DIR="$SCRIPT_DIR"
 ONPLAYA_DIR="$(dirname "$SCRIPT_DIR")/OnPlayaData"
-LOCKFILE="/tmp/census-deploy.lock"
+LOCKFILE="${CENSUS_DEPLOY_LOCK:-/tmp/census-deploy.lock}"
 DB_REFRESH_MARKER="/tmp/census-db-last-refresh"
 DB_PASSWORD_FILE="$CENSUS_DIR/.env"
 KEEP_DB="${KEEP_DB:-0}"
@@ -93,8 +93,14 @@ pull_repo() {
     fi
 
     log "$repo_name: new commits on $branch ($LOCAL -> $REMOTE)"
-    git checkout "$branch" 2>/dev/null
-    git pull --ff-only origin "$branch"
+    # set -e is off in a function called from "if", so check by hand
+    if ! { git checkout "$branch" 2>/dev/null && git pull --ff-only origin "$branch"; }; then
+        log "ERROR: $repo_name: cannot fast-forward $branch to origin/$branch. Nothing rebuilt or loaded from it; fix the checkout by hand."
+        # a stuck code checkout stops the run; a stuck data checkout must not
+        # cancel the rebuild of code already pulled
+        [ "$repo_dir" = "$CENSUS_DIR" ] && exit 1
+        return 1
+    fi
     return 0
 }
 
