@@ -52,5 +52,10 @@ export const requirementList = async () => {
   return [
     ...rows.map((r) => ({ key: String(r.k), label: String(r.label) })),
     { key: "lab-steward", label: "Census Lab Steward shift (lab campers)" },
+    // #580: unlike the Staff credential, a SAP still has to be issued
+    {
+      key: "sap-shifts",
+      label: "SAP shift requirements (still needs a SAP)",
+    },
   ];
 };
