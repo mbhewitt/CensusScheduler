@@ -27,12 +27,14 @@ import useSWR from "swr";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
+import { useConfirm } from "@/components/general/useConfirm";
 import { Hero } from "@/components/layout/Hero";
 import type { IResRoleRowItem } from "@/components/types/roles";
 import {
   choicesOf,
   type FormAnswers as Answers,
   type IForm,
+  type IFormDecision,
   OTHER,
 } from "@/lib/forms";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
@@ -103,6 +105,7 @@ export const FormAnswers = ({
   // "key|value" — value "" = undecided
   const [decidedFilter, setDecidedFilter] = useState("");
   const [byScore, setByScore] = useState(false);
+  const { confirm, confirmDialog } = useConfirm();
 
   const form = formData?.form;
   const shown = useMemo(
@@ -166,21 +169,84 @@ export const FormAnswers = ({
     URL.revokeObjectURL(url);
   };
 
+  const roleName = (id: number) =>
+    roles?.find((r) => r.id === id)?.name ?? `#${id}`;
+
   const decide = async (
-    shiftboardId: number,
-    key: string,
+    r: IResponse,
+    decision: IFormDecision,
     value: string | null
   ) => {
+    const { key, label } = decision;
     try {
-      await fetcherTrigger(`/api/forms/${formId}/decisions`, {
-        arg: { body: { key, shiftboardId, value }, method: "PUT" },
-      });
+      const { emailed } = await fetcherTrigger(
+        `/api/forms/${formId}/decisions`,
+        {
+          arg: {
+            body: { key, shiftboardId: r.shiftboardId, value },
+            method: "PUT",
+          },
+        }
+      );
       await mutateRows();
+      enqueueSnackbar(
+        <SnackbarText>
+          {label} for <strong>{name(r)}</strong> saved
+          {emailed && "; they will be emailed"}
+        </SnackbarText>,
+        { variant: "success" }
+      );
     } catch (err) {
       enqueueSnackbar(<SnackbarText>{(err as Error).message}</SnackbarText>, {
         variant: "error",
       });
     }
+  };
+
+  // UX-05: a choice that emails someone or changes their roles asks first
+  const askDecision = (
+    r: IResponse,
+    decision: IFormDecision,
+    value: string | null
+  ) => {
+    const option = decision.options.find((o) => o.value === value);
+    // what the server takes away: every other choice's role, if they hold it
+    const removed = decision.options
+      .map((o) => o.roleId)
+      .filter((id): id is number => !!id && id !== option?.roleId);
+    if (!option?.email && !option?.roleId && !removed.length)
+      return decide(r, decision, value);
+    confirm({
+      body: (
+        <>
+          Set {decision.label} for <strong>{name(r)}</strong> to{" "}
+          <strong>{option?.label ?? "Undecided"}</strong>?
+          <ul>
+            {option?.email && (
+              <li>They are emailed about it, if they haven&apos;t been yet.</li>
+            )}
+            {option?.roleId && (
+              <li>
+                They get the <strong>{roleName(option.roleId)}</strong> role,
+                and an invitation to any open form for that role.
+              </li>
+            )}
+            {removed.length > 0 && (
+              <li>
+                Removed, if they have it:{" "}
+                <strong>
+                  {[...new Set(removed)].map(roleName).join(", ")}
+                </strong>
+              </li>
+            )}
+          </ul>
+          {option?.email && "An email can't be unsent."}
+        </>
+      ),
+      confirmLabel: option?.email ? "Save and email them" : "Save decision",
+      onConfirm: () => decide(r, decision, value),
+      title: "Change decision",
+    });
   };
 
   const addRole = async () => {
@@ -380,7 +446,21 @@ export const FormAnswers = ({
             </TextField>
             <Button
               disabled={!roleId || !picked.size}
-              onClick={addRole}
+              onClick={() =>
+                confirm({
+                  body: (
+                    <>
+                      Give the <strong>{roleName(Number(roleId))}</strong> role
+                      to {picked.size} {picked.size === 1 ? "person" : "people"}
+                      ? If an open form is for people with this role, they are
+                      emailed an invitation to fill it in.
+                    </>
+                  ),
+                  confirmLabel: "Add role",
+                  onConfirm: addRole,
+                  title: "Add role",
+                })
+              }
               variant="contained"
             >
               Add role to {picked.size} ticked
@@ -463,7 +543,7 @@ export const FormAnswers = ({
                           "aria-label": `${d.label} for ${name(r)}`,
                         }}
                         onChange={(e) =>
-                          decide(r.shiftboardId, d.key, e.target.value || null)
+                          askDecision(r, d, e.target.value || null)
                         }
                         select
                         size="small"
@@ -487,6 +567,7 @@ export const FormAnswers = ({
             </TableBody>
           </Table>
         </Box>
+        {confirmDialog}
       </Container>
     </>
   );

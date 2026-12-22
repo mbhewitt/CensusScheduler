@@ -11,6 +11,7 @@ import {
   Container,
   Stack,
   useTheme,
+  Typography,
 } from "@mui/material";
 import { useSnackbar } from "notistack";
 import { useEffect, useRef, useState } from "react";
@@ -19,8 +20,10 @@ import { io } from "socket.io-client";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 
+import { EditableContent } from "@/components/content/EditableContent";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { SnackbarText } from "@/components/general/SnackbarText";
+import { useConfirm } from "@/components/general/useConfirm";
 import type { IReqDoodle, IResDoodle } from "@/components/types/doodle";
 import {
   CLEAR_CANVAS_REQ,
@@ -55,6 +58,7 @@ export const Doodle = () => {
   // ------------------------------------------------------------
   const { enqueueSnackbar } = useSnackbar();
   const theme = useTheme();
+  const { confirm, confirmDialog } = useConfirm();
 
   // side effects
   // ------------------------------------------------------------
@@ -90,9 +94,9 @@ export const Doodle = () => {
     const getPointerPositionOnCanvas = (event: any) => {
       const clientX = event.clientX || event.touches[0].clientX;
       const clientY = event.clientY || event.touches[0].clientY;
-      const { offsetLeft, offsetTop } = event.target;
-      const canvasX = clientX - offsetLeft;
-      const canvasY = clientY - offsetTop;
+      const { left, top } = event.target.getBoundingClientRect();
+      const canvasX = clientX - left;
+      const canvasY = clientY - top;
 
       return { x: canvasX, y: canvasY };
     };
@@ -226,6 +230,37 @@ export const Doodle = () => {
 
   // logic
   // ------------------------------------------------------------
+  const clearForEveryone = async () => {
+    try {
+      const canvas = canvasRef.current;
+
+      if (canvas) {
+        // clear first: what is saved is what comes back on reload
+        clearCanvas();
+        const body: IReqDoodle = { imageUrl: canvas.toDataURL() };
+
+        // update database
+        await trigger({ body, method: "PATCH" });
+        // emit event
+        socket.emit(CLEAR_CANVAS_REQ);
+      }
+    } catch (error) {
+      if (error instanceof Error) {
+        enqueueSnackbar(
+          <SnackbarText>
+            <strong>{error.message}</strong>
+          </SnackbarText>,
+          {
+            persist: true,
+            variant: "error",
+          }
+        );
+      }
+
+      throw error;
+    }
+  };
+
   if (error) return <ErrorPage />;
 
   // render
@@ -271,7 +306,19 @@ export const Doodle = () => {
             flex: 1,
           }}
         >
-          <Box ref={containerRef} sx={{ flex: 1, mb: 1 }}>
+          <Typography component="h1" variant="h4">
+            Doodle
+          </Typography>
+          <EditableContent
+            fallbackHtml="<p>A drawing board everyone signed in shares. What you draw, others see.</p>"
+            slug="doodle.intro"
+          />
+          {/* a fixed height: what's above must not squeeze or resize the
+          canvas (resizing a canvas empties it) */}
+          <Box
+            ref={containerRef}
+            sx={{ height: "50vh", mb: 1, minHeight: 300 }}
+          >
             <canvas
               height={containerValue ? containerValue.offsetHeight - 7 : 0} // remove vertical scrollbar
               ref={canvasRef}
@@ -296,38 +343,14 @@ export const Doodle = () => {
                   width="420px"
                 />
                 <Button
-                  onClick={async () => {
-                    try {
-                      const canvas = canvasRef.current;
-
-                      if (canvas) {
-                        const body: IReqDoodle = {
-                          imageUrl: canvas.toDataURL(),
-                        };
-
-                        // update database
-                        await trigger({ body, method: "PATCH" });
-                        // emit event
-                        socket.emit(CLEAR_CANVAS_REQ);
-
-                        clearCanvas();
-                      }
-                    } catch (error) {
-                      if (error instanceof Error) {
-                        enqueueSnackbar(
-                          <SnackbarText>
-                            <strong>{error.message}</strong>
-                          </SnackbarText>,
-                          {
-                            persist: true,
-                            variant: "error",
-                          }
-                        );
-                      }
-
-                      throw error;
-                    }
-                  }}
+                  onClick={() =>
+                    confirm({
+                      body: "The drawing is erased for everyone and can't be brought back.",
+                      confirmLabel: "Clear drawing",
+                      onConfirm: clearForEveryone,
+                      title: "Clear the drawing?",
+                    })
+                  }
                   type="button"
                   startIcon={<DeleteIcon />}
                   variant="contained"
@@ -339,6 +362,8 @@ export const Doodle = () => {
           </Card>
         </Box>
       </Container>
+
+      {confirmDialog}
 
       <Backdrop sx={{ zIndex: theme.zIndex.drawer + 1 }} open={!isFetched}>
         <CircularProgress color="secondary" />

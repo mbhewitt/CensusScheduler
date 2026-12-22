@@ -6,6 +6,7 @@ import {
   Warning as WarningIcon,
 } from "@mui/icons-material";
 import {
+  Alert,
   Box,
   Button,
   Card,
@@ -27,6 +28,7 @@ import useSWRMutation from "swr/mutation";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
+import { useConfirm } from "@/components/general/useConfirm";
 import { Hero } from "@/components/layout/Hero";
 import type {
   IReqRoleBehavioralStandardsItem,
@@ -55,7 +57,7 @@ export const BehavioralStandards = ({
     sessionDispatch,
     sessionState: {
       settings: { isAuthenticated },
-      user: { playaName, worldName },
+      user: { playaName, shiftboardId: userShiftboardId, worldName },
     },
   } = useContext(SessionContext);
 
@@ -85,11 +87,20 @@ export const BehavioralStandards = ({
   // ------------------------------------------------------------
   const router = useRouter();
   const { enqueueSnackbar } = useSnackbar();
+  const { confirm, confirmDialog } = useConfirm();
+  // UX-07: whose page this is may differ from who is signed in (admins)
+  const { data: account, error: accountError } = useSWR<{
+    playaName: string;
+    roleList: { id: number }[];
+  }>(`/api/volunteers/${shiftboardId}/account`, fetcherGet);
+  const isSigned = account?.roleList.some(
+    (role) => role.id === ROLE_BEHAVIORAL_STANDARDS_ID
+  );
 
   // logic
   // ------------------------------------------------------------
   if (error) return <ErrorPage />;
-  if (!data) return <Loading />;
+  if (!data || (!account && !accountError)) return <Loading />;
 
   const handleDecline = async () => {
     try {
@@ -517,60 +528,98 @@ export const BehavioralStandards = ({
           <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
             Acknowledgement
           </Typography>
-          <Card>
-            <CardContent>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={isSignedChecked}
-                    color="secondary"
-                    onChange={() => setIsSignedChecked((prev) => !prev)}
-                  />
-                }
-                label="I understand that by clicking the checkbox and Sign agreement button, I acknowledge that I have read this document, and will abide by these standards to the best of my abilities."
-              />
-            </CardContent>
-            <CardActions
-              sx={{
-                justifyContent: "flex-end",
-                pb: 2,
-                pt: 0,
-                pr: 2,
-              }}
+          {isSigned ? (
+            // signing is done: taking it back is its own, asked-first button
+            <Alert
+              action={
+                // your own only: it signs out whoever is signed in
+                String(userShiftboardId) === String(shiftboardId) && (
+                  <Button
+                    color="inherit"
+                    disabled={isMutating}
+                    onClick={() =>
+                      confirm({
+                        body: "This removes your signature and signs you out. You can sign again the next time you sign in.",
+                        confirmLabel: "Withdraw and sign out",
+                        onConfirm: handleDecline,
+                        title: "Withdraw signature",
+                      })
+                    }
+                    size="small"
+                  >
+                    Withdraw signature
+                  </Button>
+                )
+              }
+              severity="success"
             >
-              <Button
-                disabled={isMutating}
-                onClick={handleDecline}
-                startIcon={
-                  isDeclinedLoading ? (
-                    <CircularProgress size="1rem" />
-                  ) : (
-                    <CloseIcon />
-                  )
-                }
-                type="button"
-                variant="outlined"
+              This agreement is signed
+              {account?.playaName && ` by ${account.playaName}`}.
+            </Alert>
+          ) : (
+            <Card>
+              <CardContent>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      checked={isSignedChecked}
+                      color="secondary"
+                      onChange={() => setIsSignedChecked((prev) => !prev)}
+                    />
+                  }
+                  label="I understand that by clicking the checkbox and Sign agreement button, I acknowledge that I have read this document, and will abide by these standards to the best of my abilities."
+                />
+              </CardContent>
+              <CardActions
+                sx={{
+                  justifyContent: "flex-end",
+                  pb: 2,
+                  pt: 0,
+                  pr: 2,
+                }}
               >
-                Decline agreement
-              </Button>
-              <Button
-                disabled={isMutating || !isSignedChecked}
-                onClick={handleSign}
-                startIcon={
-                  isSignedLoading ? (
-                    <CircularProgress size="1rem" />
-                  ) : (
-                    <CheckIcon />
-                  )
-                }
-                type="button"
-                variant="contained"
-              >
-                Sign agreement
-              </Button>
-            </CardActions>
-          </Card>
+                <Button
+                  disabled={isMutating}
+                  onClick={() =>
+                    confirm({
+                      body: "Declining signs you out. You can still sign the agreement the next time you sign in.",
+                      confirmLabel: "Decline and sign out",
+                      onConfirm: handleDecline,
+                      title: "Decline agreement",
+                    })
+                  }
+                  startIcon={
+                    isDeclinedLoading ? (
+                      <CircularProgress size="1rem" />
+                    ) : (
+                      <CloseIcon />
+                    )
+                  }
+                  type="button"
+                  variant="outlined"
+                >
+                  Decline agreement
+                </Button>
+                <Button
+                  disabled={isMutating || !isSignedChecked}
+                  onClick={handleSign}
+                  startIcon={
+                    isSignedLoading ? (
+                      <CircularProgress size="1rem" />
+                    ) : (
+                      <CheckIcon />
+                    )
+                  }
+                  type="button"
+                  variant="contained"
+                >
+                  Sign agreement
+                </Button>
+              </CardActions>
+            </Card>
+          )}
         </Box>
+        {confirmDialog}
       </Container>
     </>
   );

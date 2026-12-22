@@ -5,10 +5,16 @@ import type { IReqRoleItem, IResRoleRowItem } from "@/components/types/roles";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { PROTECTED_ROLE_IDS } from "@/constants";
 import { isName } from "@/lib/setupRules";
+import { isAdmin } from "@/lib/authz";
+import { roleUsage } from "@/lib/roleUsage";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
 
-const roles = async (req: NextApiRequest, res: NextApiResponse) => {
+const roles = async (
+  req: NextApiRequest,
+  res: NextApiResponse,
+  session: { shiftboardId: number }
+) => {
   const { roleId } = req.query;
   if (req.method !== "GET" && PROTECTED_ROLE_IDS.includes(Number(roleId))) {
     return res
@@ -43,6 +49,13 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
           return resRoleItem;
         }
       );
+
+      // the delete dialog asks what else would be affected
+      if (req.query.usage && (await isAdmin(session.shiftboardId))) {
+        return res
+          .status(200)
+          .json({ ...resRoleFirst, usage: await roleUsage(Number(roleId)) });
+      }
 
       return res.status(200).json(resRoleFirst);
     }
