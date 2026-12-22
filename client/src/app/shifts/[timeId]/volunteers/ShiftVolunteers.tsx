@@ -38,6 +38,7 @@ import useSWR, { KeyedMutator } from "swr";
 import useSWRMutation from "swr/mutation";
 
 import { FormattedText } from "@/components/general/FormattedText";
+import { PositionList } from "@/app/shifts/[timeId]/volunteers/PositionList";
 import { ShiftVolunteersDialogAdd } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogAdd";
 import { ShiftVolunteersDialogEdit } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogEdit";
 import { ShiftVolunteersDialogRemove } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogRemove";
@@ -53,6 +54,7 @@ import { Hero } from "@/components/layout/Hero";
 import type { IReqSwitchValues, ISwitchValues } from "@/components/types";
 import { DraftBanner } from "@/components/drafts/DraftBanner";
 import type {
+  IResShiftAddPreflight,
   IResShiftPositionCountItem,
   IResShiftVolunteerInformation,
   IResShiftVolunteerRowItem,
@@ -175,6 +177,38 @@ export const ShiftVolunteers = ({
   const { trigger } = useSWRMutation(
     `/api/shifts/${timeIdParam}/volunteers`,
     fetcherTrigger
+  );
+  // #740: the server's sign-up answer (preflight) for the viewer on each
+  // position, asked again when a position's fill changes
+  const { data: dataCheckList } = useSWR(
+    isAuthenticatedSession && shiftboardId > 0 && dataShiftVolunteersItem
+      ? [
+          `/api/shifts/${timeIdParam}/volunteers/preflight`,
+          shiftboardId,
+          dataShiftVolunteersItem.positionList
+            .map((p) => `${p.timePositionId}:${p.slotsFilled}`)
+            .join(),
+        ]
+      : null,
+    async ([url]) => {
+      const list = await Promise.all(
+        dataShiftVolunteersItem.positionList.map(
+          async ({ timePositionId }) => {
+            const res = await fetch(url, {
+              method: "POST",
+              body: JSON.stringify({ shiftboardId, timePositionId }),
+            });
+            // advisory only; POST re-checks
+            return [
+              timePositionId,
+              res.ok ? ((await res.json()) as IResShiftAddPreflight) : undefined,
+            ] as const;
+          }
+        )
+      );
+      return Object.fromEntries(list) as Record<number, IResShiftAddPreflight>;
+    },
+    { keepPreviousData: true }
   );
 
   // other hooks
@@ -443,43 +477,30 @@ export const ShiftVolunteers = ({
     rowShiftboardId === shiftboardId &&
     checkInType !== SHIFT_PAST;
 
-  // prepare datatable positions
-  const columnListPositions = [
-    {
-      name: "Name",
-      options: { sortThirdClickReset: true },
-    },
-    {
-      name: "Filled / Total",
-      options: {
-        sort: false,
+  // who gets a "Sign up" button on each position: whoever may add here now.
+  // The server's blockers disable it for someone signing up only themselves.
+  const myPositionList = dataShiftVolunteersItem.volunteerList
+    .filter((volunteerItem) => volunteerItem.shiftboardId === shiftboardId)
+    .map((volunteerItem) => volunteerItem.timePositionId);
+  const signUpLabel =
+    !isAuthenticated || !isVolunteerAddAvailable
+      ? ""
+      : can.add
+        ? "Add to this position"
+        : "Sign up for this position";
+  const openAddDialog = (timePositionId: number) => {
+    setDialogCurrent({
+      dialogItem: DialogList.Add,
+      shift: { critical: false, positionName: "", timePositionId },
+      volunteer: {
+        notes: "",
+        playaName: "",
+        rating: null,
+        shiftboardId: 0,
+        worldName: "",
       },
-    },
-    {
-      name: "CSP",
-      options: {
-        filter: false,
-        sort: false,
-      },
-    },
-  ];
-  const dataTablePositions = dataShiftVolunteersItem.positionList.map(
-    ({
-      csp,
-      positionName,
-      slotsFilled,
-      slotsTotal,
-    }: IResShiftPositionCountItem) => {
-      return [positionName, `${slotsFilled} / ${slotsTotal}`, csp];
-    }
-  );
-  const optionListCustomPositions = {
-    filter: false,
-    pagination: false,
-    search: false,
-    // No default sortOrder: the API already returns positions in priority
-    // order (lead first, then non-lead critical, then the rest alphabetically).
-    // Column headers stay clickable for ad-hoc re-sorting.
+    });
+    setIsDialogOpen(true);
   };
 
   // prepare datatable volunteers
@@ -797,33 +818,18 @@ export const ShiftVolunteers = ({
               alignItems="flex-start"
               sx={{ mb: 2 }}
             >
-              <Button
-                disabled={!isVolunteerAddAvailable}
-                onClick={() => {
-                  setDialogCurrent({
-                    dialogItem: DialogList.Add,
-                    shift: {
-                      critical: false,
-                      positionName: "",
-                      timePositionId: 0,
-                    },
-                    volunteer: {
-                      notes: "",
-                      playaName: "",
-                      rating: null,
-                      shiftboardId: 0,
-                      worldName: "",
-                    },
-                  });
-                  setIsDialogOpen(true);
-                }}
-                size="large"
-                startIcon={<PersonAddAlt1Icon />}
-                type="button"
-                variant="contained"
-              >
-                {can.add ? "Add volunteer" : "Add this shift"}
-              </Button>
+              {(can.add || !isAuthenticated) && (
+                <Button
+                  disabled={!isVolunteerAddAvailable}
+                  onClick={() => openAddDialog(0)}
+                  size="large"
+                  startIcon={<PersonAddAlt1Icon />}
+                  type="button"
+                  variant="contained"
+                >
+                  {can.add ? "Add volunteer" : "Add this shift"}
+                </Button>
+              )}
               <ShareButton
                 title="Black Rock City Census shift"
                 text={
@@ -920,51 +926,19 @@ export const ShiftVolunteers = ({
           })()}
         </Box>
         <Box component="section">
-          <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
+          <Typography component="h2" variant="h4">
             Positions
           </Typography>
-          {isMobile ? (
-            <Stack spacing={1}>
-              {dataShiftVolunteersItem.positionList.map(
-                ({
-                  csp,
-                  positionName,
-                  slotsFilled,
-                  slotsTotal,
-                }: IResShiftPositionCountItem) => (
-                  <Box
-                    key={`${positionName}-position-card`}
-                    sx={{
-                      bgcolor: "background.paper",
-                      border: 1,
-                      borderColor: "divider",
-                      borderRadius: 1,
-                      px: 2,
-                      py: 1,
-                    }}
-                  >
-                    {/* line 1: position name (bold) */}
-                    <Typography sx={{ fontWeight: 700 }}>
-                      {positionName}
-                    </Typography>
-                    {/* line 2: filled / total + CSP (secondary, no labels) */}
-                    <Typography
-                      variant="body2"
-                      sx={{ color: "text.secondary" }}
-                    >
-                      {slotsFilled} / {slotsTotal} · CSP {csp}
-                    </Typography>
-                  </Box>
-                )
-              )}
-            </Stack>
-          ) : (
-            <DataTable
-              columnList={columnListPositions}
-              dataTable={dataTablePositions}
-              optionListCustom={optionListCustomPositions}
-            />
-          )}
+          <Typography color="text.secondary" sx={{ mb: 2 }} variant="body2">
+            CSP = Census Shift Points
+          </Typography>
+          <PositionList
+            checkList={dataCheckList ?? {}}
+            myPositionList={myPositionList}
+            onSignUp={openAddDialog}
+            positionList={dataShiftVolunteersItem.positionList}
+            signUpLabel={isShiftCanceled ? "" : signUpLabel}
+          />
         </Box>
         <Box component="section">
           {/* Add-volunteer button moved to the top of the page (next to the
@@ -1153,6 +1127,7 @@ export const ShiftVolunteers = ({
         <ShiftVolunteersDialogAdd
           checkInType={checkInType}
           handleDialogClose={() => setIsDialogOpen(false)}
+          initialTimePositionId={dialogCurrent.shift.timePositionId}
           isDialogOpen={
             dialogCurrent.dialogItem === DialogList.Add && isDialogOpen
           }

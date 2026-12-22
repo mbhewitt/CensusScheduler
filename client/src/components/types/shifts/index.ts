@@ -52,6 +52,7 @@ export interface IResShiftPositionCountItem {
   positionName: string;
   prerequisiteId: number;
   roleRequiredId: number;
+  roleRequiredName: string;
   slotsFilled: number;
   slotsTotal: number;
   timePositionId: number;
