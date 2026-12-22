@@ -137,6 +137,8 @@ test.describe("live updates", () => {
     await tablet.locator('input[name="passcode"]').fill("123456");
     await tablet.getByRole("button", { name: "Sign in" }).click();
     await tablet.waitForURL(/\/volunteers\/\d+\/(info|account)/);
+    // the roster reuses a fetch under 2 s old: the signed-out one, on a fast run
+    await tablet.waitForTimeout(2_000);
     await push(tablet, ROSTER);
 
     await rowOn(tablet).getByRole("button").last().click();
