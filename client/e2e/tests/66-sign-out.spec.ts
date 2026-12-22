@@ -100,16 +100,20 @@ test.describe("signing out", () => {
     await expect(photo).toHaveCount(1);
 
     await clickSignOut(page);
-    await page.waitForURL(/\/sign-in/);
+    await expect(
+      page.getByRole("combobox", { name: "Volunteer" })
+    ).toBeVisible();
+
+    // the next person signs in and is taken to the photos page without a
+    // reload, their own list still on the way
+    await page.route(/\/api\/photos\?/, () => {});
+    await page.evaluate(() =>
+      history.replaceState(null, "", "/sign-in?returnTo=%2Fphotos")
+    );
     await fillVolunteerAutocomplete(page, second.playaName);
     await page.locator('input[name="passcode"]').fill(second.passcode);
     await page.getByRole("button", { name: "Sign in" }).click();
-    await page.waitForURL(/\/volunteers\/9066002\//);
-
-    // back to the photos page without a reload, its list still on the way
-    await page.route(/\/api\/photos\?/, () => {});
-    await page.evaluate(() => history.go(-2));
-    await page.waitForURL(/\/photos/);
+    await page.waitForURL(/\/photos$/);
     await expect(page.getByText("Choose photos")).toBeVisible();
     await expect(photo).toHaveCount(0);
   });
