@@ -1,5 +1,6 @@
 "use client";
 
+import { Close as CloseIcon } from "@mui/icons-material";
 import {
   Alert,
   Box,
@@ -8,6 +9,7 @@ import {
   Dialog,
   DialogContent,
   DialogTitle,
+  IconButton,
   MenuItem,
   Stack,
   Tab,
@@ -23,6 +25,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 
+import { useGuardedClose } from "@/components/general/useGuardedClose";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { Hero } from "@/components/layout/Hero";
@@ -114,11 +117,13 @@ const shown = (f: EntryField, a: EntryAnswers) => {
 export const KeyingForm = ({
   fields,
   initial,
+  onEdit,
   onSubmit,
   submitLabel,
 }: {
   fields: EntryField[];
   initial?: EntryAnswers;
+  onEdit?: () => void;
   onSubmit: (answers: EntryAnswers, ms: number) => Promise<boolean>;
   submitLabel: string;
 }) => {
@@ -141,6 +146,14 @@ export const KeyingForm = ({
   useEffect(() => {
     if (!typing) box.current?.focus();
   }, [cur, typing]);
+  const edited =
+    buf !== "" ||
+    Object.keys({ ...initial, ...answers }).some(
+      (k) => answers[k] !== initial?.[k]
+    );
+  useEffect(() => {
+    if (edited) onEdit?.();
+  }, [edited, onEdit]);
 
   const reject = () => {
     buzz();
@@ -449,6 +462,8 @@ const FormList = ({ data, onSaved }: { data: IData; onSaved: () => void }) => {
     null | (EntryFormRow & { canEdit?: boolean })
   >(null);
   const [message, setMessage] = useState("");
+  const [removeError, setRemoveError] = useState("");
+  const guard = useGuardedClose(!!open, () => setOpen(null));
   const fields = data.fields ?? [];
   const forms = [...data.forms].reverse(); // newest first
 
@@ -470,6 +485,7 @@ const FormList = ({ data, onSaved }: { data: IData; onSaved: () => void }) => {
               key={f.formId}
               onClick={async () => {
                 setMessage("");
+                setRemoveError("");
                 setOpen(await send(`/api/data-entry/forms/${f.formId}`, "GET"));
               }}
               sx={{ cursor: "pointer" }}
@@ -494,21 +510,35 @@ const FormList = ({ data, onSaved }: { data: IData; onSaved: () => void }) => {
       <Dialog
         fullWidth
         maxWidth="md"
-        onClose={() => setOpen(null)}
+        onClose={guard.onClose}
         open={!!open}
       >
         {open && (
           <>
-            <DialogTitle>
-              {open.envelope.site} {open.envelope.shiftDate} · form {open.seq}
-            </DialogTitle>
-            <DialogContent>
+            <Stack
+              alignItems="flex-start"
+              direction="row"
+              justifyContent="space-between"
+            >
+              <DialogTitle>
+                {open.envelope.site} {open.envelope.shiftDate} · form {open.seq}
+              </DialogTitle>
+              <IconButton
+                aria-label="Close"
+                onClick={guard.onClose}
+                sx={{ m: 1 }}
+              >
+                <CloseIcon />
+              </IconButton>
+            </Stack>
+            <DialogContent onInput={guard.onInput}>
               {message && <Alert severity="error">{message}</Alert>}
               {open.canEdit ? (
                 <Stack spacing={1}>
                   <KeyingForm
                     fields={fields}
                     initial={open.answers}
+                    onEdit={guard.markDirty}
                     onSubmit={async (answers) => {
                       try {
                         await send(
@@ -527,14 +557,22 @@ const FormList = ({ data, onSaved }: { data: IData; onSaved: () => void }) => {
                     submitLabel="Save changes"
                   />
                   <Box>
+                    {removeError && (
+                      <Alert severity="error">{removeError}</Alert>
+                    )}
                     <Button
                       color="error"
                       onClick={async () => {
                         if (!window.confirm("Remove this form?")) return;
-                        await send(
-                          `/api/data-entry/forms/${open.formId}`,
-                          "DELETE"
-                        );
+                        try {
+                          await send(
+                            `/api/data-entry/forms/${open.formId}`,
+                            "DELETE"
+                          );
+                        } catch (err) {
+                          setRemoveError((err as Error).message);
+                          return;
+                        }
                         setOpen(null);
                         onSaved();
                       }}
@@ -559,6 +597,7 @@ const FormList = ({ data, onSaved }: { data: IData; onSaved: () => void }) => {
           </>
         )}
       </Dialog>
+      {guard.prompt}
     </>
   );
 };

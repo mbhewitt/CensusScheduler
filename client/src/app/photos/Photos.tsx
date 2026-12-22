@@ -41,6 +41,7 @@ import ReactCrop, { type PercentCrop } from "react-image-crop";
 import "react-image-crop/dist/ReactCrop.css";
 import useSWR from "swr";
 
+import { useGuardedClose } from "@/components/general/useGuardedClose";
 import { EditableContent } from "@/components/content/EditableContent";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
@@ -202,6 +203,7 @@ const PhotoDialog = ({
   const [asking, setAsking] = useState(false);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const guard = useGuardedClose(true, onClose);
 
   const send = async (
     body: Record<string, unknown> | null,
@@ -230,239 +232,242 @@ const PhotoDialog = ({
   };
 
   return (
-    <Dialog fullWidth maxWidth="md" onClose={onClose} open>
-      <DialogContent>
-        {editing ? (
-          <CropEditor
-            edits={edits}
-            onCrop={(crop) => setEdits({ ...edits, crop })}
-            url={src(photo, "original")}
-          />
-        ) : (
-          <Box
-            alt={photo.description ?? `Photo ${photo.id}`}
-            component="img"
-            src={src(photo, "full")}
-            sx={{
-              display: "block",
-              maxHeight: "60vh",
-              maxWidth: 1,
-              mx: "auto",
-            }}
-          />
-        )}
-        <Stack direction="row" flexWrap="wrap" gap={1} sx={{ my: 1 }}>
-          <Chip label={photo.year} size="small" />
-          {photo.creditName && (
-            <Chip label={`📷 ${photo.creditName}`} size="small" />
-          )}
-          {photo.visible ? (
-            <Chip color="success" label="Approved" size="small" />
+    <>
+      <Dialog fullWidth maxWidth="md" onClose={guard.onClose} open>
+        <DialogContent onInput={guard.onInput}>
+          {editing ? (
+            <CropEditor
+              edits={edits}
+              onCrop={(crop) => setEdits({ ...edits, crop })}
+              url={src(photo, "original")}
+            />
           ) : (
-            <Chip label="Private" size="small" />
-          )}
-          {photo.removalRequested && (
-            <Chip color="warning" label="Removal requested" size="small" />
-          )}
-        </Stack>
-        {curator && photo.removal_note && (
-          <Alert severity="warning" sx={{ mb: 1 }}>
-            Removal request: {photo.removal_note}
-          </Alert>
-        )}
-
-        {editing && (
-          <Box sx={{ my: 2 }}>
-            <Stack alignItems="center" direction="row" gap={1}>
-              <IconButton
-                aria-label="Rotate left"
-                onClick={() =>
-                  setEdits({
-                    ...edits,
-                    crop: undefined,
-                    rotate: ((edits.rotate + 270) %
-                      360) as IPhotoEdits["rotate"],
-                  })
-                }
-              >
-                <RotateLeftIcon />
-              </IconButton>
-              <IconButton
-                aria-label="Rotate right"
-                onClick={() =>
-                  setEdits({
-                    ...edits,
-                    crop: undefined,
-                    rotate: ((edits.rotate + 90) %
-                      360) as IPhotoEdits["rotate"],
-                  })
-                }
-              >
-                <RotateRightIcon />
-              </IconButton>
-              <Button onClick={() => setEdits({ rotate: 0 })} size="small">
-                Back to the original
-              </Button>
-            </Stack>
-            <Typography color="text.secondary" variant="body2">
-              Drag on the photo to crop it.
-            </Typography>
-          </Box>
-        )}
-
-        {canEdit ? (
-          <Stack gap={2} sx={{ mt: 2 }}>
-            <TextField
-              label={WHO}
-              multiline
-              onChange={(e) =>
-                setForm({ ...form, description: e.target.value })
-              }
-              value={form.description}
+            <Box
+              alt={photo.description ?? `Photo ${photo.id}`}
+              component="img"
+              src={src(photo, "full")}
+              sx={{
+                display: "block",
+                maxHeight: "60vh",
+                maxWidth: 1,
+                mx: "auto",
+              }}
             />
-            <TextField
-              helperText="Separate with commas, e.g. gate, sunrise, crew"
-              label="Tags"
-              onChange={(e) => setForm({ ...form, tags: e.target.value })}
-              value={form.tags}
-            />
-            <Stack direction="row" gap={2}>
-              <TextField
-                label="Credit"
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    credit: e.target.value as IPhoto["credit"],
-                  })
-                }
-                select
-                sx={{ flex: 1 }}
-                value={form.credit}
-              >
-                {CREDITS.map((c) => (
-                  <MenuItem key={c.value} value={c.value}>
-                    {c.label}
-                  </MenuItem>
-                ))}
-              </TextField>
-              <TextField
-                label="Year"
-                onChange={(e) =>
-                  setForm({ ...form, year: Number(e.target.value) })
-                }
-                select
-                sx={{ width: 120 }}
-                value={form.year}
-              >
-                {YEARS.map((y) => (
-                  <MenuItem key={y} value={y}>
-                    {y}
-                  </MenuItem>
-                ))}
-              </TextField>
-            </Stack>
+          )}
+          <Stack direction="row" flexWrap="wrap" gap={1} sx={{ my: 1 }}>
+            <Chip label={photo.year} size="small" />
+            {photo.creditName && (
+              <Chip label={`📷 ${photo.creditName}`} size="small" />
+            )}
+            {photo.visible ? (
+              <Chip color="success" label="Approved" size="small" />
+            ) : (
+              <Chip label="Private" size="small" />
+            )}
+            {photo.removalRequested && (
+              <Chip color="warning" label="Removal requested" size="small" />
+            )}
           </Stack>
-        ) : (
-          <>
-            {photo.description && <Typography>{photo.description}</Typography>}
-            {photo.tags && (
+          {curator && photo.removal_note && (
+            <Alert severity="warning" sx={{ mb: 1 }}>
+              Removal request: {photo.removal_note}
+            </Alert>
+          )}
+
+          {editing && (
+            <Box sx={{ my: 2 }}>
+              <Stack alignItems="center" direction="row" gap={1}>
+                <IconButton
+                  aria-label="Rotate left"
+                  onClick={() =>
+                    setEdits({
+                      ...edits,
+                      crop: undefined,
+                      rotate: ((edits.rotate + 270) %
+                        360) as IPhotoEdits["rotate"],
+                    })
+                  }
+                >
+                  <RotateLeftIcon />
+                </IconButton>
+                <IconButton
+                  aria-label="Rotate right"
+                  onClick={() =>
+                    setEdits({
+                      ...edits,
+                      crop: undefined,
+                      rotate: ((edits.rotate + 90) %
+                        360) as IPhotoEdits["rotate"],
+                    })
+                  }
+                >
+                  <RotateRightIcon />
+                </IconButton>
+                <Button onClick={() => setEdits({ rotate: 0 })} size="small">
+                  Back to the original
+                </Button>
+              </Stack>
               <Typography color="text.secondary" variant="body2">
-                {photo.tags}
+                Drag on the photo to crop it.
               </Typography>
-            )}
-            {photo.mine && (
-              <Typography sx={{ mt: 1 }} variant="body2">
-                This photo has been approved, so it may already be in use. You
-                can ask us to remove it, and we&apos;ll decide whether we can.
-              </Typography>
-            )}
-          </>
-        )}
+            </Box>
+          )}
 
-        {curator && (
-          <FormControlLabel
-            control={
-              <Switch
-                checked={photo.visible}
-                disabled={busy}
+          {canEdit ? (
+            <Stack gap={2} sx={{ mt: 2 }}>
+              <TextField
+                label={WHO}
+                multiline
                 onChange={(e) =>
-                  send(
-                    { visible: e.target.checked },
-                    e.target.checked ? "Approved" : "Made private"
-                  )
+                  setForm({ ...form, description: e.target.value })
                 }
+                value={form.description}
               />
-            }
-            label="Approved: signed-in volunteers can see it"
-            sx={{ mt: 2 }}
-          />
-        )}
+              <TextField
+                helperText="Separate with commas, e.g. gate, sunrise, crew"
+                label="Tags"
+                onChange={(e) => setForm({ ...form, tags: e.target.value })}
+                value={form.tags}
+              />
+              <Stack direction="row" gap={2}>
+                <TextField
+                  label="Credit"
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      credit: e.target.value as IPhoto["credit"],
+                    })
+                  }
+                  select
+                  sx={{ flex: 1 }}
+                  value={form.credit}
+                >
+                  {CREDITS.map((c) => (
+                    <MenuItem key={c.value} value={c.value}>
+                      {c.label}
+                    </MenuItem>
+                  ))}
+                </TextField>
+                <TextField
+                  label="Year"
+                  onChange={(e) =>
+                    setForm({ ...form, year: Number(e.target.value) })
+                  }
+                  select
+                  sx={{ width: 120 }}
+                  value={form.year}
+                >
+                  {YEARS.map((y) => (
+                    <MenuItem key={y} value={y}>
+                      {y}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              </Stack>
+            </Stack>
+          ) : (
+            <>
+              {photo.description && <Typography>{photo.description}</Typography>}
+              {photo.tags && (
+                <Typography color="text.secondary" variant="body2">
+                  {photo.tags}
+                </Typography>
+              )}
+              {photo.mine && (
+                <Typography sx={{ mt: 1 }} variant="body2">
+                  This photo has been approved, so it may already be in use. You
+                  can ask us to remove it, and we&apos;ll decide whether we can.
+                </Typography>
+              )}
+            </>
+          )}
 
-        {asking && (
-          <TextField
-            fullWidth
-            label="Why should it be removed?"
-            multiline
-            onChange={(e) => setNote(e.target.value)}
-            sx={{ mt: 2 }}
-            value={note}
-          />
-        )}
-      </DialogContent>
-      <DialogActions sx={{ flexWrap: "wrap", gap: 1 }}>
-        {photo.visible && !photo.removalRequested && !curator && (
-          <Button
-            disabled={busy || (asking && !note.trim())}
-            onClick={() =>
-              asking
-                ? send({ removal: { note } }, "Removal requested")
-                : setAsking(true)
-            }
-          >
-            {asking ? "Send removal request" : "Request removal"}
-          </Button>
-        )}
-        {curator && photo.removalRequested && (
-          <Button
-            disabled={busy}
-            onClick={() => send({ removal: null }, "Request cleared")}
-          >
-            Keep it (clear request)
-          </Button>
-        )}
-        {curator && (
-          <Button href={`${src(photo, "full")}&download=1`}>Download</Button>
-        )}
-        {canEdit && (
-          <Button
-            color="error"
-            disabled={busy}
-            onClick={() => {
-              if (window.confirm("Delete this photo for good?"))
-                send(null, "Photo deleted", "DELETE");
-            }}
-          >
-            Delete
-          </Button>
-        )}
-        <Box sx={{ flex: 1 }} />
-        <Button onClick={onClose}>Close</Button>
-        {canEdit && !editing && (
-          <Button onClick={() => setEditing(true)}>Edit picture</Button>
-        )}
-        {canEdit && (
-          <Button
-            disabled={busy}
-            onClick={() =>
-              send(editing ? { ...form, edits } : form, "Photo saved")
-            }
-            variant="contained"
-          >
-            Save
-          </Button>
-        )}
-      </DialogActions>
-    </Dialog>
+          {curator && (
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={photo.visible}
+                  disabled={busy}
+                  onChange={(e) =>
+                    send(
+                      { visible: e.target.checked },
+                      e.target.checked ? "Approved" : "Made private"
+                    )
+                  }
+                />
+              }
+              label="Approved: signed-in volunteers can see it"
+              sx={{ mt: 2 }}
+            />
+          )}
+
+          {asking && (
+            <TextField
+              fullWidth
+              label="Why should it be removed?"
+              multiline
+              onChange={(e) => setNote(e.target.value)}
+              sx={{ mt: 2 }}
+              value={note}
+            />
+          )}
+        </DialogContent>
+        <DialogActions sx={{ flexWrap: "wrap", gap: 1 }}>
+          {photo.visible && !photo.removalRequested && !curator && (
+            <Button
+              disabled={busy || (asking && !note.trim())}
+              onClick={() =>
+                asking
+                  ? send({ removal: { note } }, "Removal requested")
+                  : setAsking(true)
+              }
+            >
+              {asking ? "Send removal request" : "Request removal"}
+            </Button>
+          )}
+          {curator && photo.removalRequested && (
+            <Button
+              disabled={busy}
+              onClick={() => send({ removal: null }, "Request cleared")}
+            >
+              Keep it (clear request)
+            </Button>
+          )}
+          {curator && (
+            <Button href={`${src(photo, "full")}&download=1`}>Download</Button>
+          )}
+          {canEdit && (
+            <Button
+              color="error"
+              disabled={busy}
+              onClick={() => {
+                if (window.confirm("Delete this photo for good?"))
+                  send(null, "Photo deleted", "DELETE");
+              }}
+            >
+              Delete
+            </Button>
+          )}
+          <Box sx={{ flex: 1 }} />
+          <Button onClick={onClose}>Close</Button>
+          {canEdit && !editing && (
+            <Button onClick={() => setEditing(true)}>Edit picture</Button>
+          )}
+          {canEdit && (
+            <Button
+              disabled={busy}
+              onClick={() =>
+                send(editing ? { ...form, edits } : form, "Photo saved")
+              }
+              variant="contained"
+            >
+              Save
+            </Button>
+          )}
+        </DialogActions>
+      </Dialog>
+      {guard.prompt}
+    </>
   );
 };
 
