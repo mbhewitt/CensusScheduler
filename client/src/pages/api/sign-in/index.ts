@@ -38,7 +38,8 @@ const signIn = async (req: NextApiRequest, res: NextApiResponse) => {
           world_name
         FROM op_volunteers
         WHERE passcode=?
-        AND shiftboard_id=?`,
+        AND shiftboard_id=?
+        AND delete_volunteer=false`,
         // Compared as text: MySQL's loose typing lets a number or boolean
         // match text it should not.
         [String(passcode), String(shiftboardId)]
