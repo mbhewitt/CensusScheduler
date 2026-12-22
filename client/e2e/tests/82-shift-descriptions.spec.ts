@@ -38,8 +38,9 @@ test.describe("shift description check (#405)", () => {
       .getByLabel("Reference text")
       .fill("Samplers hand out surveys. Wear closed-toe shoes.");
 
-    await expect(page.getByText("Same as the reference")).toBeVisible();
-    await expect(page.getByText("Not in the reference")).toBeVisible();
+    // first(): other specs add their own lines to this shift type
+    await expect(page.getByText("Same as the reference").first()).toBeVisible();
+    await expect(page.getByText("Not in the reference").first()).toBeVisible();
     await expect(
       page.getByRole("listitem").filter({ hasText: "Wear closed-toe shoes." })
     ).toBeVisible();
