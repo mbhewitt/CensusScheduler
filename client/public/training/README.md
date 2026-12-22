@@ -40,8 +40,9 @@ yarn training:import [dir] [--dry-run] [--delete]   # files → store
 yarn training:export <dir>                          # store → the same files
 ```
 
-A content directory holds `index.json`, `courses/`, `assets/`, `guides/` and
-`trainingAnswers.json`; `client/training-sample/` is a small made-up one.
+A content directory holds `index.json`, `courses/`, `assets/`, `guides/`,
+`trainingAnswers.json` and optionally `trainingWhy.json` (stored like the
+answer keys); `client/training-sample/` is a small made-up one.
 
 ## Layout
 

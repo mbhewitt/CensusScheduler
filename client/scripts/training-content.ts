@@ -1,8 +1,9 @@
 // #978: move course content between files and the store.
 //   yarn training:import [dir] [--dry-run] [--delete]
 //   yarn training:export <dir>
-// A content directory holds index.json, courses/, assets/, guides/ and
-// trainingAnswers.json. Without [dir], import reads this repository's copy.
+// A content directory holds index.json, courses/, assets/, guides/,
+// trainingAnswers.json and optionally trainingWhy.json. Without [dir], import
+// reads this repository's copy.
 // Uses the app's MYSQL_* and TRAINING_MEDIA_DIR; run it from client/.
 import { createHash } from "node:crypto";
 import {

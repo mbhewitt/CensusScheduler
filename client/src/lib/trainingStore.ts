@@ -12,7 +12,9 @@ import { pool } from "lib/database";
 
 export const TRAINING_DIR = path.join(process.cwd(), "public", "training");
 export const KEYS_DIR = path.join(process.cwd(), "src", "lib");
-export const KEY_FILES = ["trainingAnswers.json"];
+// { courseSlug: { questionId: … } }, server only. The first is the answer key;
+// trainingWhy.json (explanations) is carried the same way when it is there.
+export const KEY_FILES = ["trainingAnswers.json", "trainingWhy.json"];
 
 export const MIME: Record<string, string> = {
   ".gif": "image/gif",
