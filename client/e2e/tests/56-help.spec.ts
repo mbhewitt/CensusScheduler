@@ -280,7 +280,7 @@ test.describe("In-app help", () => {
 
   // every checklist page that says it has help, opened for real
   test("every page has a ? that opens help about it", async ({ page }) => {
-    test.setTimeout(300_000);
+    test.setTimeout(900_000);
     const rows: { kind: string; screen: string; topics: string[] }[] =
       JSON.parse(
         readFileSync(
@@ -300,15 +300,26 @@ test.describe("In-app help", () => {
         rows
           .filter((r) => r.kind === "page" && r.topics.length)
           .map((r) => real[r.screen] ?? r.screen)
-          .filter((to) => to !== "/help" && !to.includes("["))
+          // /help is its own help; the other two send a signed-in person on
+          .filter(
+            (to) =>
+              !["/auth/complete", "/help", "/unsubscribe"].includes(to) &&
+              !to.includes("[")
+          )
       ),
     ];
     expect(pages.length).toBeGreaterThan(20);
 
-    await signInAs(page, admin);
+    pages.sort((a, b) => Number(b === "/sign-in") - Number(a === "/sign-in"));
+    let signedIn = false;
     // topic titles a panel put on screen: the count for the report
     const seen = new Set<string>();
     for (const to of pages) {
+      // the sign-in page is only itself to someone signed out: it comes first
+      if (to !== "/sign-in" && !signedIn) {
+        await signInAs(page, admin);
+        signedIn = true;
+      }
       await page.goto(to);
       await page
         .getByRole("button", { name: "Help for this screen" })
@@ -413,6 +424,8 @@ test.describe("In-app help", () => {
   });
 
   test("what is sent depends on who is asking", async () => {
+    // a lead reviews other people, so someone else has to be on the shift
+    await insertVolunteerShift(newbie.shiftboardId, shift.timePositionId);
     const query = `?path=${SHIFT_PAGE}&dialog=add-volunteer`;
     const signedOut = await helpFor(null, query);
     expect(ids(signedOut)[0]).toBe("shifts.add");

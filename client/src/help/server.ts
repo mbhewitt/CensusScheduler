@@ -9,7 +9,7 @@ import { NOW_PT } from "@/lib/content";
 import { isDataEntryDevice, isProvisionedDevice } from "@/lib/device";
 import { resultsFormIds } from "@/lib/formResults";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
-import { can, roleIdsOf } from "@/lib/permissions";
+import { can, canEach, roleIdsOf } from "@/lib/permissions";
 import { PERMISSIONS, type Permission } from "@/lib/permissions.logic";
 import { isReadOnly } from "@/lib/readOnly";
 import { readSessionFromRequest } from "@/lib/session";
@@ -43,6 +43,20 @@ const signedUpToLead = async (shiftboardId: number) => {
     [shiftboardId]
   );
   return rows.length > 0;
+};
+
+// who is signed up for a shift: a lead may review only some of them
+const onTheShift = async (shiftTimesId: number) => {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `SELECT DISTINCT vs.shiftboard_id
+     FROM op_volunteer_shifts AS vs
+     JOIN op_shift_time_position AS stp
+       ON stp.time_position_id = vs.time_position_id
+       AND NOT stp.remove_time_position
+     WHERE stp.shift_times_id = ? AND NOT vs.remove_shift`,
+    [shiftTimesId]
+  );
+  return rows.map((r) => Number(r.shiftboard_id)).filter((id) => id > 0);
 };
 
 // future / during / past, on the clock the check-in buttons use
@@ -113,10 +127,17 @@ export const helpViewer = async (
 
   // on a shift's page: what can be done on that shift. Elsewhere: whether the
   // reader could do it on some shift (their own, for a lead).
+  const people = shiftTimesId ? await onTheShift(shiftTimesId) : [];
   const onShift = await Promise.all(
-    SHIFT_TAGS.map(([, p]) =>
+    SHIFT_TAGS.map(async ([, p]) =>
       shiftTimesId
-        ? can(session, p, { onPlaya, shiftTimesId })
+        ? // as the roster route asks it: for anyone, or for someone on it
+          (
+            await canEach(session, p, { onPlaya, shiftTimesId }, [
+              undefined,
+              ...people,
+            ])
+          ).some(Boolean)
         : facts.has(`perm:${p}`) || facts.has("lead")
     )
   );

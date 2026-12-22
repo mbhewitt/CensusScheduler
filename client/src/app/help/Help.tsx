@@ -31,13 +31,16 @@ import { fetcherGet } from "@/utils/fetcher";
 // grouped by what they came to do. Printing gives the training manual (#827).
 export const Help = () => {
   const {
+    isHydrated,
     sessionState: {
       user: { shiftboardId },
     },
   } = useContext(SessionContext);
-  // keyed by person, so a shared tablet never shows the last reader's list
+  // Keyed by person and by visit, and only once the session is restored, so
+  // nothing fetched for an earlier reader (or an earlier visit) is ever reused.
+  const [visit] = useState(() => Date.now());
   const { data, error, mutate } = useSWR<IResHelp>(
-    ["/api/help", shiftboardId],
+    isHydrated ? ["/api/help", shiftboardId, visit] : null,
     ([url]: [string]) => fetcherGet(url)
   );
   const [open, setOpen] = useState<string[]>([]);
