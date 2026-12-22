@@ -73,9 +73,10 @@ test.describe("Survey checklist item (#855)", () => {
     expect(await decodeQr((await code.getAttribute("src")) ?? "")).toBe(
       "https://census.burningman.org"
     );
+    // by file name: other checklist items have a "Save this code" link too
     await expect(
-      page.getByRole("link", { name: "Save this code" })
-    ).toHaveAttribute("download", "census-survey-qr.png");
+      page.locator('a[download="census-survey-qr.png"]')
+    ).toHaveText("Save this code");
 
     await burnIn(-60);
     await page.reload();
