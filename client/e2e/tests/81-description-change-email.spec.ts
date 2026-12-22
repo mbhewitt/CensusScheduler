@@ -48,11 +48,11 @@ const savePosition = async (
         critical: false,
         details,
         endTimeOffset: 0,
-        hiddenRole: { id: 0 },
+        hiddenRole: { id: null }, // none, as the form sends it
         lead: false,
         name: "E2E Future Position",
-        prerequisite: { id: 0 },
-        role: { id: 0 },
+        prerequisite: { id: null }, // none, as the form sends it
+        role: { id: null }, // none, as the form sends it
         startTimeOffset: 0,
       }),
       headers: { cookie: buildSessionCookieHeader(1), ...extra },
