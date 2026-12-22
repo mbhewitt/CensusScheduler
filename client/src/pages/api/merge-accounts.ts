@@ -9,7 +9,8 @@ import { pool } from "lib/database";
 
 const lists = async (): Promise<IResMergeLists> => {
   const [merges] = await pool.query<RowDataPacket[]>(
-    `SELECT a.secondary_shiftboard_id, a.primary_shiftboard_id, a.created_at,
+    `SELECT a.secondary_shiftboard_id, a.primary_shiftboard_id,
+       CONVERT_TZ(a.created_at, 'UTC', 'America/Los_Angeles') AS created_at,
        a.changed_by, p.playa_name AS primary_name, m.playa_name AS merged_by
      FROM op_volunteer_aliases AS a
      LEFT JOIN op_volunteers AS p ON p.shiftboard_id = a.primary_shiftboard_id

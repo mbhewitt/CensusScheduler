@@ -32,6 +32,7 @@ import type {
 } from "@/components/types/mergeAccounts";
 import type { IResVolunteerDefaultItem } from "@/components/types/volunteers";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { formatDateYear } from "@/utils/formatDateTime";
 
 interface IPair {
   primary: IResMergeAccount;
@@ -250,7 +251,7 @@ export const MergeAccounts = () => {
                 <ListItem disableGutters key={m.secondaryId}>
                   <ListItemText
                     primary={`${m.secondaryId} into ${m.primaryName} (${m.primaryId})`}
-                    secondary={`${m.createdAt} by ${m.mergedBy}`}
+                    secondary={`${formatDateYear(m.createdAt)} by ${m.mergedBy}`}
                   />
                 </ListItem>
               ))}

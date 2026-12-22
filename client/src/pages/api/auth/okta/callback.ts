@@ -7,9 +7,9 @@ import { hasRole } from "@/lib/authz";
 import { ROLE_NO_LOGIN_ID } from "@/constants";
 import { generatePasscode } from "@/utils/generatePasscode";
 import { safeReturnTo } from "@/utils/safeReturnTo";
-import { resolveAlias } from "@/lib/aliases";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
+import { resolveAlias } from "@/lib/aliases";
 
 interface OktaTokenResponse {
   access_token: string;
@@ -285,8 +285,6 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
       return res.redirect("/sign-in?error=no_email");
     }
 
-    // try to find existing volunteer by okta_id first, then by email
-    let shiftboardId: number | null = null;
     // #435: this sign-in belongs to an id that was merged into another account.
     // It reaches that account without rewriting its profile.
     let viaMerged = false;
@@ -295,6 +293,9 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
       viaMerged = primary !== id;
       return primary;
     };
+
+    // try to find existing volunteer by okta_id first, then by email
+    let shiftboardId: number | null = null;
 
     // 1. check by okta_id
     const [byOktaId] = await pool.query<RowDataPacket[]>(
