@@ -6,6 +6,7 @@ import { emailText } from "@/lib/emailTemplates";
 import { sendFormInvites } from "@/lib/formInvites";
 import { FORM_COLS, parseBody, toForm } from "@/lib/formsDb";
 import { withAuth } from "@/lib/withAuth";
+import { cspShortWarning } from "lib/cspDb";
 import { pool } from "lib/database";
 import { enqueueEmail } from "lib/mail";
 
@@ -122,7 +123,11 @@ const decisions = async (
       });
     }
   }
-  return res.status(200).json({ ok: true });
+  return res.status(200).json({
+    ok: true,
+    // #774: a camp or ticket role asks for CSP; say so, never block
+    warning: option?.roleId ? await cspShortWarning(pool, who) : null,
+  });
 };
 
 export default withAuth(decisions);

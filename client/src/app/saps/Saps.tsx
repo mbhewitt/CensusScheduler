@@ -162,6 +162,9 @@ export const Saps = () => {
           enqueueSnackbar(await readError(res), { variant: "error" });
           return;
         }
+        const { warning } = await res.json();
+        if (warning)
+          enqueueSnackbar(warning, { persist: true, variant: "warning" });
       } else {
         const res = await fetch("/api/saps/assign", {
           method: "DELETE",

@@ -172,9 +172,15 @@ export const FormAnswers = ({
     value: string | null
   ) => {
     try {
-      await fetcherTrigger(`/api/forms/${formId}/decisions`, {
-        arg: { body: { key, shiftboardId, value }, method: "PUT" },
-      });
+      const { warning } = await fetcherTrigger(
+        `/api/forms/${formId}/decisions`,
+        { arg: { body: { key, shiftboardId, value }, method: "PUT" } }
+      );
+      if (warning)
+        enqueueSnackbar(<SnackbarText>{warning}</SnackbarText>, {
+          persist: true,
+          variant: "warning",
+        });
       await mutateRows();
     } catch (err) {
       enqueueSnackbar(<SnackbarText>{(err as Error).message}</SnackbarText>, {
@@ -187,11 +193,14 @@ export const FormAnswers = ({
     const role = roles?.find((r) => r.id === Number(roleId));
     if (!role) return;
     let done = 0;
+    let short = 0;
     for (const shiftboardId of picked) {
       try {
-        await fetcherTrigger(`/api/roles/${role.id}/volunteers`, {
-          arg: { body: { shiftboardId }, method: "POST" },
-        });
+        const { warning } = await fetcherTrigger(
+          `/api/roles/${role.id}/volunteers`,
+          { arg: { body: { shiftboardId }, method: "POST" } }
+        );
+        if (warning) short += 1;
         done += 1;
       } catch (err) {
         enqueueSnackbar(<SnackbarText>{(err as Error).message}</SnackbarText>, {
@@ -202,6 +211,7 @@ export const FormAnswers = ({
     enqueueSnackbar(
       <SnackbarText>
         <strong>{role.name}</strong> added to {done} of {picked.size}
+        {short > 0 && `; ${short} are short on the CSP they owe`}
       </SnackbarText>,
       { variant: done === picked.size ? "success" : "warning" }
     );

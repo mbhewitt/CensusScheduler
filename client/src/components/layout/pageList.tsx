@@ -6,6 +6,7 @@ import {
   ConfirmationNumber as ConfirmationNumberIcon,
   EditNote as EditNoteIcon,
   Email as EmailIcon,
+  FactCheck as FactCheckIcon,
   EventNote as EventNoteIcon,
   Keyboard as KeyboardIcon,
   Group as GroupIcon,
@@ -174,6 +175,12 @@ export const pageListSuperAdmin = [
     icon: <ConfirmationNumberIcon />,
     label: "SAPs",
     path: "/saps",
+  },
+  {
+    // #774: who to reach out to about their sign-ups
+    icon: <FactCheckIcon />,
+    label: "Sign-up checks",
+    path: "/checks",
   },
   {
     // opens the separate Census planning app, already signed in
