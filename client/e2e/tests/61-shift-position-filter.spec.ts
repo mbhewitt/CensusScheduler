@@ -34,6 +34,10 @@ const PLAIN = {
 };
 
 test.describe("Position filter on the schedule (#828)", () => {
+  // the service worker answers /api/shifts from its cache first, so a reload
+  // would show the fill from before this test changed it
+  test.use({ serviceWorkers: "block" });
+
   test.beforeAll(async () => {
     await cleanupAllTestData();
     const db = getPool();
