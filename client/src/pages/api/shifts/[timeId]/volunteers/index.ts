@@ -31,6 +31,7 @@ import { actorStore, requestActor } from "@/lib/actor";
 import { isAdmin } from "@/lib/authz";
 import { reviewAuthors } from "@/lib/authorship";
 import { hiddenFilterSql, hiddenFromSql } from "@/lib/exclusions";
+import { selectPersonNotes } from "@/lib/notes";
 import { isProvisionedDevice } from "@/lib/device";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { canEach } from "@/lib/permissions";
@@ -265,6 +266,11 @@ const shiftVolunteers = async (
       );
       const writtenFor = (id: unknown, timePositionId: unknown) =>
         authors.get(`${Number(id)}:${Number(timePositionId)}`) ?? null;
+      // #765: same people, same rule as their past reviews
+      const personNotes = await selectPersonNotes(pastFor, {
+        broad,
+        shiftNameId: Number(resShiftPositionFirst.shift_name_id),
+      });
       const resShiftVolunteerList = dbShiftVolunteerList
         // #848: nobody else's roster on a position hidden from this viewer
         .filter(
@@ -311,6 +317,9 @@ const shiftVolunteers = async (
                   rating: r.rating,
                   written: writtenFor(r.shiftboard_id, r.time_position_id),
                 })),
+              personNotes: personNotes.filter(
+                (n) => n.shiftboardId === Number(shiftboard_id)
+              ),
               playaName: playa_name,
               positionName: position,
               rating: sees(people.indexOf(Number(shiftboard_id)))

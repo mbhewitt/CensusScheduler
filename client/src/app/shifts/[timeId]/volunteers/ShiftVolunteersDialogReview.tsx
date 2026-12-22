@@ -21,6 +21,7 @@ import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { io } from "socket.io-client";
 import useSWRMutation from "swr/mutation";
 
+import { PastReviews } from "@/app/shifts/[timeId]/volunteers/PastReviews";
 import { DialogContainer } from "@/components/general/DialogContainer";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { WrittenBy } from "@/components/general/WrittenBy";
@@ -162,21 +163,9 @@ export const ShiftVolunteersDialogReview = ({
           for <strong>{positionName}</strong>
         </Typography>
       </DialogContentText>
-      {/* #940 R5: earlier reviews from this same shift */}
       {pastReviews.length > 0 && (
         <DialogContentText component="div" sx={{ mb: 1 }}>
-          <Typography variant="subtitle2">Earlier on this shift</Typography>
-          {pastReviews.map((pastReview) => (
-            <Typography
-              key={`${pastReview.date}-${pastReview.position}`}
-              variant="body2"
-            >
-              {pastReview.date}, {pastReview.position}:{" "}
-              {pastReview.rating ? legendList[5 - pastReview.rating] : "—"}
-              {pastReview.notes && ` — ${pastReview.notes}`}
-              <WrittenBy written={pastReview.written} />
-            </Typography>
-          ))}
+          <PastReviews pastReviews={pastReviews} />
         </DialogContentText>
       )}
       {(Boolean(rating) || Boolean(notes)) && <WrittenBy written={written} />}

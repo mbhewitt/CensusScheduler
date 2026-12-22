@@ -23,6 +23,6 @@ export default withAuth(
         statusCode: 403,
         message: "Only coordinators read every shift's notes.",
       });
-    return res.status(200).json(await selectNotes("TRUE", []));
+    return res.status(200).json(await selectNotes("n.shiftboard_id IS NULL", []));
   }
 );

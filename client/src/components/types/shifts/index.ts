@@ -1,4 +1,5 @@
 import type { IAuthored } from "@/components/types";
+import type { IResNote } from "@/components/types/notes";
 // shifts
 // ------------------------------------------------------------
 export interface IResShiftRowItem {
@@ -77,6 +78,7 @@ export interface IResShiftVolunteerRowItem {
     rating: null | number;
     written: IAuthored | null;
   }[];
+  personNotes: IResNote[]; // #765: what this viewer may read about them
   playaName: string;
   positionName: string;
   rating: number;

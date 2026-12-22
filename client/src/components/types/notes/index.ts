@@ -5,6 +5,7 @@ export interface IResNote {
   id: number;
   kind: string;
   note: string;
+  shiftboardId: null | number; // about this person; null: about the shift
   shiftTimesId: number;
   startTime: string; // YYYY-MM-DD HH:mm:ss, event time
   typeName: string;

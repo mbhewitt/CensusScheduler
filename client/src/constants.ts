@@ -22,6 +22,18 @@ export const CONTACT_APP_FEEDBACK_LABEL = "App Help/Feedback";
 // longest shift note / note about a person (#744, #765)
 export const NOTE_MAX = 2000;
 
+// #765: kinds of note about a person. Every kind but "general" is pointed out
+// on the roster: relevance is by kind, never by rating (Chipper 2026-09-23).
+export const PERSON_NOTE_KINDS = [
+  { label: "General", value: "general" },
+  { label: "Accommodation", value: "accommodation" },
+  { label: "Safety", value: "safety" },
+  { label: "Skill", value: "skill" },
+  { label: "Preference", value: "preference" },
+  { label: "Do not assign", value: "do_not_assign" },
+  { label: "Standout", value: "standout" },
+];
+
 // review dialog - radio options
 export const legendList = [
   "Consider for leadership",
