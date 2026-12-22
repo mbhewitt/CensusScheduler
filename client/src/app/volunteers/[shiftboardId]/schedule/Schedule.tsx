@@ -246,6 +246,23 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
   const persistReady = useRef(false);
   useEffect(() => {
     try {
+      // #633 "More like this": /shifts?type=Name starts on that type's upcoming
+      // shifts, not the saved filter. Saved like a filter the viewer picked and
+      // dropped from the URL, so coming back keeps whatever they changed it to.
+      const typeLinked = new URLSearchParams(window.location.search).get("type");
+      if (typeLinked) {
+        sessionStorage.setItem(
+          FILTER_KEY,
+          JSON.stringify({
+            availability: [],
+            dates: [],
+            myShiftsOnly: false,
+            timeline: ["future"],
+            types: [typeLinked],
+          })
+        );
+        window.history.replaceState(null, "", window.location.pathname);
+      }
       const saved = JSON.parse(sessionStorage.getItem(FILTER_KEY) ?? "null");
       if (saved && typeof saved === "object") {
         if (Array.isArray(saved.timeline)) setTimeline(saved.timeline);
