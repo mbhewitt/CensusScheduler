@@ -72,7 +72,7 @@ test.describe("Desktop shift panel (#482)", () => {
     await dialog.getByRole("button", { name: "Add this shift" }).click();
     await expect(dialog).toBeHidden();
     await expect(
-      page.getByRole("link", { name: /E2E Panel Position/ })
+      page.getByRole("link", { name: /^E2E Panel Position/ })
     ).toContainText("You're signed up");
   });
 
