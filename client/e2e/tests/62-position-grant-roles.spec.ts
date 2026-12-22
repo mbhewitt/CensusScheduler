@@ -77,7 +77,7 @@ test.describe.serial("Roles given on assignment (#807)", () => {
       endTimeOffset: 0,
       grantRoleIds,
       hiddenRole: { id: null },
-      lead: true,
+      lead: false,
       name: FUTURE_SHIFT.positionName,
       prerequisite: { id: null },
       role: { id: null },
