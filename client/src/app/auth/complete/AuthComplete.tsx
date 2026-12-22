@@ -56,6 +56,16 @@ export const AuthComplete = () => {
         }
       );
 
+      // #478: the history entry behind us is the Burner Profile login page, so
+      // one stray "back" walks out of the app. On the first tap, add a second
+      // copy of the current page to absorb it. It has to wait for a tap:
+      // phone browsers skip history entries added without one.
+      window.addEventListener(
+        "click",
+        () => window.history.pushState(window.history.state, ""),
+        { capture: true, once: true }
+      );
+
       // Guard against landing on another volunteer's page (see safeReturnTo).
       const target = safeReturnTo(returnTo, account.shiftboardId);
       // API routes (e.g. the Dust connect hop) need a real browser
