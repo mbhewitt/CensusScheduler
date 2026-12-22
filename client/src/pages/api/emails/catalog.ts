@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import {
   EMAIL_CATALOG,
   type IEmailKind,
+  isOff,
   matchesCategory,
   unlistedTemplates,
 } from "@/lib/emailCatalog";
@@ -21,6 +22,7 @@ export interface IEmailStats {
 
 export interface IResEmailCatalog {
   kinds: (Omit<IEmailKind, "text"> & {
+    off: boolean;
     stats: IEmailStats;
     text: { body: string; subject: string; variant?: string }[];
   })[];
@@ -90,7 +92,9 @@ const catalog = async (req: NextApiRequest, res: NextApiResponse) => {
     }
     kinds.push({
       category: kind.category,
+      envSwitch: kind.envSwitch,
       name: kind.name,
+      off: isOff(kind),
       sentBy: kind.sentBy,
       stats: queue
         .filter((q) => matchesCategory(kind, q.category))

@@ -2,7 +2,7 @@
 // whom, and which text it uses. The catalog page reads this, and the counts of
 // what was really sent come from the queue, so a category missing here still
 // shows up there.
-import { CALENDAR_REMINDER, FORM_INVITE } from "@/lib/emailRules";
+import { CALENDAR_REMINDER, FORM_INVITE, REMINDERS } from "@/lib/emailRules";
 import { EMAIL_TEMPLATES, type EmailSlug } from "@/lib/emailTemplates";
 
 export interface IEmailKind {
@@ -14,6 +14,7 @@ export interface IEmailKind {
   // what happens to someone who unsubscribed (Do Not Contact is always skipped
   // by the queue)
   unsubscribed: "job" | "sent" | "skipped";
+  envSwitch?: string; // the email is off unless this variable is "1"
   when: string;
   who: string;
 }
@@ -86,6 +87,7 @@ export const EMAIL_CATALOG: IEmailKind[] = [
     who: "The Volunteer Coordinator list.",
   },
   FORM_INVITE,
+  ...REMINDERS,
   {
     category: "form-decision:*",
     name: "Decision on a form answer",
@@ -199,6 +201,9 @@ export const EMAIL_CATALOG: IEmailKind[] = [
     who: "Volunteers whose shifts changed. Its text lives in the job.",
   },
 ];
+
+export const isOff = ({ envSwitch }: IEmailKind) =>
+  !!envSwitch && process.env[envSwitch] !== "1";
 
 export const matchesCategory = (kind: IEmailKind, category: string) =>
   kind.category.endsWith("*")

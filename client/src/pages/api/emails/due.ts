@@ -1,6 +1,11 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 
-import { CALENDAR_REMINDER, FORM_INVITE, runEmailRule } from "@/lib/emailRules";
+import {
+  CALENDAR_REMINDER,
+  FORM_INVITE,
+  REMINDERS,
+  runEmailRule,
+} from "@/lib/emailRules";
 import { runShiftLeadNudge } from "@/lib/shiftLeadNudge";
 import { dueReleases } from "@/lib/shiftRelease";
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
@@ -13,7 +18,7 @@ export interface IResEmailDue {
 // the senders' own queries, run without sending
 const DUE: { category: string; count: () => Promise<number>; unit: string }[] =
   [
-    ...[CALENDAR_REMINDER, FORM_INVITE].map((rule) => ({
+    ...[CALENDAR_REMINDER, FORM_INVITE, ...REMINDERS].map((rule) => ({
       category: rule.category,
       count: () => runEmailRule(rule, { dryRun: true }),
       unit: rule.unit,

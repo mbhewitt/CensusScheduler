@@ -65,6 +65,9 @@ export default defineConfig({
       CRON_SECRET: process.env.CRON_SECRET ?? "e2e-cron-secret-not-for-prod",
       // test mail is only ever queued: nothing is handed to a mail server
       MAIL_WORKER_DISABLED: process.env.MAIL_WORKER_DISABLED ?? "1",
+      // #753: two reminders on, the third left off so both states are tested
+      SHIFT_REMINDER_EMAIL: "1",
+      TRAINING_REMINDER_EMAIL: "1",
       // #734: survey answers are sealed with this (32 bytes, base64)
       ENTRY_DATA_KEY:
         process.env.ENTRY_DATA_KEY ??

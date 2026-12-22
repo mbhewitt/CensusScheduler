@@ -150,6 +150,30 @@ export const EMAIL_TEMPLATES = [
     slug: "email.welcome.offseason-login",
     subject: "Welcome to Black Rock City Census — here's what's next",
   },
+  {
+    // #753: off until SHIFT_REMINDER_EMAIL=1
+    fields: ["name", "day", "shifts", "link"],
+    html: "<p>Hi {{name}},</p><p>You have a Census shift tomorrow, {{day}}:</p><p>{{shifts}}</p><p>If you can't make it, please remove yourself so someone else can take it: {{link}}</p>",
+    label: "Shift tomorrow (reminder)",
+    slug: "email.shift-reminder",
+    subject: "Census: your shift tomorrow, {{day}}",
+  },
+  {
+    // #753: off until TRAINING_REMINDER_EMAIL=1
+    fields: ["name", "training", "day", "link"],
+    html: "<p>Hi {{name}},</p><p>Your Census shift on {{day}} needs a training you haven't finished yet: {{training}}.</p><p>You'll find it on your Census checklist: {{link}}</p>",
+    label: "Training not done before a shift (reminder)",
+    slug: "email.training-reminder",
+    subject: "Census: training to finish before your shift: {{training}}",
+  },
+  {
+    // #753: off until OKTA_SIGN_IN_EMAIL=1
+    fields: ["name", "link"],
+    html: '<p>Hi {{name}},</p><p>You are signed up for a Census shift. Please also sign in once with your Burning Man account, using the "Sign in to Census" button: {{link}}</p>',
+    label: "Signed up, never signed in with a Burning Man account",
+    slug: "email.okta-sign-in",
+    subject: "Census: please sign in once with your Burning Man account",
+  },
 ] as const;
 
 export type EmailSlug = (typeof EMAIL_TEMPLATES)[number]["slug"];

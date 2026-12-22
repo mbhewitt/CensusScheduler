@@ -74,7 +74,9 @@ export const EmailCatalog = () => {
       <Container component="main" sx={{ mb: 6 }}>
         <Typography sx={{ mb: 2 }}>
           Every email Census sends. Nothing on this page sends anything. To
-          change the words, use the <Link href="/emails">Emails page</Link>.
+          change the words, use the <Link href="/emails">Emails page</Link>. To
+          see which volunteers no email reaches, open{" "}
+          <Link href="/emails/coverage">Coverage</Link>.
         </Typography>
         {data.kinds.map((kind) => (
           <Card
@@ -88,6 +90,12 @@ export const EmailCatalog = () => {
                 {kind.name}
               </Typography>
               <Line label="Sent by" value={kind.sentBy} />
+              {kind.off && (
+                <Line
+                  label="Switched off"
+                  value={`Sends nothing until the server setting ${kind.envSwitch}=1.`}
+                />
+              )}
               <Line label="When" value={kind.when} />
               <Line label="To" value={kind.who} />
               <Line
