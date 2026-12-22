@@ -6,7 +6,11 @@ import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { pool } from "lib/database";
 import { autoTargetDay, pickAutoSap } from "lib/sap";
 import { getCurrentBurnYear, getFirstCspShiftDate } from "lib/sapDb";
-import { isPreOpenShift, ROLE_OTHER_SAP_ID } from "lib/sapStatus";
+import {
+  isPreOpenShift,
+  ROLE_OTHER_SAP_ID,
+  ROLE_STAFF_ID,
+} from "lib/sapStatus";
 import { actor } from "@/lib/actor";
 
 interface AssignBody {
@@ -103,6 +107,20 @@ async function doAssign(
       return res.status(400).json({
         statusCode: 400,
         message: "Off-book assignments need an explicit date",
+      });
+    }
+    // #514 (Mew 2026-07-09): a Staff member's arrival date comes from their
+    // credential, never from their first shift.
+    const [staffRows] = await pool.query<RowDataPacket[]>(
+      `SELECT 1 FROM op_volunteer_roles
+        WHERE shiftboard_id=? AND role_id=? AND remove_role=false LIMIT 1`,
+      [target.value, ROLE_STAFF_ID],
+    );
+    if (staffRows.length > 0) {
+      return res.status(409).json({
+        statusCode: 409,
+        message:
+          "Staff arrival dates come from their credential. Choose a specific date to assign a SAP here anyway.",
       });
     }
     const firstShift = await getFirstCspShiftDate(target.value as number);

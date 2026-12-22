@@ -376,6 +376,16 @@ export const Saps = () => {
         <Typography variant="h5" sx={{ mb: 1 }}>
           People
         </Typography>
+        {/* #514: what the columns and colours mean */}
+        <Typography color="text.secondary" sx={{ mb: 1 }} variant="body2">
+          Green rows have met every SAP requirement, red rows are still missing
+          some, grey rows are not earning a SAP from us. Under SAP date,
+          &quot;Auto&quot; is the day before their first shift,
+          &quot;Staff&quot; means the date comes from their credential (tick
+          Assign only after picking a date), and &quot;None&quot; means no early
+          entry is needed. Picking a date always wins. CSP = Census Shift
+          Points.
+        </Typography>
         {late.length > 0 && (
           <Alert
             action={
@@ -455,7 +465,9 @@ export const Saps = () => {
                           <Chip label="off-book" size="small" />
                         )}
                         {p.isStaff && (
-                          <Chip label="Staff" size="small" color="info" />
+                          <Tooltip title="Has the Staff role (set on their volunteer page or the Roles page)">
+                            <Chip label="Staff" size="small" color="info" />
+                          </Tooltip>
                         )}
                       </Stack>
                     </TableCell>
@@ -468,8 +480,16 @@ export const Saps = () => {
                           <span>External SAP</span>
                         </Tooltip>
                       ) : p.kind === "offbook" ? (
-                        <Tooltip title="Off-book — no requirements tracked">
-                          <span style={{ color: "#999" }}>—</span>
+                        <span>Off-book, nothing tracked</span>
+                      ) : p.standing === "not_earning" ? (
+                        <Tooltip
+                          title={
+                            p.isStaff
+                              ? "Staff: their arrival date comes from their credential"
+                              : "No credit-earning shift on or before gates-open Sunday, so no early entry is needed"
+                          }
+                        >
+                          <span>Not earning a SAP</span>
                         </Tooltip>
                       ) : p.missingSummary.length > 0 ? (
                         <Tooltip

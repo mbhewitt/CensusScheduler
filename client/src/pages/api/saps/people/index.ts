@@ -213,7 +213,8 @@ const sapsPeople = async (req: NextApiRequest, res: NextApiResponse) => {
     // shift is Mon-or-later (no early access needed) or who already hold an
     // external SAP need none → auto resolves to None (null date + "None" label).
     const needsNoCensusSap = !isStaff && (!hasPreOpenShift || hasExternalSap);
-    const autoSapDate = needsNoCensusSap
+    // Staff dates come from their credential (#514): no Auto date for them
+    const autoSapDate = needsNoCensusSap || isStaff
       ? null
       : (pickAutoSap(autoTargetDay(firstShiftDate), availablePool)?.sapDate ??
         null);
