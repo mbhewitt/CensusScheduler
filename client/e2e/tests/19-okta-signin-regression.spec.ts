@@ -123,4 +123,24 @@ test.describe("Sign-in regression net", () => {
     const setCookie = res.headers()["set-cookie"] ?? "";
     expect(setCookie).toContain("oauth_state=");
   });
+
+  test("/sign-in button is outlined and set off from the banner (#277)", async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/sign-in", { waitUntil: "networkidle", timeout: 45_000 });
+
+    const button = page.getByRole("link", { name: /Sign in to Census/i });
+    await expect(button).toBeVisible({ timeout: 15_000 });
+    await expect(button).toHaveClass(/MuiButton-outlined/);
+    const card = page.locator(".MuiCard-root");
+    expect(
+      (await button.boundingBox())!.y - (await card.boundingBox())!.y
+    ).toBeGreaterThanOrEqual(30);
+    // the card fits the phone
+    const box = (await card.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+    await page.screenshot({ path: "test-results/277b-390.png" });
+  });
 });
