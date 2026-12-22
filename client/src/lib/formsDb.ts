@@ -47,6 +47,17 @@ export const toForm = (r: RowDataPacket): IForm => ({
   year: r.year,
 });
 
+// The form as someone filling it in gets it.
+export const fillerView = (f: IForm): IForm => ({
+  ...f,
+  decisions: [],
+  hiddenRoleIds: [],
+  inviteRoleIds: [],
+  // (#961 adds per-question lists)
+  questions: f.questions.map((q) => ({ ...q, hiddenRoleIds: undefined })),
+  resultsRoleIds: [],
+});
+
 export const parseBody = (body: unknown): Record<string, unknown> => {
   try {
     return typeof body === "string"

@@ -14,6 +14,7 @@ import {
 import { sendFormInvites } from "@/lib/formInvites";
 import {
   canSeeSql,
+  fillerView,
   FORM_COLS,
   parseBody,
   parseJson,
@@ -54,15 +55,11 @@ const form = async (
   switch (req.method) {
     case "GET": {
       // FormEditors and the results audience (#940 R1) see it as well
-      if (
-        !canSee &&
-        !(await isFormEditor(session.shiftboardId)) &&
-        !(
-          found.status === "published" &&
-          (await seesResults(session.shiftboardId, formId))
-        )
-      )
-        return notFound();
+      const reader =
+        (await isFormEditor(session.shiftboardId)) ||
+        (found.status === "published" &&
+          (await seesResults(session.shiftboardId, formId)));
+      if (!canSee && !reader) return notFound();
       const [mine] = await pool.query<RowDataPacket[]>(
         `SELECT answers FROM op_form_responses
         WHERE form_id = ? AND shiftboard_id = ?`,
@@ -70,7 +67,7 @@ const form = async (
       );
       return res.status(200).json({
         answers: mine[0] ? parseJson(mine[0].answers, {}) : null,
-        form: found,
+        form: reader ? found : fillerView(found),
       });
     }
     case "PUT": {
