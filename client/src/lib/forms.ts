@@ -62,6 +62,32 @@ export interface IForm {
   year: number;
 }
 
+// Ready-made questions an editor can add to a form, then change like any other.
+export const QUESTION_TEMPLATES: {
+  name: string;
+  question: Omit<IFormQuestion, "id">;
+}[] = [
+  // #922: suggestions first (or gathered by Discord and email), then the vote
+  {
+    name: "Meerkat name: suggestions",
+    question: {
+      help: "The Census meerkat mascot needs a name.",
+      label: "What should we call our meerkat?",
+      type: "text",
+    },
+  },
+  {
+    name: "Meerkat name: vote",
+    question: {
+      help: "Pick your favorite name for the Census meerkat mascot.",
+      label: "Name our meerkat",
+      // the shortlist: the editor types it before saving
+      options: [],
+      type: "choice",
+    },
+  },
+];
+
 export const SCALE = ["1", "2", "3", "4", "5"];
 export const OTHER = "Other: ";
 export const YESNO = ["Yes", "No"];

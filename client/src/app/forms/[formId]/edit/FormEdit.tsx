@@ -36,6 +36,7 @@ import {
   choicesOf,
   type IForm,
   type IFormQuestion,
+  QUESTION_TEMPLATES,
   QUESTION_TYPES,
   type QuestionType,
 } from "@/lib/forms";
@@ -358,10 +359,35 @@ export const FormEdit = ({ formId }: { formId: number }) => {
               ],
             })
           }
-          sx={{ mb: 3 }}
+          sx={{ mb: 3, mr: 2 }}
         >
           Add a question
         </Button>
+        <TextField
+          label="Add a ready-made question"
+          onChange={(e) =>
+            setForm({
+              ...form,
+              questions: [
+                ...form.questions,
+                {
+                  ...QUESTION_TEMPLATES[Number(e.target.value)].question,
+                  id: newId(),
+                },
+              ],
+            })
+          }
+          select
+          size="small"
+          sx={{ mb: 3, minWidth: 260 }}
+          value=""
+        >
+          {QUESTION_TEMPLATES.map((t, i) => (
+            <MenuItem key={t.name} value={i}>
+              {t.name}
+            </MenuItem>
+          ))}
+        </TextField>
 
         <DecisionsEditor
           onChange={(decisions) => setForm({ ...form, decisions })}
