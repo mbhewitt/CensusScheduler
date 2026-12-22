@@ -51,7 +51,7 @@ test.describe("Avatar menu + profile pop-ups (#814, #631)", () => {
     await expect(nav.getByText("Sign in")).toBeVisible();
   });
 
-  test("signed in: avatar initial, Home is the checklist, profile + settings pop-ups", async ({
+  test("signed in: avatar initial, Home is the checklist, profile pop-up", async ({
     page,
   }) => {
     await signInAs(page, volunteer);
@@ -90,8 +90,14 @@ test.describe("Avatar menu + profile pop-ups (#814, #631)", () => {
     await dialog.getByRole("button", { name: "Close", exact: true }).click();
     await expect(dialog).toHaveCount(0);
     await expect(page).toHaveURL(/\/training$/);
+  });
 
-    await avatar.click();
+  test("signed in: settings pop-up; old account links open the profile", async ({
+    page,
+  }) => {
+    await signInAs(page, volunteer);
+
+    await page.getByRole("button", { name: "Account menu" }).click();
     await page.getByRole("menuitem", { name: "App settings" }).click();
     await expect(
       page.getByRole("dialog").getByText("Receive emails from Census")
@@ -110,6 +116,12 @@ test.describe("Avatar menu + profile pop-ups (#814, #631)", () => {
       .getByRole("dialog")
       .getByRole("button", { name: "Close", exact: true })
       .click();
+  });
+
+  test("signed in: the drawer keeps Home; Sign out from the avatar", async ({
+    page,
+  }) => {
+    await signInAs(page, volunteer);
 
     // drawer is the same signed in: Home stays, Sign out at the bottom
     await page.getByRole("button", { name: "Open menu" }).click();
@@ -119,7 +131,7 @@ test.describe("Avatar menu + profile pop-ups (#814, #631)", () => {
     await expect(nav.getByText("Sign out")).toBeVisible();
     await page.keyboard.press("Escape");
 
-    await avatar.click();
+    await page.getByRole("button", { name: "Account menu" }).click();
     await page.getByRole("menuitem", { name: "Sign out" }).click();
     await page.waitForURL(/\/sign-in/);
   });
