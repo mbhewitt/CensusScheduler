@@ -74,9 +74,9 @@
       "image": "/training/assets/default_header_2-b21b4bc82a7b9ce22d87f6130c94965ea67a9ff44e4e3a3157f7ebc7948b9270.jpg",
       "counts": {
         "sections": 2,
-        "lessons": 5,
-        "quizzes": 0,
-        "questions": 0
+        "lessons": 9,
+        "quizzes": 3,
+        "questions": 29
       },
       "file": "/training/courses/data-entry.json"
     }

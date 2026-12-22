@@ -163,6 +163,20 @@ Note the answer key ships in the JSON. That's fine for self-check practice —
 but it is readable by anyone who opens the file, so don't treat these quizzes as
 proctored assessment.
 
+## Additions since the export (#956)
+
+The tables above describe the Hive export as it came. Since then:
+
+- Pages and quizzes added from the 2026 position guides carry a `sourceNote`
+  (on a block: `source`) saying where they came from, so the training lead can
+  review them. Hive text is not removed.
+- A quiz marked `"optional": true` is practice: it is not needed to record
+  completion. Delete the flag to make it required.
+- A question's `after` is the id of the page it follows up on.
+- Why each answer is right lives in `client/src/lib/trainingWhy.json`
+  (server-only, like the answer key).
+- `yarn test:unit` checks every bank against its answer key.
+
 ## Recording course completion
 
 Every course ends with a section headed *"PLEASE CLICK THE BUTTON BELOW TO

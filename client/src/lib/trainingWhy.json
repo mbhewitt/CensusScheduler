@@ -1,0 +1,48 @@
+{
+  "basics": {},
+
+
+  "databeast": {},
+
+
+  "data-entry": {
+    "95632001": "Instructions can change from year to year, so wait even if you have done this before. (Section: Before you arrive)",
+    "95632002": "The first rule is \"Do not guess\". Ask questions any time. (Section: Four Critical Rules)",
+    "95632003": "Accuracy is more important than speed, and leftover forms can go to another Wiz. (Section: Four Critical Rules)",
+    "95632004": "Playa power is unreliable and computers crash. (Section: Four Critical Rules)",
+    "95632005": "Self-care is non-negotiable, and a clear head makes fewer mistakes. (Section: Four Critical Rules)",
+    "95632006": "Name, day and shift show which Wiz worked when. (Section: Preparing to Enter Data)",
+    "95632007": "The original stays untouched for the next Wiz. (Section: Preparing to Enter Data)",
+    "95632008": "Inconsistencies are reported as you review forms, before data entry begins. (Section: Preparing to Enter Data)",
+    "95632009": "Every clicker number should be a multiple of the interval. (Section: Preparing to Enter Data)",
+    "95632010": "There should be one form per person; a gap is reported, never filled in. (Section: Preparing to Enter Data)",
+    "95632011": "One open envelope at a time avoids confusion and mixed-up data. (Section: Preparing to Enter Data)",
+    "95632012": "Columns A and B hold the instructions. (Section: How to Enter the Data)",
+    "95632013": "A period shows you checked and found nothing. (Section: How to Enter the Data)",
+    "95632014": "List every number chosen, largest first. (Section: How to Enter the Data)",
+    "95632015": "Where a write-in choice is ticked, type what was written. (Section: How to Enter the Data)",
+    "95632016": "Keep the other choices and type the write-in in place of 8. (Section: How to Enter the Data)",
+    "95632017": "\"Other\" was clearly ticked in error. Make this kind of correction only when you are certain. (Section: How to Enter the Data)",
+    "95632018": "Yellow asks for a double-check; dark orange marks a near-certain error. (Section: How to Enter the Data)",
+    "95632019": "Never change data to suit the template. (Section: How to Enter the Data)",
+    "95632020": "The number of the \"Other\" choice plus x records that it was chosen without a write-in. (Section: \"Other\" with nothing written)",
+    "95632021": "Georgia alone is ambiguous, so keep the number the participant chose and add the write-in. (Section: Residence: use the numbers on the form)",
+    "95632022": "With two write-in choices on one question, the number shows which line was used. (Section: Additional Important Considerations)",
+    "95632023": "Question 10 confuses some people; their answers are entered as written. (Section: Additional Important Considerations)",
+    "95632024": "This is \"Wiz Autopilot Syndrome\": the last envelope's numbers creep in. (Section: Additional Important Considerations)",
+    "95632025": "The label closes the envelope and records who entered it. (Section: Closing an envelope)",
+    "95632026": "Each envelope is processed within a single shift. (Section: How to Enter the Data)",
+    "95632027": "Each Wiz keeps one file, and the label records everyone who worked the envelope. (Section: How to Enter the Data)",
+    "95632028": "Say so while there is still time to share the work. (Section: Additional Important Considerations)",
+    "95632029": "A saved, correctly named file is how your work gets found. (Section: Additional Important Considerations)"
+  },
+
+
+  "outreach": {},
+
+
+  "welcome": {},
+
+
+  "random-sampling": {}
+}

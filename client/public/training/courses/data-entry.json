@@ -67,15 +67,50 @@
         {
           "type": "paragraph",
           "text": "In this section you'll find all the info you need to compete a successful data entry shift."
+        },
+        {
+          "type": "paragraph",
+          "text": "By the end of this section you can turn an envelope of paper forms into an accurate data file, and ask when you are not sure.",
+          "source": "Added 2026-12-21: section goal (data-entry-wiz-guide-2026.pdf). For training lead review."
         }
       ],
       "updatedAt": "2026-07-04T22:12:03Z",
       "lessons": [
         {
+          "id": 95630001,
+          "slug": "census-data-entry-before-you-arrive",
+          "title": "Before you arrive",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Review all of your online materials",
+                "Review and acknowledge the 2026 Behavioral Standards on your Volunteer Information Page before you arrive on playa"
+              ],
+              "key": "steps"
+            },
+            {
+              "type": "paragraph",
+              "text": "The Behavioral Standards document holds critical information for every BRC (Black Rock City) Census volunteer."
+            },
+            {
+              "type": "paragraph",
+              "text": "On shift, instructions may have changed since you last did data entry. Wait for your Shift Lead's briefing before you start on an envelope, even if you are experienced."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from data-entry-wiz-guide-2026.pdf, \"Representing BRC Census\". For training lead review."
+        },
+        {
           "id": 101264307,
           "slug": "census-course-data-entry-four-critical-rules-101264307",
           "title": "Four Critical Rules",
-          "position": 1,
+          "position": 2,
           "image": "/training/assets/default_header_8-c820fbb7814a182287963d1131e398cbf0067684847665770d155f64f069789f.jpg",
           "audio": [],
           "attachments": [],
@@ -107,7 +142,7 @@
           "id": 101264308,
           "slug": "census-course-data-entry-preparing-to-enter-data",
           "title": "Preparing to Enter Data",
-          "position": 2,
+          "position": 3,
           "image": "/training/assets/default_header_9-526c01a8bc9398cff8c25e2432d3b3836bf0d1a6ecf75c71a802f10919117bcb.jpg",
           "audio": [],
           "attachments": [],
@@ -193,7 +228,7 @@
           "id": 101264907,
           "slug": "census-course-data-entry-random-sampling-form-101264907",
           "title": "Random Sampling Form",
-          "position": 3,
+          "position": 4,
           "image": "/training/assets/9efd8a48-2025_Random_Sample_Form_v7_-_Print.1.jpeg",
           "audio": [],
           "attachments": [
@@ -228,7 +263,7 @@
           "id": 101264923,
           "slug": "census-course-data-entry-how-to-enter-the-data",
           "title": "How to Enter the Data",
-          "position": 4,
+          "position": 5,
           "image": "/training/assets/default_header_4-de4f3d8e600083d23109949668b79ee6f45ed38bb1de63dd002c537db52671a6.jpg",
           "audio": [],
           "attachments": [],
@@ -333,10 +368,61 @@
           "updatedAt": "2026-07-04T22:12:03Z"
         },
         {
+          "id": 95630002,
+          "slug": "census-data-entry-other-with-nothing-written",
+          "title": "\"Other\" with nothing written",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "This applies to any question with an \"Other\" choice."
+            },
+            {
+              "type": "paragraph",
+              "text": "If \"Other\" is ticked but nothing is written in, type the number of the \"Other\" choice followed by x, for example 3x.",
+              "key": "call"
+            },
+            {
+              "type": "paragraph",
+              "text": "Do not leave the cell empty, and do not type a period: the person did answer."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from data-entry-wiz-guide-2026.pdf, \"Tricky Questions\". For training lead review."
+        },
+        {
+          "id": 95630003,
+          "slug": "census-data-entry-closing-an-envelope",
+          "title": "Closing an envelope",
+          "position": 7,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Put all the forms back into their envelope",
+                "Ask your Shift Lead for a completion label",
+                "Fill out the information on the label",
+                "Use the label to close the envelope",
+                "Give the closed envelope to your Shift Lead"
+              ],
+              "key": "steps"
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from data-entry-wiz-guide-2026.pdf, \"Data Collection Envelopes\". For training lead review."
+        },
+        {
           "id": 101265184,
           "slug": "census-course-data-entry-additional-important-considerations",
           "title": "Additional Important Considerations",
-          "position": 5,
+          "position": 8,
           "image": "/training/assets/default_header_5-c2b477a36512c3a4627ed52ccbc0e62f4fb4a5e010a2da6c65979aa5b4c816ac.jpg",
           "audio": [],
           "attachments": [],
@@ -420,9 +506,792 @@
             }
           ],
           "updatedAt": "2026-07-04T22:12:03Z"
+        },
+        {
+          "id": 95630004,
+          "slug": "census-data-entry-residence-use-the-numbers-on-the-form",
+          "title": "Residence: use the numbers on the form",
+          "position": 9,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Type the number printed beside the choice on the form in your envelope. The 2025 form lists US Nevada as 1 and US California as 2."
+            },
+            {
+              "type": "paragraph",
+              "text": "The example list in the printed 2026 Data Entry Wiz Guide shows those two the other way round, so trust the form in your hand, and ask your Shift Lead if the two do not match."
+            },
+            {
+              "type": "paragraph",
+              "text": "Correct a choice only when there is no doubt at all. If someone chose \"Outside of the US - Other\" and wrote only \"Georgia\", keep their number: Georgia is both a country and a US state.",
+              "key": "call"
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from data-entry-wiz-guide-2026.pdf, \"Tricky Questions\". For training lead review."
         }
       ],
-      "quizzes": []
+      "quizzes": [
+        {
+          "id": 95631001,
+          "slug": "census-data-entry-practice-rules-and-setting-up-1",
+          "title": "Practice: rules and setting up",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Practice questions. They are not needed to record your completion."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21: practice questions (data-entry-wiz-guide-2026.pdf). For training lead review.",
+          "optional": true,
+          "questions": [
+            {
+              "id": 95632001,
+              "text": "You did data entry last year. Your Shift Lead puts an envelope in front of you before the briefing. What do you do?",
+              "image": null,
+              "after": "95630001",
+              "choices": [
+                {
+                  "id": 956320011,
+                  "text": "Ask another Wiz to brief you while you type"
+                },
+                {
+                  "id": 956320012,
+                  "text": "Enter the volunteer section now and the rest after"
+                },
+                {
+                  "id": 956320013,
+                  "text": "Wait for the briefing before processing it"
+                },
+                {
+                  "id": 956320014,
+                  "text": "Start at once, since you know the job"
+                }
+              ]
+            },
+            {
+              "id": 95632002,
+              "text": "You cannot tell whether a handwritten age is 21 or 27. What do you do?",
+              "image": null,
+              "after": "101264307",
+              "choices": [
+                {
+                  "id": 956320021,
+                  "text": "Ask your Shift Lead or a fellow Wiz"
+                },
+                {
+                  "id": 956320022,
+                  "text": "Type whichever looks more likely"
+                },
+                {
+                  "id": 956320023,
+                  "text": "Type 24, halfway between"
+                },
+                {
+                  "id": 956320024,
+                  "text": "Type a period, as if it were blank"
+                }
+              ]
+            },
+            {
+              "id": 95632003,
+              "text": "The shift is nearly over and a fellow Wiz suggests skipping the double-check to finish the envelope. What do you do?",
+              "image": null,
+              "after": "101264307",
+              "choices": [
+                {
+                  "id": 956320031,
+                  "text": "Enter only the front of the remaining forms"
+                },
+                {
+                  "id": 956320032,
+                  "text": "Skip it: an unfinished envelope is worse than a few typos"
+                },
+                {
+                  "id": 956320033,
+                  "text": "Skip it now and check them on another day"
+                },
+                {
+                  "id": 956320034,
+                  "text": "Keep double-checking, and tell the Shift Lead you may not finish"
+                }
+              ]
+            },
+            {
+              "id": 95632004,
+              "text": "When should you save your file?",
+              "image": null,
+              "after": "101264307",
+              "choices": [
+                {
+                  "id": 956320041,
+                  "text": "Once, at the end of the shift"
+                },
+                {
+                  "id": 956320042,
+                  "text": "When the Shift Lead reminds you"
+                },
+                {
+                  "id": 956320043,
+                  "text": "Early and often, as you go"
+                },
+                {
+                  "id": 956320044,
+                  "text": "Only after finishing each envelope"
+                }
+              ]
+            },
+            {
+              "id": 95632005,
+              "text": "Two hours in, your eyes are blurring and you have half an envelope left. What do you do?",
+              "image": null,
+              "after": "101264307",
+              "choices": [
+                {
+                  "id": 956320051,
+                  "text": "Keep going, but type more slowly"
+                },
+                {
+                  "id": 956320052,
+                  "text": "Leave quietly and let the next Wiz find it"
+                },
+                {
+                  "id": 956320053,
+                  "text": "Push through so the envelope closes sooner"
+                },
+                {
+                  "id": 956320054,
+                  "text": "Take a short break: stretch, drink water, have a snack"
+                }
+              ]
+            },
+            {
+              "id": 95632006,
+              "text": "Sonder is starting data entry on Tuesday morning. What should the file be called?",
+              "image": null,
+              "after": "101264308",
+              "choices": [
+                {
+                  "id": 956320061,
+                  "text": "Sonder_Tuesday_AM"
+                },
+                {
+                  "id": 956320062,
+                  "text": "Sonder"
+                },
+                {
+                  "id": 956320063,
+                  "text": "YOURNAME_DAY_SHIFT"
+                },
+                {
+                  "id": 956320064,
+                  "text": "Tuesday_Data_Entry"
+                }
+              ]
+            },
+            {
+              "id": 95632007,
+              "text": "How do you begin a new data file?",
+              "image": null,
+              "after": "101264308",
+              "choices": [
+                {
+                  "id": 956320071,
+                  "text": "Copy the YOURNAME_DAY_SHIFT file, paste it and rename the copy"
+                },
+                {
+                  "id": 956320072,
+                  "text": "Type straight into the YOURNAME_DAY_SHIFT file"
+                },
+                {
+                  "id": 956320073,
+                  "text": "Rename the YOURNAME_DAY_SHIFT file itself"
+                },
+                {
+                  "id": 956320074,
+                  "text": "Open a blank spreadsheet and add your own headings"
+                }
+              ]
+            },
+            {
+              "id": 95632008,
+              "text": "While sorting, one form says Lane 4 but the envelope label says Lane 3. What do you do?",
+              "image": null,
+              "after": "101264308",
+              "choices": [
+                {
+                  "id": 956320081,
+                  "text": "Tell your Shift Lead before you enter anything"
+                },
+                {
+                  "id": 956320082,
+                  "text": "Enter it as written and mention it at the end of the shift"
+                },
+                {
+                  "id": 956320083,
+                  "text": "Change the form to Lane 3"
+                },
+                {
+                  "id": 956320084,
+                  "text": "Move the form to the Lane 4 envelope yourself"
+                }
+              ]
+            },
+            {
+              "id": 95632009,
+              "text": "The shift interval is 4. Your sorted forms show clicker numbers 4, 8, 11 and 16. What does this tell you?",
+              "image": null,
+              "after": "101264308",
+              "choices": [
+                {
+                  "id": 956320091,
+                  "text": "The 11 form is a veto and can be left out"
+                },
+                {
+                  "id": 956320092,
+                  "text": "11 is not a multiple of 4, so report it to your Shift Lead"
+                },
+                {
+                  "id": 956320093,
+                  "text": "It should be 12, so correct it"
+                },
+                {
+                  "id": 956320094,
+                  "text": "Nothing: clicker numbers can be any number"
+                }
+              ]
+            },
+            {
+              "id": 95632010,
+              "text": "A vehicle's forms are marked \"of 4\" but you find only three, and no full vehicle veto. What do you do?",
+              "image": null,
+              "after": "101264308",
+              "choices": [
+                {
+                  "id": 956320101,
+                  "text": "Assume it was a veto and enter it that way"
+                },
+                {
+                  "id": 956320102,
+                  "text": "Notify your Shift Lead"
+                },
+                {
+                  "id": 956320103,
+                  "text": "Enter the previous form again in a new column"
+                },
+                {
+                  "id": 956320104,
+                  "text": "Fill out a blank form yourself and enter it"
+                }
+              ]
+            },
+            {
+              "id": 95632011,
+              "text": "A second envelope is sitting next to you. Can you sort it while you type the first?",
+              "image": null,
+              "after": "101264308",
+              "choices": [
+                {
+                  "id": 956320111,
+                  "text": "Yes, near the end of the shift"
+                },
+                {
+                  "id": 956320112,
+                  "text": "Yes, as long as you keep two piles"
+                },
+                {
+                  "id": 956320113,
+                  "text": "No: keep one envelope open at a time"
+                },
+                {
+                  "id": 956320114,
+                  "text": "Yes, if they are from the same lane"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 95631002,
+          "slug": "census-data-entry-practice-entering-answers-2",
+          "title": "Practice: entering answers",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Practice questions. They are not needed to record your completion."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21: practice questions (data-entry-wiz-guide-2026.pdf). For training lead review.",
+          "optional": true,
+          "questions": [
+            {
+              "id": 95632012,
+              "text": "Where does your first form go in the spreadsheet?",
+              "image": null,
+              "after": "101264923",
+              "choices": [
+                {
+                  "id": 956320121,
+                  "text": "Column C, one column per form"
+                },
+                {
+                  "id": 956320122,
+                  "text": "Row 1, one row per form"
+                },
+                {
+                  "id": 956320123,
+                  "text": "Column A, one column per form"
+                },
+                {
+                  "id": 956320124,
+                  "text": "Column B, one column per envelope"
+                }
+              ]
+            },
+            {
+              "id": 95632013,
+              "text": "A participant skipped a question. What do you type?",
+              "image": null,
+              "after": "101264923",
+              "choices": [
+                {
+                  "id": 956320131,
+                  "text": "The words \"skipped question\""
+                },
+                {
+                  "id": 956320132,
+                  "text": "Nothing: leave the cell empty"
+                },
+                {
+                  "id": 956320133,
+                  "text": "A single period"
+                },
+                {
+                  "id": 956320134,
+                  "text": "The most likely answer from their other answers"
+                }
+              ]
+            },
+            {
+              "id": 95632014,
+              "text": "On \"How many times have you attended a Regional\", someone ticked both Never (1) and Multiple times (3). What do you type?",
+              "image": null,
+              "after": "101264923",
+              "choices": [
+                {
+                  "id": 956320141,
+                  "text": "2"
+                },
+                {
+                  "id": 956320142,
+                  "text": "31"
+                },
+                {
+                  "id": 956320143,
+                  "text": "13"
+                },
+                {
+                  "id": 956320144,
+                  "text": "3"
+                }
+              ]
+            },
+            {
+              "id": 95632015,
+              "text": "On the gender question, \"I self-describe as\" is ticked and \"nonbinary\" is written beside it. What do you type?",
+              "image": null,
+              "after": "101264923",
+              "choices": [
+                {
+                  "id": 956320151,
+                  "text": "Female or Male, whichever the lead suggests"
+                },
+                {
+                  "id": 956320152,
+                  "text": "3"
+                },
+                {
+                  "id": 956320153,
+                  "text": "A period"
+                },
+                {
+                  "id": 956320154,
+                  "text": "nonbinary"
+                }
+              ]
+            },
+            {
+              "id": 95632016,
+              "text": "Race/ethnicity has Asian (2) and Other (8) ticked, with \"Slavic\" written in. What do you type?",
+              "image": null,
+              "after": "101264923",
+              "choices": [
+                {
+                  "id": 956320161,
+                  "text": "8"
+                },
+                {
+                  "id": 956320162,
+                  "text": "28"
+                },
+                {
+                  "id": 956320163,
+                  "text": "2slavic"
+                },
+                {
+                  "id": 956320164,
+                  "text": "slavic"
+                }
+              ]
+            },
+            {
+              "id": 95632017,
+              "text": "On the residence question someone ticked \"US - Other State\" and wrote \"Nevada\", which has its own choice, number 1, on the form. What do you type?",
+              "image": null,
+              "after": "101264923",
+              "choices": [
+                {
+                  "id": 956320171,
+                  "text": "Nevada"
+                },
+                {
+                  "id": 956320172,
+                  "text": "3"
+                },
+                {
+                  "id": 956320173,
+                  "text": "1"
+                },
+                {
+                  "id": 956320174,
+                  "text": "3nevada"
+                }
+              ]
+            },
+            {
+              "id": 95632018,
+              "text": "A cell turns yellow after you type. What does it mean?",
+              "image": null,
+              "after": "101264923",
+              "choices": [
+                {
+                  "id": 956320181,
+                  "text": "An unusual value: check it against the form"
+                },
+                {
+                  "id": 956320182,
+                  "text": "An error: delete it"
+                },
+                {
+                  "id": 956320183,
+                  "text": "The cell is saved"
+                },
+                {
+                  "id": 956320184,
+                  "text": "The value came from the volunteer section"
+                }
+              ]
+            },
+            {
+              "id": 95632019,
+              "text": "A cell turns dark orange, and you are sure it matches what is on the form. What do you do?",
+              "image": null,
+              "after": "101264923",
+              "choices": [
+                {
+                  "id": 956320191,
+                  "text": "Change the value until the color clears"
+                },
+                {
+                  "id": 956320192,
+                  "text": "Ignore it and carry on without telling anyone"
+                },
+                {
+                  "id": 956320193,
+                  "text": "Show your Shift Lead so the template issue can be reported"
+                },
+                {
+                  "id": 956320194,
+                  "text": "Delete it and type a period"
+                }
+              ]
+            },
+            {
+              "id": 95632020,
+              "text": "The \"US - Other State\" choice (3) is ticked and the line beside it is empty. What do you type?",
+              "image": null,
+              "after": "95630002",
+              "choices": [
+                {
+                  "id": 956320201,
+                  "text": "3"
+                },
+                {
+                  "id": 956320202,
+                  "text": "A period"
+                },
+                {
+                  "id": 956320203,
+                  "text": "3x"
+                },
+                {
+                  "id": 956320204,
+                  "text": "x"
+                }
+              ]
+            },
+            {
+              "id": 95632021,
+              "text": "Someone ticked \"Outside of the US - Other\" (5) and wrote only \"Georgia\". What do you type?",
+              "image": null,
+              "after": "95630004",
+              "choices": [
+                {
+                  "id": 956320211,
+                  "text": "3georgia"
+                },
+                {
+                  "id": 956320212,
+                  "text": "5x"
+                },
+                {
+                  "id": 956320213,
+                  "text": "georgia"
+                },
+                {
+                  "id": 956320214,
+                  "text": "5georgia"
+                }
+              ]
+            },
+            {
+              "id": 95632022,
+              "text": "The \"US - Other State\" choice (3) is ticked and \"Oregon\" is written in. What do you type?",
+              "image": null,
+              "after": "101265184",
+              "choices": [
+                {
+                  "id": 956320221,
+                  "text": "3"
+                },
+                {
+                  "id": 956320222,
+                  "text": "3oregon"
+                },
+                {
+                  "id": 956320223,
+                  "text": "oregon"
+                },
+                {
+                  "id": 956320224,
+                  "text": "3x"
+                }
+              ]
+            },
+            {
+              "id": 95632023,
+              "text": "The ticket source answer seems to contradict itself. What do you do?",
+              "image": null,
+              "after": "101265184",
+              "choices": [
+                {
+                  "id": 956320231,
+                  "text": "Type a period"
+                },
+                {
+                  "id": 956320232,
+                  "text": "Pick the answer that seems most sensible"
+                },
+                {
+                  "id": 956320233,
+                  "text": "Enter it just as written"
+                },
+                {
+                  "id": 956320234,
+                  "text": "Leave the column out"
+                }
+              ]
+            },
+            {
+              "id": 95632024,
+              "text": "You have just opened a new envelope. What needs special care?",
+              "image": null,
+              "after": "101265184",
+              "choices": [
+                {
+                  "id": 956320241,
+                  "text": "Copy the top rows from your last column"
+                },
+                {
+                  "id": 956320242,
+                  "text": "Start a new data file"
+                },
+                {
+                  "id": 956320243,
+                  "text": "Skip the volunteer section, as it repeats"
+                },
+                {
+                  "id": 956320244,
+                  "text": "Enter the new shift and lane numbers, not the old ones"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 95631003,
+          "slug": "census-data-entry-practice-finishing-up-3",
+          "title": "Practice: finishing up",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Practice questions. They are not needed to record your completion."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21: practice questions (data-entry-wiz-guide-2026.pdf). For training lead review.",
+          "optional": true,
+          "questions": [
+            {
+              "id": 95632025,
+              "text": "You have typed the last form in an envelope. What comes next?",
+              "image": null,
+              "after": "95630003",
+              "choices": [
+                {
+                  "id": 956320251,
+                  "text": "Keep the forms to check against tomorrow"
+                },
+                {
+                  "id": 956320252,
+                  "text": "Stack the loose forms for the Shift Lead"
+                },
+                {
+                  "id": 956320253,
+                  "text": "Forms back in the envelope, fill out a completion label, close it with the label and hand it to the Shift Lead"
+                },
+                {
+                  "id": 956320254,
+                  "text": "Recycle the forms once your file is saved"
+                }
+              ]
+            },
+            {
+              "id": 95632026,
+              "text": "The shift is almost over and you have just closed an envelope. Should you open another?",
+              "image": null,
+              "after": "101264923",
+              "choices": [
+                {
+                  "id": 956320261,
+                  "text": "Yes, if you take it with you"
+                },
+                {
+                  "id": 956320262,
+                  "text": "No: the Shift Lead may give you some forms from another Wiz's envelope instead"
+                },
+                {
+                  "id": 956320263,
+                  "text": "Yes, and leave it for the next Wiz"
+                },
+                {
+                  "id": 956320264,
+                  "text": "Yes, and finish it at the next shift"
+                }
+              ]
+            },
+            {
+              "id": 95632027,
+              "text": "You enter the last eight forms from another Wiz's envelope. Where do they go, and whose names go on the label?",
+              "image": null,
+              "after": "101264923",
+              "choices": [
+                {
+                  "id": 956320271,
+                  "text": "Into your own file, with both names on the label"
+                },
+                {
+                  "id": 956320272,
+                  "text": "Into their file, with their name"
+                },
+                {
+                  "id": 956320273,
+                  "text": "Into your file, with only your name"
+                },
+                {
+                  "id": 956320274,
+                  "text": "Into a new third file, with no names"
+                }
+              ]
+            },
+            {
+              "id": 95632028,
+              "text": "At the 15-minute warning you can see you will not finish your envelope. What do you do?",
+              "image": null,
+              "after": "101265184",
+              "choices": [
+                {
+                  "id": 956320281,
+                  "text": "Tell the Shift Lead so some forms can go to another Wiz"
+                },
+                {
+                  "id": 956320282,
+                  "text": "Close the envelope and leave the rest untyped"
+                },
+                {
+                  "id": 956320283,
+                  "text": "Stay silent and finish after the shift"
+                },
+                {
+                  "id": 956320284,
+                  "text": "Speed up and skip the checks"
+                }
+              ]
+            },
+            {
+              "id": 95632029,
+              "text": "What is the last thing to do before you leave?",
+              "image": null,
+              "after": "101265184",
+              "choices": [
+                {
+                  "id": 956320291,
+                  "text": "Save, close the spreadsheet and check the file name"
+                },
+                {
+                  "id": 956320292,
+                  "text": "Rename the file back to YOURNAME_DAY_SHIFT"
+                },
+                {
+                  "id": 956320293,
+                  "text": "Delete your file once the lead has seen it"
+                },
+                {
+                  "id": 956320294,
+                  "text": "Just close the laptop lid"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": 101264259,
@@ -464,8 +1333,8 @@
   ],
   "counts": {
     "sections": 2,
-    "lessons": 5,
-    "quizzes": 0,
-    "questions": 0
+    "lessons": 9,
+    "quizzes": 3,
+    "questions": 29
   }
 }
