@@ -180,7 +180,9 @@ test.describe("Confirm before harm", () => {
       .filter({ hasText: ENTRY })
       .getByRole("button", { name: "Edit" })
       .click();
-    const ask = page.getByRole("dialog").filter({ hasText: "There is no undo" });
+    const ask = page
+      .getByRole("dialog")
+      .filter({ hasText: "There is no undo" });
 
     await page.getByRole("button", { name: "Delete", exact: true }).click();
     await ask.getByRole("button", { name: "Cancel" }).click();
@@ -226,9 +228,9 @@ test.describe("Confirm before harm", () => {
     await dialog.getByRole("button", { name: "Decline and sign out" }).click();
     await page.waitForURL(/\/sign-in/);
     expect(await rows()).toBe(1);
-    expect(
-      await holds(person.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID)
-    ).toBe(0);
+    expect(await holds(person.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID)).toBe(
+      0
+    );
   });
 
   test("delete role says what else uses the role", async ({
@@ -282,6 +284,7 @@ test.describe("Confirm before harm", () => {
     // the loading cover is gone
     await expect(page.locator(".MuiBackdrop-root")).toBeHidden();
     const box = (await canvas.boundingBox())!;
+    expect(box.height).toBeGreaterThan(200); // the title doesn't squeeze it
     const drawn = page.waitForResponse(
       (r) => r.url().endsWith("/api/doodle") && r.request().method() === "PATCH"
     );
@@ -303,19 +306,22 @@ test.describe("Confirm before harm", () => {
     await dialog.getByRole("button", { name: "Clear drawing" }).click();
     await expect.poll(image).not.toBe(picture);
     // what was saved is blank, not the drawing from before the clear
-    const painted = await page.evaluate(async (url) => {
-      const picture = new Image();
-      picture.src = url;
-      await picture.decode();
-      const scratch = document.createElement("canvas");
-      scratch.width = picture.width;
-      scratch.height = picture.height;
-      const context = scratch.getContext("2d")!;
-      context.drawImage(picture, 0, 0);
-      return context
-        .getImageData(0, 0, scratch.width, scratch.height)
-        .data.some((value) => value !== 0);
-    }, await image());
+    const painted = await page.evaluate(
+      async (url) => {
+        const picture = new Image();
+        picture.src = url;
+        await picture.decode();
+        const scratch = document.createElement("canvas");
+        scratch.width = picture.width;
+        scratch.height = picture.height;
+        const context = scratch.getContext("2d")!;
+        context.drawImage(picture, 0, 0);
+        return context
+          .getImageData(0, 0, scratch.width, scratch.height)
+          .data.some((value) => value !== 0);
+      },
+      await image()
+    );
     expect(painted).toBe(false);
   });
 });

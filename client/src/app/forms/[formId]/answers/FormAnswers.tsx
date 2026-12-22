@@ -227,8 +227,8 @@ export const FormAnswers = ({
             )}
             {option?.roleId && (
               <li>
-                They get the <strong>{roleName(option.roleId)}</strong> role, and
-                an invitation to any open form for that role.
+                They get the <strong>{roleName(option.roleId)}</strong> role,
+                and an invitation to any open form for that role.
               </li>
             )}
             {removed.length > 0 && (
@@ -451,10 +451,9 @@ export const FormAnswers = ({
                   body: (
                     <>
                       Give the <strong>{roleName(Number(roleId))}</strong> role
-                      to {picked.size}{" "}
-                      {picked.size === 1 ? "person" : "people"}? If an open form
-                      is for people with this role, they are emailed an
-                      invitation to fill it in.
+                      to {picked.size} {picked.size === 1 ? "person" : "people"}
+                      ? If an open form is for people with this role, they are
+                      emailed an invitation to fill it in.
                     </>
                   ),
                   confirmLabel: "Add role",

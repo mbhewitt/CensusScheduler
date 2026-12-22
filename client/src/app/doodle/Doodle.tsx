@@ -313,7 +313,12 @@ export const Doodle = () => {
             fallbackHtml="<p>A drawing board everyone signed in shares. What you draw, others see.</p>"
             slug="doodle.intro"
           />
-          <Box ref={containerRef} sx={{ flex: 1, mb: 1 }}>
+          {/* a fixed height: what's above must not squeeze or resize the
+          canvas (resizing a canvas empties it) */}
+          <Box
+            ref={containerRef}
+            sx={{ height: "55vh", mb: 1, minHeight: 300 }}
+          >
             <canvas
               height={containerValue ? containerValue.offsetHeight - 7 : 0} // remove vertical scrollbar
               ref={canvasRef}

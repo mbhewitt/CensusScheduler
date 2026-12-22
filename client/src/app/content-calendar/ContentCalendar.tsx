@@ -92,9 +92,7 @@ export const ContentCalendar = () => {
       ),
       confirmLabel: "Delete entry",
       onConfirm: async () => {
-        if (
-          await send("DELETE", `/api/content-calendar?id=${saved.entryId}`)
-        ) {
+        if (await send("DELETE", `/api/content-calendar?id=${saved.entryId}`)) {
           setEdit(null);
           enqueueSnackbar(
             <SnackbarText>
