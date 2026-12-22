@@ -62,13 +62,18 @@ export const SignIn = () => {
 
   // fetching, mutation, and revalidation
   // ------------------------------------------------------------
+  const isProvisionedTablet = useDeviceProvisioned();
+  // only a provisioned tablet shows the passcode form, so only it asks
   const {
     data,
     error,
   }: {
     data: IResVolunteerDefaultItem[];
     error: Error | undefined;
-  } = useSWR("/api/volunteers/dropdown", fetcherGet);
+  } = useSWR(
+    isProvisionedTablet ? "/api/volunteers/dropdown" : null,
+    fetcherGet
+  );
   const { isMutating, trigger } = useSWRMutation(
     "/api/sign-in",
     fetcherTrigger
@@ -99,7 +104,6 @@ export const SignIn = () => {
   // /api/sign-in enforces this regardless; this just hides the form.
   // On a provisioned tablet (passcode mode) we also HIDE Okta — a shared tablet
   // should only offer passcode, not OAuth (per Chipper + Mew 2026-08-25).
-  const isProvisionedTablet = useDeviceProvisioned();
   const showPasscode = isProvisionedTablet === true;
   const showOkta = isOAuthConfigured && !showPasscode;
 
@@ -125,7 +129,9 @@ export const SignIn = () => {
   if (error) return <ErrorPage />;
   // Wait for the device check too, so we render the right auth options once
   // (no Okta button flashing in before it's hidden on a provisioned tablet).
-  if (!data || isProvisionedTablet === undefined) return <Loading />;
+  if (isProvisionedTablet === undefined || (showPasscode && !data)) {
+    return <Loading />;
+  }
 
   // form submission
   // ------------------------------------------------------------
