@@ -1,6 +1,13 @@
 "use client";
 
-import { Box, Card, CardContent, Container, Typography } from "@mui/material";
+import {
+  Box,
+  Card,
+  CardContent,
+  Container,
+  Link,
+  Typography,
+} from "@mui/material";
 
 import { EditableContent } from "@/components/content/EditableContent";
 import { Hero } from "@/components/layout/Hero";
@@ -53,8 +60,30 @@ export const Emails = () => {
           typed. Edits are saved as a draft; the email keeps its current text
           until someone publishes the draft.
         </Typography>
+        {/* UX-57: the page is very long, so index it */}
+        <Box
+          aria-label="Emails on this page"
+          component="nav"
+          sx={{ columnGap: 4, columns: { md: 2, xs: 1 }, mb: 3 }}
+        >
+          {EMAIL_TEMPLATES.map((t) => (
+            <Link
+              display="block"
+              href={`#${t.slug}`}
+              key={t.slug}
+              sx={{ breakInside: "avoid", py: 0.75 }}
+            >
+              {t.label}
+            </Link>
+          ))}
+        </Box>
         {EMAIL_TEMPLATES.map((t) => (
-          <Card key={t.slug} sx={{ mb: 2 }}>
+          <Card
+            id={t.slug}
+            key={t.slug}
+            // clear of the fixed header when jumped to
+            sx={{ mb: 2, scrollMarginTop: 80 }}
+          >
             <CardContent>
               <Typography component="h2" sx={{ mb: 1 }} variant="h6">
                 {t.label}
