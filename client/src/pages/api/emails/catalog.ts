@@ -1,7 +1,6 @@
 import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
-import { sendCalendarReminders } from "@/lib/contentCalendar";
 import {
   EMAIL_CATALOG,
   type IEmailKind,
@@ -9,9 +8,6 @@ import {
   unlistedTemplates,
 } from "@/lib/emailCatalog";
 import { EMAIL_TEMPLATES, emailText } from "@/lib/emailTemplates";
-import { sendFormInvites } from "@/lib/formInvites";
-import { runShiftLeadNudge } from "@/lib/shiftLeadNudge";
-import { dueReleases } from "@/lib/shiftRelease";
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { pool } from "lib/database";
 
@@ -25,8 +21,6 @@ export interface IEmailStats {
 
 export interface IResEmailCatalog {
   kinds: (Omit<IEmailKind, "text"> & {
-    // what the sender would pick up right now; null when nothing can wait
-    due: { n: number; unit: string } | null;
     stats: IEmailStats;
     text: { body: string; subject: string; variant?: string }[];
   })[];
@@ -35,27 +29,6 @@ export interface IResEmailCatalog {
     templates: string[];
   };
 }
-
-// the senders' own queries, run without sending
-const DUE: Record<string, { count: () => Promise<number>; unit: string }> = {
-  "calendar-*": {
-    count: async () => (await sendCalendarReminders({ dryRun: true })).due,
-    unit: "reminders",
-  },
-  "form-invite:*": {
-    count: () => sendFormInvites({}, { dryRun: true }),
-    unit: "people",
-  },
-  "shift-lead-nudge": {
-    count: async () =>
-      (await runShiftLeadNudge(pool, { dryRun: true })).nudged.length,
-    unit: "shifts",
-  },
-  "shift-release": {
-    count: async () => (await dueReleases()).length,
-    unit: "announcements",
-  },
-};
 
 const NONE: IEmailStats = {
   failed: 0,
@@ -115,14 +88,17 @@ const catalog = async (req: NextApiRequest, res: NextApiResponse) => {
       );
       text.push({ body: bodyText, subject, variant });
     }
-    const due = DUE[kind.category];
     kinds.push({
-      ...kind,
-      due: due ? { n: await due.count(), unit: due.unit } : null,
+      category: kind.category,
+      name: kind.name,
+      sentBy: kind.sentBy,
       stats: queue
         .filter((q) => matchesCategory(kind, q.category))
         .reduce(add, NONE),
       text,
+      unsubscribed: kind.unsubscribed,
+      when: kind.when,
+      who: kind.who,
     });
   }
 

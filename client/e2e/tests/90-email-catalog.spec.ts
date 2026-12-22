@@ -40,7 +40,6 @@ const queueSize = async () => {
 
 interface IKind {
   category: string;
-  due: { n: number } | null;
   stats: { sent: number; waiting: number };
   text: { body: string }[];
 }
@@ -51,7 +50,11 @@ const catalog = async () => {
   const data = await res.json();
   const kind = (category: string) =>
     (data.kinds as IKind[]).find((k) => k.category === category)!;
-  return { data, kind };
+  // the dry run
+  const { due } = await (await admin.get("/api/emails/due")).json();
+  const waiting = (category: string): number =>
+    due.find((d: { category: string }) => d.category === category).n;
+  return { data, kind, waiting };
 };
 
 test.describe("Email catalog (#757)", () => {
@@ -95,9 +98,7 @@ test.describe("Email catalog (#757)", () => {
     const size = await queueSize();
 
     const after = await catalog();
-    expect(after.kind("calendar-*").due!.n).toBe(
-      before.kind("calendar-*").due!.n + 1
-    );
+    expect(after.waiting("calendar-*")).toBe(before.waiting("calendar-*") + 1);
     expect(after.kind("assignment").stats.sent).toBe(
       before.kind("assignment").stats.sent + 2
     );
@@ -112,6 +113,7 @@ test.describe("Email catalog (#757)", () => {
 
     const volunteer = await as(SHIFT_VOLUNTEER.shiftboardId);
     expect((await volunteer.get("/api/emails/catalog")).status()).toBe(403);
+    expect((await volunteer.get("/api/emails/due")).status()).toBe(403);
   });
 
   test("an admin opens it from the Emails page", async ({ page }) => {

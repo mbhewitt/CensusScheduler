@@ -2,6 +2,7 @@
 // whom, and which text it uses. The catalog page reads this, and the counts of
 // what was really sent come from the queue, so a category missing here still
 // shows up there.
+import { CALENDAR_REMINDER, FORM_INVITE } from "@/lib/emailRules";
 import { EMAIL_TEMPLATES, type EmailSlug } from "@/lib/emailTemplates";
 
 export interface IEmailKind {
@@ -84,15 +85,7 @@ export const EMAIL_CATALOG: IEmailKind[] = [
     when: `As soon as someone comes off a position marked critical.${PAST}`,
     who: "The Volunteer Coordinator list.",
   },
-  {
-    category: "form-invite:*",
-    name: "Invitation to fill in a form",
-    sentBy: "The app",
-    text: [{ slug: "email.form-invite" }],
-    unsubscribed: "skipped",
-    when: "When a form is published or someone is given its invite role. Once per person per form.",
-    who: "Volunteers who hold the form’s invite role and not its hidden role, while the form is open.",
-  },
+  FORM_INVITE,
   {
     category: "form-decision:*",
     name: "Decision on a form answer",
@@ -102,15 +95,7 @@ export const EMAIL_CATALOG: IEmailKind[] = [
     when: "When an admin records a choice that is marked to send email. Once per choice.",
     who: "The volunteer who filled in the form.",
   },
-  {
-    category: "calendar-*",
-    name: "Yearly text is due (content calendar)",
-    sentBy: "The app",
-    text: [{ slug: "email.calendar-reminder" }],
-    unsubscribed: "skipped",
-    when: "A daily job: 7 days before the update date and on the date, until the entry is marked published.",
-    who: "The entry’s owner.",
-  },
+  CALENDAR_REMINDER,
   {
     category: "shift-lead-nudge",
     name: "Shift lead wrap-up reminder",

@@ -8,6 +8,7 @@ import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { Hero } from "@/components/layout/Hero";
 import type { IEmailStats, IResEmailCatalog } from "@/pages/api/emails/catalog";
+import type { IResEmailDue } from "@/pages/api/emails/due";
 import { fetcherGet } from "@/utils/fetcher";
 
 const UNSUBSCRIBED = {
@@ -27,8 +28,13 @@ const sentLine = ({ failed, last, recent, sent, waiting }: IEmailStats) =>
     .filter(Boolean)
     .join(" ");
 
-const dueLine = ({ due, sentBy }: IResEmailCatalog["kinds"][number]) => {
-  if (due) return `${due.n} ${due.unit}`;
+// what the sender would pick up right now; some emails never wait
+const dueLine = (
+  { category, sentBy }: IResEmailCatalog["kinds"][number],
+  { due }: IResEmailDue
+) => {
+  const waiting = due.find((d) => d.category === category);
+  if (waiting) return `${waiting.n} ${waiting.unit}`;
   return sentBy === "Server job"
     ? "Not counted here: the job runs outside the app."
     : "Nothing waits: it goes when the thing happens.";
@@ -46,9 +52,13 @@ export const EmailCatalog = () => {
     "/api/emails/catalog",
     fetcherGet
   );
+  const { data: dry, error: dryError } = useSWR<IResEmailDue>(
+    "/api/emails/due",
+    fetcherGet
+  );
 
-  if (error) return <ErrorPage />;
-  if (!data) return <Loading />;
+  if (error || dryError) return <ErrorPage />;
+  if (!data || !dry) return <Loading />;
 
   const { categories, templates } = data.unlisted;
 
@@ -84,7 +94,7 @@ export const EmailCatalog = () => {
                 label="Unsubscribed"
                 value={UNSUBSCRIBED[kind.unsubscribed]}
               />
-              <Line label="Due now" value={dueLine(kind)} />
+              <Line label="Due now" value={dueLine(kind, dry)} />
               <Line label="Sent" value={sentLine(kind.stats)} />
               {kind.text.map((t) => (
                 <Box
