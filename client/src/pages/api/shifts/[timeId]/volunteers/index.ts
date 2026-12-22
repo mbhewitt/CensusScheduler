@@ -73,6 +73,7 @@ const shiftVolunteers = async (
           COALESCE(NULLIF(stp.position_alias, ''), pt.position) AS position,
           pt.prerequisite_id,
           pt.role_id,
+          r.role AS role_name,
           pt.max_per_volunteer,
           pt.min_scheduled_csp,
           sn.shift_details,
@@ -101,6 +102,8 @@ const shiftVolunteers = async (
         JOIN op_position_type AS pt
         ON pt.delete_position=false
         AND pt.position_type_id=stp.position_type_id
+        LEFT JOIN op_roles AS r
+        ON r.role_id=pt.role_id
         WHERE st.remove_shift_time=false
         AND st.shift_times_id=?
         ${hiddenFilterSql(sessionGet?.shiftboardId)}
@@ -179,6 +182,7 @@ const shiftVolunteers = async (
           position,
           prerequisite_id,
           role_id,
+          role_name,
           sap_points,
           slots,
           time_position_id,
@@ -194,6 +198,7 @@ const shiftVolunteers = async (
             positionName: position,
             prerequisiteId: prerequisite_id ?? 0,
             roleRequiredId: role_id ?? 0,
+            roleRequiredName: role_name ?? "",
             slotsFilled: 0,
             slotsTotal: slots,
             timePositionId: time_position_id,
