@@ -58,5 +58,13 @@ test.describe("Volunteers list", () => {
     // clearing the search brings everyone back
     await search.fill("");
     await expect(page.getByText("E2E List 000")).toBeVisible();
+
+    // a phone gets a two-line row, and it is a real link
+    await page.setViewportSize({ width: 390, height: 844 });
+    const row = page.getByRole("link", { name: new RegExp(LAST) });
+    await expect(row).toContainText("CSP 0");
+    expect((await row.boundingBox())!.height).toBeLessThan(120);
+    await row.click();
+    await page.waitForURL(`**/volunteers/${BASE + FILLER}/info`);
   });
 });

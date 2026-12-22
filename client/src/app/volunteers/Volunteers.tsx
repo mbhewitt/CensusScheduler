@@ -1,9 +1,18 @@
 "use client";
 
 import { Chat as ChatIcon } from "@mui/icons-material";
-import { Box, Chip, Container, Typography } from "@mui/material";
+import {
+  Box,
+  Chip,
+  Container,
+  TableCell,
+  TableRow,
+  Typography,
+  useMediaQuery,
+} from "@mui/material";
 import { green, grey, red } from "@mui/material/colors";
 import { FilterType, MUIDataTableOptions } from "mui-datatables";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
 
@@ -39,6 +48,8 @@ export const Volunteers = () => {
   // other hooks
   // ------------------------------------------------------------
   const router = useRouter();
+  // the same breakpoint the shared DataTable stacks rows at
+  const isMobile = useMediaQuery("(max-width:600px)");
 
   // fetching, mutation, and revalidation
   // ------------------------------------------------------------
@@ -244,8 +255,36 @@ export const Volunteers = () => {
     searchPlaceholder: "Search by name",
     // no autofocus (it would raise the keyboard on tablets and phones);
     // type=search gives the browser's own clear button
-    searchProps: { autoFocus: false, type: "search" },
+    searchProps: {
+      autoFocus: false,
+      type: "search",
+    } as MUIDataTableOptions["searchProps"],
     searchText: saved.searchText ?? "",
+    // with everyone on one page, a phone gets two lines per person instead of
+    // a seven-line card
+    ...(isMobile && {
+      customRowRender: (_: unknown, dataIndex: number) => {
+        const v = data[dataIndex];
+        return (
+          <TableRow hover key={v.shiftboardId}>
+            <TableCell sx={{ p: 0 }}>
+              <Link href={`/volunteers/${v.shiftboardId}/info`}>
+                <Box sx={{ px: 2, py: 1.5 }}>
+                  <Typography component="div" sx={{ fontWeight: 600 }}>
+                    {v.playaName} &quot;{v.worldName}&quot;
+                  </Typography>
+                  <Typography component="div" variant="body2">
+                    Attended {v.attendedCount} · CSP {v.csp} · Absent{" "}
+                    {v.absentCount} · Remaining {v.remainingCount}
+                    {v.isNotes && " · Has notes"}
+                  </Typography>
+                </Box>
+              </Link>
+            </TableCell>
+          </TableRow>
+        );
+      },
+    }),
     onRowClick: (row: string[]) => {
       router.push(`/volunteers/${row[0]}/info`);
     },
