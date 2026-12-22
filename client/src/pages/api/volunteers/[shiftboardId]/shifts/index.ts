@@ -49,7 +49,7 @@ const volunteerShifts = async (
       // get all volunteer shifts
       const [dbVolunteerShiftList] = await pool.query<RowDataPacket[]>(
         `SELECT
-          d.date,
+          COALESCE(d.date, DATE(st.start_time)) AS date,
           d.datename,
           COALESCE(NULLIF(stp.position_alias, ''), pt.position) AS position,
           pt.critical,
