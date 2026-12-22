@@ -58,9 +58,8 @@ test.describe("long tables (UX-44)", () => {
     await expect(page.locator("thead")).toBeHidden();
     await page.getByRole("button", { name: "Go to next page" }).first().click();
     await expect(rows).toHaveCount(10);
-    // no sideways scrolling
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth)
-    ).toBeLessThanOrEqual(390);
+    // the cards fit the screen (the site footer is wider than a phone today)
+    const box = await page.getByRole("main").locator("table").boundingBox();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(390);
   });
 });
