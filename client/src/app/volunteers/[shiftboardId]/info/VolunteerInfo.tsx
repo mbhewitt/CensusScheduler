@@ -1,10 +1,11 @@
 "use client";
 
 import {
-  CheckBox as CheckBoxIcon,
-  CheckBoxOutlineBlank as CheckBoxOutlineBlankIcon,
+  CheckCircle as CheckCircleIcon,
   Download as DownloadIcon,
+  ErrorOutline as ErrorOutlineIcon,
   ExpandMore as ExpandMoreIcon,
+  InfoOutlined as InfoOutlinedIcon,
   Link as LinkIcon,
   LinkOff as LinkOffIcon,
   LockReset as LockResetIcon,
@@ -92,6 +93,18 @@ const ROLE_DISPLAY_NAMES: Record<string, string> = {
   TrainingWelcomeComplete: "Training: Welcome",
 };
 
+// status marks, not checkboxes: nothing here can be ticked (UX-27)
+const DoneIcon = () => (
+  <CheckCircleIcon color="success" fontSize="small" titleAccess="Completed" />
+);
+const TodoIcon = () => (
+  <ErrorOutlineIcon
+    color="secondary"
+    fontSize="small"
+    titleAccess="Action needed"
+  />
+);
+
 // format ISO date string to readable format like "Aug 17"
 // Use UTC to avoid timezone offset shifting the displayed day
 const formatDateDisplay = (isoDate: string): string => {
@@ -151,6 +164,8 @@ export const VolunteerInfo = ({
   // state
   // ------------------------------------------------------------
   const [showCompleted, setShowCompleted] = useState(false);
+  // checklist items the volunteer opened or closed themselves
+  const [openItems, setOpenItems] = useState<Record<string, boolean>>({});
   const [isPasscodeDialogOpen, setIsPasscodeDialogOpen] = useState(false);
 
   // fetching, mutation, and revalidation
@@ -528,6 +543,8 @@ export const VolunteerInfo = ({
     label: string;
     done: boolean;
     content: React.ReactNode;
+    // not a to-do: left out of the count and never opened by itself
+    optional?: boolean;
   }[] = [];
 
   // SAP display now lives in its own always-visible box near the top (the
@@ -793,12 +810,9 @@ export const VolunteerInfo = ({
           <Stack spacing={0.5}>
             <Stack alignItems="center" direction="row" spacing={1}>
               {sapStatus.cspFulfilled ? (
-                <CheckBoxIcon color="success" fontSize="small" />
+                <DoneIcon />
               ) : (
-                <CheckBoxOutlineBlankIcon
-                  sx={{ color: theme.palette.secondary.main }}
-                  fontSize="small"
-                />
+                <TodoIcon />
               )}
               <Typography variant="body2">
                 Sign up for at least 12 Census Shift Points
@@ -815,12 +829,9 @@ export const VolunteerInfo = ({
                 spacing={1}
               >
                 {day.fulfilled ? (
-                  <CheckBoxIcon color="success" fontSize="small" />
+                  <DoneIcon />
                 ) : (
-                  <CheckBoxOutlineBlankIcon
-                    sx={{ color: theme.palette.secondary.main }}
-                    fontSize="small"
-                  />
+                  <TodoIcon />
                 )}
                 <Typography variant="body2">Shift on {day.label}</Typography>
                 <Typography color="text.secondary" variant="body2">
@@ -964,12 +975,9 @@ export const VolunteerInfo = ({
               sx={{ py: 0.5 }}
             >
               {t.completed ? (
-                <CheckBoxIcon color="success" fontSize="small" />
+                <DoneIcon />
               ) : (
-                <CheckBoxOutlineBlankIcon
-                  sx={{ color: theme.palette.secondary.main }}
-                  fontSize="small"
-                />
+                <TodoIcon />
               )}
               {(() => {
                 // On-playa the Hive URL can't load, so point at the bundled
@@ -1070,6 +1078,7 @@ export const VolunteerInfo = ({
     id: "view-my-shifts",
     label: "View my current shifts",
     done: false,
+    optional: true,
     content: <VolunteerShifts shiftboardId={shiftboardId} />,
   });
 
@@ -1114,6 +1123,7 @@ export const VolunteerInfo = ({
     const isDiscordLinked = Boolean(accountData.isDiscordLinked);
     checklistItems.push({
       id: "discord",
+      optional: true,
       label: isDiscordLinked
         ? "Discord \u2014 Connected"
         : "Connect your Discord account (optional)",
@@ -1158,6 +1168,10 @@ export const VolunteerInfo = ({
   );
   const incompleteItems = shownItems.filter((item) => !item.done);
   const completedItems = shownItems.filter((item) => item.done);
+  // UX-27: how far along, and only the next thing to do is open
+  const tasks = shownItems.filter((item) => !item.optional);
+  const doneCount = tasks.filter((item) => item.done).length;
+  const nextId = incompleteItems.find((item) => !item.optional)?.id;
 
   // show CSP bar when relevant
   // Staff are CSP-exempt across the whole checklist (per Mew 2026-05-25),
@@ -1410,6 +1424,9 @@ export const VolunteerInfo = ({
                 <Typography component="h2" sx={{ mb: 1 }} variant="h5">
                   Census Volunteer Pre-playa Checklist
                 </Typography>
+                <Typography sx={{ fontWeight: 700, mb: 1 }}>
+                  {doneCount} of {tasks.length} done
+                </Typography>
 
                 {/* color/status legend */}
                 <Stack
@@ -1426,14 +1443,11 @@ export const VolunteerInfo = ({
                   }}
                 >
                   <Stack alignItems="center" direction="row" spacing={0.5}>
-                    <CheckBoxOutlineBlankIcon
-                      sx={{ color: theme.palette.secondary.main }}
-                      fontSize="small"
-                    />
+                    <TodoIcon />
                     <Typography variant="caption">Action needed</Typography>
                   </Stack>
                   <Stack alignItems="center" direction="row" spacing={0.5}>
-                    <CheckBoxIcon color="success" fontSize="small" />
+                    <DoneIcon />
                     <Typography variant="caption">Completed</Typography>
                   </Stack>
                 </Stack>
@@ -1477,7 +1491,10 @@ export const VolunteerInfo = ({
                   incompleteItems.map((item) => (
                     <Accordion
                       key={item.id}
-                      defaultExpanded
+                      expanded={openItems[item.id] ?? item.id === nextId}
+                      onChange={(_event, open) =>
+                        setOpenItems((prev) => ({ ...prev, [item.id]: open }))
+                      }
                       sx={{
                         "&:before": { display: "none" },
                         boxShadow: "none",
@@ -1487,10 +1504,11 @@ export const VolunteerInfo = ({
                     >
                       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                         <Stack alignItems="center" direction="row" spacing={1}>
-                          <CheckBoxOutlineBlankIcon
-                            sx={{ color: theme.palette.secondary.main }}
-                            fontSize="small"
-                          />
+                          {item.optional ? (
+                            <InfoOutlinedIcon color="action" fontSize="small" />
+                          ) : (
+                            <TodoIcon />
+                          )}
                           <Typography>{item.label}</Typography>
                         </Stack>
                       </AccordionSummary>
@@ -1514,7 +1532,7 @@ export const VolunteerInfo = ({
                     >
                       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                         <Stack alignItems="center" direction="row" spacing={1}>
-                          <CheckBoxIcon color="success" fontSize="small" />
+                          <DoneIcon />
                           <Typography>
                             View {completedItems.length} completed item
                             {completedItems.length > 1 ? "s" : ""}
@@ -1537,10 +1555,7 @@ export const VolunteerInfo = ({
                                 direction="row"
                                 spacing={1}
                               >
-                                <CheckBoxIcon
-                                  color="success"
-                                  fontSize="small"
-                                />
+                                <DoneIcon />
                                 <Typography>{item.label}</Typography>
                               </Stack>
                             </AccordionSummary>

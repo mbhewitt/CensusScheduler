@@ -14,6 +14,7 @@ import {
   ROLE_ADMIN_ID,
   signInAs,
   ROLE_BEHAVIORAL_STANDARDS_ID,
+  openChecklistItem,
 } from "../fixtures/test-data";
 
 // #844: yearly forms authored in the app. Draft → publish; volunteers answer
@@ -206,6 +207,7 @@ test.describe("Yearly forms (#844)", () => {
     });
 
     await signInAs(page, volunteer);
+    await openChecklistItem(page, /E2E Checklist Form/);
     await page
       .getByRole("link", { name: "Fill in E2E Checklist Form" })
       .click();

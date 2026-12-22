@@ -19,6 +19,7 @@ import {
   makeTestVolunteer,
   signInAs,
   signInAsBuiltinAdmin,
+  openChecklistItem,
 } from "../fixtures/test-data";
 import { buildSessionCookieHeader } from "../helpers/session";
 
@@ -152,6 +153,7 @@ test.describe("VIP Page", () => {
     await signInAs(page, vipVolunteer);
 
     await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
+    await openChecklistItem(page, /Tell us your plans/);
 
     await expect(
       page.getByText(/Tell us about where you will be camping/i).first()
@@ -167,10 +169,11 @@ test.describe("VIP Page", () => {
     await signInAs(page, vipVolunteer);
 
     await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
+    await openChecklistItem(page, /Tell us your plans/);
 
     // On-playa arrival/early-entry now live INLINE in the checklist (#461),
     // not under a separate "On-Playa Information" heading. The plans item is
-    // incomplete (blank location) so it's expanded by default.
+    // incomplete (blank location); open it first.
     await expect(
       page.getByText(/Desired \/ Expected Arrival Date/i).first()
     ).toBeVisible({ timeout: 10_000 });
@@ -184,6 +187,7 @@ test.describe("VIP Page", () => {
     await signInAs(page, vipVolunteer);
 
     await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
+    await openChecklistItem(page, /Tell us your plans/);
 
     // PreWed should be visible in the dropdown (value = date_id 8)
     await expect(page.getByText(/PreWed/).first()).toBeVisible({
@@ -226,6 +230,7 @@ test.describe("VIP Page", () => {
     await signInAs(page, vipVolunteer);
 
     await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
+    await openChecklistItem(page, /Tell us your plans/);
 
     // The early entry select should show the Census option by default
     await expect(
@@ -243,6 +248,7 @@ test.describe("VIP Page", () => {
     await signInAs(page, vipVolunteer);
 
     await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
+    await openChecklistItem(page, /Tell us your plans/);
 
     // Wait for the early entry select to be visible
     const earlyEntrySelect = page.locator('[role="combobox"]').filter({

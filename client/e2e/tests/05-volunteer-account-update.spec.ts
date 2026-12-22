@@ -10,6 +10,7 @@ import {
   ROLE_BEHAVIORAL_STANDARDS_ID,
   makeTestVolunteer,
   signInAs,
+  openChecklistItem,
 } from "../fixtures/test-data";
 
 // Sign-in now lands on /volunteers/{id}/info (the canonical VIP page); the
@@ -56,6 +57,8 @@ test.describe("Volunteer Account Update", () => {
 
   test("should update location field", async ({ page }) => {
     await signInAs(page, volunteer);
+
+    await openChecklistItem(page, /Tell us your plans/);
 
     // Camping location is an inline field on the info page (no label; targeted
     // by its placeholder). It auto-saves on blur — no submit button.
