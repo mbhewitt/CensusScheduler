@@ -10,16 +10,19 @@ import { useEffect, useRef } from "react";
 export const ScrollToTop = () => {
   const pathname = usePathname();
   const isPopRef = useRef(false);
+  const pathRef = useRef(pathname);
 
   useEffect(() => {
+    // a pop that stays on the same page changes no pathname: ignore it
     const onPop = () => {
-      isPopRef.current = true;
+      isPopRef.current = window.location.pathname !== pathRef.current;
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
   useEffect(() => {
+    pathRef.current = pathname;
     if (isPopRef.current) {
       isPopRef.current = false;
       return;
