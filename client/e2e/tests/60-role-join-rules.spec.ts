@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import {
   ADMIN_VOLUNTEER,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
   ROLE_SUPER_ADMIN_ID,
   makeTestVolunteer,
   signInAs,
@@ -48,6 +49,10 @@ test.describe.serial("roles on join rules (#426)", () => {
     await insertVolunteer(volunteer);
     await insertVolunteer(ADMIN_VOLUNTEER);
     await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_SUPER_ADMIN_ID);
+    await assignRole(
+      ADMIN_VOLUNTEER.shiftboardId,
+      ROLE_BEHAVIORAL_STANDARDS_ID
+    );
     await insertRole(ROLE_ID, ROLE);
     const [rows] = await getPool().query(
       "SELECT MAX(`date`) AS d FROM op_dates"
