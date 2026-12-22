@@ -32,6 +32,7 @@ import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
 import type { IResRoleRowItem } from "@/components/types/roles";
 import { DraftBanner } from "@/components/drafts/DraftBanner";
+import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import {
   choicesOf,
   type IForm,
