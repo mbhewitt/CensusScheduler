@@ -48,9 +48,9 @@
       "image": "/training/assets/5bd00429-0007-Census-BRYearbook2022.jpg",
       "counts": {
         "sections": 6,
-        "lessons": 20,
-        "quizzes": 4,
-        "questions": 41
+        "lessons": 36,
+        "quizzes": 9,
+        "questions": 85
       },
       "file": "/training/courses/random-sampling.json"
     },
