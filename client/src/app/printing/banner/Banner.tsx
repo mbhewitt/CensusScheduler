@@ -149,7 +149,7 @@ export const Banner = () => {
             },
           }}
         >
-          <Typography sx={{ fontSize: "4.5cqw", mb: "2cqw" }} variant="h1">
+          <Typography sx={{ fontSize: "4cqw", mb: "1cqw" }} variant="h1">
             Black Rock City Census
           </Typography>
           <Stack direction="row" justifyContent="space-evenly">
@@ -158,15 +158,15 @@ export const Banner = () => {
                 <Typography sx={{ fontSize: "2.4cqw" }} variant="h2">
                   {c.title}
                 </Typography>
-                <Box sx={{ height: "20cqw" }}>
+                <Box sx={{ height: "17cqw" }}>
                   {c.value ? (
                     <QrImage
                       alt={`QR code: ${c.title}`}
-                      size="20cqw"
+                      size="17cqw"
                       value={c.value}
                     />
                   ) : (
-                    <Typography sx={{ fontSize: "1.6cqw", pt: "8cqw" }}>
+                    <Typography sx={{ fontSize: "1.6cqw", pt: "7cqw" }}>
                       Type the password above
                     </Typography>
                   )}
