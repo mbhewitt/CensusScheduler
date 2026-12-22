@@ -76,6 +76,8 @@ const shiftVolunteers = async (
           pt.prerequisite_id,
           pt.enroll_position_id,
           pt.no_signup,
+          (SELECT GROUP_CONCAT(g.role_id) FROM op_position_grant_roles AS g
+            WHERE g.position_type_id = pt.position_type_id) AS grant_roles,
           pt.role_id,
           pt.max_per_volunteer,
           pt.min_scheduled_csp,
@@ -177,6 +179,7 @@ const shiftVolunteers = async (
       const resShiftPositionList = dbShiftPositionList.map(
         ({
           enroll_position_id,
+          grant_roles,
           no_signup,
           max_per_volunteer,
           min_scheduled_csp,
@@ -202,6 +205,13 @@ const shiftVolunteers = async (
             // #807: nothing to pick when the training is added for them
             prerequisiteId: enroll_position_id ? 0 : (prerequisite_id ?? 0),
             roleRequiredId: role_id ?? 0,
+            positionRoleIds: [
+              ...(role_id ? [Number(role_id)] : []),
+              ...String(grant_roles ?? "")
+                .split(",")
+                .filter(Boolean)
+                .map(Number),
+            ],
             slotsFilled: 0,
             slotsTotal: slots,
             timePositionId: time_position_id,
