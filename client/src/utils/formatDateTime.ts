@@ -1,21 +1,16 @@
 import dayjs, { Dayjs } from "dayjs";
 
+// #983: a missing or unreadable date prints nothing, never "Invalid Date"
+const format = (date: string, template: string) =>
+  date && dayjs(date).isValid() ? dayjs(date).format(template) : "";
+
 // format for start date time, date name, and time display
-export const formatDateDB = (date: string) => {
-  return dayjs(date).format("YYYY-MM-DD");
-};
-export const formatDate = (date: string) => {
-  return dayjs(date).format("MMM DD");
-};
-export const formatDateYear = (date: string) => {
-  return dayjs(date).format("YYYY, MMM DD");
-};
-export const formatDateDay = (date: string) => {
-  return dayjs(date).format("dddd");
-};
-export const formatDateName = (date: string, dateName?: string) => {
-  return dateName ? `${formatDate(date)} - ${dateName}` : formatDate(date);
-};
+export const formatDateDB = (date: string) => format(date, "YYYY-MM-DD");
+export const formatDate = (date: string) => format(date, "MMM DD");
+export const formatDateYear = (date: string) => format(date, "YYYY, MMM DD");
+export const formatDateDay = (date: string) => format(date, "dddd");
+export const formatDateName = (date: string, dateName?: string) =>
+  [formatDate(date), dateName].filter(Boolean).join(" - ");
 export const formatTime = (startTime: string, endTime: string) => {
   // Accepts either "HH:mm" or "YYYY-MM-DD HH:mm" -- if a date is present, strip it.
   const toTime = (t: string) => {

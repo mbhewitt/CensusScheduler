@@ -86,6 +86,42 @@ test.describe("Admin Shift Types", () => {
     );
   });
 
+  // #983: a shift on a day with no op_dates row was headed "Invalid Date"
+  test("a shift outside the event dates still shows its date", async ({
+    page,
+  }) => {
+    await getPool().query(
+      `UPDATE op_shift_times SET start_date_id=NULL WHERE shift_times_id=?`,
+      [FUTURE_SHIFT.shiftTimesId]
+    );
+    await signInAsBuiltinAdmin(page);
+    await page.goto(`/shifts/${FUTURE_SHIFT.shiftTimesId}/volunteers`);
+
+    await expect(
+      page
+        .getByRole("heading", { level: 2 })
+        .filter({ hasText: dayjs(FUTURE_SHIFT.startTime).format("MMM DD") })
+    ).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText("Invalid Date")).toHaveCount(0);
+  });
+
+  // #983: a half-typed time was added and listed as "Invalid Date"
+  test("a half-typed time cannot be added", async ({ page }) => {
+    await signInAsBuiltinAdmin(page);
+    await page.goto(`/shifts/types/update/${FUTURE_SHIFT.shiftNameId}`);
+    await page.getByRole("button", { name: "Add time" }).click();
+
+    const dialog = page.getByRole("dialog");
+    await dialog
+      .getByRole("group", { name: "Start time" })
+      .getByRole("spinbutton", { name: "Hours" })
+      .click();
+    await page.keyboard.type("10");
+    await dialog.getByRole("button", { name: "Add time" }).click();
+
+    await expect(dialog.getByText("Start time is required")).toBeVisible();
+  });
+
   test("super admin should navigate to create shift type", async ({
     page,
   }) => {

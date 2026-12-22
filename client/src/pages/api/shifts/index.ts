@@ -28,7 +28,7 @@ const shifts = async (req: NextApiRequest, res: NextApiResponse) => {
       if (filter === "trainings") {
         [dbShiftList] = await pool.query<RowDataPacket[]>(
           `SELECT
-            d.date,
+            COALESCE(d.date, DATE(st.start_time)) AS date,
             d.datename,
             sc.department,
             sc.shift_category_id,
@@ -65,7 +65,7 @@ const shifts = async (req: NextApiRequest, res: NextApiResponse) => {
           AND sc.department="Training"
           ${embargoFilter}
           ${hiddenFilter}
-          ORDER BY d.date, st.start_time_text`
+          ORDER BY date, st.start_time_text`
         );
       } else {
         // filter=all (C-914) also returns off-playa shift types (meetings),
@@ -76,7 +76,7 @@ const shifts = async (req: NextApiRequest, res: NextApiResponse) => {
         // know they were canceled and can self-remove)
         [dbShiftList] = await pool.query<RowDataPacket[]>(
           `SELECT
-            d.date,
+            COALESCE(d.date, DATE(st.start_time)) AS date,
             d.datename,
             sc.department,
             sc.shift_category_id,
@@ -112,7 +112,7 @@ const shifts = async (req: NextApiRequest, res: NextApiResponse) => {
           WHERE st.remove_shift_time=false
           ${embargoFilter}
           ${hiddenFilter}
-          ORDER BY d.date, st.start_time_text`
+          ORDER BY date, st.start_time_text`
         );
       }
       const resShiftList = getShiftList(dbShiftList);

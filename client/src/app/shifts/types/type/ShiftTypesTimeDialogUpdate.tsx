@@ -1,5 +1,6 @@
 import { Close as CloseIcon, Edit as EditIcon } from "@mui/icons-material";
 import { Button, DialogActions } from "@mui/material";
+import dayjs from "dayjs";
 import { useEffect } from "react";
 import {
   Control,
@@ -97,14 +98,16 @@ export const ShiftTypesTimeDialogUpdate = ({
               });
               hasError = true;
             }
-            if (getValues("timeAdd.startTime") === "") {
+            // empty or half-typed (#983: a half-typed time was listed
+            // as "Invalid Date")
+            if (!dayjs(getValues("timeAdd.startTime")).isValid()) {
               setError("timeAdd.startTime", {
                 type: "required",
                 message: "Start time is required",
               });
               hasError = true;
             }
-            if (getValues("timeAdd.endTime") === "") {
+            if (!dayjs(getValues("timeAdd.endTime")).isValid()) {
               setError("timeAdd.endTime", {
                 type: "required",
                 message: "End time is required",
