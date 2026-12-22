@@ -38,7 +38,7 @@ export const DialogContainer = ({
         justifyContent="space-between"
         direction="row"
       >
-        <DialogTitle>{text}</DialogTitle>
+        <DialogTitle sx={{ flex: 1, minWidth: 0 }}>{text}</DialogTitle>
         <Stack direction="row" sx={{ m: 1 }}>
           <HelpButton dialog={help} subject={subject} />
           <IconButton aria-label="Close" onClick={handleDialogClose}>

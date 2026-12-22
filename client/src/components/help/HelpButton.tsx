@@ -141,7 +141,7 @@ export const HelpButton = ({ dialog, subject, sx }: IHelpButtonProps) => {
         scroll="paper"
       >
         <Stack alignItems="center" direction="row">
-          <DialogTitle sx={{ flexGrow: 1 }}>{title}</DialogTitle>
+          <DialogTitle sx={{ flex: 1, minWidth: 0 }}>{title}</DialogTitle>
           <IconButton aria-label="Close" onClick={close} sx={{ mr: 1 }}>
             <CloseIcon />
           </IconButton>

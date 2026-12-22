@@ -183,7 +183,9 @@ export const EditableContent = ({
       {mode === "review" && draft && (
         <Dialog fullWidth maxWidth="md" onClose={() => setMode("view")} open>
           <Box sx={{ alignItems: "center", display: "flex" }}>
-            <DialogTitle sx={{ flexGrow: 1 }}>Review changes</DialogTitle>
+            <DialogTitle sx={{ flex: 1, minWidth: 0 }}>
+              Review changes
+            </DialogTitle>
             <HelpButton dialog="content-review" sx={{ mr: 1 }} />
           </Box>
           <DialogContent dividers>
@@ -340,7 +342,7 @@ export const VersionHistoryDialog = ({
   return (
     <Dialog fullWidth maxWidth="lg" onClose={onClose} open>
       <Box sx={{ alignItems: "center", display: "flex" }}>
-        <DialogTitle sx={{ flexGrow: 1 }}>Version history</DialogTitle>
+        <DialogTitle sx={{ flex: 1, minWidth: 0 }}>Version history</DialogTitle>
         <HelpButton dialog="content-history" sx={{ mr: 1 }} />
       </Box>
       <DialogContent dividers sx={{ display: "flex", gap: 2 }}>

@@ -173,7 +173,7 @@ export const ContentCalendar = () => {
       </Container>
       <Dialog fullWidth onClose={() => setEdit(null)} open={Boolean(edit)}>
         <Box sx={{ alignItems: "center", display: "flex" }}>
-          <DialogTitle sx={{ flexGrow: 1 }}>
+          <DialogTitle sx={{ flex: 1, minWidth: 0 }}>
             {edit?.entryId ? "Edit entry" : "Add entry"}
           </DialogTitle>
           <HelpButton dialog="calendar-item" sx={{ mr: 1 }} />

@@ -116,6 +116,10 @@ const shoot = async (page: Page, name: string) => {
   if (process.env.CI) return;
   for (const size of SIZES) {
     await page.setViewportSize(size);
+    // a new width asks for help again
+    await expect(
+      page.getByRole("progressbar", { name: "Loading help" })
+    ).toHaveCount(0);
     await page.screenshot({
       path: test.info().outputPath(`${name}-${size.name}.png`),
     });
@@ -382,6 +386,11 @@ test.describe("In-app help", () => {
     await page.goto(SHIFT_PAGE);
     await page.getByRole("button", { name: "Help for this screen" }).click();
     const pageHelp = page.getByRole("dialog", { name: /^Help: / });
+    await page.setViewportSize(SIZES[0]);
+    // a long title wraps: it must not push the close button off a phone
+    await expect(
+      pageHelp.getByRole("button", { name: "Close", exact: true })
+    ).toBeInViewport({ ratio: 1 });
     await shoot(page, "page-help");
     await pageHelp.getByRole("button", { name: "Close help" }).click();
     await expect(pageHelp).toHaveCount(0);

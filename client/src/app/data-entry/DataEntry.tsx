@@ -501,7 +501,7 @@ const FormList = ({ data, onSaved }: { data: IData; onSaved: () => void }) => {
         {open && (
           <>
             <Box sx={{ alignItems: "center", display: "flex" }}>
-              <DialogTitle sx={{ flexGrow: 1 }}>
+              <DialogTitle sx={{ flex: 1, minWidth: 0 }}>
                 {open.envelope.site} {open.envelope.shiftDate} · form {open.seq}
               </DialogTitle>
               <HelpButton dialog="entry-form" sx={{ mr: 1 }} />
