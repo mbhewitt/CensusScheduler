@@ -3,6 +3,7 @@ import { ReactNode, useContext, useEffect } from "react";
 import { DeveloperCard } from "@/components/layout/developer-card";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { OutboxStatus } from "@/components/layout/OutboxStatus";
 import { ReadOnlyBanner } from "@/components/layout/ReadOnlyBanner";
 import { useSessionValidation } from "@/hooks/useSessionValidation";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
@@ -45,6 +46,7 @@ export const Layout = ({ children }: ILayoutProps) => {
     <>
       <Header />
       <ReadOnlyBanner />
+      <OutboxStatus />
       {children}
       <Footer />
       {(isAccountTypeEnabled || isDateTimeEnabled) && <DeveloperCard />}

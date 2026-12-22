@@ -13,6 +13,8 @@ export interface ISwitchValues {
   };
 }
 export interface IReqReviewValues {
+  // what the writer saw: a review changed since then is added to, not replaced
+  base?: { notes: string; rating: null | number };
   notes: string;
   rating: number;
   shiftboardId: number;

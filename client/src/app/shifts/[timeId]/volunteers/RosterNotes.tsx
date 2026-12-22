@@ -16,7 +16,7 @@ import type { IResNote } from "@/components/types/notes";
 import type { IResShiftVolunteerRowItem } from "@/components/types/shifts";
 import { PERSON_NOTE_KINDS } from "@/constants";
 import { SessionContext } from "@/state/session/context";
-import { fetcherTrigger } from "@/utils/fetcher";
+import { send } from "@/utils/outbox";
 
 // #765: what earlier leads wrote about the people on this roster. Text shows
 // only after a tap: the tablet is shared and volunteers stand next to it.
@@ -106,13 +106,15 @@ export const RosterNotesDialog = ({
   const save =
     (shiftboardId: number) =>
     async ({ clientKey, kind, note }: INoteDraft) => {
-      await fetcherTrigger(`/api/shifts/${timeId}/notes`, {
-        arg: {
-          body: { clientKey, kind, note, shiftboardId },
-          method: "POST",
-        },
+      const result = await send({
+        body: { clientKey, kind, note, shiftboardId },
+        id: clientKey,
+        label: "note about a volunteer",
+        method: "POST",
+        url: `/api/shifts/${timeId}/notes`,
       });
-      await onSaved();
+      if (result === "sent") await onSaved();
+      return result;
     };
 
   return (

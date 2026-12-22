@@ -14,8 +14,9 @@ import {
   SHIFT_NOT_PAST_SQL,
   type RemovalCause,
 } from "@/components/api/assignmentNotify";
-import { actor, actorDevice } from "@/lib/actor";
+import { actor, actorDevice, actorLabel } from "@/lib/actor";
 import { emailText } from "@/lib/emailTemplates";
+import { mergeReview } from "@/lib/reviewMerge";
 
 // #313 — when a volunteer (self) or admin removes someone from a
 // position with `critical=1`, notify the VC list so they can move on
@@ -182,29 +183,72 @@ export const shiftVolunteerUpdate = async (
 
     // patch - shift volunteer review
     case UPDATE_TYPE_REVIEW: {
-      const { notes, rating, shiftboardId, timePositionId }: IReqReviewValues =
-        JSON.parse(req.body);
+      const {
+        base,
+        notes,
+        rating,
+        shiftboardId,
+        timePositionId,
+      }: IReqReviewValues = JSON.parse(req.body);
       // #852, the review dialog's rules: a 1–5 rating (or none), short notes
       // (radio buttons may send "4")
       const stars = rating == null ? null : Number(rating);
+      const bad = () =>
+        res.status(400).json({ statusCode: 400, message: "Bad review" });
       if (
         (stars !== null &&
           !(Number.isInteger(stars) && stars >= 1 && stars <= 5)) ||
-        (notes != null && (typeof notes !== "string" || notes.length > 2000))
+        (notes != null && typeof notes !== "string")
       ) {
-        return res.status(400).json({ statusCode: 400, message: "Bad review" });
+        return bad();
       }
 
-      await pool.query<RowDataPacket[]>(
-        `UPDATE op_volunteer_shifts
-        SET
-          changed_by = ${actor()}, changed_device = ${actorDevice()}, notes=?,
-          rating=?,
-          update_shift=true
-        WHERE shiftboard_id=?
-        AND time_position_id=?`,
-        [notes, stars, shiftboardId, timePositionId]
-      );
+      // #746: two reviews can arrive together when tablets reconnect
+      const connection = await pool.getConnection();
+      try {
+        await connection.beginTransaction();
+        const [[current]] = await connection.query<RowDataPacket[]>(
+          `SELECT notes, rating FROM op_volunteer_shifts
+          WHERE shiftboard_id=? AND time_position_id=? FOR UPDATE`,
+          [shiftboardId, timePositionId]
+        );
+        // short notes; a review two people added to may be re-saved, not grown
+        if (
+          (notes?.length ?? 0) > Math.max(2000, current?.notes?.length ?? 0)
+        ) {
+          await connection.rollback();
+          return bad();
+        }
+        const [[writer]] = await connection.query<RowDataPacket[]>(
+          `SELECT COALESCE(NULLIF(playa_name, ''), world_name) AS name
+          FROM op_volunteers WHERE shiftboard_id=?`,
+          [session.shiftboardId]
+        );
+        const saved = current
+          ? mergeReview(
+              { notes: current.notes, rating: current.rating },
+              base,
+              { notes, rating: stars },
+              actorLabel(session.shiftboardId, writer?.name ?? null)
+            )
+          : { notes, rating: stars };
+        await connection.query(
+          `UPDATE op_volunteer_shifts
+          SET
+            changed_by = ${actor()}, changed_device = ${actorDevice()}, notes=?,
+            rating=?,
+            update_shift=true
+          WHERE shiftboard_id=?
+          AND time_position_id=?`,
+          [saved.notes, saved.rating, shiftboardId, timePositionId]
+        );
+        await connection.commit();
+      } catch (error) {
+        await connection.rollback();
+        throw error;
+      } finally {
+        connection.release();
+      }
 
       return res.status(200).json({
         statusCode: 200,

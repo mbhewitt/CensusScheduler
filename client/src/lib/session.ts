@@ -55,6 +55,13 @@ function getKey(purpose: string): string {
   return purpose ? `${getSecret()}:${purpose}` : getSecret();
 }
 
+// #746: seals one person's unsent notes on a shared tablet (utils/outbox.ts)
+export const outboxKey = (shiftboardId: number) =>
+  crypto
+    .createHmac("sha256", getKey("outbox"))
+    .update(String(shiftboardId))
+    .digest("base64");
+
 function sign(payload: SessionPayload, purpose = ""): string {
   const json = JSON.stringify(payload);
   const b64 = Buffer.from(json, "utf8").toString("base64url");
