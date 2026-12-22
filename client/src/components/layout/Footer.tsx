@@ -96,8 +96,21 @@ export const Footer = () => {
       }}
     >
       <Container maxWidth="md">
-        <Stack direction="row" justifyContent="space-between" sx={{ mb: 3 }}>
-          <Stack direction="row" sx={{ gap: 6 }}>
+        {/* #985: columns wrap on narrow screens; a footer wider than the phone
+            widened every page and pushed dialog buttons off screen */}
+        <Stack
+          direction="row"
+          flexWrap="wrap"
+          justifyContent="space-between"
+          sx={{ gap: 3, mb: 3 }}
+          useFlexGap
+        >
+          <Stack
+            direction="row"
+            flexWrap="wrap"
+            sx={{ columnGap: { xs: 4, md: 6 }, rowGap: 3 }}
+            useFlexGap
+          >
             {/* quick links */}
             <Box>
               <Typography
@@ -234,6 +247,7 @@ export const Footer = () => {
           <Box
             sx={{
               height: theme.spacing(15),
+              ml: "auto",
               position: "relative",
               width: theme.spacing(15),
             }}
@@ -267,7 +281,7 @@ export const Footer = () => {
               color: theme.palette.common.white,
             }}
           >
-            2027.I.01066.C
+            2027.I.01013.C
           </Typography>
         </Stack>
       </Container>
