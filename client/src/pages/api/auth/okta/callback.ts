@@ -365,14 +365,14 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
             // Canonical id known from Shiftboard history but no row exists
             // here yet -- create one using the canonical id (NOT a random
             // generateId) so we stay consistent with the rest of the
-            // Census ecosystem. Treat them like any other new volunteer
-            // (auto-generate a passcode) -- we just already know their
-            // shiftboard_id. Per Mew 2026-06-10.
+            // Census ecosystem, with an auto-generated passcode. Per Mew
+            // 2026-06-10. They are not a new person, so create_volunteer is
+            // false: world name and email stay read-only for them (#780).
             const passcode = generatePasscode();
             await pool.query<RowDataPacket[]>(
               `INSERT INTO op_volunteers (
                 changed_by, shiftboard_id, playa_name, world_name, email, okta_id, passcode, create_volunteer
-              ) VALUES (${actor()}, ?, ?, ?, ?, ?, ?, true)`,
+              ) VALUES (${actor()}, ?, ?, ?, ?, ?, ?, false)`,
               [canonicalId, playaName, worldName, email, oktaId, passcode]
             );
             shiftboardId = canonicalId;
