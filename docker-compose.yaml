@@ -26,6 +26,8 @@ services:
       - ./client/.env.production
     environment:
       - MYSQL_PASSWORD=${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - census-saps:/data/census/saps # uploaded SAP PDFs (SAP_FILES_DIR, #570)
     security_opt:
       - apparmor:unconfined
     ports:
@@ -34,3 +36,4 @@ services:
 
 volumes:
   census-db-data:
+  census-saps:
