@@ -119,10 +119,10 @@ test.describe("Home season (#784)", () => {
     );
     expect((await season(request)).season).toBe("off");
 
-    await endEvent(-5);
+    await endEvent(0);
     expect((await season(request)).season).toBe("event");
 
-    await restoreDates();
+    await endEvent(100);
     await insertFullShift(SHIFT);
     expect(await season(request)).toMatchObject({
       season: "open",
@@ -173,6 +173,7 @@ test.describe("Home season (#784)", () => {
     browser,
     page,
   }) => {
+    await endEvent(100); // automatic says off season
     await signInAs(page, volunteer);
     await page.goto("/home");
     const picker = page.getByRole("combobox", { name: /Home message/ });
