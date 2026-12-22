@@ -15,6 +15,7 @@ const TABLES = [
   "op_volunteer_shifts",
   "op_volunteer_roles",
   "op_saps",
+  "op_notes", // #765: notes about them follow (authors stay as written)
 ];
 const CANDIDATES = `SELECT v.shiftboard_id AS old_id,
   (SELECT p.shiftboard_id FROM sb_pinfo p

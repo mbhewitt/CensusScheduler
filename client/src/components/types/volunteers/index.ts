@@ -1,3 +1,4 @@
+import type { IAuthored } from "@/components/types";
 // passcode
 // ------------------------------------------------------------
 export interface IReqPasscode {
@@ -21,6 +22,8 @@ export interface IResVolunteerAccount {
   isDiscordLinked?: boolean;
   location: string;
   notes: string;
+  // #766: who last edited the admin note (admins only)
+  notesWritten?: IAuthored | null;
   playaName: string;
   roleList: IResVolunteerRoleItem[];
   shiftboardId: number;
@@ -74,5 +77,6 @@ export interface IResVolunteerShiftItem {
     isCheckedIn: boolean;
     notes: string;
     rating: null | number;
+    written: IAuthored | null;
   };
 }

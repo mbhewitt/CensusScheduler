@@ -8,6 +8,7 @@ import type {
 import { pool } from "lib/database";
 import { withAuth } from "@/lib/withAuth";
 import { isAdmin, isOwnerOrAdmin } from "@/lib/authz";
+import { volunteerNoteAuthor } from "@/lib/authorship";
 import { actor } from "@/lib/actor";
 
 const volunteers = async (
@@ -68,16 +69,19 @@ const volunteers = async (
           message: "Volunteer not found",
         });
       }
+      // #852: admin notes stay with admins
+      const seesNotes = await isAdmin(session.shiftboardId);
       const resVolunteerItem: IResVolunteerAccount = {
         email: dbVolunteerFirst.email ?? "",
         isDiscordLinked: Boolean(dbVolunteerFirst.discord_user_id),
         emailBouncedAt: dbVolunteerFirst.email_bounced_at ?? null,
         isCreated: Boolean(dbVolunteerFirst.create_volunteer),
         location: dbVolunteerFirst.location ?? "",
-        // #852: admin notes stay with admins
-        notes: (await isAdmin(session.shiftboardId))
-          ? (dbVolunteerFirst.notes ?? "")
-          : "",
+        notes: seesNotes ? (dbVolunteerFirst.notes ?? "") : "",
+        notesWritten:
+          seesNotes && dbVolunteerFirst.notes
+            ? await volunteerNoteAuthor(Number(shiftboardId))
+            : null,
         playaName: dbVolunteerFirst.playa_name ?? "",
         shiftboardId: dbVolunteerFirst.shiftboard_id ?? 0,
         roleList: resRoleList,
@@ -138,8 +142,9 @@ const volunteers = async (
       await pool.query<RowDataPacket[]>(
         `UPDATE op_volunteers
         SET
-          changed_by = ${actor()}, -- must precede email=? (MySQL assigns left to right): a changed
-          -- email always clears the flag, otherwise the admin's choice applies
+          changed_by = ${actor()}, -- the flag must be set before email (MySQL assigns left to right):
+          -- a changed email always clears it, otherwise the admin's choice applies.
+          -- No question marks in these comments: mysql2 fills them like any placeholder.
           email_bounced_at=CASE
             WHEN NOT (email <=> ?) THEN NULL
             WHEN ? IS NULL THEN email_bounced_at

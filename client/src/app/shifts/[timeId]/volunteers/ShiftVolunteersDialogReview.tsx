@@ -21,9 +21,11 @@ import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { io } from "socket.io-client";
 import useSWRMutation from "swr/mutation";
 
+import { PastReviews } from "@/app/shifts/[timeId]/volunteers/PastReviews";
 import { DialogContainer } from "@/components/general/DialogContainer";
 import { SnackbarText } from "@/components/general/SnackbarText";
-import type { IReqReviewValues } from "@/components/types";
+import { WrittenBy } from "@/components/general/WrittenBy";
+import type { IAuthored, IReqReviewValues } from "@/components/types";
 import type { IResShiftVolunteerRowItem } from "@/components/types/shifts";
 import { legendList, UPDATE_REVIEW_REQ, UPDATE_TYPE_REVIEW } from "@/constants";
 import { fetcherTrigger } from "@/utils/fetcher";
@@ -48,6 +50,7 @@ interface IShiftVolunteersDialogReviewProps {
     shiftboardId: number;
     worldName: string;
   };
+  written: IAuthored | null;
 }
 
 const socket = io();
@@ -61,6 +64,7 @@ export const ShiftVolunteersDialogReview = ({
   pastReviews,
   shift: { positionName, timeId, timePositionId },
   volunteer: { notes, playaName, rating, shiftboardId, worldName },
+  written,
 }: IShiftVolunteersDialogReviewProps) => {
   // fetching, mutation, and revalidation
   // ------------------------------------------------------------
@@ -159,22 +163,12 @@ export const ShiftVolunteersDialogReview = ({
           for <strong>{positionName}</strong>
         </Typography>
       </DialogContentText>
-      {/* #940 R5: earlier reviews from this same shift */}
       {pastReviews.length > 0 && (
         <DialogContentText component="div" sx={{ mb: 1 }}>
-          <Typography variant="subtitle2">Earlier on this shift</Typography>
-          {pastReviews.map((pastReview) => (
-            <Typography
-              key={`${pastReview.date}-${pastReview.position}`}
-              variant="body2"
-            >
-              {pastReview.date}, {pastReview.position}:{" "}
-              {pastReview.rating ? legendList[5 - pastReview.rating] : "—"}
-              {pastReview.notes && ` — ${pastReview.notes}`}
-            </Typography>
-          ))}
+          <PastReviews pastReviews={pastReviews} />
         </DialogContentText>
       )}
+      {(Boolean(rating) || Boolean(notes)) && <WrittenBy written={written} />}
       <form autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
         <Grid container spacing={2}>
           <Grid size={6}>

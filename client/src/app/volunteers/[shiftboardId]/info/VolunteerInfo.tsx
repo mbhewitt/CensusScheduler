@@ -58,6 +58,7 @@ import { BreadcrumbsNav } from "@/components/general/BreadcrumbsNav";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
+import { WrittenBy } from "@/components/general/WrittenBy";
 import { helpChecklistPage } from "@/components/help/helpContent";
 import { Hero } from "@/components/layout/Hero";
 import type { IResVolunteerInfo } from "@/components/types/volunteer-info";
@@ -1690,6 +1691,11 @@ export const VolunteerInfo = ({
                           autoComplete="off"
                           onSubmit={handleSubmit(onNotesSubmit)}
                         >
+                          {accountData?.notes && (
+                            <WrittenBy
+                              written={accountData.notesWritten ?? null}
+                            />
+                          )}
                           <Controller
                             control={control}
                             name="notes"
