@@ -52,12 +52,17 @@ const theme = createTheme({
         root: {
           textTransform: "none",
         },
-        contained: ({ theme }) => ({
-          background: theme.palette.secondary.main,
-          "&:hover": {
-            background: darken(theme.palette.secondary.main, 0.3),
-          },
-        }),
+        // contained buttons are brand pink, except success (green) and error
+        // (red), which carry meaning and keep their own colour
+        contained: ({ theme, ownerState }) =>
+          ownerState.color === "success" || ownerState.color === "error"
+            ? {}
+            : {
+                background: theme.palette.secondary.main,
+                "&:hover": {
+                  background: darken(theme.palette.secondary.main, 0.3),
+                },
+              },
       },
     },
     MuiCard: {
