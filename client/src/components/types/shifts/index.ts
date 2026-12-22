@@ -33,6 +33,14 @@ export interface IReqShiftVolunteerItem {
 export interface IResShiftAddPreflight {
   blockers: { code: string; message: string }[];
   warnings: string[];
+  // their signed-up prerequisite training before this shift
+  training: null | {
+    dateName: string;
+    endTime: string;
+    positionName: string;
+    startTime: string;
+    type: string;
+  };
 }
 
 // details

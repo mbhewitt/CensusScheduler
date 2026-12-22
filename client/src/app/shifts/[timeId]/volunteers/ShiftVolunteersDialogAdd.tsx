@@ -18,9 +18,8 @@ import {
   Typography,
 } from "@mui/material";
 import dayjs from "dayjs";
-import isBetween from "dayjs/plugin/isBetween";
 import { useSnackbar } from "notistack";
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
@@ -39,10 +38,7 @@ import type {
   IResShiftVolunteerInformation,
   IResShiftVolunteerRowItem,
 } from "@/components/types/shifts";
-import type {
-  IResVolunteerDefaultItem,
-  IResVolunteerShiftItem,
-} from "@/components/types/volunteers";
+import type { IResVolunteerDefaultItem } from "@/components/types/volunteers";
 import { SHIFT_DURING, SHIFT_FUTURE, SHIFT_PAST } from "@/constants";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
@@ -83,6 +79,62 @@ const defaultValues: IFormValues = {
   timePositionIdTraining: "",
   volunteer: null,
 };
+
+// Ask the server what POST would say for this volunteer + position (C-863 A2:
+// every signup rule lives there), show it (orange; the POST itself enforces the
+// blockers, red on submit), and return the prerequisite training they already
+// hold. #972: the dialog never reads anyone else's schedule.
+const usePreflight = (
+  timeId: number | string | undefined,
+  shiftboardId: number | undefined,
+  timePositionId: number | "",
+  prefix = ""
+) => {
+  const { enqueueSnackbar } = useSnackbar();
+  const [result, setResult] = useState<{
+    key: string;
+    training: IResShiftAddPreflight["training"];
+  }>();
+  const key = `${shiftboardId}:${timePositionId}`;
+
+  useEffect(() => {
+    if (!shiftboardId || !timePositionId) return;
+    let isCurrent = true;
+    fetch(`/api/shifts/${timeId}/volunteers/preflight`, {
+      method: "POST",
+      body: JSON.stringify({ shiftboardId, timePositionId }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: IResShiftAddPreflight | null) => {
+        if (!isCurrent || !data) return;
+        setResult({
+          key: `${shiftboardId}:${timePositionId}`,
+          training: data.training,
+        });
+        [
+          ...data.blockers.map(({ message }) => message),
+          ...data.warnings,
+        ].forEach((message) =>
+          enqueueSnackbar(
+            <SnackbarText>
+              {prefix}
+              {message}
+            </SnackbarText>,
+            { variant: "warning" }
+          )
+        );
+      })
+      .catch(() => {
+        /* advisory only; POST re-checks */
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, [enqueueSnackbar, prefix, shiftboardId, timeId, timePositionId]);
+
+  return result?.key === key ? result.training : null;
+};
+
 export const ShiftVolunteersDialogAdd = ({
   checkInType,
   handleDialogClose,
@@ -117,6 +169,7 @@ export const ShiftVolunteersDialogAdd = ({
     formState: { errors },
     handleSubmit,
     reset,
+    resetField,
     watch,
   } = useForm({
     defaultValues,
@@ -126,6 +179,18 @@ export const ShiftVolunteersDialogAdd = ({
   const volunteerWatch = watch("volunteer");
   const timeIdTrainingWatch = watch("timeIdTraining");
   const timePositionIdShiftWatch = watch("timePositionIdShift");
+  const timePositionIdTrainingWatch = watch("timePositionIdTraining");
+  const trainingHeld = usePreflight(
+    timeIdShift,
+    volunteerWatch?.shiftboardId,
+    timePositionIdShiftWatch
+  );
+  usePreflight(
+    timeIdShift,
+    volunteerWatch?.shiftboardId,
+    timePositionIdTrainingWatch,
+    "Training: "
+  );
   const {
     data: dataVolunteerList,
     error: errorVolunteerList,
@@ -140,18 +205,6 @@ export const ShiftVolunteersDialogAdd = ({
     data: IResShiftRowItem[];
     error: Error | undefined;
   } = useSWR("/api/shifts?filter=trainings", fetcherGet);
-  const {
-    data: dataVolunteerShiftList,
-    error: errorVolunteerShiftList,
-  }: {
-    data: IResVolunteerShiftItem[];
-    error: Error | undefined;
-  } = useSWR(
-    volunteerWatch
-      ? `/api/volunteers/${volunteerWatch?.shiftboardId}/shifts`
-      : null,
-    fetcherGet
-  );
   const {
     data: dataTrainingVolunteerDetails,
     error: errorTrainingVolunteerDetails,
@@ -211,48 +264,9 @@ export const ShiftVolunteersDialogAdd = ({
     worldName,
   ]);
 
-  // Signup rules live on the server (C-863 A2): ask preflight what POST would
-  // say for this volunteer + position, and show it. Orange on selection;
-  // the POST itself enforces the blockers (red on submit).
-  useEffect(() => {
-    const volunteerId = volunteerWatch?.shiftboardId;
-    if (!volunteerId || !timePositionIdShiftWatch) return;
-    let isCurrent = true;
-    fetch(`/api/shifts/${timeIdShift}/volunteers/preflight`, {
-      method: "POST",
-      body: JSON.stringify({
-        shiftboardId: volunteerId,
-        timePositionId: timePositionIdShiftWatch,
-      }),
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: IResShiftAddPreflight | null) => {
-        if (!isCurrent || !data) return;
-        [
-          ...data.blockers.map(({ message }) => message),
-          ...data.warnings,
-        ].forEach((message) =>
-          enqueueSnackbar(<SnackbarText>{message}</SnackbarText>, {
-            variant: "warning",
-          })
-        );
-      })
-      .catch(() => {
-        /* advisory only; POST re-checks */
-      });
-    return () => {
-      isCurrent = false;
-    };
-  }, [enqueueSnackbar, timeIdShift, timePositionIdShiftWatch, volunteerWatch]);
-
   // logic
   // ------------------------------------------------------------
-  if (
-    errorShiftList ||
-    errorTrainingVolunteerDetails ||
-    errorVolunteerList ||
-    errorVolunteerShiftList
-  ) {
+  if (errorShiftList || errorTrainingVolunteerDetails || errorVolunteerList) {
     return (
       <DialogContainer
         handleDialogClose={handleDialogClose}
@@ -280,7 +294,6 @@ export const ShiftVolunteersDialogAdd = ({
     (shiftPositionItem) =>
       shiftPositionItem.timePositionId === timePositionIdShiftWatch
   )?.prerequisiteId;
-  dayjs.extend(isBetween);
 
   // evaluate check-in type and available shifts and positions
   let volunteerListDisplay: IVolunteerOption[] = [];
@@ -301,24 +314,22 @@ export const ShiftVolunteersDialogAdd = ({
       // include trainings with start times that are before the current shift start time
       dayjs(startTimeTraining).isBefore(dayjs(startTime))
   );
-  let trainingPositionItemFound: IResVolunteerShiftItem | undefined;
-  // find training shift that already exists in volunteer shifts
-  const trainingItemFound = trainingListFiltered.find(
-    ({ id: timeIdTraining }) => {
-      // find training position that already exists in volunteer shifts
-      const dataVolunteerShiftItem = dataVolunteerShiftList.find(
-        ({ shift: { timeId: timeIdShift } }) => timeIdShift === timeIdTraining
-      );
-
-      if (dataVolunteerShiftItem) {
-        trainingPositionItemFound = dataVolunteerShiftItem;
-
-        return true;
-      }
-
-      return false;
-    }
-  );
+  // a training someone can still be signed into: Admins any; others one with
+  // room that hasn't started
+  const isTrainingOpen = ({
+    slotsFilled,
+    slotsTotal,
+    startTime: startTimeTraining,
+  }: IResShiftRowItem) =>
+    isAdmin ||
+    (slotsTotal - slotsFilled > 0 &&
+      dayjs(dateTimeValue).isBefore(dayjs(startTimeTraining)));
+  // #972: with none open there is nothing to pick, so nothing to require
+  const trainingListOpen = trainingListFiltered.filter(isTrainingOpen);
+  const isSelf = volunteerWatch?.shiftboardId === shiftboardId;
+  // your own signup (and an Admin's adds) picks a training; adding someone else
+  // on the spot doesn't have to (#972)
+  const isTrainingRequired = isAdmin || isSelf;
   let trainingListDisplay: React.JSX.Element[] = [];
   let trainingPositionListDisplay: React.JSX.Element[] = [];
 
@@ -373,24 +384,21 @@ export const ShiftVolunteersDialogAdd = ({
 
       // display training list
       trainingListDisplay = trainingListFiltered.map(
-        ({
-          date,
-          dateName,
-          endTime,
-          id: timeIdTraining,
-          slotsFilled,
-          slotsTotal,
-          startTime,
-          type,
-        }: IResShiftRowItem) => {
-          const isShiftPositionAvailable =
-            isAdmin ||
-            (slotsTotal - slotsFilled > 0 &&
-              dayjs(dateTimeValue).isBefore(dayjs(startTime)));
+        (training: IResShiftRowItem) => {
+          const {
+            date,
+            dateName,
+            endTime,
+            id: timeIdTraining,
+            slotsFilled,
+            slotsTotal,
+            startTime,
+            type,
+          } = training;
 
           return (
             <MenuItem
-              disabled={!isShiftPositionAvailable}
+              disabled={!isTrainingOpen(training)}
               key={`${timeIdTraining}-training`}
               value={timeIdTraining}
             >
@@ -458,24 +466,21 @@ export const ShiftVolunteersDialogAdd = ({
 
       // display training list
       trainingListDisplay = trainingListFiltered.map(
-        ({
-          date,
-          dateName,
-          endTime,
-          id: timeIdTraining,
-          slotsFilled,
-          slotsTotal,
-          startTime,
-          type,
-        }: IResShiftRowItem) => {
-          const isShiftPositionAvailable =
-            isAdmin ||
-            (slotsTotal - slotsFilled > 0 &&
-              dayjs(dateTimeValue).isBefore(dayjs(startTime)));
+        (training: IResShiftRowItem) => {
+          const {
+            date,
+            dateName,
+            endTime,
+            id: timeIdTraining,
+            slotsFilled,
+            slotsTotal,
+            startTime,
+            type,
+          } = training;
 
           return (
             <MenuItem
-              disabled={!isShiftPositionAvailable}
+              disabled={!isTrainingOpen(training)}
               key={`${timeIdTraining}-training`}
               value={timeIdTraining}
             >
@@ -525,9 +530,13 @@ export const ShiftVolunteersDialogAdd = ({
             timePositionIdShift === formValues.timePositionIdShift
         )
       );
-      const trainingAdd = dataTrainingList.find(
-        ({ id: timeIdTraining }) => timeIdTraining === formValues.timeIdTraining
-      );
+      // only what the form is showing: a hidden picker keeps its old value
+      const trainingAdd = trainingHeld
+        ? undefined
+        : trainingListOpen.find(
+            ({ id: timeIdTraining }) =>
+              timeIdTraining === formValues.timeIdTraining
+          );
       const trainingPositionAdd =
         dataTrainingVolunteerDetails?.positionList.find(
           ({ timePositionId: timePositionIdTraining }) =>
@@ -555,12 +564,19 @@ export const ShiftVolunteersDialogAdd = ({
           timePositionId: formValues.timePositionIdTraining,
         };
 
-        // update database
-        const resTraining: { warnings?: string[] } = await trigger({
-          body,
-          method: "POST",
-        });
-        warningList.push(...(resTraining?.warnings ?? []));
+        // the shift add already happened, so a refused training add (the
+        // adder may not run that training's roster) is a warning (#972)
+        try {
+          const resTraining: { warnings?: string[] } = await trigger({
+            body,
+            method: "POST",
+          });
+          warningList.push(...(resTraining?.warnings ?? []));
+        } catch (error) {
+          warningList.push(
+            `Added to the shift, but not to the training: ${(error as Error).message}`
+          );
+        }
       }
 
       enqueueSnackbar(
@@ -601,40 +617,39 @@ export const ShiftVolunteersDialogAdd = ({
   // ------------------------------------------------------------
   let trainingDisplay: React.ReactNode;
 
-  if (trainingItemFound) {
+  if (trainingHeld) {
     trainingDisplay = (
       <Alert severity="info">
-        This shift requires training, and you have already signed up for the
+        This shift requires training, and{" "}
+        {isSelf ? "you have" : "this volunteer has"} already signed up for the
         following:
         <br />
-        <strong>{trainingItemFound.type}</strong> as{" "}
-        <strong>{trainingPositionItemFound?.shift.positionName}</strong> on{" "}
+        <strong>{trainingHeld.type}</strong> as{" "}
+        <strong>{trainingHeld.positionName}</strong> on{" "}
         <strong>
-          {formatDateName(
-            trainingItemFound.startTime,
-            trainingItemFound.dateName
-          )}
+          {formatDateName(trainingHeld.startTime, trainingHeld.dateName)}
         </strong>{" "}
         at{" "}
         <strong>
-          {formatTime(trainingItemFound.startTime, trainingItemFound.endTime)}
+          {formatTime(trainingHeld.startTime, trainingHeld.endTime)}
         </strong>
       </Alert>
     );
   } else if (
     timePositionIdShiftWatch !== "" &&
     prerequisiteIdWatch !== 0 &&
-    trainingListFiltered.length === 0
+    trainingListOpen.length === 0
   ) {
     trainingDisplay = (
       <Alert severity="warning">
         This shift requires training. However, there are no available trainings
-        between now and the shift start time. If you have not enrolled in a
-        training <strong>this</strong> year, please speak with a lead before
-        signing up for this shift.
+        between now and the shift start time. If{" "}
+        {isSelf ? "you have" : "this volunteer has"} not enrolled in a training{" "}
+        <strong>this</strong> year, please speak with a lead before{" "}
+        {isSelf ? "signing up for" : "adding them to"} this shift.
       </Alert>
     );
-  } else if (trainingListFiltered.length > 0) {
+  } else if (trainingListOpen.length > 0) {
     trainingDisplay = (
       <>
         <Grid size={6}>
@@ -642,61 +657,17 @@ export const ShiftVolunteersDialogAdd = ({
             control={control}
             name="timeIdTraining"
             render={({ field }) => (
-              <FormControl fullWidth required variant="standard">
+              <FormControl
+                fullWidth
+                required={isTrainingRequired}
+                variant="standard"
+              >
                 <InputLabel id="timeIdTraining">Training time</InputLabel>
                 <Select
                   {...field}
                   error={Boolean(errors.timeIdTraining)}
-                  label="Training time *"
+                  label="Training time"
                   labelId="timeIdTraining"
-                  onChange={(event) => {
-                    const timeIdTrainingSelected = event.target.value;
-                    const trainingItemFound = ensure(
-                      dataTrainingList.find(
-                        (dataTrainingItem: IResShiftRowItem) =>
-                          dataTrainingItem.id === timeIdTrainingSelected
-                      )
-                    );
-                    const isVolunteerTrainingAvailable =
-                      dataVolunteerShiftList.every(
-                        (dataVolunteerShiftList) =>
-                          !dayjs(trainingItemFound.startTime).isBetween(
-                            dayjs(dataVolunteerShiftList.shift.startTime),
-                            dayjs(dataVolunteerShiftList.shift.endTime),
-                            null,
-                            "[]"
-                          )
-                      );
-
-                    // update field
-                    field.onChange(timeIdTrainingSelected);
-
-                    // if volunteer shift causes time conflict
-                    // then display warning notification
-                    if (!isVolunteerTrainingAvailable) {
-                      enqueueSnackbar(
-                        <SnackbarText>
-                          Adding{" "}
-                          <strong>{`${formatDateName(
-                            trainingItemFound.startTime,
-                            trainingItemFound.dateName
-                          )}, ${formatTime(
-                            trainingItemFound.startTime,
-                            trainingItemFound.endTime
-                          )}, ${trainingItemFound.type}`}</strong>{" "}
-                          shift will cause a time conflict for{" "}
-                          <strong>
-                            {volunteerSelected?.playaName} &quot;
-                            {volunteerSelected?.worldName}
-                            &quot;
-                          </strong>
-                        </SnackbarText>,
-                        {
-                          variant: "warning",
-                        }
-                      );
-                    }
-                  }}
                 >
                   {trainingListDisplay}
                 </Select>
@@ -708,7 +679,7 @@ export const ShiftVolunteersDialogAdd = ({
               </FormControl>
             )}
             rules={{
-              required: "Training time is required",
+              required: isTrainingRequired && "Training time is required",
             }}
           />
         </Grid>
@@ -717,7 +688,11 @@ export const ShiftVolunteersDialogAdd = ({
             control={control}
             name="timePositionIdTraining"
             render={({ field }) => (
-              <FormControl fullWidth required variant="standard">
+              <FormControl
+                fullWidth
+                required={Boolean(timeIdTrainingWatch)}
+                variant="standard"
+              >
                 <InputLabel id="timePositionIdTraining">
                   Training position
                 </InputLabel>
@@ -725,7 +700,7 @@ export const ShiftVolunteersDialogAdd = ({
                   {...field}
                   disabled={!timeIdTrainingWatch}
                   error={Boolean(errors.timePositionIdTraining)}
-                  label="Training position *"
+                  label="Training position"
                   labelId="timePositionIdTraining"
                   onChange={(event) => {
                     const trainingPositionSelected = event.target.value;
@@ -773,7 +748,8 @@ export const ShiftVolunteersDialogAdd = ({
               </FormControl>
             )}
             rules={{
-              required: "Training position is required",
+              required:
+                Boolean(timeIdTrainingWatch) && "Training position is required",
             }}
           />
         </Grid>
@@ -855,8 +831,11 @@ export const ShiftVolunteersDialogAdd = ({
                           shiftPositionSelected
                       );
 
-                      // update field
+                      // update field; a training picked for the previous
+                      // position no longer applies
                       field.onChange(shiftPositionSelected);
+                      resetField("timeIdTraining");
+                      resetField("timePositionIdTraining");
 
                       // if there are less than or equal to zero slots available
                       // then display warning notification
