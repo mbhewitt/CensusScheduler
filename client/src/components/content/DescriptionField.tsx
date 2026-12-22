@@ -1,7 +1,7 @@
 "use client";
 
 import { History as HistoryIcon } from "@mui/icons-material";
-import { Box, Button, Stack, Typography } from "@mui/material";
+import { Box, Button, FormHelperText, Stack, Typography } from "@mui/material";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import useSWR from "swr";
@@ -17,6 +17,7 @@ const RichTextField = dynamic(
 );
 
 interface IDescriptionFieldProps {
+  helperText?: string;
   // omit while creating: nothing to show yet
   history?: { id: number; kind: "position" | "type" };
   label: string;
@@ -28,6 +29,7 @@ interface IDescriptionFieldProps {
 // (#795 a2). Saved with the form; History lists past versions (who + when)
 // and "Use this version" puts one back in the field to save.
 export const DescriptionField = ({
+  helperText,
   history,
   label,
   onChange,
@@ -58,6 +60,7 @@ export const DescriptionField = ({
         )}
       </Stack>
       <RichTextField onChange={onChange} value={value} />
+      {helperText && <FormHelperText>{helperText}</FormHelperText>}
       {isHistoryOpen && versions && (
         <VersionHistoryDialog
           isPickDisabled={(v) => textToHtml(v.html) === textToHtml(value)}

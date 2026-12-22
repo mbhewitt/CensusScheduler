@@ -5,6 +5,7 @@ import { Box, Card, CardContent, Container, Typography } from "@mui/material";
 import { EditableContent } from "@/components/content/EditableContent";
 import { Hero } from "@/components/layout/Hero";
 import { FACTS } from "@/lib/facts";
+import { FIELD_HELP, fieldHelpSlug, type FieldHelpKey } from "@/lib/fieldHelp";
 import {
   CHECKLISTS,
   checklistHtml,
@@ -41,6 +42,28 @@ export const SharedText = () => (
               <EditableContent
                 fallbackHtml={`<p>${f.value}</p>`}
                 slug={f.slug}
+              />
+            </Box>
+          ))}
+        </CardContent>
+      </Card>
+      <Card sx={{ mb: 2 }}>
+        <CardContent>
+          <Typography component="h2" sx={{ mb: 1 }} variant="h6">
+            Setup form help
+          </Typography>
+          <Typography color="text.secondary" sx={{ mb: 2 }} variant="body2">
+            The line under each field of the shift type and position forms.
+            Publish one empty to show no line.
+          </Typography>
+          {(Object.keys(FIELD_HELP) as FieldHelpKey[]).map((key) => (
+            <Box key={key} sx={{ mb: 2 }}>
+              <Typography color="text.secondary" variant="caption">
+                {FIELD_HELP[key].label}
+              </Typography>
+              <EditableContent
+                fallbackHtml={`<p>${FIELD_HELP[key].text}</p>`}
+                slug={fieldHelpSlug(key)}
               />
             </Box>
           ))}
