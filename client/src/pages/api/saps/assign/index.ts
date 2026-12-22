@@ -8,6 +8,7 @@ import { autoTargetDay, pickAutoSap } from "lib/sap";
 import { getCurrentBurnYear, getFirstCspShiftDate } from "lib/sapDb";
 import { isPreOpenShift, ROLE_OTHER_SAP_ID } from "lib/sapStatus";
 import { actor } from "@/lib/actor";
+import { isOptionalInt, isOptionalText } from "@/lib/setupRules";
 
 interface AssignBody {
   shiftboardId?: number;
@@ -20,7 +21,7 @@ interface AssignBody {
 // Resolve the target to a single op_saps owner column + value. Exactly one of
 // shiftboardId / email must be present.
 function resolveTarget(
-  body: AssignBody,
+  body: AssignBody
 ): { col: "shiftboard_id" | "assigned_email"; value: number | string } | null {
   if (body.shiftboardId != null && !body.email)
     return { col: "shiftboard_id", value: body.shiftboardId };
@@ -30,14 +31,16 @@ function resolveTarget(
 }
 
 const parseBody = (req: NextApiRequest): AssignBody =>
-  typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body ?? {});
+  typeof req.body === "string"
+    ? JSON.parse(req.body || "{}")
+    : (req.body ?? {});
 
 // POST /api/saps/assign — reserve an available SAP for a target.
 // DELETE /api/saps/assign — release a still-assigned (not yet received) SAP.
 const assign = async (
   req: NextApiRequest,
   res: NextApiResponse,
-  session: { shiftboardId: number },
+  session: { shiftboardId: number }
 ) => {
   const burnYear = await getCurrentBurnYear();
   if (burnYear === null) {
@@ -47,6 +50,15 @@ const assign = async (
   }
 
   const body = parseBody(req);
+  if (
+    !isOptionalInt(body.shiftboardId) ||
+    !isOptionalText(body.email) ||
+    !isOptionalText(body.date)
+  ) {
+    return res
+      .status(400)
+      .json({ statusCode: 400, message: "Bad request body" });
+  }
   const target = resolveTarget(body);
   if (!target) {
     return res.status(400).json({
@@ -69,7 +81,7 @@ const assign = async (
 async function unassign(
   res: NextApiResponse,
   burnYear: number,
-  target: { col: string; value: number | string },
+  target: { col: string; value: number | string }
 ) {
   // Only an 'assigned' (not yet downloaded/emailed) SAP can be released. A
   // 'received' SAP is locked — reassigning it requires issuing a new one.
@@ -77,7 +89,7 @@ async function unassign(
     `UPDATE op_saps
         SET changed_by = ${actor()}, status='available', shiftboard_id=NULL, assigned_email=NULL, assigned_at=NULL
       WHERE burn_year=? AND status='assigned' AND ${target.col}=?`,
-    [burnYear, target.value],
+    [burnYear, target.value]
   );
   const affected = (result as { affectedRows: number }).affectedRows;
   if (affected === 0) {
@@ -94,7 +106,7 @@ async function doAssign(
   burnYear: number,
   target: { col: string; value: number | string },
   body: AssignBody,
-  actorId: number,
+  actorId: number
 ) {
   // Resolve the desired SAP date (specific, or Auto from first CSP shift).
   let desiredDate = body.date && body.date !== "auto" ? body.date : null;
@@ -110,15 +122,20 @@ async function doAssign(
     // Mon-or-later (no early access needed) or they hold an external SAP. A
     // specific date still overrides (handled above — this only gates Auto).
     const [openSunRows] = await pool.query<RowDataPacket[]>(
-      `SELECT \`date\` FROM op_dates WHERE datename='OpenSun' AND delete_date=false LIMIT 1`,
+      `SELECT \`date\` FROM op_dates WHERE datename='OpenSun' AND delete_date=false LIMIT 1`
     );
-    const openSunDate = openSunRows[0]?.date ? String(openSunRows[0].date) : null;
+    const openSunDate = openSunRows[0]?.date
+      ? String(openSunRows[0].date)
+      : null;
     const [externalSapRows] = await pool.query<RowDataPacket[]>(
       `SELECT 1 FROM op_volunteer_roles
         WHERE shiftboard_id=? AND role_id=? AND remove_role=false LIMIT 1`,
-      [target.value, ROLE_OTHER_SAP_ID],
+      [target.value, ROLE_OTHER_SAP_ID]
     );
-    if (!isPreOpenShift(firstShift, openSunDate) || externalSapRows.length > 0) {
+    if (
+      !isPreOpenShift(firstShift, openSunDate) ||
+      externalSapRows.length > 0
+    ) {
       return res.status(409).json({
         statusCode: 409,
         message:
@@ -127,9 +144,11 @@ async function doAssign(
     }
     const [availRows] = await pool.query<RowDataPacket[]>(
       `SELECT DISTINCT sap_date FROM op_saps WHERE burn_year=? AND status='available'`,
-      [burnYear],
+      [burnYear]
     );
-    const availablePool = availRows.map((r) => ({ sapDate: String(r.sap_date) }));
+    const availablePool = availRows.map((r) => ({
+      sapDate: String(r.sap_date),
+    }));
     desiredDate =
       pickAutoSap(autoTargetDay(firstShift), availablePool)?.sapDate ?? null;
     if (!desiredDate) {
@@ -149,7 +168,7 @@ async function doAssign(
   try {
     const [lk] = await conn.query<RowDataPacket[]>(
       "SELECT GET_LOCK(?, 10) AS ok",
-      [lockKey],
+      [lockKey]
     );
     if (lk[0]?.ok !== 1) {
       return res
@@ -163,7 +182,7 @@ async function doAssign(
       `SELECT sap_id, sap_date, status FROM op_saps
         WHERE burn_year=? AND ${target.col}=? AND status IN ('assigned','received')
         FOR UPDATE`,
-      [burnYear, target.value],
+      [burnYear, target.value]
     );
     const current = currentRows[0];
 
@@ -186,7 +205,7 @@ async function doAssign(
         `UPDATE op_saps
             SET changed_by = ${actor()}, status='available', shiftboard_id=NULL, assigned_email=NULL, assigned_at=NULL
           WHERE sap_id=?`,
-        [current.sap_id],
+        [current.sap_id]
       );
     }
 
@@ -196,7 +215,7 @@ async function doAssign(
         WHERE burn_year=? AND status='available' AND sap_date=?
         ORDER BY sap_id ASC LIMIT 1
         FOR UPDATE`,
-      [burnYear, desiredDate],
+      [burnYear, desiredDate]
     );
     if (lockRows.length === 0) {
       await conn.rollback();
@@ -210,7 +229,7 @@ async function doAssign(
       `UPDATE op_saps
           SET changed_by = ${actor()}, status='assigned', ${target.col}=?, assigned_at=NOW()
         WHERE sap_id=?`,
-      [target.value, newSapId],
+      [target.value, newSapId]
     );
 
     // A previously RECEIVED SAP is burned and points at its replacement.
@@ -218,7 +237,7 @@ async function doAssign(
       await conn.execute(
         `UPDATE op_saps SET changed_by = ${actor()}, status='burned', superseded_by_sap_id=?, updated_at=NOW()
           WHERE sap_id=?`,
-        [newSapId, current.sap_id],
+        [newSapId, current.sap_id]
       );
     }
 

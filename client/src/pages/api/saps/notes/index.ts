@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
+import { isOptionalInt, isOptionalText } from "@/lib/setupRules";
 
 interface NotesBody {
   shiftboardId?: number;
@@ -22,7 +23,15 @@ const sapNotes = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   const body: NotesBody =
-    typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body ?? {});
+    typeof req.body === "string"
+      ? JSON.parse(req.body || "{}")
+      : (req.body ?? {});
+
+  if (!isOptionalInt(body.shiftboardId) || !isOptionalText(body.email)) {
+    return res
+      .status(400)
+      .json({ statusCode: 400, message: "Bad request body" });
+  }
 
   // Empty string is a valid "cleared" note; only null/undefined normalizes.
   const notes = body.notes == null ? null : String(body.notes);
@@ -31,12 +40,12 @@ const sapNotes = async (req: NextApiRequest, res: NextApiResponse) => {
   if (body.shiftboardId != null && !body.email) {
     [result] = await pool.execute<ResultSetHeader>(
       `UPDATE op_volunteers SET changed_by = ${actor()}, sap_notes=? WHERE shiftboard_id=?`,
-      [notes, body.shiftboardId],
+      [notes, body.shiftboardId]
     );
   } else if (body.email && body.shiftboardId == null) {
     [result] = await pool.execute<ResultSetHeader>(
       `UPDATE op_sap_offbook SET changed_by = ${actor()}, notes=? WHERE email=?`,
-      [notes, body.email.toLowerCase()],
+      [notes, body.email.toLowerCase()]
     );
   } else {
     return res.status(400).json({
@@ -46,7 +55,9 @@ const sapNotes = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   if (result.affectedRows === 0) {
-    return res.status(404).json({ statusCode: 404, message: "Person not found" });
+    return res
+      .status(404)
+      .json({ statusCode: 404, message: "Person not found" });
   }
   return res.status(200).json({ statusCode: 200, notes });
 };

@@ -11,6 +11,7 @@ import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
 import { sendFormInvites } from "@/lib/formInvites";
+import { isInt } from "@/lib/setupRules";
 
 const roleVolunteers = async (req: NextApiRequest, res: NextApiResponse) => {
   const { roleId } = req.query;
@@ -155,6 +156,14 @@ export default withAuth(async (req, res, session) => {
         ? "Super admin role required"
         : "Admin role required",
     });
+  }
+  if (
+    (req.method === "POST" || req.method === "DELETE") &&
+    !isInt(JSON.parse(req.body).shiftboardId)
+  ) {
+    return res
+      .status(400)
+      .json({ statusCode: 400, message: "Bad request body" });
   }
   // Lockout guard (#45, Mew 2026-08-05): a super-admin may not remove the
   // SuperAdmin role from themselves, nor remove the LAST super-admin — either

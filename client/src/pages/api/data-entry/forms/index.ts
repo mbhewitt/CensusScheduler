@@ -6,6 +6,7 @@ import { entryAccess, loadLayout, NOW_PT, sealContext } from "@/lib/dataEntry";
 import { answersProblem } from "@/lib/dataEntry.logic";
 import { entryKeyReady, seal } from "@/lib/entryCrypto";
 import { withAuth } from "@/lib/withAuth";
+import { isInt } from "@/lib/setupRules";
 import { pool } from "lib/database";
 
 // #734 POST {envelopeId, seq, answers, keyedMs}: save one keyed form (sealed)
@@ -29,6 +30,11 @@ const forms = withAuth(async (req, res: NextApiResponse, session) => {
       .json({ statusCode: 503, message: "No data key on this server." });
   }
   const { answers, envelopeId, keyedMs, seq } = JSON.parse(req.body);
+  if (!isInt(envelopeId)) {
+    return res
+      .status(400)
+      .json({ statusCode: 400, message: "Bad request body" });
+  }
   const [[envelope]] = await pool.query<RowDataPacket[]>(
     "SELECT year FROM op_entry_envelope WHERE envelope_id = ? AND keyed_by = ?",
     [envelopeId, session.shiftboardId]

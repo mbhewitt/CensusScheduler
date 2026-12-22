@@ -7,6 +7,7 @@ import { isOwnerOrAdmin } from "@/lib/authz";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
+import { isInt } from "@/lib/setupRules";
 
 const contact = async (
   req: NextApiRequest,
@@ -22,6 +23,14 @@ const contact = async (
         isBehavioralStandardsSigned,
         shiftboardId,
       }: IReqRoleBehavioralStandardsItem = JSON.parse(req.body);
+      if (
+        !isInt(shiftboardId) ||
+        typeof isBehavioralStandardsSigned !== "boolean"
+      ) {
+        return res
+          .status(400)
+          .json({ statusCode: 400, message: "Bad request body" });
+      }
       // Only the volunteer themselves or an admin (#535).
       if (!(await isOwnerOrAdmin(session, Number(shiftboardId)))) {
         return res.status(403).json({ statusCode: 403, message: "Forbidden" });
