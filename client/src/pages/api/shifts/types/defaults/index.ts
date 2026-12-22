@@ -66,6 +66,7 @@ const shiftTypeDefaults = async (req: NextApiRequest, res: NextApiResponse) => {
         ON r.role_id=pt.role_id
         LEFT JOIN op_shift_category AS sc
         ON sc.shift_category_id=pt.prerequisite_id
+        WHERE pt.delete_position=false
         ORDER BY pt.position COLLATE utf8mb4_general_ci`
       );
       const resPositionList: IResShiftTypePositionItem[] = dbPositionList.map(

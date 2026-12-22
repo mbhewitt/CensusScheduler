@@ -11,6 +11,7 @@ import { toDescriptionHtml } from "@/lib/content";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { generateId } from "@/utils/generateId";
 import { shiftTypeProblem } from "@/lib/setupRules";
+import { deletedPositionAdded } from "@/lib/shiftTimes";
 import { pool } from "lib/database";
 
 interface IHandleTimeListAdd {
@@ -170,6 +171,13 @@ const shiftTypes = async (req: NextApiRequest, res: NextApiResponse) => {
         },
         timeList,
       }: IReqShiftTypeItem = JSON.parse(req.body);
+      const deleted = await deletedPositionAdded(0, timeList);
+      if (deleted) {
+        return res.status(409).json({
+          statusCode: 409,
+          message: `The position ${deleted} has been deleted. Remove it from the times first.`,
+        });
+      }
       const typeIdNew = await generateId(
         `SELECT shift_name_id
         FROM op_shift_name

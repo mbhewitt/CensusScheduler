@@ -85,7 +85,9 @@ export const ShiftVolunteersDialogEdit = ({
         endTime: v.endTime,
         notes: v.notes,
         positionList: v.positions.map(
-          ({ csp, slotsTotal, timePositionId }) => ({
+          ({ csp, positionName, slotsTotal, timePositionId }) => ({
+            // for the Drafts card; the API reads the id
+            name: positionName,
             sapPoints: Number(csp),
             slots: Number(slotsTotal),
             timePositionId,

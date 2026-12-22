@@ -179,11 +179,13 @@ export const Header = () => {
     ? []
     : [
         ...(permissions?.has("shift_setup:update")
-          ? [
-              ...(pageListSuperAdmin.find(({ label }) => label === "Shifts")
-                ?.children ?? []),
-              ...pageListAdmin.filter(({ path }) => path === "/drafts"),
-            ]
+          ? (pageListSuperAdmin.find(({ label }) => label === "Shifts")
+              ?.children ?? [])
+          : []),
+        // #907: whoever /api/drafts lets in
+        ...(permissions?.has("shift_setup:update") ||
+        checkIsFormEditor(accountType, roleList)
+          ? pageListAdmin.filter(({ path }) => path === "/drafts")
           : []),
         // #940 R1/R9: a form's results roles reach its answers in Results
         ...(permissions?.has("form_results") && !isAdmin

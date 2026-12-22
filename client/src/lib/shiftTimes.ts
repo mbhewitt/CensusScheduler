@@ -38,3 +38,28 @@ export async function ensureDateId(date: string, name?: string) {
   );
   return dateId;
 }
+
+// #1057 (6): the name of a deleted position this save would put on the type
+// (a form or draft from before the delete), or undefined. Positions already on
+// the type stay, so an old row can't block every later save.
+export async function deletedPositionAdded(
+  typeId: number,
+  timeList: { positionList: { positionId: number }[] }[]
+): Promise<string | undefined> {
+  const ids = timeList.flatMap((t) => t.positionList.map((p) => p.positionId));
+  if (!ids.length) return;
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `SELECT position FROM op_position_type AS pt
+     WHERE pt.delete_position = true AND pt.position_type_id IN (?)
+     AND NOT EXISTS (
+       SELECT 1 FROM op_shift_time_position AS stp
+       JOIN op_shift_times AS st ON st.shift_times_id = stp.shift_times_id
+       WHERE stp.position_type_id = pt.position_type_id
+       AND stp.remove_time_position = false
+       AND st.remove_shift_time = false AND st.shift_name_id = ?
+     )
+     LIMIT 1`,
+    [ids, typeId]
+  );
+  return rows[0]?.position;
+}

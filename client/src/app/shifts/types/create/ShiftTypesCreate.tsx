@@ -83,7 +83,6 @@ export const ShiftTypesCreate = () => {
   });
   const {
     fields: timePositionListAddFields,
-    remove: timePositionListAddRemove,
     replace: timePositionListAddReplace,
   } = useFieldArray({
     control,
@@ -108,9 +107,21 @@ export const ShiftTypesCreate = () => {
   if (errorDefaults) return <ErrorPage />;
   if (!dataDefaults) return <Loading />;
 
-  const handlePositionRemove = (index: number, name: string) => {
+  const handlePositionRemove = (
+    index: number,
+    name: string,
+    positionId: number
+  ) => {
+    const others = (p: { positionId: number }) => p.positionId !== positionId;
     positionRemove(index);
-    timePositionListAddRemove(index);
+    // by id, not by row: the position list is sorted and these are not (#1057)
+    timePositionListAddReplace(timePositionListAddFields.filter(others));
+    timeReplace(
+      timeFields.map((time) => ({
+        ...time,
+        positionList: time.positionList.filter(others),
+      }))
+    );
 
     enqueueSnackbar(
       <SnackbarText>

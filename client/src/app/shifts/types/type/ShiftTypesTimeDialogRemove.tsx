@@ -82,7 +82,7 @@ export const ShiftTypesTimeDialogRemove = ({
       <DialogContainer
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
-        text="Remove role"
+        text="Remove time"
       >
         <Loading />
       </DialogContainer>

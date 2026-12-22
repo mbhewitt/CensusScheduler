@@ -1113,7 +1113,11 @@ export const ShiftTypesForm = ({
         }
         handlePositionAdd={handlePositionAdd}
         positionItem={dialogCurrent.positionItem}
-        positionListDefaults={dataDefaults.positionList}
+        // #1057: a position goes on a type once
+        positionListDefaults={dataDefaults.positionList.filter(
+          ({ positionId }) =>
+            !positionFields.some((field) => field.positionId === positionId)
+        )}
         setError={setError}
         setValue={setValue}
       />

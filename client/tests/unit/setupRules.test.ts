@@ -39,3 +39,23 @@ test("setup forms' required fields, server-side (#852)", () => {
   assert.equal(isName(""), false);
   assert.equal(isName(undefined), false);
 });
+
+test("a time takes each position once (#1057)", () => {
+  const position = { positionId: 5, sapPoints: 4, slots: 3 };
+  const time = ok.timeList[0];
+  assert.equal(
+    shiftTypeProblem({
+      ...ok,
+      timeList: [
+        { ...time, positionList: [position, { ...position, positionId: 6 }] },
+      ],
+    }),
+    null
+  );
+  assert.ok(
+    shiftTypeProblem({
+      ...ok,
+      timeList: [{ ...time, positionList: [position, position] }],
+    })
+  );
+});
