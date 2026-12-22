@@ -2,6 +2,7 @@ import type { Pool } from "mysql2/promise";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
 
 import { nextAttemptDelaySeconds } from "./backoff";
+import { signUnsubscribeLinks } from "./unsubscribe";
 import type { EmailRow, EnqueueArgs, MailConfig } from "./types";
 
 // Kept local to the mail layer so queue.ts has no dep on src/constants.ts
@@ -103,12 +104,24 @@ export async function enqueueEmail(
     if (await isUnsubscribed(pool, args.recipientShiftboardId)) {
       return { id: 0, skipped: true };
     }
-    const unsubUrl = `${APP_BASE_URL}/unsubscribe`;
     ({ bodyText, bodyHtml } = appendUnsubscribeFooter(
       bodyText,
       bodyHtml,
-      unsubUrl
+      `${APP_BASE_URL}/unsubscribe`
     ));
+  }
+
+  // UX-23: a link that works without sign-in. Not on mail with a cc: whoever
+  // is copied could use it on the recipient.
+  if (!cc && !to.includes(",")) {
+    const [text, html] = await signUnsubscribeLinks(pool, {
+      address: addrOf(to),
+      bodies: [bodyText, bodyHtml],
+      plainUrl: `${APP_BASE_URL}/unsubscribe`,
+      shiftboardId: args.recipientShiftboardId,
+    });
+    bodyText = text as string;
+    bodyHtml = html;
   }
 
   const [result] = await pool.execute<ResultSetHeader>(

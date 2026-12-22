@@ -75,6 +75,12 @@ const ALLOWLIST = [
   "/api/content",
   "/auth/complete",
 
+  // UX-23: the unsubscribe link in an email works without sign-in. The API
+  // acts only on a signed token (lib/mail/unsubscribe.ts); the page without
+  // one still asks for sign-in.
+  "/unsubscribe",
+  "/api/unsubscribe",
+
   // Public information pages (per Mew, 2026-05-06)
   "/contact",
   // /api/contact accepts the form POST. Must be unauthenticated so
