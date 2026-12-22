@@ -78,6 +78,17 @@ export function isPreOpenShift(
   return openSunDate === null || firstCspShiftDate <= openSunDate;
 }
 
+// A Census SAP is early access only, so by default there is none for someone
+// with no shift before opening or with another group's pass. Staff are not held
+// to either. The SAPs page's choice and Assign must agree (#1068).
+export function needsNoCensusSap(p: {
+  isStaff: boolean;
+  hasPreOpenShift: boolean;
+  hasExternalSap: boolean;
+}): boolean {
+  return !p.isStaff && (!p.hasPreOpenShift || p.hasExternalSap);
+}
+
 export interface SapEligibility {
   standing: SapStanding;
   requirementsMet: boolean;

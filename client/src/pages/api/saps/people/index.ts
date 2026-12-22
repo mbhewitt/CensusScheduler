@@ -10,6 +10,7 @@ import {
   buildRequiredDays,
   evaluateSapEligibility,
   isPreOpenShift,
+  needsNoCensusSap,
   ROLE_OTHER_SAP_ID,
   ROLE_STAFF_ID,
 } from "lib/sapStatus";
@@ -209,11 +210,13 @@ const sapsPeople = async (req: NextApiRequest, res: NextApiResponse) => {
     const firstShiftDate = firstShiftMap.get(v.shiftboard_id) ?? null;
     const hasExternalSap = otherSapSet.has(v.shiftboard_id);
     const hasPreOpenShift = isPreOpenShift(firstShiftDate, openSunDate);
-    // A Census SAP is early-access only. Non-staff volunteers whose first CSP
-    // shift is Mon-or-later (no early access needed) or who already hold an
-    // external SAP need none → auto resolves to None (null date + "None" label).
-    const needsNoCensusSap = !isStaff && (!hasPreOpenShift || hasExternalSap);
-    const autoSapDate = needsNoCensusSap
+    // none needed → auto resolves to None (null date + "None" label)
+    const noSap = needsNoCensusSap({
+      isStaff,
+      hasPreOpenShift,
+      hasExternalSap,
+    });
+    const autoSapDate = noSap
       ? null
       : (pickAutoSap(autoTargetDay(firstShiftDate), availablePool)?.sapDate ??
         null);
@@ -245,7 +248,7 @@ const sapsPeople = async (req: NextApiRequest, res: NextApiResponse) => {
       name: v.playa_name || v.world_name || `#${v.shiftboard_id}`,
       worldName: v.world_name || null,
       isStaff,
-      autoLabel: isStaff ? "Staff" : needsNoCensusSap ? "None" : "Auto",
+      autoLabel: isStaff ? "Staff" : noSap ? "None" : "Auto",
       firstShiftDate,
       firstShiftDayname: dayname(firstShiftDate),
       autoSapDate,

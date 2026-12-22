@@ -6,7 +6,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { pool } from "lib/database";
-import { enqueueEmail } from "lib/mail";
+import { enqueueEmail, isDoNotContact } from "lib/mail";
 import { actor } from "@/lib/actor";
 import { emailText } from "@/lib/emailTemplates";
 
@@ -52,6 +52,14 @@ const emailSap = async (req: NextApiRequest, res: NextApiResponse) => {
     return res
       .status(400)
       .json({ statusCode: 400, message: "No email on file for this person" });
+  }
+  // the queue would drop it (#848): refuse before the pass is locked
+  if (await isDoNotContact(to)) {
+    return res.status(409).json({
+      statusCode: 409,
+      message:
+        "No email sent: this person has the DoNotContact role. Use Download instead.",
+    });
   }
 
   let content: Buffer;
