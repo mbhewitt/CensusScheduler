@@ -3,6 +3,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import { actor } from "@/lib/actor";
 import { cleanState, type GameModule, isComplete } from "@/lib/samplingGame";
+import { cleanSpot, spotComplete } from "@/lib/spotTheError";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
@@ -36,6 +37,7 @@ const sampling = (m: GameModule, role: number) =>
 const MODULES: Record<string, ReturnType<typeof module_>> = {
   airport: sampling("airport", 2000049), // migration 042
   gate: sampling("gate", 2000048),
+  spot: module_(2000155, cleanSpot, spotComplete), // migration 155
 };
 
 const game = async (
