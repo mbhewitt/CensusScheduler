@@ -104,6 +104,12 @@ export const pageListAdmin = [
     path: "/results",
   },
   {
+    // who has finished which course, and who is due on shift without it
+    icon: <SchoolIcon />,
+    label: "Training progress",
+    path: "/training-progress",
+  },
+  {
     // #940 R2: look someone up and reset their passcode
     icon: <LockResetIcon />,
     label: "Reset passcode",
