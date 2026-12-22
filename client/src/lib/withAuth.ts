@@ -18,7 +18,7 @@ export interface ApiHandlerWithSession {
   (
     req: NextApiRequest,
     res: NextApiResponse,
-    session: { shiftboardId: number }
+    session: { shiftboardId: number; sid?: string }
   ): Promise<void> | void;
 }
 

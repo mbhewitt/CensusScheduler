@@ -1,6 +1,5 @@
-import type { NextApiRequest, NextApiResponse } from "next";
-
-import { withAuth } from "@/lib/withAuth";
+import { renewedSessionCookie } from "@/lib/session";
+import { withAuth, type ApiHandlerWithSession } from "@/lib/withAuth";
 
 // GET /api/auth/session — returns 200 + shiftboardId if the
 // census-session cookie is currently valid, 401 otherwise.
@@ -10,19 +9,19 @@ import { withAuth } from "@/lib/withAuth";
 // localStorage state and stop rendering the authenticated branch of
 // the UI. See issue #389.
 //
-// No database hit — withAuth already verified the HMAC, so we can
-// return the session shape immediately.
-const sessionHandler = async (
-  req: NextApiRequest,
-  res: NextApiResponse,
-  session: { shiftboardId: number }
-) => {
+// #467: also the one place a sliding session is renewed. The client calls it
+// while the person is using the app (useSessionValidation), so background
+// polls elsewhere never keep a session alive.
+const sessionHandler: ApiHandlerWithSession = (req, res, session) => {
   if (req.method !== "GET") {
     return res.status(404).json({ statusCode: 404, message: "Not found" });
   }
+  const renewed = renewedSessionCookie(session, req.cookies);
+  if (renewed) res.setHeader("Set-Cookie", renewed);
   return res.status(200).json({
     statusCode: 200,
     shiftboardId: session.shiftboardId,
+    sliding: renewed !== null,
   });
 };
 

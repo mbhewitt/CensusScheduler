@@ -18,11 +18,16 @@ import { SessionContext } from "@/state/session/context";
 // branch. If 200 / network error, do nothing — false positives here
 // would log healthy users out.
 //
-// One-shot per mount; not a heartbeat. The bug only manifests when
-// state is already stale at first render, and a heartbeat opens up
-// false-positive risk (transient API errors logging users out).
-//
 // See issue #389.
+//
+// #467: that call is also what renews a sliding session, so when the answer
+// says the session slides, call again while the person is using the app
+// (input only, never a timer), at most once every PING_MS. On-playa, tablet
+// and passcode sessions don't slide: one call per mount, as before.
+const PING_MS = 5 * 60 * 1000;
+const ACTIVITY = ["click", "keydown", "pointerdown", "scroll"];
+const LISTEN = { capture: true, passive: true };
+
 export const useSessionValidation = () => {
   const {
     sessionDispatch,
@@ -34,20 +39,30 @@ export const useSessionValidation = () => {
   useEffect(() => {
     if (!isAuthenticated) return;
     let cancelled = false;
-    fetch("/api/auth/session", { credentials: "same-origin" })
-      .then((res) => {
-        if (cancelled) return;
-        if (res.status === 401) {
-          sessionDispatch({ type: SESSION_SIGN_OUT });
-        }
-      })
-      .catch(() => {
-        // Network errors: leave client state alone. Better to keep a
-        // healthy user signed in than to bounce them on a transient
-        // blip.
-      });
+    let last = 0;
+    const check = () => {
+      if (Date.now() - last < PING_MS) return;
+      last = Date.now();
+      fetch("/api/auth/session", { credentials: "same-origin" })
+        .then(async (res) => {
+          if (cancelled) return;
+          if (res.status === 401) {
+            sessionDispatch({ type: SESSION_SIGN_OUT });
+          } else if (res.ok && (await res.json()).sliding && !cancelled) {
+            // adding the same listener twice is a no-op
+            ACTIVITY.forEach((e) => window.addEventListener(e, check, LISTEN));
+          }
+        })
+        .catch(() => {
+          // Network errors: leave client state alone. Better to keep a
+          // healthy user signed in than to bounce them on a transient
+          // blip.
+        });
+    };
+    check();
     return () => {
       cancelled = true;
+      ACTIVITY.forEach((e) => window.removeEventListener(e, check, LISTEN));
     };
   }, [isAuthenticated, sessionDispatch]);
 };

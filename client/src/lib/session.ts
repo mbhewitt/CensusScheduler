@@ -12,9 +12,12 @@ import {
   verifyActingAsToken,
 } from "@/lib/actingAs";
 import { hasRole } from "@/lib/authz";
+import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { ROLE_NO_LOGIN_ID } from "@/constants";
 
 const COOKIE_NAME = "census-session";
+// #467: second cookie of a sliding session, see buildOktaSessionCookies
+const SID_COOKIE_NAME = "census-session-id";
 // Session lifetime differs by deployment (per Mew 2026-07-02):
 //   - On-playa lab tablets are SHARED — keep the window short so a set-down
 //     tablet doesn't leave someone logged in as another volunteer/admin.
@@ -37,6 +40,7 @@ const PERSISTENT_SESSION_DURATION_MS = 400 * 24 * 60 * 60 * 1000;
 interface SessionPayload {
   shiftboardId: number;
   expires: number;
+  sid?: string; // #467: set = the session slides with activity
 }
 
 function getSecret(): string {
@@ -91,6 +95,9 @@ function verify(value: string, purpose = ""): SessionPayload | null {
   return payload;
 }
 
+const cookie = (name: string, value: string, maxAgeMs: number) =>
+  `${name}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(maxAgeMs / 1000)}; Secure`;
+
 export function buildSessionCookie(
   shiftboardId: number,
   persistent = false
@@ -102,25 +109,50 @@ export function buildSessionCookie(
     shiftboardId,
     expires: Date.now() + durationMs,
   });
-  const maxAgeSeconds = Math.floor(durationMs / 1000);
-  return `${COOKIE_NAME}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSeconds}; Secure`;
+  return cookie(COOKIE_NAME, value, durationMs);
 }
 
-export function buildClearSessionCookie(): string {
-  return `${COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure`;
-}
-
-export function readSessionFromHeader(
-  cookieHeader: string | undefined
-): SessionPayload | null {
-  if (!cookieHeader) return null;
-  for (const raw of cookieHeader.split(";")) {
-    const [name, ...rest] = raw.trim().split("=");
-    if (name === COOKIE_NAME) {
-      return verify(rest.join("="));
-    }
+// #467 (Mew 2026-11-27): an off-playa web sign-in expires 24h after the last
+// activity, not after sign-in. On-playa builds, provisioned tablets, passcode
+// sign-in and installed PWAs keep the fixed window above. A sliding token
+// names a second cookie that only sign-in sets and sign-out clears, so a
+// renewal still in flight when someone signs out revives nothing.
+// ponytail: that second cookie's max age (400 days) is the only overall cap,
+// and it is the browser that enforces it.
+export function buildOktaSessionCookies(
+  shiftboardId: number,
+  isPwa: boolean,
+  cookies: Partial<Record<string, string>>
+): string[] {
+  if (isPwa || isOnPlayaRequest(cookies)) {
+    return [buildSessionCookie(shiftboardId, isPwa)];
   }
-  return null;
+  const sid = crypto.randomBytes(12).toString("base64url");
+  return [
+    slidingCookie(shiftboardId, sid),
+    cookie(SID_COOKIE_NAME, sid, PERSISTENT_SESSION_DURATION_MS),
+  ];
+}
+
+const slidingCookie = (shiftboardId: number, sid: string) =>
+  cookie(
+    COOKIE_NAME,
+    sign({ shiftboardId, expires: Date.now() + SESSION_DURATION_MS, sid }),
+    SESSION_DURATION_MS
+  );
+
+// A fresh 24h for a sliding session that is still valid, else null. The
+// caller has already verified `session` (it came from withAuth).
+export function renewedSessionCookie(
+  session: { shiftboardId: number; sid?: string },
+  cookies: Partial<Record<string, string>>
+): string | null {
+  if (!session.sid || isOnPlayaRequest(cookies)) return null;
+  return slidingCookie(session.shiftboardId, session.sid);
+}
+
+export function buildClearSessionCookies(): string[] {
+  return [cookie(COOKIE_NAME, "", 0), cookie(SID_COOKIE_NAME, "", 0)];
 }
 
 export function readSessionFromCookies(
@@ -128,7 +160,9 @@ export function readSessionFromCookies(
 ): SessionPayload | null {
   const value = cookies[COOKIE_NAME];
   if (!value) return null;
-  return verify(value);
+  const session = verify(value);
+  if (session?.sid && session.sid !== cookies[SID_COOKIE_NAME]) return null;
+  return session;
 }
 
 // The session for an API request: the census-session cookie, OR a pumpkin

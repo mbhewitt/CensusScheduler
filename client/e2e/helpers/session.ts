@@ -16,9 +16,10 @@ const ONE_HOUR_MS = 60 * 60 * 1000;
 
 export function buildSessionCookieValue(
   shiftboardId: number,
-  expiresAt: number = Date.now() + ONE_HOUR_MS
+  expiresAt: number = Date.now() + ONE_HOUR_MS,
+  sid?: string // #467: a sliding session
 ): string {
-  const payload = JSON.stringify({ shiftboardId, expires: expiresAt });
+  const payload = JSON.stringify({ shiftboardId, expires: expiresAt, sid });
   const b64 = Buffer.from(payload, "utf8").toString("base64url");
   const hmac = crypto
     .createHmac("sha256", SECRET)

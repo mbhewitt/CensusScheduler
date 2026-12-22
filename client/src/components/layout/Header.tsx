@@ -129,6 +129,10 @@ export const Header = () => {
   useIdleTimer({
     onIdle: handleSignOut,
     timeout: isDisableIdleEnabled ? undefined : idleTimeoutMs,
+    // #467: activity in one tab counts in all of them, so a tab left open
+    // yesterday can't sign out someone who is still using another one
+    crossTab: true,
+    syncTimers: 1000,
   });
 
   // side effects
