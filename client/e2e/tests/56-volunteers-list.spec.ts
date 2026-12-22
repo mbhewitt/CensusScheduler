@@ -59,6 +59,16 @@ test.describe("Volunteers list", () => {
     await search.fill("");
     await expect(page.getByText("E2E List 000")).toBeVisible();
 
+    // the only filter left is "notes recorded"; there is no Notes column
+    await expect(
+      page.getByRole("columnheader", { name: "Notes" })
+    ).toHaveCount(0);
+    await page.getByRole("button", { name: "Filter Table" }).click();
+    const filters = page.locator('[class*="MUIDataTableFilter-root"]');
+    await expect(filters.getByText("Recorded")).toBeVisible();
+    await expect(filters.getByText("One or more")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+
     // a phone gets a two-line row, and it is a real link
     await page.setViewportSize({ width: 390, height: 844 });
     const row = page.getByRole("link", { name: new RegExp(LAST) });

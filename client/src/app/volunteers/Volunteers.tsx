@@ -109,21 +109,7 @@ export const Volunteers = () => {
     {
       name: "Absent",
       options: {
-        customFilterListOptions: {
-          render: (value: string) => `Absent: ${value}`,
-        },
-        filterOptions: {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          logic: (value: any, filterValue: string[]) => {
-            const count = value.props.label || Number(value.props.children);
-            const show = filterValue.indexOf("One or more") >= 0 && count > 0;
-
-            // returning false means that the value will display
-            return !show;
-          },
-          names: ["One or more"],
-        },
-        filterType: "checkbox" as FilterType,
+        filter: false,
         setCellHeaderProps: setCellHeaderPropsCenter,
         setCellProps: setCellPropsCenter,
         sortCompare: sortCompareShiftCount,
@@ -133,21 +119,7 @@ export const Volunteers = () => {
     {
       name: "Remaining",
       options: {
-        customFilterListOptions: {
-          render: (value: string) => `Remaining: ${value}`,
-        },
-        filterOptions: {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          logic: (value: any, filterValue: string[]) => {
-            const count = value.props.label || Number(value.props.children);
-            const show = filterValue.indexOf("One or more") >= 0 && count > 0;
-
-            // returning false means that the value will display
-            return !show;
-          },
-          names: ["One or more"],
-        },
-        filterType: "checkbox" as FilterType,
+        filter: false,
         setCellHeaderProps: setCellHeaderPropsCenter,
         setCellProps: setCellPropsCenter,
         sortCompare: sortCompareShiftCount,
@@ -157,6 +129,8 @@ export const Volunteers = () => {
     {
       name: "Notes",
       options: {
+        // #636: opening the row shows the note; keep only the filter
+        display: false,
         customFilterListOptions: {
           render: (value: string) => `Notes: ${value}`,
         },
