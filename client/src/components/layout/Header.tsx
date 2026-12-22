@@ -40,6 +40,7 @@ import { VolunteerInfo } from "@/app/volunteers/[shiftboardId]/info/VolunteerInf
 import { HelpButton } from "@/components/help/HelpButton";
 import { helpProfile, helpSettings } from "@/components/help/helpContent";
 import {
+  pageFindPerson,
   pageListAdmin,
   pageListDefault,
   pageListSuperAdmin,
@@ -199,6 +200,10 @@ export const Header = () => {
           (p) => permissions?.has(p as "entry:key")
         )
           ? pageListAdmin.filter(({ path }) => path === "/data-entry")
+          : []),
+        // UX-21: VolunteerCoordinators and Managers look people up
+        ...(permissions?.has("reviews:view") && !isAdmin
+          ? [pageFindPerson]
           : []),
         ...(permissions?.has("volunteer_passcode:reset") && !isAdmin
           ? pageListAdmin.filter(({ path }) => path === "/passcode-reset")

@@ -17,6 +17,7 @@ import {
   AdminPanelSettings as AdminPanelSettingsIcon,
   Notes as NotesIcon,
   AssignmentInd as AssignmentIndIcon,
+  PersonSearch as PersonSearchIcon,
   PhotoLibrary as PhotoLibraryIcon,
   Print as PrintIcon,
   QrCode2 as QrCode2Icon,
@@ -30,6 +31,13 @@ import {
   WorkHistory as WorkHistoryIcon,
 } from "@mui/icons-material";
 
+// UX-21: for coordinators who may see reviews but are not Admins (Admins have
+// Volunteers)
+export const pageFindPerson = {
+  icon: <PersonSearchIcon />,
+  label: "Find a person",
+  path: "/find-person",
+};
 export const pageListDefault = [
   {
     icon: <HomeIcon />,
