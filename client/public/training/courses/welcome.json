@@ -287,17 +287,184 @@
             },
             {
               "type": "paragraph",
-              "text": "Have you ever wondered where Burning Man staff eat? You can join the crew during one of our Census meals at the Burning Man Commissary (offered when you work a four-hour shift)."
+              "text": "Four-hour shifts include a meal at the Burning Man Commissary, where Burning Man staff eat. Check your shift description, so you know whether to eat beforehand.",
+              "source": "Reworded 2026-12-21 (#811): meals are logistics, not a perk. For training lead review."
             },
             {
               "type": "paragraph",
-              "text": "The photo above is the LNT (Leave No Trace) station after your yummy meal!"
+              "text": "The photo above is the LNT (Leave No Trace) station at the Commissary.",
+              "source": "Reworded 2026-12-21 (#811): meals are logistics, not a perk. For training lead review."
             }
           ],
           "updatedAt": "2026-07-21T16:51:08Z"
         }
       ],
-      "quizzes": []
+      "quizzes": [
+        {
+          "id": 95651001,
+          "slug": "census-welcome-practice-what-census-is-1",
+          "title": "Practice: what Census is",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Practice questions. They are not needed to record your completion."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21: practice questions (course text). For training lead review.",
+          "optional": true,
+          "questions": [
+            {
+              "id": 95652001,
+              "text": "A visitor asks what BRC (Black Rock City) Census is trying to do. Which answer matches the mission?",
+              "image": null,
+              "after": "79883329",
+              "choices": [
+                {
+                  "id": 956520011,
+                  "text": "Collect, analyze and report data that accurately represents the BRC population, safely and ethically"
+                },
+                {
+                  "id": 956520012,
+                  "text": "Promote Burning Man to new audiences"
+                },
+                {
+                  "id": 956520013,
+                  "text": "Gather opinions from the people who visit the Census Lab"
+                },
+                {
+                  "id": 956520014,
+                  "text": "Count every person who enters the city for the Gate"
+                }
+              ]
+            },
+            {
+              "id": 95652002,
+              "text": "At Center Camp someone finds a Census book with a short set of questions on one topic and asks what it is. What do you say?",
+              "image": null,
+              "after": "79882892",
+              "choices": [
+                {
+                  "id": 956520021,
+                  "text": "The random sample"
+                },
+                {
+                  "id": 956520022,
+                  "text": "Field Notes, which gathers people's experiences and feelings"
+                },
+                {
+                  "id": 956520023,
+                  "text": "A guest book for Census volunteers"
+                },
+                {
+                  "id": 956520024,
+                  "text": "The online survey on paper"
+                }
+              ]
+            },
+            {
+              "id": 95652003,
+              "text": "Which project samples people as they arrive by vehicle, Burner Express bus and airplane?",
+              "image": null,
+              "after": "79882892",
+              "choices": [
+                {
+                  "id": 956520031,
+                  "text": "Field Notes"
+                },
+                {
+                  "id": 956520032,
+                  "text": "Random sampling"
+                },
+                {
+                  "id": 956520033,
+                  "text": "The online survey"
+                },
+                {
+                  "id": 956520034,
+                  "text": "Data Dissemination"
+                }
+              ]
+            },
+            {
+              "id": 95652004,
+              "text": "A friend says, \"Just use the online survey. Why stop cars at the gate?\" What is the best answer?",
+              "image": null,
+              "after": "80275565",
+              "choices": [
+                {
+                  "id": 956520041,
+                  "text": "The gate sample counts the exact population"
+                },
+                {
+                  "id": 956520042,
+                  "text": "The gate sample checks who has a ticket"
+                },
+                {
+                  "id": 956520043,
+                  "text": "Online respondents choose themselves, so the random sample is used to weight their answers"
+                },
+                {
+                  "id": 956520044,
+                  "text": "The online survey is only for volunteers"
+                }
+              ]
+            },
+            {
+              "id": 95652005,
+              "text": "A new teammate wants to drop in on a Data Bash. When do you tell them to come?",
+              "image": null,
+              "after": "56882976",
+              "choices": [
+                {
+                  "id": 956520051,
+                  "text": "3 to 5pm on Monday, Wednesday or Friday"
+                },
+                {
+                  "id": 956520052,
+                  "text": "3 to 5pm any day of the week"
+                },
+                {
+                  "id": 956520053,
+                  "text": "Friday morning only"
+                },
+                {
+                  "id": 956520054,
+                  "text": "Sunday 3 to 5pm only"
+                }
+              ]
+            },
+            {
+              "id": 95652006,
+              "text": "It is opening Sunday and you want to meet other volunteers and the leadership team. Where do you go?",
+              "image": null,
+              "after": "56882976",
+              "choices": [
+                {
+                  "id": 956520061,
+                  "text": "A Data Bash that morning"
+                },
+                {
+                  "id": 956520062,
+                  "text": "The Data Release party that evening"
+                },
+                {
+                  "id": 956520063,
+                  "text": "The monthly Data Nerds meeting"
+                },
+                {
+                  "id": 956520064,
+                  "text": "The Volunteer Welcome Party, 3 to 5pm"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": 56875717,
@@ -344,55 +511,56 @@
             },
             {
               "type": "paragraph",
-              "text": "2. Traffic Tamers team up with Random Samplers on Gate road as a silent performer to work the lanes of traffic ahead of the sampling point, getting participants excited about filling out the brief sampling form. Mobility, punctuality, and enthusiasm are all important traits!"
+              "text": "2. Traffic Tamers team up with Random Samplers on Gate road as a silent performer to work the lanes of traffic ahead of the sampling point, getting participants excited about filling out the brief sampling form. Mobility, punctuality, and enthusiasm are all important traits! Both roles ride out on the DataBeast and meet participants as they arrive. Their shifts include a meal at the Commissary, so plan not to eat right before one.",
+              "source": "Reworded 2026-12-21 (#811): meals are logistics, not a perk. For training lead review."
             },
             {
               "type": "list",
               "ordered": false,
               "items": [
-                "Skills: Attention to detail, organization, ability to work with partner, friendly interaction.",
-                "Perks: A meal with each shift, riding on the Data Beast, interacting with arriving participants."
+                "Skills: Attention to detail, organization, ability to work with partner, friendly interaction."
               ]
             },
             {
               "type": "paragraph",
-              "text": "3. Lab Hosts partake in four-hour shifts at the Census lab interacting with visitors. Duties include answering questions about Census, leading activities such as games or puzzles, serving drinks, and helping out with the scheduled talks or other events."
+              "text": "3. Lab Hosts partake in four-hour shifts at the Census lab interacting with visitors. Duties include answering questions about Census, leading activities such as games or puzzles, serving drinks, and helping out with the scheduled talks or other events. This shift includes a meal at the Commissary, so plan not to eat right before it.",
+              "source": "Reworded 2026-12-21 (#811): meals are logistics, not a perk. For training lead review."
             },
             {
               "type": "list",
               "ordered": false,
               "items": [
-                "Skills: Having knowledge of Census and how to find information you may not know, as well as being friendly and engaging.",
-                "Perks: A meal with each shift and interacting with participants."
+                "Skills: Having knowledge of Census and how to find information you may not know, as well as being friendly and engaging."
               ]
             },
             {
               "type": "paragraph",
-              "text": "4. Pop-up Lab Hosts partake in three-hour shifts on the Data Beast traveling to a random location on playa to educate participants about Census."
+              "text": "4. Pop-up Lab Hosts partake in three-hour shifts on the Data Beast traveling to a random location on playa to educate participants about Census. You travel the playa on the DataBeast, the mood is a party, and you meet fellow participants.",
+              "source": "Reworded 2026-12-21 (#811): meals are logistics, not a perk. For training lead review."
             },
             {
               "type": "list",
               "ordered": false,
               "items": [
-                "Skills: Ability to engage; being friendly and having an open personality, encouraging people to answer questions in our Field Notebooks and completing their Census online after the Burn.",
-                "Perks: A “party” environment, traveling the playa on the Data Beast, meeting fellow participants."
+                "Skills: Ability to engage; being friendly and having an open personality, encouraging people to answer questions in our Field Notebooks and completing their Census online after the Burn."
               ]
             },
             {
               "type": "paragraph",
-              "text": "5. Data Entry consists of three-hour shifts entering the new random sampling data collected on playa."
+              "text": "5. Data Entry consists of three-hour shifts entering the new random sampling data collected on playa. You work hands-on with the data in an air-conditioned office, without talking to participants (we love introverts, too).",
+              "source": "Reworded 2026-12-21 (#811): meals are logistics, not a perk. For training lead review."
             },
             {
               "type": "list",
               "ordered": false,
               "items": [
-                "Skills: Attention to detail and decent typing skills.",
-                "Perks: Working in an air-conditioned office, not interacting with participants (we love introverts, too); and getting hands-on with the data."
+                "Skills: Attention to detail and decent typing skills."
               ]
             },
             {
               "type": "paragraph",
-              "text": "6. Setup/Strike — Setup consists of four-hour shifts preparing Census infrastructure for volunteers to connect with other participants. Strike shifts pack up this infrastructure after the event. Tasks range from heavier physical work to lighter jobs, so there's something for everyone on the crew. No building experience is required. Closed-toe shoes are a good idea — it's an active build site and some tasks require them."
+              "text": "6. Setup/Strike — Setup consists of four-hour shifts preparing Census infrastructure for volunteers to connect with other participants. Strike shifts pack up this infrastructure after the event. Tasks range from heavier physical work to lighter jobs, so there's something for everyone on the crew. No building experience is required. Closed-toe shoes are a good idea — it's an active build site and some tasks require them. These shifts include a meal at the Commissary, so plan not to eat right before one. Experienced volunteers work alongside you and are happy to show you the ropes.",
+              "source": "Reworded 2026-12-21 (#811): meals are logistics, not a perk. For training lead review."
             },
             {
               "type": "list",
@@ -402,22 +570,15 @@
               ]
             },
             {
-              "type": "list",
-              "ordered": false,
-              "items": [
-                "Perks: A meal with each shift, working alongside experienced volunteers who are happy to show you the ropes"
-              ]
-            },
-            {
               "type": "paragraph",
-              "text": "7. Data Disseminators hand out preliminary Census results to the community on Friday."
+              "text": "7. Data Disseminators hand out preliminary Census results to the community on Friday. You have lots of freedom: work alone or with a partner, walk or ride a bike, and choose your own destinations.",
+              "source": "Reworded 2026-12-21 (#811): meals are logistics, not a perk. For training lead review."
             },
             {
               "type": "list",
               "ordered": false,
               "items": [
-                "Skills: Willingness to approach and engage with others, ability to be self-directed.",
-                "Perks: Lots of freedom — you may work alone or with a partner, walk or ride a bike, and choose your own destinations."
+                "Skills: Willingness to approach and engage with others, ability to be self-directed."
               ]
             },
             {
@@ -527,7 +688,172 @@
           "updatedAt": "2026-07-06T18:13:00Z"
         }
       ],
-      "quizzes": []
+      "quizzes": [
+        {
+          "id": 95651002,
+          "slug": "census-welcome-practice-roles-and-signing-up-2",
+          "title": "Practice: roles and signing up",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Practice questions. They are not needed to record your completion."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21: practice questions (course text). For training lead review.",
+          "optional": true,
+          "questions": [
+            {
+              "id": 95652007,
+              "text": "Your friend loves data and types quickly, but would rather not talk to participants. Which role fits?",
+              "image": null,
+              "after": "79423975",
+              "choices": [
+                {
+                  "id": 956520071,
+                  "text": "Data Entry"
+                },
+                {
+                  "id": 956520072,
+                  "text": "Data Disseminator"
+                },
+                {
+                  "id": 956520073,
+                  "text": "Lab Host"
+                },
+                {
+                  "id": 956520074,
+                  "text": "Traffic Tamer"
+                }
+              ]
+            },
+            {
+              "id": 95652008,
+              "text": "Your friend wants to perform silently in the traffic lanes ahead of the sampling point. Which role is that?",
+              "image": null,
+              "after": "79423975",
+              "choices": [
+                {
+                  "id": 956520081,
+                  "text": "Lab Host"
+                },
+                {
+                  "id": 956520082,
+                  "text": "Traffic Tamer"
+                },
+                {
+                  "id": 956520083,
+                  "text": "Pop-up Lab Host"
+                },
+                {
+                  "id": 956520084,
+                  "text": "Random Sampler"
+                }
+              ]
+            },
+            {
+              "id": 95652009,
+              "text": "Your campmate can arrive early but must leave on Monday after the Burn. Is there a Setup/Strike shift for them?",
+              "image": null,
+              "after": "79423975",
+              "choices": [
+                {
+                  "id": 956520091,
+                  "text": "Only if they change their plans and stay until Tuesday"
+                },
+                {
+                  "id": 956520092,
+                  "text": "No: everyone on the crew must do both"
+                },
+                {
+                  "id": 956520093,
+                  "text": "No: the crew needs building experience"
+                },
+                {
+                  "id": 956520094,
+                  "text": "Yes: setup, before the event"
+                }
+              ]
+            },
+            {
+              "id": 95652010,
+              "text": "A friend wants to volunteer for Census. What is the first step?",
+              "image": null,
+              "after": "79423999",
+              "choices": [
+                {
+                  "id": 956520101,
+                  "text": "Make a new password just for Census"
+                },
+                {
+                  "id": 956520102,
+                  "text": "Turn up at the Census Lab on playa"
+                },
+                {
+                  "id": 956520103,
+                  "text": "Sign in to the Census volunteer site with their Burner Profile"
+                },
+                {
+                  "id": 956520104,
+                  "text": "Wait to be invited by a Shift Lead"
+                }
+              ]
+            },
+            {
+              "id": 95652011,
+              "text": "A new volunteer has signed in. What does their checklist ask for before they sign up for shifts?",
+              "image": null,
+              "after": "79423999",
+              "choices": [
+                {
+                  "id": 956520111,
+                  "text": "Signing this year's Behavioral Standards agreement"
+                },
+                {
+                  "id": 956520112,
+                  "text": "Passing every training course"
+                },
+                {
+                  "id": 956520113,
+                  "text": "Attending a monthly meeting"
+                },
+                {
+                  "id": 956520114,
+                  "text": "Paying camp dues"
+                }
+              ]
+            },
+            {
+              "id": 95652012,
+              "text": "You enjoy statistics and want to help with the annual report in the off-season. Which group do you join?",
+              "image": null,
+              "after": "81542573",
+              "choices": [
+                {
+                  "id": 956520121,
+                  "text": "Data Nerds, who meet on the first Thursday of each month at 5 pm"
+                },
+                {
+                  "id": 956520122,
+                  "text": "The Data Disseminators"
+                },
+                {
+                  "id": 956520123,
+                  "text": "The Data Entry shift"
+                },
+                {
+                  "id": 956520124,
+                  "text": "The Setup crew"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": 56399325,
@@ -1020,7 +1346,172 @@
           "updatedAt": "2026-04-25T20:02:13Z"
         }
       ],
-      "quizzes": []
+      "quizzes": [
+        {
+          "id": 95651003,
+          "slug": "census-welcome-practice-the-data-3",
+          "title": "Practice: the data",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Practice questions. They are not needed to record your completion."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21: practice questions (course text). For training lead review.",
+          "optional": true,
+          "questions": [
+            {
+              "id": 95652013,
+              "text": "A visitor asks who actually uses Census data. What do you say?",
+              "image": null,
+              "after": "56882293",
+              "choices": [
+                {
+                  "id": 956520131,
+                  "text": "Burning Man Project, for planning, advocacy and permitting, and researchers"
+                },
+                {
+                  "id": 956520132,
+                  "text": "Nobody outside Black Rock City"
+                },
+                {
+                  "id": 956520133,
+                  "text": "Advertisers who want to reach Burners"
+                },
+                {
+                  "id": 956520134,
+                  "text": "Only the Census team"
+                }
+              ]
+            },
+            {
+              "id": 95652014,
+              "text": "Someone says, \"You never asked me, so your numbers are not about me.\" What is the best answer?",
+              "image": null,
+              "after": "56882297",
+              "choices": [
+                {
+                  "id": 956520141,
+                  "text": "Everyone is counted at the gate, so you are included"
+                },
+                {
+                  "id": 956520142,
+                  "text": "True: the reports only describe people who answered"
+                },
+                {
+                  "id": 956520143,
+                  "text": "You will be asked before you leave the city"
+                },
+                {
+                  "id": 956520144,
+                  "text": "Census is a survey, not a literal count; its method gives estimates for the whole population"
+                }
+              ]
+            },
+            {
+              "id": 95652015,
+              "text": "You are handing out the preliminary result sheet from this year's random sample. What should you tell people about it?",
+              "image": null,
+              "after": "56882297",
+              "choices": [
+                {
+                  "id": 956520151,
+                  "text": "They have already been weighted"
+                },
+                {
+                  "id": 956520152,
+                  "text": "The results are unweighted and not final"
+                },
+                {
+                  "id": 956520153,
+                  "text": "They come from last year's online survey"
+                },
+                {
+                  "id": 956520154,
+                  "text": "These are the final Census results"
+                }
+              ]
+            },
+            {
+              "id": 95652016,
+              "text": "A visitor wants to compare this year with a report from 2008. What do you tell them?",
+              "image": null,
+              "after": "56882297",
+              "choices": [
+                {
+                  "id": 956520161,
+                  "text": "Only compare the number of responses"
+                },
+                {
+                  "id": 956520162,
+                  "text": "Compare freely: the method has never changed"
+                },
+                {
+                  "id": 956520163,
+                  "text": "There are no reports before 2013"
+                },
+                {
+                  "id": 956520164,
+                  "text": "Be careful: the methods changed, so reports from before 2013 are hard to compare"
+                }
+              ]
+            },
+            {
+              "id": 95652017,
+              "text": "How does Census reduce the bias from people choosing whether to take the online survey?",
+              "image": null,
+              "after": "56882297",
+              "choices": [
+                {
+                  "id": 956520171,
+                  "text": "It requires everyone to take the online survey"
+                },
+                {
+                  "id": 956520172,
+                  "text": "It weights the answers using questions asked in both the random sample and the online survey"
+                },
+                {
+                  "id": 956520173,
+                  "text": "It throws out answers from repeat Burners"
+                },
+                {
+                  "id": 956520174,
+                  "text": "It surveys the same people twice and averages"
+                }
+              ]
+            },
+            {
+              "id": 95652018,
+              "text": "Someone from a Regional Burn asks whether BRC Census runs every regional census. What do you say?",
+              "image": null,
+              "after": "59280346",
+              "choices": [
+                {
+                  "id": 956520181,
+                  "text": "Yes, BRC Census runs them all"
+                },
+                {
+                  "id": 956520182,
+                  "text": "Regionals are not allowed to collect data"
+                },
+                {
+                  "id": 956520183,
+                  "text": "No: many regionals run their own, often without BRC Census"
+                },
+                {
+                  "id": 956520184,
+                  "text": "Yes, but only outside the United States"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": 59279683,
@@ -1247,7 +1738,148 @@
           "updatedAt": "2026-08-05T03:32:46Z"
         }
       ],
-      "quizzes": []
+      "quizzes": [
+        {
+          "id": 95651004,
+          "slug": "census-welcome-practice-which-training-4",
+          "title": "Practice: which training",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Practice questions. They are not needed to record your completion."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21: practice questions (course text). For training lead review.",
+          "optional": true,
+          "questions": [
+            {
+              "id": 95652019,
+              "text": "You signed up for your first Random Sampling shift. Which courses do you take?",
+              "image": null,
+              "after": "59279847",
+              "choices": [
+                {
+                  "id": 956520191,
+                  "text": "Census Basics only, the rest is on-site"
+                },
+                {
+                  "id": 956520192,
+                  "text": "Census Basics, then Random Sampling"
+                },
+                {
+                  "id": 956520193,
+                  "text": "Random Sampling only"
+                },
+                {
+                  "id": 956520194,
+                  "text": "Outreach only"
+                }
+              ]
+            },
+            {
+              "id": 95652020,
+              "text": "You are a Traffic Tamer. Besides Basics, which course do you need?",
+              "image": null,
+              "after": "59279847",
+              "choices": [
+                {
+                  "id": 956520201,
+                  "text": "None: it is all on-site"
+                },
+                {
+                  "id": 956520202,
+                  "text": "Outreach"
+                },
+                {
+                  "id": 956520203,
+                  "text": "DataBeast Driver"
+                },
+                {
+                  "id": 956520204,
+                  "text": "Random Sampling"
+                }
+              ]
+            },
+            {
+              "id": 95652021,
+              "text": "The position you signed up for has no course listed. What does that mean?",
+              "image": null,
+              "after": "59279847",
+              "choices": [
+                {
+                  "id": 956520211,
+                  "text": "The shift is not running"
+                },
+                {
+                  "id": 956520212,
+                  "text": "Training will be on-site during your shift"
+                },
+                {
+                  "id": 956520213,
+                  "text": "No training is needed at all"
+                },
+                {
+                  "id": 956520214,
+                  "text": "You should take every course"
+                }
+              ]
+            },
+            {
+              "id": 95652022,
+              "text": "You are on playa, Hive will not load and you want to refresh on your role. What do you do?",
+              "image": null,
+              "after": "81543329",
+              "choices": [
+                {
+                  "id": 956520221,
+                  "text": "Skip the refresher and wing it"
+                },
+                {
+                  "id": 956520222,
+                  "text": "Ask a participant in the lane"
+                },
+                {
+                  "id": 956520223,
+                  "text": "Wait until you are home"
+                },
+                {
+                  "id": 956520224,
+                  "text": "Use the Training page and manuals in this app"
+                }
+              ]
+            },
+            {
+              "id": 95652023,
+              "text": "You are about to lead your first sampling shift. What should you read?",
+              "image": null,
+              "after": "59280067",
+              "choices": [
+                {
+                  "id": 956520231,
+                  "text": "Nothing: your experience is enough"
+                },
+                {
+                  "id": 956520232,
+                  "text": "Only the Shift Lead guide"
+                },
+                {
+                  "id": 956520233,
+                  "text": "Only the DataBeast Driver course"
+                },
+                {
+                  "id": 956520234,
+                  "text": "The Shift Lead guide and the training your volunteers receive"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": 78454902,
@@ -1317,7 +1949,76 @@
       ],
       "updatedAt": "2026-07-13T05:58:51Z",
       "lessons": [],
-      "quizzes": []
+      "quizzes": [
+        {
+          "id": 95651005,
+          "slug": "census-welcome-practice-camping-with-census-5",
+          "title": "Practice: camping with Census",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Practice questions. They are not needed to record your completion."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21: practice questions (course text). For training lead review.",
+          "optional": true,
+          "questions": [
+            {
+              "id": 95652024,
+              "text": "A friend wants to camp at the Census Lab. What shift commitment should they plan for?",
+              "image": null,
+              "after": "78454902",
+              "choices": [
+                {
+                  "id": 956520241,
+                  "text": "At least 16 Census Shift Points, plus camp duties and welcoming visitors"
+                },
+                {
+                  "id": 956520242,
+                  "text": "No shifts if they pay camp dues"
+                },
+                {
+                  "id": 956520243,
+                  "text": "At least 12 Census Shift Points and nothing else"
+                },
+                {
+                  "id": 956520244,
+                  "text": "One shift of any length"
+                }
+              ]
+            },
+            {
+              "id": 95652025,
+              "text": "Your campmates in Counter Culture ask about dues. What is right?",
+              "image": null,
+              "after": "78454902",
+              "choices": [
+                {
+                  "id": 956520251,
+                  "text": "Dues are collected at the Welcome Party"
+                },
+                {
+                  "id": 956520252,
+                  "text": "There are no dues for either Census camp"
+                },
+                {
+                  "id": 956520253,
+                  "text": "Only the Lab charges dues"
+                },
+                {
+                  "id": 956520254,
+                  "text": "Dues replace camp duties"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": 104484290,
@@ -1352,7 +2053,7 @@
   "counts": {
     "sections": 6,
     "lessons": 14,
-    "quizzes": 0,
-    "questions": 0
+    "quizzes": 5,
+    "questions": 25
   }
 }

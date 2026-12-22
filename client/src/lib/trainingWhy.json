@@ -1,0 +1,88 @@
+{
+  "basics": {
+    "95642001": "Everyone wears a lab coat except data entry and set up/strike crew. (Section: Gear Up for Your Shift)",
+    "95642002": "You work around moving vehicles. (Section: Gear Up for Your Shift)",
+    "95642003": "Night shifts call for warmth and being seen. (Section: Gear Up for Your Shift)",
+    "95642004": "Collecting them early saves time at check-in. (Section: What Census Provides)",
+    "95642005": "All shifts meet at the Lab, and volunteers arrive 10 minutes early. (Section: Census Lab Arrival and Location)",
+    "95642006": "Shift Leads arrive 30 minutes early. (Section: Census Lab Arrival and Location)",
+    "95642007": "Check in with a Shift Lead, who records your shift on a tablet. (Section: Census Lab Arrival and Location)",
+    "95642008": "A brief whiteout may only pause things; travel when it is safe. (Section: Shift Cancelations)",
+    "95642009": "Volunteer safety comes first; Gate Road closures cancel shifts. (Section: Shift Cancelations)",
+    "95642010": "Both stations report closures and bad weather; a neighbor with internet can also check. (Section: Shift Cancelations)",
+    "95642011": "Use gender-neutral language and do not assume anything about their experience. (Section: Interacting with Participants)",
+    "95642012": "Many people remember the old paper forms; kindly bring them up to date. (Section: Interacting with Participants)",
+    "95642013": "Do not answer if unsure; off a sampling shift you can direct people to the answer. (Section: Interacting with Participants)",
+    "95642014": "Questions, especially from people in uniform, go to a Shift Lead. (Section: Interacting with Other Departments)",
+    "95642015": "The Shift Lead finds the answer. (Section: Interacting with Other Volunteers)",
+    "95642016": "The lead may know something you do not. (Section: Interacting with Other Volunteers)",
+    "95642017": "A private word is the way to raise a real concern. (Section: Interacting with Other Volunteers)",
+    "95642018": "Census wants to know, and you may always ask for the conversation. (Section: Conflict Resolution)",
+    "95642019": "The board shows each leader with where and when to find them. (Section: Conflict Resolution)"
+  },
+
+
+  "databeast": {
+    "100845606": "Keys and radio are checked out and returned inside the office container, on the vehicle sign-in sheet. (Section: DataBeast Driver Regulations & Job Description)",
+    "100845609": "You need your license, the driver's radio and, with volunteers aboard, a spotter in the cab. (Section: DataBeast Driver Regulations & Job Description)",
+    "100845604": "Driver and operating crew must be completely sober. (Section: DataBeast Driver Regulations & Job Description)",
+    "100845608": "Move only when the Shift Lead aboard radios that everyone is ready; the lesson calls it \"Clear to Go\". (Section: Operating the DataBeast & Volunteer Assistance)",
+    "100845605": "Volunteer assistance means water, the ladder, helping Shift Leads and MOOP, not sitting on your phone. (Section: Operating the DataBeast & Volunteer Assistance)",
+    "100845614": "Orientation, the online courses and the vehicle agreement all come before your first shift. (Section: Please Review these Important Expectations for your Critical DataBeast Driving Shift.)",
+    "100845615": "5 mph in the city, 10 mph between Greeters and the Sampling Point. (Section: Driving Routes to Commissary & Sampling Point from Census Lab @ 6:30 & A)",
+    "100845616": "Keys and radios are checked in and out inside the office container. (Section: Closing Your Shift)",
+    "100845617": "Drivers check out a radio and keep it with them on the Census channel. (Section: Please Review these Important Expectations for your Critical DataBeast Driving Shift.)",
+    "100845618": "Mutant vehicles stay out of the Great Circle and avoid driving on the Esplanade and Promenades. (Section: DataBeast Driver Regulations & Job Description)",
+    "95662001": "Driving needs approval, a valid license, box truck experience and a prior Burn. (Section: DataBeast Driver Regulations & Job Description)",
+    "95662002": "With volunteers aboard, someone must be in the cab spotting people, bikes and vehicles. (Section: DataBeast Driver Regulations & Job Description)",
+    "95662003": "No driving in whiteouts, rain or on wet playa. (Section: DataBeast Driver Regulations & Job Description)",
+    "95662004": "Stop at once for Rangers, staff or law enforcement. (Section: DataBeast Driver Regulations & Job Description)",
+    "95662005": "The beeping ends when the air system is ready. (Section: Operating the DataBeast & Volunteer Assistance)",
+    "95662006": "Unplug, secure windows and doors and stow the ladder first. (Section: Operating the DataBeast & Volunteer Assistance)",
+    "95662007": "Outside the flags is off limits unless Lighthouse has been notified. (Section: Driving Routes to Commissary & Sampling Point from Census Lab @ 6:30 & A)",
+    "95662008": "Detours take longer than they sound; Shift Leads decide. (Section: Driving Routes to Commissary & Sampling Point from Census Lab @ 6:30 & A)",
+    "95662009": "Nobody gets on or off a moving vehicle. (Section: Driving Routes to Commissary & Sampling Point from Census Lab @ 6:30 & A)",
+    "95662010": "Parking is next to the black partitions, with the vehicle closed up. (Section: Driving Routes to Commissary & Sampling Point from Census Lab @ 6:30 & A)",
+    "95662011": "Closing leaves the vehicle secured, charging and signed back in. (Section: Closing Your Shift)",
+    "95662012": "Drivers arrive 30 minutes before every shift. (Section: Please Review these Important Expectations for your Critical DataBeast Driving Shift.)",
+    "95662013": "A written comment and a word to a lead make sure it is filled. (Section: Please Review these Important Expectations for your Critical DataBeast Driving Shift.)"
+  },
+
+
+  "data-entry": {},
+
+
+  "outreach": {},
+
+
+  "welcome": {
+    "95652001": "The mission is accurate representation of the whole population, gathered safely and ethically. (Section: Mission and Vision Statements)",
+    "95652002": "Field Notes is one of the three main projects and yields qualitative data. (Section: Three Main Projects)",
+    "95652003": "Random sampling gives demographic numbers that can be generalized to the city. (Section: Three Main Projects)",
+    "95652004": "Self-selected data alone may not represent the city; random sample results correct for that. (Section: A Brief History of the BRC Census)",
+    "95652005": "Data Bashes run three afternoons; Sunday afternoon is the Volunteer Welcome Party. (Section: Census Fun!!)",
+    "95652006": "The Welcome Party opens the volunteer week. (Section: Census Fun!!)",
+    "95652007": "Data Entry types in the random sampling forms and has no participant-facing duties. (Section: Volunteer Roles)",
+    "95652008": "Traffic Tamers work with samplers as silent performers. (Section: Volunteer Roles)",
+    "95652009": "The role asks for arriving early and/or staying until Tuesday, and needs no building experience. (Section: Volunteer Roles)",
+    "95652010": "The first sign-in creates the Census account automatically. (Section: How To Volunteer For Census)",
+    "95652011": "The agreement comes first, then shifts, then the courses those shifts need. (Section: How To Volunteer For Census)",
+    "95652012": "Data Nerds discuss findings, help with analysis and make visualizations. (Section: Getting Involved Off-Playa)",
+    "95652013": "The data informs planning and permit talks and appears in research. (Section: How BRC Census data are used)",
+    "95652014": "A random sample lets estimates represent people who were never asked. (Section: Methodology and data collection)",
+    "95652015": "Weighting comes later, together with the online survey. (Section: Methodology and data collection)",
+    "95652016": "Census moved from a Lab convenience sample to a random sample plus weighted online survey. (Section: Methodology and data collection)",
+    "95652017": "This is called post-stratification, or raking. (Section: Methodology and data collection)",
+    "95652018": "The course lists independent projects using a wide variety of methods. (Section: Regional Census Projects)",
+    "95652019": "Basics is required for all volunteers, then the course for your shift. (Section: Our Training Courses)",
+    "95652020": "Random Sampling covers everyone on a sampling shift, Tamers included. (Section: Our Training Courses)",
+    "95652021": "Positions without a course are trained at the shift. (Section: Our Training Courses)",
+    "95652022": "The app carries offline copies for exactly this. (Section: Training Manuals)",
+    "95652023": "Leads need to know their own duties and what volunteers were taught. (Section: Shift Lead Resources)",
+    "95652024": "Lab campers commit to 16 points, Counter Culture campers to 12, and neither camp has dues. (Section: Camping with Census)",
+    "95652025": "Neither Census Lab nor Counter Culture charges dues. (Section: Camping with Census)"
+  },
+
+
+  "random-sampling": {}
+}

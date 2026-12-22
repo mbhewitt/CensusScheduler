@@ -36,9 +36,12 @@ export interface INode {
   attachments: { name: string; href: string }[];
   blocks: IBlock[];
   updatedAt: string;
+  /** where a node added after the Hive export came from, for review (#956) */
+  sourceNote?: string;
 }
 
-export type IQuiz = INode & { questions: IQuestion[] };
+// optional = practice: not needed to record completion
+export type IQuiz = INode & { questions: IQuestion[]; optional?: boolean };
 export type ISection = INode & { lessons: INode[]; quizzes: IQuiz[] };
 
 export interface ICourseCounts {

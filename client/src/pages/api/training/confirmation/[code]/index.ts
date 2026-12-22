@@ -21,7 +21,7 @@ import { courseQuizzes } from "@/lib/trainingQuiz";
 // HMAC-verified session cookie, not a caller-supplied param. The spec's
 // "client-side only" note predates the hotfix #288 withAuth infrastructure.
 
-// titles of the course's quizzes this volunteer hasn't passed yet
+// titles of the course's required quizzes this volunteer hasn't passed yet
 const quizzesLeftFor = async (code: string, shiftboardId: number) => {
   const slug = TRAINING_CODE_TO_SLUG[code];
   const course = slug ? await getCourse(slug) : null;
@@ -33,7 +33,7 @@ const quizzesLeftFor = async (code: string, shiftboardId: number) => {
   );
   const done = new Set(passed.map((r) => r.quiz_id));
   return courseQuizzes(course)
-    .filter((q) => !done.has(q.id))
+    .filter((q) => !q.optional && !done.has(q.id))
     .map((q) => q.title);
 };
 
