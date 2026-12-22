@@ -36,6 +36,7 @@ import {
   keyStep,
   optionKey,
   outlier,
+  pacificNow,
 } from "@/lib/dataEntry.logic";
 import { fetcherGet } from "@/utils/fetcher";
 
@@ -329,7 +330,7 @@ const Keying = ({ data, onSaved }: { data: IData; onSaved: () => void }) => {
   const [envelope, setEnvelope] = useState<IEnvelope | null>(null);
   const [head, setHead] = useState({
     lane: "",
-    shiftDate: new Date().toISOString().slice(0, 10),
+    shiftDate: pacificNow().slice(0, 10),
     shiftLabel: "",
     site: data.sites[0],
   });
@@ -565,9 +566,10 @@ const FormList = ({ data, onSaved }: { data: IData; onSaved: () => void }) => {
 
 export const DataEntry = () => {
   const [tab, setTab] = useState<null | View>(null);
-  const view = tab === "key" || tab === null ? "mine" : tab;
+  // until a tab is picked the server answers for the first one they may see
+  const view = tab === "key" ? null : tab;
   const { data, error, mutate } = useSWR<IData>(
-    `/api/data-entry?view=${view}`,
+    view ? `/api/data-entry?view=${view}` : "/api/data-entry",
     fetcherGet
   );
 
@@ -611,7 +613,9 @@ export const DataEntry = () => {
           <Alert severity="info">
             {access.export
               ? "Use the downloads below."
-              : "Keying survey forms works only on the lab's data-entry laptops."}
+              : access.laptopNeeded
+                ? "Keying survey forms works only on the lab's data-entry laptops."
+                : "You do not have access to data entry."}
           </Alert>
         ) : (
           <Tabs onChange={(_, v) => setTab(v)} sx={{ mb: 2 }} value={current}>

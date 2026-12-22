@@ -15,7 +15,8 @@ import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
 // #734 lab data entry.
-// GET  ?year&view=mine|lead|all  what this person may do, the year's form
+// GET  ?year&view=mine|lead|all  (default: the first of these they may see)
+//      what this person may do, the year's form
 //      layout, and the forms they may see (mine = keyed by them; lead = keyed
 //      during shifts they lead; all = everything, with per-keyer counts and the
 //      blind re-key error rate).
@@ -36,7 +37,14 @@ const dataEntry = withAuth(async (req, res: NextApiResponse, session) => {
 
   if (req.method === "GET") {
     if (!access.key && !access.lead && !access.view) {
-      return res.status(200).json({ access, keyReady: entryKeyReady() });
+      // same shape as below: the screen still says why, and offers downloads
+      return res.status(200).json({
+        access,
+        forms: [],
+        keyers: {},
+        keyReady: entryKeyReady(),
+        year: layoutYear,
+      });
     }
     if (!entryKeyReady()) {
       return res.status(503).json({
@@ -45,7 +53,10 @@ const dataEntry = withAuth(async (req, res: NextApiResponse, session) => {
       });
     }
     const fields = await loadLayout(layoutYear);
-    const view = String(req.query.view ?? "mine");
+    // no view asked for: the one behind the screen's first tab
+    const view = String(
+      req.query.view ?? (access.key ? "mine" : access.lead ? "lead" : "all")
+    );
     let forms: Awaited<ReturnType<typeof loadForms>> = [];
     let summary = null;
     if (view === "mine" && access.key) {

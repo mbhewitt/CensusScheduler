@@ -1,7 +1,7 @@
 import type { NextApiResponse } from "next";
 
 import { entryAccess, loadForms, loadLayout } from "@/lib/dataEntry";
-import { longCsv, wideCsv } from "@/lib/dataEntry.logic";
+import { longCsv, pacificNow, wideCsv } from "@/lib/dataEntry.logic";
 import { entryKeyReady } from "@/lib/entryCrypto";
 import { withAuth } from "@/lib/withAuth";
 
@@ -28,7 +28,7 @@ const exportCsv = withAuth(async (req, res: NextApiResponse, session) => {
   }
   const forms = await loadForms("e.year = ?", [year]);
   const long = req.query.format === "long";
-  const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
+  const stamp = pacificNow().slice(0, 16).replace(/[- :]/g, "");
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader(
