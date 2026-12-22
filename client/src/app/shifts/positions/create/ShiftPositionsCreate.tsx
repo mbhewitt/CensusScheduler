@@ -95,6 +95,7 @@ export const ShiftPositionsCreate = () => {
           id: hiddenRoleIdFound,
         },
         startTimeOffset: formValues.startTimeOffset,
+        trainingIds: formValues.trainingIds,
       };
 
       // update database

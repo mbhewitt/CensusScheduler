@@ -33,6 +33,7 @@ export interface IFormValues {
   role: { name: string };
   hiddenRole: { name: string };
   startTimeOffset: number;
+  trainingIds: number[];
 }
 interface IShiftPositionsFormProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -88,6 +89,7 @@ export const defaultValues: IFormValues = {
   role: { name: "" },
   hiddenRole: { name: "" },
   startTimeOffset: 0,
+  trainingIds: [],
 };
 export const ShiftPositionsForm = ({
   control,
@@ -283,6 +285,41 @@ export const ShiftPositionsForm = ({
                       label="End time offset"
                       variant="standard"
                     />
+                  )}
+                />
+              </Grid>
+              <Grid size={12}>
+                <Controller
+                  control={control}
+                  name="trainingIds"
+                  render={({ field }) => (
+                    <FormControl fullWidth variant="standard">
+                      <InputLabel id="trainingIds">
+                        Required trainings
+                      </InputLabel>
+                      <Select
+                        {...field}
+                        label="Required trainings"
+                        labelId="trainingIds"
+                        multiple
+                        renderValue={(ids) =>
+                          dataDefaults.trainingList
+                            .filter(({ id }) => ids.includes(id))
+                            .map(({ name }) => name)
+                            .join(", ")
+                        }
+                      >
+                        {dataDefaults.trainingList.map(({ id, name }) => (
+                          <MenuItem key={id} value={id}>
+                            <Checkbox
+                              checked={field.value.includes(id)}
+                              color="secondary"
+                            />
+                            {name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
                   )}
                 />
               </Grid>

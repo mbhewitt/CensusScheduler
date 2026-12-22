@@ -8,6 +8,7 @@ import type {
 import { actor } from "@/lib/actor";
 import { toDescriptionHtml } from "@/lib/content";
 import { withWriteGuard } from "@/lib/withWriteGuard";
+import { isTrainingList, savePositionTrainings } from "@/lib/positionTrainings";
 import { isName } from "@/lib/setupRules";
 import { pool } from "lib/database";
 
@@ -41,6 +42,13 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
         WHERE pt.position_type_id=?`,
         [positionId]
       );
+      const [dbTrainingList] = await pool.query<RowDataPacket[]>(
+        `SELECT pt.training_id
+        FROM op_position_trainings AS pt
+        JOIN op_trainings AS t ON t.training_id=pt.training_id AND t.delete_training=false
+        WHERE pt.position_type_id=? AND pt.delete_position_training=false`,
+        [positionId]
+      );
       const [resShiftPositionFirst] = dbShiftPositionList.map(
         ({
           critical,
@@ -69,6 +77,7 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
             hiddenRole: {
               name: hidden_role ?? "",
             },
+            trainingIds: dbTrainingList.map((t) => t.training_id),
           };
 
           return resShiftPositionItem;
@@ -92,12 +101,18 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
         role: { id: roleId },
         hiddenRole: { id: hiddenRoleId } = { id: 0 },
         startTimeOffset,
+        trainingIds,
       }: IReqShiftPositionItem = JSON.parse(req.body);
       // #852: the form's required fields
       if (!isName(positionName)) {
         return res
           .status(400)
           .json({ statusCode: 400, message: "A name is required." });
+      }
+      if (!(await isTrainingList(trainingIds))) {
+        return res
+          .status(400)
+          .json({ statusCode: 400, message: "Unknown training." });
       }
 
       await pool.query<RowDataPacket[]>(
@@ -116,6 +131,7 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
           positionId,
         ]
       );
+      await savePositionTrainings(String(positionId), trainingIds);
 
       return res.status(200).json({
         statusCode: 200,
