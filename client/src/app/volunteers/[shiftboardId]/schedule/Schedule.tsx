@@ -5,6 +5,7 @@ import {
   Close as CloseIcon,
   EventBusy as EventBusyIcon,
   FilterList as FilterListIcon,
+  TableRows as TableRowsIcon,
 } from "@mui/icons-material";
 import {
   Box,
@@ -41,6 +42,8 @@ import { fetcherGet } from "@/utils/fetcher";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
 
 interface IScheduleProps {
+  // set on /shifts for those who may switch to the table view (#481)
+  onTableView?: () => void;
   shiftboardId: number;
 }
 
@@ -83,7 +86,7 @@ const friendlyRole = (role: string) => FRIENDLY_ROLE[role] ?? role;
 const overlaps = (aStart: string, aEnd: string, bStart: string, bEnd: string) =>
   dayjs(aStart).isBefore(dayjs(bEnd)) && dayjs(bStart).isBefore(dayjs(aEnd));
 
-export const Schedule = ({ shiftboardId }: IScheduleProps) => {
+export const Schedule = ({ onTableView, shiftboardId }: IScheduleProps) => {
   const theme = useTheme();
   const isOnPlaya = useIsOnPlaya();
 
@@ -655,6 +658,11 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
       <Container maxWidth="md" component="main">
         {/* funnel toggle (single title lives in the Hero, #470 item 5) */}
         <Stack direction="row" justifyContent="flex-end" sx={{ mt: 1, mb: 1 }}>
+          {onTableView && (
+            <Button onClick={onTableView} startIcon={<TableRowsIcon />}>
+              Table view
+            </Button>
+          )}
           <IconButton
             aria-label="Filter"
             onClick={() => setShowFilters((v) => !v)}
