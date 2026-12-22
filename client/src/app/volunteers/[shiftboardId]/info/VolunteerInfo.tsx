@@ -10,7 +10,6 @@ import {
   LockReset as LockResetIcon,
   OpenInNew as OpenInNewIcon,
   RateReview as RateReviewIcon,
-  VerifiedUser as VerifiedUserIcon,
 } from "@mui/icons-material";
 import {
   Accordion,
@@ -27,10 +26,6 @@ import {
   FormControlLabel,
   Grid,
   LinearProgress,
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText,
   MenuItem,
   Select,
   Stack,
@@ -58,6 +53,7 @@ import { BreadcrumbsNav } from "@/components/general/BreadcrumbsNav";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
+import { RoleList } from "@/app/volunteers/[shiftboardId]/info/RoleList";
 import { helpChecklistPage } from "@/components/help/helpContent";
 import { Hero } from "@/components/layout/Hero";
 import type { IResVolunteerInfo } from "@/components/types/volunteer-info";
@@ -67,30 +63,12 @@ import type {
   IResVolunteerAccount,
   IResVolunteerRoleItem,
 } from "@/components/types/volunteers";
-import {
-  ARRIVAL_DATENAMES,
-  ROLE_ADMIN_ID,
-  ROLE_SUPER_ADMIN_ID,
-} from "@/constants";
+import { ARRIVAL_DATENAMES } from "@/constants";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
+import { ROLE_DISPLAY_NAMES } from "@/lib/roleLabels";
 import { checkIsAdmin } from "@/utils/checkIsRoleExist";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
-
-// human-readable display names for internal role identifiers
-const ROLE_DISPLAY_NAMES: Record<string, string> = {
-  CounterCultureCamp: "Camping with Counter Culture",
-  CensusLabCamp: "Camping with Census Lab",
-  CensusTicket: "Census Ticket",
-  BurnerProfileUpdated: "Burner Profile Updated",
-  OtherSAP: "Other SAP",
-  TrainingCensusBasicsComplete: "Training: Census Basics",
-  TrainingRandomSamplingComplete: "Training: Random Sampling",
-  TrainingOutReachComplete: "Training: OutReach",
-  TrainingDataEntryWizComplete: "Training: Data Entry Wiz",
-  TrainingDataBeastDriverComplete: "Training: Data Beast Driver",
-  TrainingWelcomeComplete: "Training: Welcome",
-};
 
 // format ISO date string to readable format like "Aug 17"
 // Use UTC to avoid timezone offset shifting the displayed day
@@ -1572,107 +1550,15 @@ export const VolunteerInfo = ({
                     <Typography component="h3" variant="h6" sx={{ mb: 2 }}>
                       Roles
                     </Typography>
-                    {(() => {
-                      const activeRoleIds = new Set(
-                        accountData.roleList.map(
-                          (r: IResVolunteerRoleItem) => r.id
-                        )
-                      );
-                      const protectedRoleIds = new Set([
-                        ROLE_ADMIN_ID,
-                        ROLE_SUPER_ADMIN_ID,
-                      ]);
-                      const displayRoles = (allRolesData ?? []).filter(
+                    <RoleList
+                      held={accountData.roleList.map(
+                        (r: IResVolunteerRoleItem) => r.id
+                      )}
+                      onToggle={handleRoleToggle}
+                      roles={(allRolesData ?? []).filter(
                         (r: IResRoleRowItem) => r.display
-                      );
-                      const activeRoles = displayRoles.filter(
-                        (r: IResRoleRowItem) => activeRoleIds.has(r.id)
-                      );
-                      const inactiveRoles = displayRoles.filter(
-                        (r: IResRoleRowItem) => !activeRoleIds.has(r.id)
-                      );
-
-                      return (
-                        <>
-                          {/* active roles */}
-                          <List disablePadding>
-                            {activeRoles.map((r: IResRoleRowItem) => {
-                              const isProtected = protectedRoleIds.has(r.id);
-                              return (
-                                <ListItem
-                                  disablePadding
-                                  key={r.id}
-                                  sx={{
-                                    cursor: isProtected ? "default" : "pointer",
-                                    py: 0.5,
-                                    "&:hover": isProtected
-                                      ? {}
-                                      : {
-                                          backgroundColor:
-                                            theme.palette.action.hover,
-                                        },
-                                  }}
-                                  onClick={() => {
-                                    if (!isProtected) {
-                                      handleRoleToggle(r.id, r.name, true);
-                                    }
-                                  }}
-                                >
-                                  <ListItemIcon sx={{ minWidth: 36 }}>
-                                    <VerifiedUserIcon color="secondary" />
-                                  </ListItemIcon>
-                                  <ListItemText>
-                                    {ROLE_DISPLAY_NAMES[r.name] ?? r.name}
-                                  </ListItemText>
-                                  {isProtected && (
-                                    <Typography
-                                      color="text.secondary"
-                                      variant="caption"
-                                    >
-                                      protected
-                                    </Typography>
-                                  )}
-                                </ListItem>
-                              );
-                            })}
-                          </List>
-
-                          {/* inactive roles */}
-                          {inactiveRoles.length > 0 && (
-                            <List disablePadding sx={{ mt: 1 }}>
-                              {inactiveRoles.map((r: IResRoleRowItem) => (
-                                <ListItem
-                                  disablePadding
-                                  key={r.id}
-                                  sx={{
-                                    cursor: "pointer",
-                                    py: 0.5,
-                                    opacity: 0.5,
-                                    "&:hover": {
-                                      backgroundColor:
-                                        theme.palette.action.hover,
-                                      opacity: 1,
-                                    },
-                                  }}
-                                  onClick={() =>
-                                    handleRoleToggle(r.id, r.name, false)
-                                  }
-                                >
-                                  <ListItemIcon sx={{ minWidth: 36 }}>
-                                    <VerifiedUserIcon color="disabled" />
-                                  </ListItemIcon>
-                                  <ListItemText>
-                                    <Typography color="text.secondary">
-                                      {ROLE_DISPLAY_NAMES[r.name] ?? r.name}
-                                    </Typography>
-                                  </ListItemText>
-                                </ListItem>
-                              ))}
-                            </List>
-                          )}
-                        </>
-                      );
-                    })()}
+                      )}
+                    />
                   </CardContent>
                 </Card>
 
