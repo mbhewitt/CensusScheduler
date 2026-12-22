@@ -133,7 +133,10 @@ test.describe("Training needs sign-in off-playa (#992)", () => {
     ]) {
       expect((await get(request, url)).status(), url).toBe(200);
     }
-    // the image optimizer fetches without cookies: open pictures still work
+    // the image optimizer fetches without cookies: open pictures still work.
+    // CI checks out Git LFS pointers, not pictures, so only where they're real.
+    const file = await (await get(request, welcomePicture)).text();
+    if (file.startsWith("version https://git-lfs")) return;
     const optimized = await get(
       request,
       `/_next/image?url=${encodeURIComponent(welcomePicture)}&w=640&q=75`
