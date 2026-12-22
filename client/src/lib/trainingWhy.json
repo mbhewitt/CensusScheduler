@@ -12,13 +12,16 @@
     "7101010": "When everyone is returning, nobody is sampled; the next vehicle takes the held number so the interval stays intact and the sample is not biased. (Gate guide p.25, To Click or Not to Click?)",
     "7101011": "A skip relieves the queue without breaking the interval. Every click-able vehicle is still counted, and drivers are never told whether they will be sampled. (Gate guide p.23, Responsibilities During a Shift)",
     "7101012": "The new interval must be a multiple of the original, and the missed samples are recorded as skips. (Gate guide p.26, Sampling Guidelines from Our Lead Analyst)",
-    "7101013": "Get a substitute in first, talk somewhere safe, and someone who refuses proper procedure may be told to remain at the Data Beast. Census Leadership is told afterwards. (Gate guide p.5, Interacting with Census Volunteers)",
-    "7101014": "Relocating could invalidate the method or compromise safety, so it goes to leadership. Skipping a few vehicles to ease a back-up is the change you can make yourself. (Gate guide p.6-7, Interacting with Other Departments)",
-    "7101015": "Any dawn, dark or dusk shift needs both towers before volunteers are deployed. (Gate guide p.30, Appendix A)",
-    "7101016": "With more than ten people you shelter with Gate, low in the Data Beast, and tell Lighthouse once you are moving. (Gate guide p.31, Appendix B)",
-    "7101017": "Break in with the emergency and where it is; give your name, department and detail once contact is made, and stay on the channel until help arrives. (Gate guide p.33, Appendix C)",
-    "7101018": "Sign removal is one of the most dangerous moments, so towers stay on until all volunteers are out of the lanes. (Gate guide p.27, Closing the Shift)",
-    "7101019": "The final count is data; it is recorded before the clicker is zeroed for the next shift. (Gate guide p.28, data and equipment collection)",
-    "7101020": "Notes are what improve the review process; identify standouts rather than leaving everyone identical. (Gate guide p.29, Returning to Census Lab)"
+    "7101013": "The test is who decided. A vehicle that will not stop decides for itself, which could bias the sample, so it is a veto. A skip is the team's own decision. (Census sampling ruling, December 2026)",
+    "7101014": "A skip adds no bias only because it is not based on who is in the vehicle or how it looks. (Census sampling ruling, December 2026)",
+    "7101015": "After a no, one gentle push at most. If unsure whether a teenager who declines is a child, circle Adult, and every person in a sampled vehicle gets a form. (Census sampling ruling, December 2026)",
+    "7101016": "Get a substitute in first, talk somewhere safe, and someone who refuses proper procedure may be told to remain at the Data Beast. Census Leadership is told afterwards. (Gate guide p.5, Interacting with Census Volunteers)",
+    "7101017": "Relocating could invalidate the method or compromise safety, so it goes to leadership. Skipping a few vehicles to ease a back-up is the change you can make yourself. (Gate guide p.6-7, Interacting with Other Departments)",
+    "7101018": "Any dawn, dark or dusk shift needs both towers before volunteers are deployed. (Gate guide p.30, Appendix A)",
+    "7101019": "With more than ten people you shelter with Gate, low in the Data Beast, and tell Lighthouse once you are moving. (Gate guide p.31, Appendix B)",
+    "7101020": "Break in with the emergency and where it is; give your name, department and detail once contact is made, and stay on the channel until help arrives. (Gate guide p.33, Appendix C)",
+    "7101021": "Sign removal is one of the most dangerous moments, so towers stay on until all volunteers are out of the lanes. (Gate guide p.27, Closing the Shift)",
+    "7101022": "The final count is data; it is recorded before the clicker is zeroed for the next shift. (Gate guide p.28, data and equipment collection)",
+    "7101023": "Notes are what improve the review process; identify standouts rather than leaving everyone identical. (Gate guide p.29, Returning to Census Lab)"
   }
 }

@@ -1827,9 +1827,98 @@
         },
         {
           "id": 7100043,
-          "slug": "gate-sampling-lead-traffic-backing-up-7100043",
-          "title": "Traffic backing up",
+          "slug": "gate-sampling-lead-skip-or-vehicle-veto-7100043",
+          "title": "Skip or Vehicle Veto?",
           "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Sometimes a vehicle your clicker selected gets no survey. To record it, ask one question: who made the decision?"
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "Who decided",
+                  "Record",
+                  "Why"
+                ],
+                [
+                  "The team, usually you as Shift Lead, for example to keep traffic moving",
+                  "Skip",
+                  "The choice has nothing to do with who is in the vehicle, so it adds no bias"
+                ],
+                [
+                  "The vehicle: it passes and will not stop",
+                  "Vehicle Veto",
+                  "It decided for itself, which could bias the sample"
+                ],
+                [
+                  "The people: everyone in it says no",
+                  "Vehicle Veto",
+                  "They decided not to take part"
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Either way it gets one blank form with lane, shift and clicker number filled in, and Skip or Vehicle Veto circled just above the person counter. The interval carries on as usual."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "When you call a skip"
+            },
+            {
+              "type": "paragraph",
+              "text": "Never pick which vehicle by how it looks or who is in it. Skip the next one, or ones, that would otherwise be sampled."
+            },
+            {
+              "type": "paragraph",
+              "text": "Tell your samplers the difference on the way in. Wrong marks for skips and vetoes are one of the form errors you check for."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Owner's ruling 2026-12-21 (#1017); form steps: Random Sampling Guide p.14-15"
+        },
+        {
+          "id": 7100044,
+          "slug": "gate-sampling-lead-when-someone-says-no-7100044",
+          "title": "When someone says no",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Taking part is voluntary. After a no, give one gentle push at most, then thank them and let it go."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Everyone in the vehicle declines: one blank form, Vehicle Veto.",
+                "Some take part and some do not: one form for each person. On the form of each person who declines, circle Adult or Child.",
+                "A child is someone under 18. If you are not sure whether a teenager who declines is under 18, circle Adult."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Go over this with your samplers before you deploy, and step in kindly if you hear someone pushing harder than that."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Owner's ruling 2026-12-21 (#1017); form steps: Random Sampling Guide p.14-15"
+        },
+        {
+          "id": 7100045,
+          "slug": "gate-sampling-lead-traffic-backing-up-7100045",
+          "title": "Traffic backing up",
+          "position": 7,
           "image": null,
           "audio": [],
           "attachments": [],
@@ -1854,7 +1943,7 @@
             },
             {
               "type": "paragraph",
-              "text": "If the back-up could cause a problem for other teams, or Gate radios a concern, ask samplers in the affected lanes to skip the next vehicle or vehicles they would otherwise sample."
+              "text": "If the back-up could cause a problem for other teams, or Gate radios a concern, ask samplers in the affected lanes to skip the next vehicle or vehicles they would otherwise sample. Never pick them by how they look or who is in them."
             },
             {
               "type": "paragraph",
@@ -1865,10 +1954,10 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.23 step 5"
         },
         {
-          "id": 7100044,
-          "slug": "gate-sampling-lead-if-the-interval-cannot-be-kept-7100044",
+          "id": 7100046,
+          "slug": "gate-sampling-lead-if-the-interval-cannot-be-kept-7100046",
           "title": "If the interval cannot be kept",
-          "position": 6,
+          "position": 8,
           "image": null,
           "audio": [],
           "attachments": [],
@@ -1894,10 +1983,10 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.26 Sampling Guidelines from Our Lead Analyst"
         },
         {
-          "id": 7100045,
-          "slug": "gate-sampling-lead-other-things-that-disrupt-a-shift-7100045",
+          "id": 7100047,
+          "slug": "gate-sampling-lead-other-things-that-disrupt-a-shift-7100047",
           "title": "Other things that disrupt a shift",
-          "position": 7,
+          "position": 9,
           "image": null,
           "audio": [],
           "attachments": [],
@@ -1921,10 +2010,10 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.23 step 6"
         },
         {
-          "id": 7100046,
-          "slug": "gate-sampling-lead-traffic-tamers-7100046",
+          "id": 7100048,
+          "slug": "gate-sampling-lead-traffic-tamers-7100048",
           "title": "Traffic Tamers",
-          "position": 8,
+          "position": 10,
           "image": null,
           "audio": [],
           "attachments": [],
@@ -1953,10 +2042,10 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.26-27 Supervising Traffic Tamers"
         },
         {
-          "id": 7100047,
-          "slug": "gate-sampling-lead-recap-running-the-shift-7100047",
+          "id": 7100049,
+          "slug": "gate-sampling-lead-recap-running-the-shift-7100049",
           "title": "Recap: Running the shift",
-          "position": 9,
+          "position": 11,
           "image": null,
           "audio": [],
           "attachments": [],
@@ -1965,7 +2054,7 @@
               "type": "list",
               "ordered": false,
               "items": [
-                "Check forms in the bag: clicker numbers are multiples of the interval.",
+                "Check forms in the bag: numbers fit the interval, and a vehicle that would not stop is a Vehicle Veto.",
                 "Click what counts; when you cannot sample one, sample the next without clicking.",
                 "Past halfway between the 2nd and 3rd sign banks, act; change the interval only as a last resort."
               ]
@@ -1977,10 +2066,10 @@
       ],
       "quizzes": [
         {
-          "id": 7100048,
-          "slug": "gate-sampling-lead-check-yourself-running-the-shift-7100048",
+          "id": 7100050,
+          "slug": "gate-sampling-lead-check-yourself-running-the-shift-7100050",
           "title": "Check yourself: Running the shift",
-          "position": 10,
+          "position": 12,
           "image": null,
           "audio": [],
           "attachments": [],
@@ -2035,7 +2124,7 @@
                   "text": "Stop clicking in the backed-up lanes until the queue has cleared"
                 }
               ],
-              "after": 7100043
+              "after": 7100045
             },
             {
               "id": 7101012,
@@ -2059,6 +2148,79 @@
                   "text": "4, the next number up, as long as every team switches at the same moment and it is noted on the roster"
                 }
               ],
+              "after": 7100046
+            },
+            {
+              "id": 7101013,
+              "text": "A vehicle your clicker selected drives past your sampler and will not stop. What goes on the form?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110049,
+                  "text": "Skip, with the person counter filled in as best you can"
+                },
+                {
+                  "id": 7110050,
+                  "text": "Nothing: give its clicker number to the next vehicle"
+                },
+                {
+                  "id": 7110051,
+                  "text": "Vehicle Veto, because the vehicle made the decision"
+                },
+                {
+                  "id": 7110052,
+                  "text": "Skip, because the team did not manage to sample it"
+                }
+              ],
+              "branching": true,
+              "after": 7100043
+            },
+            {
+              "id": 7101014,
+              "text": "You need a skip to ease a back-up. A crowded RV and a car with only a driver are both coming up. How do you choose?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110053,
+                  "text": "Skip the lone driver, as one form is the smallest loss"
+                },
+                {
+                  "id": 7110054,
+                  "text": "Skip whichever driver looks least willing to take part"
+                },
+                {
+                  "id": 7110055,
+                  "text": "Skip the RV, because its forms would take the longest"
+                },
+                {
+                  "id": 7110056,
+                  "text": "By number only: skip whichever is due to be sampled next"
+                }
+              ],
+              "after": 7100043
+            },
+            {
+              "id": 7101015,
+              "text": "One person in a car declines, and your sampler cannot tell whether they are under 18. The others take part. What should happen?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110057,
+                  "text": "At most one gentle push, then circle Adult on that person's form"
+                },
+                {
+                  "id": 7110058,
+                  "text": "At most one gentle push, then circle Child to be on the safe side"
+                },
+                {
+                  "id": 7110059,
+                  "text": "Leave their form out, since their age is not certain"
+                },
+                {
+                  "id": 7110060,
+                  "text": "Keep encouraging until they explain why, then circle Adult"
+                }
+              ],
               "after": 7100044
             }
           ]
@@ -2066,8 +2228,8 @@
       ]
     },
     {
-      "id": 7100049,
-      "slug": "gate-sampling-lead-feedback-conflict-and-other-people-7100049",
+      "id": 7100051,
+      "slug": "gate-sampling-lead-feedback-conflict-and-other-people-7100051",
       "title": "Feedback, conflict and other people",
       "position": 6,
       "image": null,
@@ -2093,8 +2255,8 @@
       "source": "Gate Sampling Shift Lead Guide 2026, p.4-7 Representing BRC Census; p.36-37 Conflict Resolution",
       "lessons": [
         {
-          "id": 7100050,
-          "slug": "gate-sampling-lead-feedback-that-lands-7100050",
+          "id": 7100052,
+          "slug": "gate-sampling-lead-feedback-that-lands-7100052",
           "title": "Feedback that lands",
           "position": 1,
           "image": null,
@@ -2126,8 +2288,8 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.4 Interacting with Census Volunteers"
         },
         {
-          "id": 7100051,
-          "slug": "gate-sampling-lead-giving-feedback-safe-t-7100051",
+          "id": 7100053,
+          "slug": "gate-sampling-lead-giving-feedback-safe-t-7100053",
           "title": "Giving feedback: SAFE-T",
           "position": 2,
           "image": null,
@@ -2158,8 +2320,8 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.36 Conflict Resolution"
         },
         {
-          "id": 7100052,
-          "slug": "gate-sampling-lead-when-feedback-does-not-settle-it-7100052",
+          "id": 7100054,
+          "slug": "gate-sampling-lead-when-feedback-does-not-settle-it-7100054",
           "title": "When feedback does not settle it",
           "position": 3,
           "image": null,
@@ -2200,8 +2362,8 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.5 Interacting with Census Volunteers"
         },
         {
-          "id": 7100053,
-          "slug": "gate-sampling-lead-handling-conflict-flame-7100053",
+          "id": 7100055,
+          "slug": "gate-sampling-lead-handling-conflict-flame-7100055",
           "title": "Handling conflict: FLAME",
           "position": 4,
           "image": null,
@@ -2232,8 +2394,8 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.36-37 Conflict Resolution"
         },
         {
-          "id": 7100054,
-          "slug": "gate-sampling-lead-tension-notes-and-who-to-tell-7100054",
+          "id": 7100056,
+          "slug": "gate-sampling-lead-tension-notes-and-who-to-tell-7100056",
           "title": "Tension, notes and who to tell",
           "position": 5,
           "image": null,
@@ -2271,8 +2433,8 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.5-6"
         },
         {
-          "id": 7100055,
-          "slug": "gate-sampling-lead-other-departments-7100055",
+          "id": 7100057,
+          "slug": "gate-sampling-lead-other-departments-7100057",
           "title": "Other departments",
           "position": 6,
           "image": null,
@@ -2314,8 +2476,8 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.6-7 Interacting with Other Departments"
         },
         {
-          "id": 7100056,
-          "slug": "gate-sampling-lead-participants-7100056",
+          "id": 7100058,
+          "slug": "gate-sampling-lead-participants-7100058",
           "title": "Participants",
           "position": 7,
           "image": null,
@@ -2347,8 +2509,8 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.7 Interacting with Participants"
         },
         {
-          "id": 7100057,
-          "slug": "gate-sampling-lead-recap-feedback-conflict-and-other-people-7100057",
+          "id": 7100059,
+          "slug": "gate-sampling-lead-recap-feedback-conflict-and-other-people-7100059",
           "title": "Recap: Feedback, conflict and other people",
           "position": 8,
           "image": null,
@@ -2371,8 +2533,8 @@
       ],
       "quizzes": [
         {
-          "id": 7100058,
-          "slug": "gate-sampling-lead-check-yourself-feedback-conflict-and-other-people-7100058",
+          "id": 7100060,
+          "slug": "gate-sampling-lead-check-yourself-feedback-conflict-and-other-people-7100060",
           "title": "Check yourself: Feedback, conflict and other people",
           "position": 9,
           "image": null,
@@ -2383,61 +2545,61 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.4-7 Representing BRC Census; p.36-37 Conflict Resolution",
           "questions": [
             {
-              "id": 7101013,
+              "id": 7101016,
               "text": "A sampler argues back, loudly, in the lanes, and then refuses to follow the procedure. You have already tried explaining. What can you do?",
               "image": null,
               "choices": [
                 {
-                  "id": 7110049,
-                  "text": "Close their lane and stop sampling until leadership arrives"
+                  "id": 7110061,
+                  "text": "Keep discussing it where you are until you agree, so their partner can hear the rule and back you up"
                 },
                 {
-                  "id": 7110050,
+                  "id": 7110062,
                   "text": "Let them finish the shift their way to avoid a scene in the lanes, then report it in full back at the Lab"
                 },
                 {
-                  "id": 7110051,
+                  "id": 7110063,
                   "text": "Bring in a substitute, move the talk out of the lanes, and if they still refuse, have them remain at the Data Beast"
                 },
                 {
-                  "id": 7110052,
-                  "text": "Keep discussing it where you are until you agree, so their partner can hear the rule and back you up"
+                  "id": 7110064,
+                  "text": "Close their lane and stop sampling until leadership arrives"
                 }
               ],
               "branching": true,
-              "after": 7100052
+              "after": 7100054
             },
             {
-              "id": 7101014,
+              "id": 7101017,
               "text": "A Gate staffer asks you to move your whole sampling operation further back for the rest of the shift. What do you do?",
               "image": null,
               "choices": [
                 {
-                  "id": 7110053,
+                  "id": 7110065,
                   "text": "Move halfway as a compromise and note it on the roster"
                 },
                 {
-                  "id": 7110054,
-                  "text": "Refuse, and tell them Census Leadership cleared this spot with Gate before the event, so there is nothing to discuss"
-                },
-                {
-                  "id": 7110055,
+                  "id": 7110066,
                   "text": "Move, since Gate is in charge of Gate Road and knows the traffic"
                 },
                 {
-                  "id": 7110056,
+                  "id": 7110067,
                   "text": "Apologize politely, say you cannot change it on your own, and offer to radio for the Manager or Assistant Manager"
+                },
+                {
+                  "id": 7110068,
+                  "text": "Refuse, and tell them Census Leadership cleared this spot with Gate before the event, so there is nothing to discuss"
                 }
               ],
-              "after": 7100055
+              "after": 7100057
             }
           ]
         }
       ]
     },
     {
-      "id": 7100059,
-      "slug": "gate-sampling-lead-dark-weather-and-emergencies-7100059",
+      "id": 7100061,
+      "slug": "gate-sampling-lead-dark-weather-and-emergencies-7100061",
       "title": "Dark, weather and emergencies",
       "position": 7,
       "image": null,
@@ -2463,8 +2625,8 @@
       "source": "Gate Sampling Shift Lead Guide 2026, p.30-33 Appendices A-C",
       "lessons": [
         {
-          "id": 7100060,
-          "slug": "gate-sampling-lead-working-in-the-dark-7100060",
+          "id": 7100062,
+          "slug": "gate-sampling-lead-working-in-the-dark-7100062",
           "title": "Working in the dark",
           "position": 1,
           "image": null,
@@ -2508,8 +2670,8 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.30 Appendix A: Volunteering in the Dark"
         },
         {
-          "id": 7100061,
-          "slug": "gate-sampling-lead-when-rain-threatens-7100061",
+          "id": 7100063,
+          "slug": "gate-sampling-lead-when-rain-threatens-7100063",
           "title": "When rain threatens",
           "position": 2,
           "image": null,
@@ -2555,8 +2717,8 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.31 Appendix B: In Case of Weather"
         },
         {
-          "id": 7100062,
-          "slug": "gate-sampling-lead-heavy-rain-lightning-or-high-wind-7100062",
+          "id": 7100064,
+          "slug": "gate-sampling-lead-heavy-rain-lightning-or-high-wind-7100064",
           "title": "Heavy rain, lightning or high wind",
           "position": 3,
           "image": null,
@@ -2586,8 +2748,8 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.31-32 Appendix B"
         },
         {
-          "id": 7100063,
-          "slug": "gate-sampling-lead-emergencies-brc911-7100063",
+          "id": 7100065,
+          "slug": "gate-sampling-lead-emergencies-brc911-7100065",
           "title": "Emergencies: BRC911",
           "position": 4,
           "image": null,
@@ -2634,8 +2796,8 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.33 Appendix C: In Case of Emergency"
         },
         {
-          "id": 7100064,
-          "slug": "gate-sampling-lead-recap-dark-weather-and-emergencies-7100064",
+          "id": 7100066,
+          "slug": "gate-sampling-lead-recap-dark-weather-and-emergencies-7100066",
           "title": "Recap: Dark, weather and emergencies",
           "position": 5,
           "image": null,
@@ -2658,8 +2820,8 @@
       ],
       "quizzes": [
         {
-          "id": 7100065,
-          "slug": "gate-sampling-lead-check-yourself-dark-weather-and-emergencies-7100065",
+          "id": 7100067,
+          "slug": "gate-sampling-lead-check-yourself-dark-weather-and-emergencies-7100067",
           "title": "Check yourself: Dark, weather and emergencies",
           "position": 6,
           "image": null,
@@ -2670,85 +2832,85 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.30-33 Appendices A-C",
           "questions": [
             {
-              "id": 7101015,
+              "id": 7101018,
               "text": "You arrive for a dusk shift and find only one light tower. What do you do?",
               "image": null,
               "choices": [
                 {
-                  "id": 7110057,
+                  "id": 7110069,
+                  "text": "Sample only the lanes on the side that has the tower"
+                },
+                {
+                  "id": 7110070,
                   "text": "Do not deploy anyone, and radio Census Lab for immediate help"
                 },
                 {
-                  "id": 7110058,
+                  "id": 7110071,
                   "text": "Deploy while there is still daylight and ask for the second tower meanwhile"
                 },
                 {
-                  "id": 7110059,
+                  "id": 7110072,
                   "text": "Deploy with extra headlamps and reflective vests from the Data Beast"
-                },
-                {
-                  "id": 7110060,
-                  "text": "Sample only the lanes on the side that has the tower"
                 }
               ],
-              "after": 7100060
+              "after": 7100062
             },
             {
-              "id": 7101016,
+              "id": 7101019,
               "text": "It is pre-event, you have 14 people out, the sky turns black and lightning strikes nearby. What is the plan?",
               "image": null,
               "choices": [
                 {
-                  "id": 7110061,
-                  "text": "Get everyone onto the top deck for a proper headcount, then drive straight back to the Lab before the road turns"
-                },
-                {
-                  "id": 7110062,
+                  "id": 7110073,
                   "text": "Head for Greeter HQ, because it is on the way home"
                 },
                 {
-                  "id": 7110063,
+                  "id": 7110074,
+                  "text": "Stay at the Sampling Point until a shelter in place order comes over the radio"
+                },
+                {
+                  "id": 7110075,
                   "text": "Clear blocked lanes, get everyone into the bottom of the Data Beast, drive to Gate HQ and radio Lighthouse"
                 },
                 {
-                  "id": 7110064,
-                  "text": "Stay at the Sampling Point until a shelter in place order comes over the radio"
+                  "id": 7110076,
+                  "text": "Get everyone onto the top deck for a proper headcount, then drive straight back to the Lab before the road turns"
                 }
               ],
               "branching": true,
-              "after": 7100062
+              "after": 7100064
             },
             {
-              "id": 7101017,
+              "id": 7101020,
               "text": "A participant collapses beside a vehicle in your lanes. After switching to BRC911 and waiting for radio silence, what do you say first?",
               "image": null,
               "choices": [
                 {
-                  "id": 7110065,
+                  "id": 7110077,
                   "text": "\"Census Sampling Point needs a medic\", and switch back to the Census channel"
                 },
                 {
-                  "id": 7110066,
-                  "text": "\"BRC911, BRC911, Census\", then wait to be asked what you need"
-                },
-                {
-                  "id": 7110067,
+                  "id": 7110078,
                   "text": "\"Break break, emergency traffic\", with a very brief description and location"
                 },
                 {
-                  "id": 7110068,
+                  "id": 7110079,
                   "text": "Your name, call sign and department, then wait for an acknowledgement"
+                },
+                {
+                  "id": 7110080,
+                  "text": "\"BRC911, BRC911, Census\", then wait to be asked what you need"
                 }
               ],
-              "after": 7100063
+              "after": 7100065
             }
           ]
         }
       ]
     },
     {
-      "id": 7100066,
-      "slug": "gate-sampling-lead-closing-and-handing-off-7100066",
+      "id": 7100068,
+      "slug": "gate-sampling-lead-closing-and-handing-off-7100068",
       "title": "Closing and handing off",
       "position": 8,
       "image": null,
@@ -2774,8 +2936,8 @@
       "source": "Gate Sampling Shift Lead Guide 2026, p.27-29 Closing the Shift; Returning to Census Lab",
       "lessons": [
         {
-          "id": 7100067,
-          "slug": "gate-sampling-lead-calling-the-end-7100067",
+          "id": 7100069,
+          "slug": "gate-sampling-lead-calling-the-end-7100069",
           "title": "Calling the end",
           "position": 1,
           "image": null,
@@ -2818,8 +2980,8 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.27 Closing the Shift"
         },
         {
-          "id": 7100068,
-          "slug": "gate-sampling-lead-signs-and-lights-7100068",
+          "id": 7100070,
+          "slug": "gate-sampling-lead-signs-and-lights-7100070",
           "title": "Signs and lights",
           "position": 2,
           "image": null,
@@ -2845,8 +3007,8 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.27 sign removal"
         },
         {
-          "id": 7100069,
-          "slug": "gate-sampling-lead-data-and-equipment-7100069",
+          "id": 7100071,
+          "slug": "gate-sampling-lead-data-and-equipment-7100071",
           "title": "Data and equipment",
           "position": 3,
           "image": null,
@@ -2873,8 +3035,8 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.28 data and equipment collection"
         },
         {
-          "id": 7100070,
-          "slug": "gate-sampling-lead-leaving-the-sampling-point-7100070",
+          "id": 7100072,
+          "slug": "gate-sampling-lead-leaving-the-sampling-point-7100072",
           "title": "Leaving the sampling point",
           "position": 4,
           "image": null,
@@ -2901,8 +3063,8 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.28"
         },
         {
-          "id": 7100071,
-          "slug": "gate-sampling-lead-back-at-the-lab-7100071",
+          "id": 7100073,
+          "slug": "gate-sampling-lead-back-at-the-lab-7100073",
           "title": "Back at the Lab",
           "position": 5,
           "image": null,
@@ -2933,8 +3095,8 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.28-29 Returning to Census Lab"
         },
         {
-          "id": 7100072,
-          "slug": "gate-sampling-lead-review-your-volunteers-7100072",
+          "id": 7100074,
+          "slug": "gate-sampling-lead-review-your-volunteers-7100074",
           "title": "Review your volunteers",
           "position": 6,
           "image": null,
@@ -2969,8 +3131,8 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.29 Returning to Census Lab, step 7"
         },
         {
-          "id": 7100073,
-          "slug": "gate-sampling-lead-recap-closing-and-handing-off-7100073",
+          "id": 7100075,
+          "slug": "gate-sampling-lead-recap-closing-and-handing-off-7100075",
           "title": "Recap: Closing and handing off",
           "position": 7,
           "image": null,
@@ -2993,8 +3155,8 @@
       ],
       "quizzes": [
         {
-          "id": 7100074,
-          "slug": "gate-sampling-lead-check-yourself-closing-and-handing-off-7100074",
+          "id": 7100076,
+          "slug": "gate-sampling-lead-check-yourself-closing-and-handing-off-7100076",
           "title": "Check yourself: Closing and handing off",
           "position": 8,
           "image": null,
@@ -3005,76 +3167,76 @@
           "source": "Gate Sampling Shift Lead Guide 2026, p.27-29 Closing the Shift; Returning to Census Lab",
           "questions": [
             {
-              "id": 7101018,
+              "id": 7101021,
               "text": "It is dark and time to close. The sign crew is nearly done, and someone offers to switch off the near light tower to save time. What do you say?",
               "image": null,
               "choices": [
                 {
-                  "id": 7110069,
-                  "text": "Fine, once all the sampling teams are back in the Data Beast"
-                },
-                {
-                  "id": 7110070,
-                  "text": "Lights stay on until every volunteer is finished working in the lanes"
-                },
-                {
-                  "id": 7110071,
+                  "id": 7110081,
                   "text": "Fine, as long as the far tower stays on"
                 },
                 {
-                  "id": 7110072,
+                  "id": 7110082,
+                  "text": "Lights stay on until every volunteer is finished working in the lanes"
+                },
+                {
+                  "id": 7110083,
                   "text": "Fine, if the remaining volunteers are wearing reflective vests"
+                },
+                {
+                  "id": 7110084,
+                  "text": "Fine, once all the sampling teams are back in the Data Beast"
                 }
               ],
-              "after": 7100068
+              "after": 7100070
             },
             {
-              "id": 7101019,
+              "id": 7101022,
               "text": "Teams are emptying bags and one is about to reset its clicker to zero. What must happen first?",
               "image": null,
               "choices": [
                 {
-                  "id": 7110073,
-                  "text": "Nothing: the last completed form already shows the final number"
-                },
-                {
-                  "id": 7110074,
+                  "id": 7110085,
                   "text": "The clicker is moved from the B bag to the A bag"
                 },
                 {
-                  "id": 7110075,
+                  "id": 7110086,
+                  "text": "Nothing: the last completed form already shows the final number"
+                },
+                {
+                  "id": 7110087,
                   "text": "The lane's final clicker number is written on the roster and twice on its envelope"
                 },
                 {
-                  "id": 7110076,
+                  "id": 7110088,
                   "text": "The forms in that lane are counted and the count replaces the clicker number"
                 }
               ],
-              "after": 7100069
+              "after": 7100071
             },
             {
-              "id": 7101020,
+              "id": 7101023,
               "text": "You finish your reviews and notice that everyone is marked Meets expectations. What does the guide ask?",
               "image": null,
               "choices": [
                 {
-                  "id": 7110077,
-                  "text": "Mark the newest volunteers as Needs coaching"
+                  "id": 7110089,
+                  "text": "Leave it: Meets expectations is the default, so nothing is needed"
                 },
                 {
-                  "id": 7110078,
+                  "id": 7110090,
                   "text": "Pick out a few standout volunteers and say more about them in the Notes"
                 },
                 {
-                  "id": 7110079,
+                  "id": 7110091,
                   "text": "Spread the ratings out so that some are higher and some lower"
                 },
                 {
-                  "id": 7110080,
-                  "text": "Leave it: Meets expectations is the default, so nothing is needed"
+                  "id": 7110092,
+                  "text": "Mark the newest volunteers as Needs coaching"
                 }
               ],
-              "after": 7100072
+              "after": 7100074
             }
           ]
         }
@@ -3083,8 +3245,8 @@
   ],
   "counts": {
     "sections": 8,
-    "lessons": 57,
+    "lessons": 59,
     "quizzes": 8,
-    "questions": 20
+    "questions": 23
   }
 }

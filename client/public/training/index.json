@@ -87,9 +87,9 @@
       "image": null,
       "counts": {
         "sections": 8,
-        "lessons": 57,
+        "lessons": 59,
         "quizzes": 8,
-        "questions": 20
+        "questions": 23
       },
       "file": "/training/courses/gate-sampling-lead.json",
       "appOnly": true
