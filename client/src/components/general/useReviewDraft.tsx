@@ -109,6 +109,7 @@ export const useReviewDraft = ({
               onDiscard();
             }}
             size="small"
+            sx={{ whiteSpace: "nowrap" }}
           >
             Discard draft
           </Button>
