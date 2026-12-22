@@ -157,7 +157,7 @@ const SECTIONS: HelpSection[] = [
       },
       {
         label: "Self-signing up (Add shift)",
-        text: "Tap Add shift on your Account page. Browse or filter the Shifts schedule (open shifts show their Filled count in bold pink). Select a shift row, open a position to read about it, tap Sign up for this position, and confirm with Add this shift.",
+        text: "Tap Add shift on your Account page. Browse or filter the Shifts schedule (open shifts show their Filled count in bold pink). Select a shift row, choose an available position, and tap Add this shift.",
       },
       {
         label: "Removing yourself",
