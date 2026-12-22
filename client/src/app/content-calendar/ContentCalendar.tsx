@@ -52,7 +52,6 @@ export const ContentCalendar = () => {
   );
   const [edit, setEdit] = useState<Draft | null>(null);
   const [problem, setProblem] = useState("");
-  const guard = useGuardedClose(Boolean(edit), () => setEdit(null));
 
   const send = async (method: string, url: string, body?: object) => {
     setProblem("");
@@ -84,6 +83,8 @@ export const ContentCalendar = () => {
       {...extra}
     />
   );
+
+  const guard = useGuardedClose(Boolean(edit), () => setEdit(null));
 
   return (
     <>
@@ -171,6 +172,7 @@ export const ContentCalendar = () => {
           </>
         )}
       </Container>
+      {guard.prompt}
       <Dialog fullWidth onClose={guard.onClose} open={Boolean(edit)}>
         <DialogTitle>{edit?.entryId ? "Edit entry" : "Add entry"}</DialogTitle>
         <DialogContent onInput={guard.onInput}>
@@ -241,7 +243,6 @@ export const ContentCalendar = () => {
           </Button>
         </DialogActions>
       </Dialog>
-      {guard.prompt}
     </>
   );
 };
