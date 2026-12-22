@@ -43,22 +43,23 @@ export const useGuardedClose = (isOpen: boolean, close: () => void) => {
           <DialogContentText>
             What you typed here will be lost.
           </DialogContentText>
+          {/* inside the content: the theme gives actions no padding */}
+          <DialogActions>
+            <Button onClick={() => setIsAsking(false)} variant="outlined">
+              Keep editing
+            </Button>
+            <Button
+              onClick={() => {
+                setIsAsking(false);
+                setIsDirty(false);
+                close();
+              }}
+              variant="contained"
+            >
+              Discard
+            </Button>
+          </DialogActions>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setIsAsking(false)} variant="outlined">
-            Keep editing
-          </Button>
-          <Button
-            onClick={() => {
-              setIsAsking(false);
-              setIsDirty(false);
-              close();
-            }}
-            variant="contained"
-          >
-            Discard
-          </Button>
-        </DialogActions>
       </Dialog>
     ),
   };
