@@ -119,7 +119,8 @@ const shiftPositions = async (
       }
       if (enrollPositionId) {
         await pool.query(
-          "UPDATE op_position_type SET enroll_position_id=? WHERE position_type_id=?",
+          `UPDATE op_position_type SET changed_by=${actor()}, enroll_position_id=?
+           WHERE position_type_id=?`,
           [enrollPositionId, positionIdNew]
         );
       }

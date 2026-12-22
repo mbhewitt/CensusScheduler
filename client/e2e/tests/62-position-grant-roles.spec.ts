@@ -46,6 +46,8 @@ test.describe.serial("Roles given on assignment (#807)", () => {
   test.beforeAll(async () => {
     await cleanupAllTestData();
     await insertVolunteer(volunteer);
+    // on playa, signing yourself up needs the behavioral standards (#852)
+    await assignRole(volunteer.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
     await insertVolunteer(editor);
     await insertVolunteer(ADMIN_VOLUNTEER);
     await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_SUPER_ADMIN_ID);
