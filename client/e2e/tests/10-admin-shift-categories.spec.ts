@@ -93,6 +93,48 @@ test.describe("Admin Shift Categories", () => {
     ).toBeVisible({ timeout: 10_000 });
   });
 
+  // #984: Delete was offered for a category in use, said it was saved, then
+  // failed at publish
+  test("delete is off while a shift type uses the category", async ({
+    page,
+  }) => {
+    await signInAsBuiltinAdmin(page);
+    await page.goto("/shifts/categories");
+    await page
+      .getByRole("row")
+      .filter({ hasText: FUTURE_SHIFT.categoryName })
+      .getByRole("button")
+      .click();
+    await page
+      .getByRole("menuitem", { name: "Delete shift category" })
+      .click();
+
+    const dialog = page.getByRole("dialog");
+    await expect(
+      dialog.getByRole("link", { name: FUTURE_SHIFT.shiftName })
+    ).toBeVisible();
+    await expect(
+      dialog.getByRole("button", { name: "Delete shift category" })
+    ).toBeDisabled();
+  });
+
+  // #984: the delete was saved as a draft and only refused at publish
+  test("a delete of a category in use is not saved as a draft", async ({
+    page,
+  }) => {
+    await signInAsBuiltinAdmin(page);
+    const res = await page.request.post("/api/drafts", {
+      data: {
+        after: null,
+        before: null,
+        label: "E2E category delete",
+        method: "DELETE",
+        path: `/api/shifts/categories/${FUTURE_SHIFT.categoryId}`,
+      },
+    });
+    expect(res.status()).toBe(409);
+  });
+
   test("should display existing categories", async ({ page }) => {
     await signInAsBuiltinAdmin(page);
 

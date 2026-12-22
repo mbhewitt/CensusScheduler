@@ -2,6 +2,7 @@ import { RowDataPacket } from "mysql2";
 import { NextApiRequest, NextApiResponse } from "next";
 
 import type { IReqShiftCategoryItem } from "@/components/types/shifts/categories";
+import { CATEGORY_IN_USE, isCategoryInUse } from "@/lib/categoryInUse";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { isName } from "@/lib/setupRules";
 import { pool } from "lib/database";
@@ -50,16 +51,10 @@ const shiftCategories = async (req: NextApiRequest, res: NextApiResponse) => {
     case "DELETE": {
       // the dialog blocks this; same check server-side so a direct call
       // can't orphan live rows under a deleted parent (#876)
-      const [dbInUse] = await pool.query<RowDataPacket[]>(
-        `SELECT 1 FROM op_shift_name WHERE shift_category_id=? AND delete_shift=false LIMIT 1`,
-        [categoryId]
-      );
-      if (dbInUse.length > 0) {
-        return res.status(409).json({
-          statusCode: 409,
-          message:
-            "This category still has shift types. Move or delete them first.",
-        });
+      if (await isCategoryInUse(categoryId)) {
+        return res
+          .status(409)
+          .json({ statusCode: 409, message: CATEGORY_IN_USE });
       }
       // delete shift category
       await pool.query<RowDataPacket[]>(
