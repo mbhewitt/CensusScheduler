@@ -100,7 +100,11 @@ export const SHIFT_VOLUNTEER: TestVolunteer = makeTestVolunteer({
 
 // A shift happening "right now" for check-in tests
 function makeCurrentShift(): TestShiftSetup {
-  const now = dayjs();
+  // shift times are Pacific clock time, whatever zone the runner is in (#1077);
+  // "sv-SE" prints YYYY-MM-DD HH:mm:ss, which dayjs reads back
+  const now = dayjs(
+    new Date().toLocaleString("sv-SE", { timeZone: "America/Los_Angeles" })
+  );
   const start = now.subtract(1, "hour").format("YYYY-MM-DD HH:mm");
   const end = now.add(3, "hour").format("YYYY-MM-DD HH:mm");
 
