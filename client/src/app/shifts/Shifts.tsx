@@ -10,6 +10,7 @@ import { useContext, useEffect } from "react";
 import useSWR from "swr";
 import { useImmer } from "use-immer";
 
+import { CurrentShiftButton } from "@/app/shifts/CurrentShiftButton";
 import { DataTable } from "@/components/general/DataTable";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
@@ -391,6 +392,7 @@ export const Shifts = () => {
         text="Shifts"
       />
       <Container component="main">
+        <CurrentShiftButton />
         <Box component="section">
           <DataTable
             columnList={columnList}

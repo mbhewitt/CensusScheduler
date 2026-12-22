@@ -16,17 +16,24 @@ import {
 } from "@mui/material";
 import dayjs from "dayjs";
 import { useSnackbar } from "notistack";
+import { useSyncExternalStore } from "react";
 import useSWR from "swr";
 
 import { SnackbarText } from "@/components/general/SnackbarText";
 import type { IResShiftChecklist } from "@/components/types/checklists";
-import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { fetcherGet } from "@/utils/fetcher";
+import { getOutbox, send, subscribe } from "@/utils/outbox";
+
+interface ITick {
+  item: string;
+  list: string;
+  ticked: boolean;
+}
 
 const withTick = (
   data: IResShiftChecklist,
-  list: string,
-  text: string,
-  ticked: boolean
+  { item, list, ticked }: ITick,
+  by: null | string = null
 ): IResShiftChecklist => ({
   ...data,
   lists: data.lists.map((l) =>
@@ -37,7 +44,7 @@ const withTick = (
           sections: l.sections.map((s) => ({
             ...s,
             items: s.items.map((i) =>
-              i.text === text ? { at: null, by: null, text, ticked } : i
+              i.text === item ? { at: null, by, text: item, ticked } : i
             ),
           })),
         }
@@ -50,18 +57,28 @@ export const ShiftChecklist = ({ timeId }: { timeId: number }) => {
   const url = `/api/shifts/${timeId}/checklist`;
   const { data, mutate } = useSWR<IResShiftChecklist>(url, fetcherGet);
   const { enqueueSnackbar } = useSnackbar();
+  const { entries } = useSyncExternalStore(subscribe, getOutbox, getOutbox);
   if (!data?.lists.length) return null;
 
-  const tick = async (list: string, item: string, ticked: boolean) => {
-    mutate(withTick(data, list, item, ticked), { revalidate: false });
+  // ticks still only on this tablet show as ticked, and say so
+  const shown = entries
+    .filter((e) => e.url === url)
+    .reduce((d, e) => withTick(d, e.body as ITick, "Not sent yet"), data);
+
+  const tick = async (body: ITick) => {
+    mutate(withTick(data, body), { revalidate: false });
     try {
-      await fetcherTrigger(url, {
-        arg: { body: { item, list, ticked }, method: "PUT" },
+      await send({
+        body,
+        id: `tick-${timeId}-${body.list}-${body.item}`,
+        label: "checklist step",
+        method: "PUT",
+        url,
       });
     } catch (error) {
       enqueueSnackbar(
         <SnackbarText>
-          Not saved: {error instanceof Error ? error.message : "no connection"}
+          Not saved: {error instanceof Error ? error.message : "refused"}
         </SnackbarText>,
         { variant: "error" }
       );
@@ -71,7 +88,7 @@ export const ShiftChecklist = ({ timeId }: { timeId: number }) => {
 
   return (
     <Stack spacing={1} sx={{ mb: 2 }}>
-      {data.lists.map((list) => {
+      {shown.lists.map((list) => {
         const items = list.sections.flatMap((s) => s.items);
         const last = data.previous?.lists.find((l) => l.label === list.label);
         return (
@@ -115,7 +132,11 @@ export const ShiftChecklist = ({ timeId }: { timeId: number }) => {
                             checked={item.ticked}
                             color="secondary"
                             onChange={(event) =>
-                              tick(list.key, item.text, event.target.checked)
+                              tick({
+                                item: item.text,
+                                list: list.key,
+                                ticked: event.target.checked,
+                              })
                             }
                           />
                         }
@@ -129,7 +150,7 @@ export const ShiftChecklist = ({ timeId }: { timeId: number }) => {
                           sx={{ mt: -1, pl: 4 }}
                           variant="caption"
                         >
-                          {item.by}, {item.at}
+                          {[item.by, item.at].filter(Boolean).join(", ")}
                         </Typography>
                       )}
                     </Box>

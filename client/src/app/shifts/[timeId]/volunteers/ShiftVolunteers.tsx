@@ -39,6 +39,7 @@ import useSWR, { KeyedMutator } from "swr";
 import useSWRMutation from "swr/mutation";
 
 import { FormattedText } from "@/components/general/FormattedText";
+import { CloseOut } from "@/app/shifts/[timeId]/volunteers/CloseOut";
 import {
   NotesButton,
   relevantNotes,
@@ -1213,6 +1214,39 @@ export const ShiftVolunteers = ({
             />
           )}
         </Box>
+
+        {/* #763: the last thing a lead does */}
+        {can.viewNotes && (
+          <Box component="section" sx={{ mt: 2 }}>
+            <CloseOut
+              onReview={({
+                critical,
+                notes,
+                playaName,
+                positionName,
+                rating,
+                shiftboardId,
+                timePositionId,
+                worldName,
+              }) => {
+                setDialogCurrent({
+                  dialogItem: DialogList.Review,
+                  shift: { critical, positionName, timePositionId },
+                  volunteer: {
+                    notes,
+                    playaName,
+                    rating,
+                    shiftboardId,
+                    worldName,
+                  },
+                });
+                setIsDialogOpen(true);
+              }}
+              timeId={Number(timeIdParam)}
+              volunteerList={dataShiftVolunteersItem.volunteerList}
+            />
+          </Box>
+        )}
 
         {/* add dialog */}
         <ShiftVolunteersDialogAdd
