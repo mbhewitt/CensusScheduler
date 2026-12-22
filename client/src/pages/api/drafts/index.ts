@@ -3,6 +3,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import { actorLabel } from "@/lib/actor";
 import { isFormEditor } from "@/lib/authz";
+import { CATEGORY_IN_USE, isCategoryInUse } from "@/lib/categoryInUse";
 import { isDraftPath } from "@/lib/drafts";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { can } from "@/lib/permissions";
@@ -78,6 +79,15 @@ const drafts = async (
       !label.trim()
     ) {
       return res.status(400).json({ statusCode: 400, message: "Bad draft" });
+    }
+    // #984: don't save a delete that publishing it would refuse
+    const categoryId =
+      method === "DELETE" &&
+      path.match(/^\/api\/shifts\/categories\/(\d+)$/)?.[1];
+    if (categoryId && (await isCategoryInUse(categoryId))) {
+      return res
+        .status(409)
+        .json({ statusCode: 409, message: CATEGORY_IN_USE });
     }
     // one pending change per row: a newer draft of the same edit replaces
     // it (creates can't clash, so they always add)

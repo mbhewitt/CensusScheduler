@@ -118,6 +118,23 @@ test.describe("Admin Shift Categories", () => {
     ).toBeDisabled();
   });
 
+  // #984: the delete was saved as a draft and only refused at publish
+  test("a delete of a category in use is not saved as a draft", async ({
+    page,
+  }) => {
+    await signInAsBuiltinAdmin(page);
+    const res = await page.request.post("/api/drafts", {
+      data: {
+        after: null,
+        before: null,
+        label: "E2E category delete",
+        method: "DELETE",
+        path: `/api/shifts/categories/${FUTURE_SHIFT.categoryId}`,
+      },
+    });
+    expect(res.status()).toBe(409);
+  });
+
   test("should display existing categories", async ({ page }) => {
     await signInAsBuiltinAdmin(page);
 
