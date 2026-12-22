@@ -104,7 +104,9 @@ test.describe.serial("training content store (#978)", () => {
     for (const dir of tmps) fs.rmSync(dir, { force: true, recursive: true });
   });
 
-  test("every course imports and exports byte for byte; again changes nothing", async () => {
+  test("every course imports and exports byte for byte; again changes nothing", async ({
+    request,
+  }) => {
     const source = repoCopy();
     expect(ok("import", source, "--dry-run")).toContain("dry run");
     expect(await count()).toBe(0);
@@ -113,6 +115,20 @@ test.describe.serial("training content store (#978)", () => {
     const versions = await count(true);
     expect(ok("import", source)).toMatch(/0 to write, 0 to delete, \d+ unch/);
     expect(await count(true)).toBe(versions);
+
+    // every file a loaded course names is still served, byte for byte
+    const text = files(source)
+      .filter((f) => f === "index.json" || f.startsWith("courses"))
+      .map((f) => read(source, f))
+      .join("");
+    for (const ref of new Set(
+      text.match(/\/training\/(assets|guides)\/[^"\\]+/g)
+    )) {
+      const res = await request.get(ref);
+      expect(res.status(), ref).toBe(200);
+      const file = fs.readFileSync(path.join(client, "public", ref));
+      expect((await res.body()).equals(file), ref).toBe(true);
+    }
 
     const out = tmp();
     ok("export", out);
