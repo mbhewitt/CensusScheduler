@@ -206,6 +206,12 @@ export const VolunteerInfo = ({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mutate: any;
   } = useSWR(`/api/volunteers/${shiftboardId}/account`, fetcherGet);
+  // your schedule stays in view once you have one (same key VolunteerShifts
+  // reads, so it isn't asked for twice)
+  const { data: myShifts } = useSWR<unknown[]>(
+    `/api/volunteers/${shiftboardId}/shifts`,
+    fetcherGet
+  );
   const { data: hiddenItems } = useSWR<string[]>(
     "/api/content-calendar?hidden=1",
     fetcherGet
@@ -1172,6 +1178,8 @@ export const VolunteerInfo = ({
   const tasks = shownItems.filter((item) => !item.optional);
   const doneCount = tasks.filter((item) => item.done).length;
   const nextId = incompleteItems.find((item) => !item.optional)?.id;
+  const isOpenByDefault = (id: string) =>
+    id === nextId || (id === "view-my-shifts" && Boolean(myShifts?.length));
 
   // show CSP bar when relevant
   // Staff are CSP-exempt across the whole checklist (per Mew 2026-05-25),
@@ -1491,7 +1499,7 @@ export const VolunteerInfo = ({
                   incompleteItems.map((item) => (
                     <Accordion
                       key={item.id}
-                      expanded={openItems[item.id] ?? item.id === nextId}
+                      expanded={openItems[item.id] ?? isOpenByDefault(item.id)}
                       onChange={(_event, open) =>
                         setOpenItems((prev) => ({ ...prev, [item.id]: open }))
                       }
