@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import {
   ADMIN_VOLUNTEER,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
   ROLE_SUPER_ADMIN_ID,
   makeTestVolunteer,
   publishDrafts,
@@ -76,6 +77,10 @@ test.describe.serial("position required trainings (#534)", () => {
     await insertVolunteer(volunteer);
     await insertVolunteer(ADMIN_VOLUNTEER);
     await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_SUPER_ADMIN_ID);
+    await assignRole(
+      ADMIN_VOLUNTEER.shiftboardId,
+      ROLE_BEHAVIORAL_STANDARDS_ID
+    );
     await getPool().execute(
       "INSERT INTO op_trainings (training_id, training_name) VALUES (?, ?)",
       [COURSE_ID, COURSE]
