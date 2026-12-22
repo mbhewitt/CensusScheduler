@@ -24,6 +24,11 @@ interface Person {
   playaName: string;
 }
 
+// The roster has no join date: valid_from is when the mirror first saw someone,
+// for most people the day it was copied. Nobody imported is new, so the stored
+// date is never later than this, which predates what the welcome emails count.
+const LATEST_CREATED_AT = "2026-01-01 00:00:00";
+
 const clean = (s: unknown) => String(s ?? "").trim();
 const key = (email: unknown) => clean(email).toLowerCase();
 
@@ -97,13 +102,12 @@ const importRoster = async (req: NextApiRequest, res: NextApiResponse) => {
     try {
       await conn.beginTransaction();
       for (const p of toImport) {
-        // created_at = when Shiftboard first had them, so nothing keyed on a
-        // recent created_at (the off-season welcome) takes them for new
+        // a row dated now would be welcomed as brand new at first sign-in
         await conn.query(
           `INSERT INTO op_volunteers (
             changed_by, shiftboard_id, playa_name, world_name, first_name,
             last_name, email, bpguid, passcode, create_volunteer, created_at
-          ) VALUES (${actor()}, ?, ?, ?, ?, ?, ?, ?, ?, false, COALESCE(?, NOW()))`,
+          ) VALUES (${actor()}, ?, ?, ?, ?, ?, ?, ?, ?, false, ?)`,
           [
             p.id,
             p.playaName || p.firstName,
@@ -113,7 +117,9 @@ const importRoster = async (req: NextApiRequest, res: NextApiResponse) => {
             p.email,
             p.bpguid,
             generatePasscode(),
-            p.firstSeen,
+            p.firstSeen && p.firstSeen < LATEST_CREATED_AT
+              ? p.firstSeen
+              : LATEST_CREATED_AT,
           ]
         );
       }
