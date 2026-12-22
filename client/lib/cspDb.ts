@@ -55,7 +55,9 @@ export async function getCspStandings(
   const saps = new Set<number>(sapRows.map((r) => r.shiftboard_id));
   const owed = new Map(
     [...new Set([...roles.keys(), ...saps])]
-      .map((id) => [id, cspObligation(roles.get(id) ?? [], saps.has(id))] as const)
+      .map(
+        (id) => [id, cspObligation(roles.get(id) ?? [], saps.has(id))] as const
+      )
       .filter(([, o]) => o.required > 0)
   );
   if (!owed.size) return [];
