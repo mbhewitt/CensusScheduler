@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import {
   ADMIN_VOLUNTEER,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
   FUTURE_SHIFT,
   ROLE_SUPER_ADMIN_ID,
   makeTestVolunteer,
@@ -39,6 +40,10 @@ test.describe.serial("Role holders first in the add dialog (#807)", () => {
     await cleanupAllTestData();
     for (const v of [holder, other, ADMIN_VOLUNTEER]) await insertVolunteer(v);
     await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_SUPER_ADMIN_ID);
+    await assignRole(
+      ADMIN_VOLUNTEER.shiftboardId,
+      ROLE_BEHAVIORAL_STANDARDS_ID
+    );
     await insertRole(ROLE, "E2E Picker Role");
     await assignRole(holder.shiftboardId, ROLE);
     await insertFullShift(FUTURE_SHIFT);
