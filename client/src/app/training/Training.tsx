@@ -128,7 +128,7 @@ export const Training = ({ courses, signInTitles }: ITrainingProps) => {
                     in to Hive with your Burner Profile, start with{" "}
                     <strong>Census Welcome and Overview</strong>, then{" "}
                     <strong>Basics</strong>, then the course for the shifts you
-                    signed up for. Your account checklist links to the ones you
+                    signed up for. Your checklist on Home links to the ones you
                     need.
                   </Typography>
                   <Button
@@ -199,13 +199,21 @@ export const Training = ({ courses, signInTitles }: ITrainingProps) => {
                     the Census Lab where Hive doesn&apos;t load. Start with{" "}
                     <strong>Census Welcome and Overview</strong>, then{" "}
                     <strong>Basics</strong>, then the course for the shifts you
-                    signed up for. Your account page lists which ones you need.
+                    signed up for. Your checklist on Home lists which ones you
+                    need.
                   </Typography>
                   <Typography color="text.secondary">
-                    {!signInTitles && "Anyone can review these, no login required. "}
-                    <strong>Sign in first</strong> if a course is required for a
-                    shift you&apos;re doing this season, so your completion is
-                    recorded toward that role.
+                    {isAuthenticated ? (
+                      "You're signed in, so finishing a required course is recorded on your account."
+                    ) : (
+                      <>
+                        {!signInTitles &&
+                          "Anyone can review these, no login required. "}
+                        <strong>Sign in first</strong> if a course is required
+                        for a shift you&apos;re doing this season, so your
+                        completion is recorded toward that role.
+                      </>
+                    )}
                   </Typography>
                 </CardContent>
               </Card>

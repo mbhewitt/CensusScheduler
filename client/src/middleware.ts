@@ -272,7 +272,11 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  const path = decodePath(pathname);
+  // #978 serves the same files from /api/training/content: judge them as such
+  const path = decodePath(pathname).replace(
+    /^\/api\/training\/content\//,
+    "/training/"
+  );
   if (isTrainingContent(path)) {
     const answer = await trainingGate(req, path);
     if (answer) return answer;
@@ -310,5 +314,6 @@ export const config = {
     "/((?!_next/static|_next/image|favicon\\.ico|[^%]*\\.(?:png|jpg|jpeg|svg|webp|ico|gif|css|js|woff|woff2|ttf)$).*)",
     // training pictures are checked too (#992)
     "/training/:path*",
+    "/api/training/content/:path*",
   ],
 };

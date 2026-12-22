@@ -180,6 +180,14 @@ test.describe("Training needs sign-in off-playa (#992)", () => {
       const res = await get(request, url, { cookie: "census-session=made.up" });
       expect(res.status(), url).not.toBe(200);
     }
+    // the same files under #978's route are refused before it is reached
+    for (const url of [
+      "/api/training/content/courses/basics.json",
+      `/api/training/content${picture.slice("/training".length)}`,
+    ]) {
+      const res = await get(request, url, { cookie: "census-session=made.up" });
+      expect(res.status(), url).toBe(401);
+    }
     // those spellings do reach the file, so the refusal above is the check
     for (const url of variants) {
       expect((await get(request, url, signedIn())).status(), url).toBe(200);
