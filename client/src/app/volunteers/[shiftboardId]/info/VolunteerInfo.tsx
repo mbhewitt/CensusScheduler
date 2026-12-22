@@ -53,6 +53,7 @@ import { PasscodeReveal } from "@/app/volunteers/[shiftboardId]/account/Passcode
 import { VolunteerShifts } from "@/app/volunteers/[shiftboardId]/account/VolunteerShifts";
 import { GetInvolved } from "@/app/volunteers/[shiftboardId]/info/GetInvolved";
 import { LifetimeStats } from "@/app/volunteers/[shiftboardId]/info/LifetimeStats";
+import { SurveyPromo } from "@/app/volunteers/[shiftboardId]/info/SurveyPromo";
 import { OfflineLink } from "@/components/general/OfflineLink";
 import { BreadcrumbsNav } from "@/components/general/BreadcrumbsNav";
 import { ErrorPage } from "@/components/general/ErrorPage";
@@ -63,6 +64,7 @@ import { Hero } from "@/components/layout/Hero";
 import type { IResVolunteerInfo } from "@/components/types/volunteer-info";
 import type { IResRoleRowItem } from "@/components/types/roles";
 import type { IForm } from "@/lib/forms";
+import { surveyPhase, todayPacific } from "@/lib/surveyPromo.logic";
 import type {
   IResVolunteerAccount,
   IResVolunteerRoleItem,
@@ -1104,6 +1106,22 @@ export const VolunteerInfo = ({
   if (welcomeIdx > 0) {
     const [welcomeItem] = checklistItems.splice(welcomeIdx, 1);
     checklistItems.unshift(welcomeItem);
+  }
+
+  // Promote the post-event survey (#855): there from the time the event's
+  // dates are entered until the survey push is over. Never checks off: Census
+  // does not record who answered.
+  const survey = surveyPhase(
+    dates.find((d) => d.datename === "BurnSat")?.date,
+    todayPacific()
+  );
+  if (survey) {
+    checklistItems.push({
+      id: "survey",
+      label: "Help promote the post-event Census Online Survey",
+      done: false,
+      content: <SurveyPromo phase={survey} />,
+    });
   }
 
   // Connect Discord (optional): Discord's own sign-in proves the account is
