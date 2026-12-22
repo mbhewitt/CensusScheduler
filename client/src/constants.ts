@@ -158,3 +158,7 @@ export const PROTECTED_ROLE_IDS: readonly number[] = [
   ROLE_CORE_CREW_ID,
   ROLE_BEHAVIORAL_STANDARDS_ID,
 ];
+
+// drawing board (#1063): one picture for every screen, scaled to fit
+export const DOODLE_WIDTH = 1152;
+export const DOODLE_HEIGHT = 768;

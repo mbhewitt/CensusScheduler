@@ -11,6 +11,7 @@ import {
   Container,
   Stack,
   useTheme,
+  Typography,
 } from "@mui/material";
 import { useSnackbar } from "notistack";
 import { useEffect, useRef, useState } from "react";
@@ -19,20 +20,38 @@ import { io } from "socket.io-client";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 
+import { EditableContent } from "@/components/content/EditableContent";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { SnackbarText } from "@/components/general/SnackbarText";
+import { useConfirm } from "@/components/general/useConfirm";
 import type { IReqDoodle, IResDoodle } from "@/components/types/doodle";
 import {
   CLEAR_CANVAS_REQ,
   CLEAR_CANVAS_RES,
   COLOR_BURNING_MAN_BROWN,
   COLOR_CENSUS_PINK,
+  DOODLE_HEIGHT,
+  DOODLE_WIDTH,
   DRAW_MOVE_REQ,
   DRAW_MOVE_RES,
 } from "@/constants";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 const socket = io();
+
+// A picture drawn on the board, scaled down if it is bigger (ones saved before
+// the board had one size were as big as the screen that saved them).
+const paint = (canvas: HTMLCanvasElement | null, image: HTMLImageElement) => {
+  const scale = Math.min(
+    1,
+    DOODLE_WIDTH / image.width,
+    DOODLE_HEIGHT / image.height
+  );
+  canvas
+    ?.getContext("2d")
+    ?.drawImage(image, 0, 0, image.width * scale, image.height * scale);
+};
+
 export const Doodle = () => {
   // state
   // ------------------------------------------------------------
@@ -55,12 +74,13 @@ export const Doodle = () => {
   // ------------------------------------------------------------
   const { enqueueSnackbar } = useSnackbar();
   const theme = useTheme();
+  const { confirm, confirmDialog } = useConfirm();
 
   // side effects
   // ------------------------------------------------------------
-  const containerRef = useRef<HTMLCanvasElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const containerValue = containerRef.current;
+  // a stroke since the last save: merely passing over the board saves nothing
+  const hasStroke = useRef(false);
   const canvasValue = canvasRef.current;
   const canvasContext = canvasValue?.getContext("2d");
 
@@ -74,25 +94,28 @@ export const Doodle = () => {
   };
 
   useEffect(() => {
-    if (canvasContext && data && !isFetched) {
+    if (data && !isFetched) {
       const imageNew = new Image();
+      // drawing starts once the saved picture is on the board, so that a save
+      // can never leave it out
+      const done = () => setIsFetched(true);
 
+      imageNew.onload = () => {
+        paint(canvasRef.current, imageNew);
+        done();
+      };
+      imageNew.onerror = done; // nothing drawn yet
       imageNew.src = data.imageUrl;
-      imageNew.addEventListener("load", () => {
-        canvasContext.drawImage(imageNew, 0, 0);
-      });
-
-      setIsFetched(true);
     }
-  }, [canvasContext, data, isFetched]);
+  }, [data, isFetched]);
   useEffect(() => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const getPointerPositionOnCanvas = (event: any) => {
-      const clientX = event.clientX || event.touches[0].clientX;
-      const clientY = event.clientY || event.touches[0].clientY;
-      const { offsetLeft, offsetTop } = event.target;
-      const canvasX = clientX - offsetLeft;
-      const canvasY = clientY - offsetTop;
+      const { clientX, clientY } = event.touches?.[0] ?? event;
+      const { height, left, top, width } = event.target.getBoundingClientRect();
+      // the board is shown scaled: from screen pixels to the picture's own
+      const canvasX = ((clientX - left) * DOODLE_WIDTH) / width;
+      const canvasY = ((clientY - top) * DOODLE_HEIGHT) / height;
 
       return { x: canvasX, y: canvasY };
     };
@@ -118,6 +141,7 @@ export const Doodle = () => {
 
           canvasContext.lineTo(pointerPos.x, pointerPos.y);
           canvasContext.stroke();
+          hasStroke.current = true;
         }
       }
     };
@@ -126,6 +150,8 @@ export const Doodle = () => {
         event.preventDefault();
 
         setIsPointerDown(false);
+        if (!hasStroke.current) return;
+        hasStroke.current = false;
 
         try {
           const body: IReqDoodle = { imageUrl: canvasValue.toDataURL() };
@@ -200,9 +226,7 @@ export const Doodle = () => {
             const imageSocketNew = new Image();
 
             imageSocketNew.src = imageSocketUrl;
-            imageSocketNew.onload = () => {
-              canvasContext.drawImage(imageSocketNew, 0, 0);
-            };
+            imageSocketNew.onload = () => paint(canvas, imageSocketNew);
           }
         });
         socket.on(CLEAR_CANVAS_RES, clearCanvas);
@@ -226,6 +250,37 @@ export const Doodle = () => {
 
   // logic
   // ------------------------------------------------------------
+  const clearForEveryone = async () => {
+    try {
+      const canvas = canvasRef.current;
+
+      if (canvas) {
+        // clear first: what is saved is what comes back on reload
+        clearCanvas();
+        const body: IReqDoodle = { imageUrl: canvas.toDataURL() };
+
+        // update database
+        await trigger({ body, method: "PATCH" });
+        // emit event
+        socket.emit(CLEAR_CANVAS_REQ);
+      }
+    } catch (error) {
+      if (error instanceof Error) {
+        enqueueSnackbar(
+          <SnackbarText>
+            <strong>{error.message}</strong>
+          </SnackbarText>,
+          {
+            persist: true,
+            variant: "error",
+          }
+        );
+      }
+
+      throw error;
+    }
+  };
+
   if (error) return <ErrorPage />;
 
   // render
@@ -271,15 +326,28 @@ export const Doodle = () => {
             flex: 1,
           }}
         >
-          <Box ref={containerRef} sx={{ flex: 1, mb: 1 }}>
+          <Typography component="h1" variant="h4">
+            Doodle
+          </Typography>
+          <EditableContent
+            fallbackHtml="<p>A drawing board everyone signed in shares. What you draw, others see.</p>"
+            slug="doodle.intro"
+          />
+          <Box sx={{ mb: 1 }}>
             <canvas
-              height={containerValue ? containerValue.offsetHeight - 7 : 0} // remove vertical scrollbar
+              height={DOODLE_HEIGHT}
               ref={canvasRef}
               style={{
+                aspectRatio: `${DOODLE_WIDTH} / ${DOODLE_HEIGHT}`,
                 background: theme.palette.common.white,
                 borderRadius: "4px",
+                display: "block",
+                margin: "0 auto",
+                maxWidth: `calc(60vh * ${DOODLE_WIDTH / DOODLE_HEIGHT})`,
+                touchAction: "none",
+                width: "100%",
               }}
-              width={containerValue ? containerValue.offsetWidth : 0}
+              width={DOODLE_WIDTH}
             />
           </Box>
           <Card>
@@ -296,38 +364,14 @@ export const Doodle = () => {
                   width="420px"
                 />
                 <Button
-                  onClick={async () => {
-                    try {
-                      const canvas = canvasRef.current;
-
-                      if (canvas) {
-                        const body: IReqDoodle = {
-                          imageUrl: canvas.toDataURL(),
-                        };
-
-                        // update database
-                        await trigger({ body, method: "PATCH" });
-                        // emit event
-                        socket.emit(CLEAR_CANVAS_REQ);
-
-                        clearCanvas();
-                      }
-                    } catch (error) {
-                      if (error instanceof Error) {
-                        enqueueSnackbar(
-                          <SnackbarText>
-                            <strong>{error.message}</strong>
-                          </SnackbarText>,
-                          {
-                            persist: true,
-                            variant: "error",
-                          }
-                        );
-                      }
-
-                      throw error;
-                    }
-                  }}
+                  onClick={() =>
+                    confirm({
+                      body: "The drawing is erased for everyone and can't be brought back.",
+                      confirmLabel: "Clear drawing",
+                      onConfirm: clearForEveryone,
+                      title: "Clear the drawing?",
+                    })
+                  }
                   type="button"
                   startIcon={<DeleteIcon />}
                   variant="contained"
@@ -339,6 +383,8 @@ export const Doodle = () => {
           </Card>
         </Box>
       </Container>
+
+      {confirmDialog}
 
       <Backdrop sx={{ zIndex: theme.zIndex.drawer + 1 }} open={!isFetched}>
         <CircularProgress color="secondary" />

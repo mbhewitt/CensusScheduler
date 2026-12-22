@@ -3,6 +3,7 @@ import {
   RemoveModerator as RemoveModeratorIcon,
 } from "@mui/icons-material";
 import {
+  Alert,
   Button,
   CircularProgress,
   DialogActions,
@@ -51,6 +52,10 @@ export const RolesDialogDelete = ({
     fetcherTrigger
   );
   const { mutate } = useSWRConfig();
+  const { data: role } = useSWR<{ usage?: string[] }>(
+    `/api/roles/${id}?usage=1`,
+    fetcherGet
+  );
 
   // other hooks
   // ------------------------------------------------------------
@@ -150,6 +155,16 @@ export const RolesDialogDelete = ({
             Are you sure you want to delete <strong>{name}</strong> role?
           </Typography>
         </DialogContentText>
+      )}
+      {role?.usage && role.usage.length > 0 && (
+        <Alert severity="warning" sx={{ mt: 2 }}>
+          This role is also used by:
+          <ul>
+            {role.usage.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </Alert>
       )}
       <DialogActions>
         <Button

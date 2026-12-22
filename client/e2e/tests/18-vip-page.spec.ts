@@ -346,6 +346,9 @@ test.describe("VIP Page", () => {
     const coreCrewText = page.getByText("Core Crew");
     await expect(coreCrewText.first()).toBeVisible({ timeout: 10_000 });
     await coreCrewText.first().click();
+    const dialog = page.getByRole("dialog"); // the click only asks
+    await dialog.getByRole("button", { name: "Add role" }).click();
+    await expect(dialog).toBeHidden();
 
     // Should see success snackbar
     await expect(page.getByText(/has been added/i)).toBeVisible({
@@ -354,6 +357,7 @@ test.describe("VIP Page", () => {
 
     // Now remove it
     await page.getByText("Core Crew").first().click();
+    await dialog.getByRole("button", { name: "Remove role" }).click();
 
     await expect(page.getByText(/has been removed/i)).toBeVisible({
       timeout: 5_000,

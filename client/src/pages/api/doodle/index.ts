@@ -2,8 +2,19 @@ import { RowDataPacket } from "mysql2";
 import { NextApiRequest, NextApiResponse } from "next";
 
 import type { IReqDoodle, IResDoodle } from "@/components/types/doodle";
+import { DOODLE_HEIGHT, DOODLE_WIDTH } from "@/constants";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
+
+// The PNG header says how big the picture is; the board has one size (#1063).
+const isBoardSize = (dataUrl: string) => {
+  const head = Buffer.from(dataUrl.slice(22, 54), "base64");
+  return (
+    head.length === 24 &&
+    head.readUInt32BE(16) === DOODLE_WIDTH &&
+    head.readUInt32BE(20) === DOODLE_HEIGHT
+  );
+};
 
 const doodle = async (req: NextApiRequest, res: NextApiResponse) => {
   switch (req.method) {
@@ -37,7 +48,8 @@ const doodle = async (req: NextApiRequest, res: NextApiResponse) => {
       if (
         typeof imageUrl !== "string" ||
         !imageUrl.startsWith("data:image/png;base64,") ||
-        imageUrl.length > 2_000_000
+        imageUrl.length > 2_000_000 ||
+        !isBoardSize(imageUrl)
       ) {
         return res.status(400).json({ statusCode: 400, message: "Bad image" });
       }
