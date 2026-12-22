@@ -4,6 +4,8 @@
 // through evaluateSapEligibility below, never with their own rules. Pure
 // helpers only — no DB — so both callers feed it the data they already query.
 
+import { spellDateName } from "../src/utils/formatDateTime";
+
 // SAP day-by-day requirements keyed by arrival datename. Each entry is either a
 // single datename, or an array meaning "any of these". EarlyThur/Fri/Man are
 // equivalent to PreSun.
@@ -148,7 +150,10 @@ export function buildRequiredDays(
   const reqs = DAY_REQS[arrivalDatename] ?? [];
   const days: RequiredDay[] = reqs.map((r) => {
     const datenames = Array.isArray(r) ? r : [r];
-    const label = datenames.join(", ").replace(/, ([^,]+)$/, ", or $1");
+    const label = datenames
+      .map(spellDateName)
+      .join(", ")
+      .replace(/, ([^,]+)$/, ", or $1");
     return {
       datenames,
       label,

@@ -2,6 +2,7 @@ import type { RowDataPacket } from "mysql2";
 import type { Pool } from "mysql2/promise";
 
 import { emailText } from "@/lib/emailTemplates";
+import { spellDateName } from "@/utils/formatDateTime";
 import { htmlToText } from "@/utils/richText";
 import { enqueueEmail } from "lib/mail";
 
@@ -284,7 +285,9 @@ export async function notifyAssignment(
     return;
   }
 
-  const dayLabel = ctx.datename ? `${ctx.datename} ${ctx.date}` : ctx.date;
+  const dayLabel = ctx.datename
+    ? `${spellDateName(ctx.datename)} ${ctx.date}`
+    : ctx.date;
   const timeLabel = timeLabelFor(ctx);
   const isSelfAction =
     actorShiftboardId == null || actorShiftboardId === shiftboardId;
@@ -357,7 +360,9 @@ export async function notifyRoundAssignments(
       id,
     ]);
     if (!ctx) continue; // past, or gone
-    const dayLabel = ctx.datename ? `${ctx.datename} ${ctx.date}` : ctx.date;
+    const dayLabel = ctx.datename
+    ? `${spellDateName(ctx.datename)} ${ctx.date}`
+    : ctx.date;
     blocks.push({
       ctx,
       id,
@@ -445,7 +450,9 @@ export async function notifyRemoval(
     return;
   }
 
-  const dayLabel = ctx.datename ? `${ctx.datename} ${ctx.date}` : ctx.date;
+  const dayLabel = ctx.datename
+    ? `${spellDateName(ctx.datename)} ${ctx.date}`
+    : ctx.date;
   const timeLabel = timeLabelFor(ctx);
 
   const shift = renderShiftBody(ctx, dayLabel, timeLabel);
@@ -544,7 +551,9 @@ export async function notifyRestoration(
     return;
   }
 
-  const dayLabel = ctx.datename ? `${ctx.datename} ${ctx.date}` : ctx.date;
+  const dayLabel = ctx.datename
+    ? `${spellDateName(ctx.datename)} ${ctx.date}`
+    : ctx.date;
   const timeLabel = timeLabelFor(ctx);
 
   const { bodyText, subject } = await emailText(

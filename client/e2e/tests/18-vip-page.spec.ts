@@ -186,7 +186,7 @@ test.describe("VIP Page", () => {
     await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
 
     // PreWed should be visible in the dropdown (value = date_id 8)
-    await expect(page.getByText(/PreWed/).first()).toBeVisible({
+    await expect(page.getByText(/Pre-event Wednesday/).first()).toBeVisible({
       timeout: 10_000,
     });
   });
