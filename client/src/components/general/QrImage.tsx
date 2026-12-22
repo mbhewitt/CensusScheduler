@@ -9,6 +9,8 @@ interface IQrImageProps {
   alt: string;
   // offer a PNG download under this name
   fileName?: string;
+  // a ready-made picture of the code, shown in place of drawing `value`
+  image?: string;
   size?: number | string;
   value: string;
 }
@@ -18,10 +20,11 @@ interface IQrImageProps {
 export const QrImage = ({
   alt,
   fileName,
+  image,
   size = 200,
   value,
 }: IQrImageProps) => {
-  const [src, setSrc] = useState<{ png: string; svg: string }>();
+  const [drawn, setDrawn] = useState<{ png: string; svg: string }>();
 
   useEffect(() => {
     let live = true;
@@ -30,7 +33,7 @@ export const QrImage = ({
       QRCode.toString(value, { margin: 4, type: "svg" }),
     ]).then(([png, svg]) => {
       if (live)
-        setSrc({
+        setDrawn({
           png,
           svg: `data:image/svg+xml,${encodeURIComponent(svg)}`,
         });
@@ -40,6 +43,7 @@ export const QrImage = ({
     };
   }, [value]);
 
+  const src = image ? { png: image, svg: image } : drawn;
   if (!src) return null;
   return (
     <Stack alignItems="center" spacing={1}>
