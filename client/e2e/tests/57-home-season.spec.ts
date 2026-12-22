@@ -119,10 +119,10 @@ test.describe("Home season (#784)", () => {
     );
     expect((await season(request)).season).toBe("off");
 
-    await endEvent(-5);
+    await endEvent(0);
     expect((await season(request)).season).toBe("event");
 
-    await restoreDates();
+    await endEvent(100);
     await insertFullShift(SHIFT);
     expect(await season(request)).toMatchObject({
       season: "open",
