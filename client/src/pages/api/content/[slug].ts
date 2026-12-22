@@ -19,7 +19,7 @@ const HEAD_SQL = `${HISTORY_SQL} AND c.valid_to IS NULL
 const toVersion = (r: RowDataPacket) => ({
   changedBy:
     r.changed_by == null ? null : actorLabel(r.changed_by, r.playa_name),
-  html: r.html,
+  html: sanitizeContent(r.html),
   id: r.id,
   isCurrent: r.valid_to == null,
   isDraft: Boolean(r.is_draft),
