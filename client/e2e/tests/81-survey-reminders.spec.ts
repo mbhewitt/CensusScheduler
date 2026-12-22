@@ -14,9 +14,9 @@ test.describe("survey reminders follow the event dates", () => {
   let original = "";
   test.beforeAll(async () => {
     const [rows] = await getPool().query(
-      "SELECT date FROM op_dates WHERE datename = 'BurnSat'"
+      "SELECT DATE_FORMAT(date, '%Y-%m-%d') AS d FROM op_dates WHERE datename = 'BurnSat'"
     );
-    original = String((rows as { date: string }[])[0].date).slice(0, 10);
+    original = (rows as { d: string }[])[0].d;
   });
   test.afterAll(async () => {
     await setBurnSat(original);
