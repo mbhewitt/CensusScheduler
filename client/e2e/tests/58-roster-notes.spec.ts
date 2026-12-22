@@ -200,6 +200,25 @@ test.describe("Notes on the roster (#765)", () => {
     }
   });
 
+  test("safety notes follow the person to other shift types", async () => {
+    for (const [kind, note] of [
+      ["safety", "synthetic: allergic to bee stings"],
+      ["skill", "synthetic: knows the radios"],
+    ]) {
+      const res = await add(
+        COORD.shiftboardId,
+        OTHER_TYPE.shiftTimesId,
+        WORKER.shiftboardId,
+        note,
+        kind
+      );
+      expect(res.status()).toBe(200);
+    }
+    const lead = await seen(LEAD.shiftboardId);
+    expect(lead).toContain("synthetic: allergic to bee stings");
+    expect(lead).not.toContain("synthetic: knows the radios");
+  });
+
   test("the lead sees who has notes, and reads them after a tap", async ({
     page,
   }) => {
@@ -221,7 +240,7 @@ test.describe("Notes on the roster (#765)", () => {
     await expect(dialog).toBeHidden();
 
     const row = page.getByRole("row").filter({ hasText: WORKER.playaName });
-    await row.getByRole("button", { name: "Notes (2)" }).click();
+    await row.getByRole("button", { name: "Notes (3)" }).click();
     await dialog.getByRole("button", { name: "Preference" }).click();
     await dialog
       .getByLabel("New note about this volunteer")

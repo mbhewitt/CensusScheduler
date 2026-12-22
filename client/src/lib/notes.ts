@@ -41,7 +41,9 @@ export const selectNotes = async (
 // #765: notes about these people, for a viewer already allowed to read each
 // one's reviews. Without a grant beyond this shift (`broad`), as with past
 // reviews (R5): only notes written on this shift type, and none written on a
-// shift where the person held a lead position.
+// shift where the person held a lead position. Accommodation, safety and
+// do-not-assign notes are about the person, so they follow them to every
+// shift type.
 export const selectPersonNotes = (
   shiftboardIds: number[],
   { broad, shiftNameId }: { broad: boolean; shiftNameId: number }
@@ -49,7 +51,9 @@ export const selectPersonNotes = (
   if (!shiftboardIds.length) return Promise.resolve([]);
   if (broad) return selectNotes("n.shiftboard_id IN (?)", [shiftboardIds]);
   return selectNotes(
-    `n.shiftboard_id IN (?) AND st.shift_name_id = ?
+    `n.shiftboard_id IN (?)
+     AND (st.shift_name_id = ?
+       OR n.kind IN ('accommodation', 'safety', 'do_not_assign'))
      AND NOT EXISTS (
        SELECT 1 FROM op_volunteer_shifts AS vs
        JOIN op_shift_time_position AS stp
