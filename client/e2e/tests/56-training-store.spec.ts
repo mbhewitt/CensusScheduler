@@ -1,7 +1,8 @@
-import { spawnSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { promisify } from "node:util";
 
 import { expect, test } from "@playwright/test";
 import type { RowDataPacket } from "mysql2";
@@ -19,22 +20,28 @@ const admin = { cookie: buildSessionCookieHeader(1) };
 const TABLES = ["op_training_docs", "op_training_keys", "op_training_media"];
 const read = (...p: string[]) => fs.readFileSync(path.join(...p), "utf8");
 
-// yarn training:import / training:export, against the test database
-const run = (...args: string[]) => {
+// yarn training:import / training:export, against the test database. Not
+// spawnSync: a blocked worker misses the server closing idle connections.
+const run = async (...args: string[]) => {
   const env = { ...process.env };
   for (const k of ["HOST", "PORT", "DATABASE", "USER", "PASSWORD"]) {
     const v = process.env[`TEST_MYSQL_${k}`];
     if (v) env[`MYSQL_${k}`] = v;
   }
-  const r = spawnSync("npx", ["tsx", "scripts/training-content.ts", ...args], {
-    cwd: client,
-    encoding: "utf8",
-    env,
-  });
-  return { ok: r.status === 0, out: `${r.stdout}${r.stderr}` };
+  try {
+    const { stderr, stdout } = await promisify(execFile)(
+      "npx",
+      ["tsx", "scripts/training-content.ts", ...args],
+      { cwd: client, env }
+    );
+    return { ok: true, out: `${stdout}${stderr}` };
+  } catch (err) {
+    const { stderr, stdout } = err as { stderr: string; stdout: string };
+    return { ok: false, out: `${stdout}${stderr}` };
+  }
 };
-const ok = (...args: string[]) => {
-  const r = run(...args);
+const ok = async (...args: string[]) => {
+  const r = await run(...args);
   expect(r.ok, r.out).toBe(true);
   return r.out;
 };
@@ -108,12 +115,14 @@ test.describe.serial("training content store (#978)", () => {
     request,
   }) => {
     const source = repoCopy();
-    expect(ok("import", source, "--dry-run")).toContain("dry run");
+    expect(await ok("import", source, "--dry-run")).toContain("dry run");
     expect(await count()).toBe(0);
 
-    ok("import", source);
+    await ok("import", source);
     const versions = await count(true);
-    expect(ok("import", source)).toMatch(/0 to write, 0 to delete, \d+ unch/);
+    expect(await ok("import", source)).toMatch(
+      /0 to write, 0 to delete, \d+ unch/
+    );
     expect(await count(true)).toBe(versions);
 
     // every file a loaded course names is still served, byte for byte
@@ -131,7 +140,7 @@ test.describe.serial("training content store (#978)", () => {
     }
 
     const out = tmp();
-    ok("export", out);
+    await ok("export", out);
     expect(files(out)).toEqual(files(source));
     for (const f of files(source)) {
       const same = fs
@@ -160,7 +169,7 @@ test.describe.serial("training content store (#978)", () => {
       path.join(dir, "courses/basics.json"),
       JSON.stringify(course)
     );
-    ok("import", dir);
+    await ok("import", dir);
     await page.goto("/training/basics");
     await expect(page.getByText("E2E text from the store")).toBeVisible();
     expect(await (await request.get(url)).text()).toContain(
@@ -189,7 +198,7 @@ test.describe.serial("training content store (#978)", () => {
     request,
   }) => {
     await clear();
-    ok("import", sample);
+    await ok("import", sample);
 
     await page.goto("/training/sample");
     await expect(
@@ -318,7 +327,7 @@ test.describe.serial("training content store (#978)", () => {
   }) => {
     // the store holds the sample: this repository's index would drop it
     const before = await count();
-    const refused = run("import", repoCopy());
+    const refused = await run("import", repoCopy());
     expect(refused.ok).toBe(false);
     expect(refused.out).toContain("would drop sample");
     expect(await count()).toBe(before);
@@ -329,9 +338,9 @@ test.describe.serial("training content store (#978)", () => {
       path.join(pointer, "assets/x.jpg"),
       "version https://git-lfs.github.com/spec/v1\nsize 1\n"
     );
-    expect(run("import", pointer).out).toContain("LFS pointer");
+    expect((await run("import", pointer)).out).toContain("LFS pointer");
 
-    const exported = run("export", "public/training-export");
+    const exported = await run("export", "public/training-export");
     expect(exported.out).toContain("outside public/");
     expect(fs.existsSync(path.join(client, "public/training-export"))).toBe(
       false
@@ -339,17 +348,17 @@ test.describe.serial("training content store (#978)", () => {
 
     // records without their bytes (a new box) are repaired by importing again
     const out = tmp();
-    ok("export", out);
+    await ok("export", out);
     fs.rmSync(process.env.TRAINING_MEDIA_DIR!, {
       force: true,
       recursive: true,
     });
     const png = "/training/assets/sample-duck.png";
     expect((await request.get(png)).status()).toBe(404);
-    expect(ok("import", out)).toContain("change  assets/sample-duck.png");
+    expect(await ok("import", out)).toContain("change  assets/sample-duck.png");
     expect((await request.get(png)).status()).toBe(200);
 
-    ok("import", repoCopy(), "--delete");
+    await ok("import", repoCopy(), "--delete");
     const [rows] = await getPool().query<RowDataPacket[]>(
       "SELECT path FROM op_training_docs WHERE path = 'courses/sample.json'"
     );
