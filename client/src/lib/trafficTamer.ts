@@ -195,8 +195,9 @@ export const ITEMS: TamerItem[] = [
       },
       { text: "Run alongside it, waving to get the driver's attention" },
     ],
-    why: "If a vehicle refuses to stop, let it pass. Don't count on the driver to know how big the rig is or where you are.",
-    cite: SAFETY,
+    // owner ruling on #1017: a vehicle that will not stop is a veto, not a skip
+    why: "If a vehicle refuses to stop, let it pass. Don't count on the driver to know how big the rig is or where you are. If it was due to be sampled, it is a Vehicle Veto, not a Skip: the vehicle made the decision, not us, and that could bias the sample.",
+    cite: `${SAFETY}; course: Form Entries, Gate - Part 3`,
   },
   {
     id: "warn",
