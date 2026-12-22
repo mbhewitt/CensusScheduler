@@ -11,7 +11,11 @@ import {
   useMediaQuery,
 } from "@mui/material";
 import { green, grey, red } from "@mui/material/colors";
-import { FilterType, MUIDataTableOptions } from "mui-datatables";
+import {
+  debounceSearchRender,
+  FilterType,
+  MUIDataTableOptions,
+} from "mui-datatables";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
@@ -225,12 +229,15 @@ export const Volunteers = () => {
     },
     // #636: everyone on one page; search is the way to find a person
     pagination: false,
+    // re-drawing everyone on each key stalls typing, so wait for a pause
+    customSearchRender: debounceSearchRender(300),
     searchAlwaysOpen: true,
     searchPlaceholder: "Search by name",
     // no autofocus (it would raise the keyboard on tablets and phones);
     // type=search gives the browser's own clear button
     searchProps: {
       autoFocus: false,
+      inputProps: { "aria-label": "Search by name" },
       type: "search",
     } as MUIDataTableOptions["searchProps"],
     searchText: saved.searchText ?? "",
