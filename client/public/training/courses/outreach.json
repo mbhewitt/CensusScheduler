@@ -97,15 +97,45 @@
         {
           "type": "paragraph",
           "text": "In this first section, we'll introduce you to the various outreach roles, give you a timeline of shifts, and go over important safety procedures."
+        },
+        {
+          "type": "paragraph",
+          "text": "By the end of this section you can say what your role does, get ready and arrive the right way, and keep yourself and visitors safe.",
+          "source": "Added 2026-12-21: section goal (outreach-volunteer-guide-2026.pdf). For training lead review."
         }
       ],
       "updatedAt": "2026-07-04T22:12:27Z",
       "lessons": [
         {
+          "id": 95610001,
+          "slug": "census-outreach-why-outreach-matters",
+          "title": "Why outreach matters",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Every year since 2002, volunteers of the BRC (Black Rock City) Census have collected data that describes the population of the city and made it available."
+            },
+            {
+              "type": "paragraph",
+              "text": "The Burning Man organization uses it to plan the event, to advocate for Burners, and in permit negotiations with local and federal governments. Researchers use it for studies and publications, and summaries are online and at the Census Lab."
+            },
+            {
+              "type": "paragraph",
+              "text": "As a Lab Host or Data Disseminator you are, for many people, the face of BRC Census. A good conversation makes people want to take part, and participation is what it is all about."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from outreach-volunteer-guide-2026.pdf, \"Overview\". For training lead review."
+        },
+        {
           "id": 100845469,
           "slug": "census-course-outreach-outreach-roles-100845469",
           "title": "Outreach Roles",
-          "position": 1,
+          "position": 2,
           "image": "/training/assets/1c71215d-Copy_of_22861_474_426.png",
           "audio": [],
           "attachments": [
@@ -154,10 +184,62 @@
           "updatedAt": "2026-07-13T05:36:34Z"
         },
         {
+          "id": 95610002,
+          "slug": "census-outreach-lab-hosts-the-rest-of-the-job",
+          "title": "Lab Hosts: the rest of the job",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Alongside greeting visitors and sharing data, Lab Hosts:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Set up the Lab for Data Bash talks and events",
+                "Serve drinks",
+                "Answer questions and address concerns",
+                "May help other Census volunteers find information about their schedules or responsibilities"
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from outreach-volunteer-guide-2026.pdf, \"Role Descriptions\". For training lead review."
+        },
+        {
+          "id": 95610003,
+          "slug": "census-outreach-data-disseminators-training-and-extras",
+          "title": "Data Disseminators: training and extras",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "You get training on site, plus a stack of preliminary reports and survey reminder stickers. Once you are set, you can work anywhere people can be found in BRC."
+            },
+            {
+              "type": "paragraph",
+              "text": "A bike helps but is not required. Volunteers on foot are welcome."
+            },
+            {
+              "type": "paragraph",
+              "text": "Disseminators are sometimes asked to help with the Data Release Party."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from outreach-volunteer-guide-2026.pdf, \"Role Descriptions\". For training lead review."
+        },
+        {
           "id": 100845470,
           "slug": "census-course-outreach-shift-timeline-100845470",
           "title": "Shift Timeline",
-          "position": 2,
+          "position": 5,
           "image": "/training/assets/79d94edb-Copy_of_23523_420_459.png",
           "audio": [],
           "attachments": [
@@ -259,7 +341,7 @@
           "id": 100845471,
           "slug": "census-course-outreach-safety-serving-guidelines-100845471",
           "title": "Safety & Serving Guidelines",
-          "position": 3,
+          "position": 6,
           "image": "/training/assets/1d67c2b9-IMG_4265.jpeg",
           "audio": [],
           "attachments": [
@@ -310,6 +392,155 @@
             }
           ],
           "updatedAt": "2026-07-04T22:12:27Z"
+        },
+        {
+          "id": 95610004,
+          "slug": "census-outreach-read-up-before-you-go",
+          "title": "Read up before you go",
+          "position": 7,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Read the Black Rock City Census Community Pages on Hive. They prepare you for general questions, including how random sampling works."
+            },
+            {
+              "type": "paragraph",
+              "text": "The Census Data Archive and the Census posts in the Burning Man Journal (both linked from those pages) give you recent findings to talk about."
+            },
+            {
+              "type": "paragraph",
+              "text": "On playa, a printed copy of the Outreach Volunteer Guide is in the Outreach Binder in the office container inside the Census Lab."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from outreach-volunteer-guide-2026.pdf, \"Overview\". For training lead review."
+        },
+        {
+          "id": 95610005,
+          "slug": "census-outreach-before-you-leave-for-the-playa",
+          "title": "Before you leave for the playa",
+          "position": 8,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Review and acknowledge the BRC Census Volunteer Behavioral Standards Agreement before you arrive",
+                "Finish this course",
+                "Read every email from Census: they cover your arrival and on-playa training"
+              ],
+              "key": "steps"
+            },
+            {
+              "type": "paragraph",
+              "text": "If your availability changes, take yourself off the shift in the Census scheduling app up to 5 days before it. With less notice, email censusvolunteercoordinators@burningman.org if you are not on playa yet, or stop by the Census Lab.",
+              "key": "call"
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from outreach-volunteer-guide-2026.pdf, \"Representing BRC Census; What's Next\". For training lead review."
+        },
+        {
+          "id": 95610006,
+          "slug": "census-outreach-where-your-shift-starts",
+          "title": "Where your shift starts",
+          "position": 9,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The Census Lab is at 6:30 & A, next door to Media Mecca. Every shift starts there, and most end there."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from outreach-volunteer-guide-2026.pdf, \"Preparing for Your Shift\". For training lead review."
+        },
+        {
+          "id": 95610007,
+          "slug": "census-outreach-what-to-wear-and-bring",
+          "title": "What to wear and bring",
+          "position": 10,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Bring what you always carry at Burning Man: goggles, a dust mask, a water bottle and perhaps a snack. You can refill your bottle at the Lab."
+            },
+            {
+              "type": "paragraph",
+              "text": "The Census uniform is a white lab coat with a Census patch. It shows you are part of the team. Loaner coats are at the Lab; return yours at the end of the shift."
+            },
+            {
+              "type": "paragraph",
+              "text": "You may decorate your own lab coat in the team colors, hot pink, black and white. Ask a Shift Lead for a patch."
+            },
+            {
+              "type": "paragraph",
+              "text": "You also get a volunteer name badge and a schedule sticker, at the Volunteer Welcome Party on Opening Sunday or on your first visit to the Lab. Wear your coat and badge to every Census shift."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from outreach-volunteer-guide-2026.pdf, \"Preparing for Your Shift\". For training lead review."
+        },
+        {
+          "id": 95610008,
+          "slug": "census-outreach-when-you-arrive",
+          "title": "When you arrive",
+          "position": 11,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Please treat your sign-up as a commitment. Data Bashes depend on the Lab Hosts who signed up."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Arrive at least 10 minutes before your start time",
+                "Check in with the Lab Host Shift Lead and sign in, so your shift is recorded",
+                "Pick up your name badge and schedule sticker if you do not have them",
+                "Look over the Population Analysis and the outside data displays for facts to share, and ask your Shift Lead for tips",
+                "Collect Census stickers and data sheets to hand out"
+              ],
+              "key": "steps"
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from outreach-volunteer-guide-2026.pdf, \"Arrival\". For training lead review."
+        },
+        {
+          "id": 95610009,
+          "slug": "census-outreach-data-disseminators-check-in-first",
+          "title": "Data Disseminators: check in first",
+          "position": 12,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Find someone who can check you in on a tablet, so your shift is recorded."
+            },
+            {
+              "type": "paragraph",
+              "text": "You will get Census stickers and data sheets with preliminary results. This is also your chance to ask about the Census team or sampling methodology, so ask about anything you are unsure of."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from outreach-volunteer-guide-2026.pdf, \"Notes for Data Disseminators\". For training lead review."
         }
       ],
       "quizzes": [
@@ -360,7 +591,8 @@
                   "id": 6407553,
                   "text": "None of the above"
                 }
-              ]
+              ],
+              "after": "100845469"
             },
             {
               "id": 100845478,
@@ -379,7 +611,8 @@
                   "id": 6407560,
                   "text": "30 minutes before the start time"
                 }
-              ]
+              ],
+              "after": "100845470"
             },
             {
               "id": 100845477,
@@ -402,7 +635,8 @@
                   "id": 6407557,
                   "text": "Get a ride with DPW"
                 }
-              ]
+              ],
+              "after": "100845469"
             },
             {
               "id": 100845474,
@@ -425,7 +659,8 @@
                   "id": 6407545,
                   "text": "So you know where you are on Playa"
                 }
-              ]
+              ],
+              "after": "100845471"
             },
             {
               "id": 100845475,
@@ -448,7 +683,8 @@
                   "id": 6407549,
                   "text": "D. Both A and C"
                 }
-              ]
+              ],
+              "after": "100845471"
             },
             {
               "id": 100845473,
@@ -471,6 +707,435 @@
                   "id": 6407541,
                   "text": "Creating a welcoming and inclusive environment for participants to share their data"
                 }
+              ],
+              "after": "100845469"
+            }
+          ]
+        },
+        {
+          "id": 95611001,
+          "slug": "census-outreach-practice-roles-getting-ready-and-safety-1",
+          "title": "Practice: roles, getting ready and safety",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Practice questions. They are not needed to record your completion."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21: practice questions (outreach-volunteer-guide-2026.pdf). For training lead review.",
+          "optional": true,
+          "questions": [
+            {
+              "id": 95612001,
+              "text": "It is a Data Bash day and you are a Lab Host. A friend asks what you will actually be doing. Which is part of the job?",
+              "image": null,
+              "after": "95610002",
+              "choices": [
+                {
+                  "id": 956120011,
+                  "text": "Entering Field Note answers into a spreadsheet"
+                },
+                {
+                  "id": 956120012,
+                  "text": "Setting up for the talk, serving drinks and welcoming visitors"
+                },
+                {
+                  "id": 956120013,
+                  "text": "Having visitors take the online survey on a tablet"
+                },
+                {
+                  "id": 956120014,
+                  "text": "Collecting random sampling forms from vehicles on Gate Road"
+                }
+              ]
+            },
+            {
+              "id": 95612002,
+              "text": "While you are hosting, a Census volunteer asks when their next shift is. What do you do?",
+              "image": null,
+              "after": "95610002",
+              "choices": [
+                {
+                  "id": 956120021,
+                  "text": "Help them find their schedule information, or refer them to your Shift Lead"
+                },
+                {
+                  "id": 956120022,
+                  "text": "Give your best guess from what you remember of the schedule"
+                },
+                {
+                  "id": 956120023,
+                  "text": "Tell them Lab Hosts only help people who are not with Census"
+                },
+                {
+                  "id": 956120024,
+                  "text": "Ask them to email census@burningman.org after the Burn"
+                }
+              ]
+            },
+            {
+              "id": 95612003,
+              "text": "You signed up as a Data Disseminator and have no bike this year. Can you still do the shift?",
+              "image": null,
+              "after": "95610003",
+              "choices": [
+                {
+                  "id": 956120031,
+                  "text": "Yes. Disseminating on foot is welcome"
+                },
+                {
+                  "id": 956120032,
+                  "text": "Only if you ride the DataBeast instead"
+                },
+                {
+                  "id": 956120033,
+                  "text": "Only if you stay inside the Census Lab"
+                },
+                {
+                  "id": 956120034,
+                  "text": "No. A bike or other transport is required"
+                }
+              ]
+            },
+            {
+              "id": 95612004,
+              "text": "You expect visitors to ask how sampling works. How do you prepare before the Burn?",
+              "image": null,
+              "after": "95610004",
+              "choices": [
+                {
+                  "id": 956120041,
+                  "text": "Nothing: Lab Hosts only hand out stickers"
+                },
+                {
+                  "id": 956120042,
+                  "text": "Read the Black Rock City Census Community Pages on Hive"
+                },
+                {
+                  "id": 956120043,
+                  "text": "Pick it up from visitors on playa"
+                },
+                {
+                  "id": 956120044,
+                  "text": "Read the Gate Shift Lead Guide"
+                }
+              ]
+            },
+            {
+              "id": 95612005,
+              "text": "Three days before your shift, already on playa, you find you cannot make it. What do you do?",
+              "image": null,
+              "after": "95610005",
+              "choices": [
+                {
+                  "id": 956120051,
+                  "text": "Tell a Census volunteer you happen to meet and leave it with them"
+                },
+                {
+                  "id": 956120052,
+                  "text": "Email the coordinators after the Burn to explain"
+                },
+                {
+                  "id": 956120053,
+                  "text": "Stop by the Census Lab and let them know"
+                },
+                {
+                  "id": 956120054,
+                  "text": "Nothing: the Shift Lead will find a drop-in volunteer"
+                }
+              ]
+            },
+            {
+              "id": 95612006,
+              "text": "A new volunteer asks where to go for their first outreach shift. What do you tell them?",
+              "image": null,
+              "after": "95610006",
+              "choices": [
+                {
+                  "id": 956120061,
+                  "text": "Wherever the DataBeast is that day"
+                },
+                {
+                  "id": 956120062,
+                  "text": "The Census Lab at 6:30 & A, next to Media Mecca"
+                },
+                {
+                  "id": 956120063,
+                  "text": "The Volunteer Resource Team at the V-Spot"
+                },
+                {
+                  "id": 956120064,
+                  "text": "The Census table at Center Camp"
+                }
+              ]
+            },
+            {
+              "id": 95612007,
+              "text": "You decorated your own white lab coat in the team colors but it has no Census patch. What do you do?",
+              "image": null,
+              "after": "95610007",
+              "choices": [
+                {
+                  "id": 956120071,
+                  "text": "Ask a Shift Lead for a Census patch"
+                },
+                {
+                  "id": 956120072,
+                  "text": "Sew on any pink patch you have"
+                },
+                {
+                  "id": 956120073,
+                  "text": "Use a loaner instead, since home-made coats are not allowed"
+                },
+                {
+                  "id": 956120074,
+                  "text": "Wear it as it is: the colors are enough"
+                }
+              ]
+            },
+            {
+              "id": 95612008,
+              "text": "You are packing for an afternoon Lab Host shift. Which list matches what you should bring?",
+              "image": null,
+              "after": "95610007",
+              "choices": [
+                {
+                  "id": 956120081,
+                  "text": "Nothing: everything is provided at the Lab"
+                },
+                {
+                  "id": 956120082,
+                  "text": "A tablet from home to record survey answers"
+                },
+                {
+                  "id": 956120083,
+                  "text": "Goggles, dust mask, water bottle, and your lab coat and name badge"
+                },
+                {
+                  "id": 956120084,
+                  "text": "Only a water bottle: the Lab supplies goggles and masks"
+                }
+              ]
+            },
+            {
+              "id": 95612009,
+              "text": "You arrive for your shift and the Lab is busy, with other volunteers already greeting people. What do you do first?",
+              "image": null,
+              "after": "95610008",
+              "choices": [
+                {
+                  "id": 956120091,
+                  "text": "Put on a loaner coat and go straight out to the data displays"
+                },
+                {
+                  "id": 956120092,
+                  "text": "Check in with the Lab Host Shift Lead and sign in"
+                },
+                {
+                  "id": 956120093,
+                  "text": "Ask another Lab Host to sign you in later"
+                },
+                {
+                  "id": 956120094,
+                  "text": "Start greeting visitors and sign in when it gets quiet"
+                }
+              ]
+            },
+            {
+              "id": 95612010,
+              "text": "You are checked in, and visitors are not there yet. What is the most useful thing to do?",
+              "image": null,
+              "after": "95610008",
+              "choices": [
+                {
+                  "id": 956120101,
+                  "text": "Start drafting your own numbers to quote"
+                },
+                {
+                  "id": 956120102,
+                  "text": "Look over the Population Analysis and data displays and pick a few facts to share"
+                },
+                {
+                  "id": 956120103,
+                  "text": "Wait in the lounge until someone asks a question"
+                },
+                {
+                  "id": 956120104,
+                  "text": "Sit down in the Living Area until the Data Bash"
+                }
+              ]
+            },
+            {
+              "id": 95612011,
+              "text": "You are a Data Disseminator and are not sure how sampling works. When is the best time to ask?",
+              "image": null,
+              "after": "95610009",
+              "choices": [
+                {
+                  "id": 956120111,
+                  "text": "Never: guess if a participant asks"
+                },
+                {
+                  "id": 956120112,
+                  "text": "Only once a participant has asked you"
+                },
+                {
+                  "id": 956120113,
+                  "text": "After the Burn, on the feedback form"
+                },
+                {
+                  "id": 956120114,
+                  "text": "At check-in, when you pick up your stickers and data sheets"
+                }
+              ]
+            },
+            {
+              "id": 95612012,
+              "text": "Your friend says they will meet your Pop-Up Lab shift at the DataBeast stop out on the playa. What do you tell them?",
+              "image": null,
+              "after": "100845470",
+              "choices": [
+                {
+                  "id": 956120121,
+                  "text": "That is fine if the stop is at a city plaza"
+                },
+                {
+                  "id": 956120122,
+                  "text": "They cannot: everyone rides together from the Census Lab, so be there 10 minutes early"
+                },
+                {
+                  "id": 956120123,
+                  "text": "That is fine if they bring their own lab coat"
+                },
+                {
+                  "id": 956120124,
+                  "text": "That is fine if they check in by radio"
+                }
+              ]
+            },
+            {
+              "id": 95612013,
+              "text": "At a Data Bash, someone without a hand stamp wants a refill and says another host checked their ID. What do you do?",
+              "image": null,
+              "after": "100845471",
+              "choices": [
+                {
+                  "id": 956120131,
+                  "text": "Check their ID again, then stamp their hand"
+                },
+                {
+                  "id": 956120132,
+                  "text": "Accept a stamp from another camp's event as proof"
+                },
+                {
+                  "id": 956120133,
+                  "text": "Pour it: they say they were checked"
+                },
+                {
+                  "id": 956120134,
+                  "text": "Pour it if they look well over 21"
+                }
+              ]
+            },
+            {
+              "id": 95612014,
+              "text": "Halfway through your Lab Host shift, a visitor offers you a ride to their camp. What do you do?",
+              "image": null,
+              "after": "100845471",
+              "choices": [
+                {
+                  "id": 956120141,
+                  "text": "Go if another volunteer comes with you"
+                },
+                {
+                  "id": 956120142,
+                  "text": "Go, as long as you are back before clean-up"
+                },
+                {
+                  "id": 956120143,
+                  "text": "Decline: stay with your team and do not leave in anyone's vehicle"
+                },
+                {
+                  "id": 956120144,
+                  "text": "Go if the vehicle is a registered mutant vehicle"
+                }
+              ]
+            },
+            {
+              "id": 95612015,
+              "text": "A participant keeps touching your arm and you feel unsafe. What do you do?",
+              "image": null,
+              "after": "100845471",
+              "choices": [
+                {
+                  "id": 956120151,
+                  "text": "Go back to your own camp without telling anyone"
+                },
+                {
+                  "id": 956120152,
+                  "text": "Stay polite and mention it after the shift"
+                },
+                {
+                  "id": 956120153,
+                  "text": "Ask them to leave yourself and say nothing more"
+                },
+                {
+                  "id": 956120154,
+                  "text": "Excuse yourself and report it to a Shift Lead or a member of Census leadership"
+                }
+              ]
+            },
+            {
+              "id": 95612016,
+              "text": "A dust storm is closing in while you are greeting people outside the Lab. What do you do?",
+              "image": null,
+              "after": "100845471",
+              "choices": [
+                {
+                  "id": 956120161,
+                  "text": "Ride out to open playa to watch it"
+                },
+                {
+                  "id": 956120162,
+                  "text": "Head to your own camp by yourself"
+                },
+                {
+                  "id": 956120163,
+                  "text": "Take shelter, watching out for your teammates"
+                },
+                {
+                  "id": 956120164,
+                  "text": "Keep greeting at the data displays until someone fetches you"
+                }
+              ]
+            },
+            {
+              "id": 95612017,
+              "text": "You need the porta potty in the middle of your shift. What do you do?",
+              "image": null,
+              "after": "100845471",
+              "choices": [
+                {
+                  "id": 956120171,
+                  "text": "Go, and mention it to someone when you get back"
+                },
+                {
+                  "id": 956120172,
+                  "text": "Tell your Shift Lead, then go"
+                },
+                {
+                  "id": 956120173,
+                  "text": "Slip out quietly so you do not interrupt"
+                },
+                {
+                  "id": 956120174,
+                  "text": "Wait until the shift is over"
+                }
               ]
             }
           ]
@@ -489,6 +1154,11 @@
         {
           "type": "paragraph",
           "text": "This is the heart of what we do -- creating awareness around Census data and engaging with Burners!"
+        },
+        {
+          "type": "paragraph",
+          "text": "By the end of this section you can welcome and engage visitors, answer or pass on their questions, and find the materials you need.",
+          "source": "Added 2026-12-21: section goal (outreach-volunteer-guide-2026.pdf). For training lead review."
         }
       ],
       "updatedAt": "2026-07-04T22:12:27Z",
@@ -729,10 +1399,58 @@
           "updatedAt": "2026-07-04T22:12:27Z"
         },
         {
+          "id": 95610010,
+          "slug": "census-outreach-data-bash-days-and-your-lab-team",
+          "title": "Data Bash days and your Lab team",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Data Bashes are on Monday, Wednesday and Friday. On those days the Lab has a Shift Lead and four Lab Hosts, and a Lab Host shift is four hours.",
+              "key": "numbers"
+            },
+            {
+              "type": "paragraph",
+              "text": "If another page of this course says Monday to Friday, go by Monday, Wednesday and Friday."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from outreach-volunteer-guide-2026.pdf, \"Census Lab Layout; What Happens During a Lab Host Shift\". For training lead review."
+        },
+        {
+          "id": 95610011,
+          "slug": "census-outreach-you-represent-the-census",
+          "title": "You represent the Census",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Every outreach role has one main purpose: to encourage people to take the online survey that opens after the Man burns. The best outcome is that each person leaves feeling good about you and about BRC Census."
+            },
+            {
+              "type": "paragraph",
+              "text": "People respond to your energy. Be upbeat, excited, respectful and polite."
+            },
+            {
+              "type": "paragraph",
+              "text": "Do not make assumptions about people. Use gender-neutral language, and do not assume anything about their earlier Burns.",
+              "key": "call"
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from outreach-volunteer-guide-2026.pdf, \"Interacting with Participants\". For training lead review."
+        },
+        {
           "id": 100845488,
           "slug": "census-course-outreach-what-happens-on-shift-100845488",
           "title": "What Happens On Shift",
-          "position": 3,
+          "position": 5,
           "image": "/training/assets/633e35a9-Copy_of_RS_DataBeast_Loading_Volunteers.jpg",
           "audio": [],
           "attachments": [
@@ -884,10 +1602,40 @@
           "updatedAt": "2026-07-04T22:12:27Z"
         },
         {
+          "id": 95610012,
+          "slug": "census-outreach-other-departments-and-census-volunteers",
+          "title": "Other departments and Census volunteers",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "You may meet staff from other departments, law enforcement or vendors. If someone in uniform or with a staff ID asks the kinds of questions any visitor would, talk with them as you would with anyone."
+            },
+            {
+              "type": "paragraph",
+              "text": "If the questions get more complex, or you are unsure of the answer or of why they are asking, ask them to come into the Lab with you and find the Shift Lead. Be polite and attentive, yet alert.",
+              "key": "call"
+            },
+            {
+              "type": "paragraph",
+              "text": "We note good and bad interactions so compliments or concerns can be passed along after the event."
+            },
+            {
+              "type": "paragraph",
+              "text": "Someone looking for Census leadership: check the Who's Who display in the lounge. Census volunteers who need help: help them, or refer them to your Shift Lead."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from outreach-volunteer-guide-2026.pdf, \"Interacting with Other Departments; Interacting with Census Volunteers\". For training lead review."
+        },
+        {
           "id": 100845489,
           "slug": "census-course-outreach-how-to-engage-participants-100845489",
           "title": "How to Engage Participants",
-          "position": 4,
+          "position": 7,
           "image": "/training/assets/94935bd3-Copy_of_23134_377_283.png",
           "audio": [],
           "attachments": [
@@ -964,7 +1712,7 @@
           "id": 100845490,
           "slug": "census-course-outreach-faqs-and-how-to-answer-questions-100845490",
           "title": "FAQ's and How to Answer Questions",
-          "position": 5,
+          "position": 8,
           "image": "/training/assets/70b90a53-0004-Census-BRYearbook2022.jpg",
           "audio": [],
           "attachments": [
@@ -1059,6 +1807,87 @@
             }
           ],
           "updatedAt": "2026-07-04T22:12:27Z"
+        },
+        {
+          "id": 95610013,
+          "slug": "census-outreach-when-you-do-not-know-the-answer",
+          "title": "When you do not know the answer",
+          "position": 9,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Do not guess. Say you do not know, and that you can help them find out",
+                "Get a Data Nerd Host on shift, or your Shift Lead",
+                "If nobody is free, invite the visitor to leave the question and their email address on a tablet",
+                "Or they can email census@burningman.org after the Burn"
+              ],
+              "key": "steps"
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from outreach-volunteer-guide-2026.pdf, \"What Happens During a Lab Host Shift\". For training lead review."
+        },
+        {
+          "id": 95610014,
+          "slug": "census-outreach-center-camp-take-it-bring-it-back",
+          "title": "Center Camp: take it, bring it back",
+          "position": 10,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "When you are sent from the Lab to host at Center Camp, take:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Water, sunglasses, a snack and anything else you need",
+                "Your lab coat and name badge",
+                "A stack of Census stickers",
+                "Mechanical pencils and ribbon to repair or replace the ones on the Field Notes Journals",
+                "If available, last year's Population Analysis and materials for interactive activities"
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Bring Census items back to the Lab when you are done."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from outreach-volunteer-guide-2026.pdf, \"Hosting at Center Camp\". For training lead review."
+        },
+        {
+          "id": 95610015,
+          "slug": "census-outreach-where-a-data-disseminator-can-go",
+          "title": "Where a Data Disseminator can go",
+          "position": 11,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Anywhere in BRC where you are welcome: walk-in camping, the Esplanade, a plaza. You can go alone or in a group."
+            },
+            {
+              "type": "paragraph",
+              "text": "Stay away from places where you would interrupt, such as the Temple, a performance or a class."
+            },
+            {
+              "type": "paragraph",
+              "text": "The shift is three hours, but once you have run out of data sheets and stickers you are done. Return anything you borrowed to the Lab."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from outreach-volunteer-guide-2026.pdf, \"What Happens During a Data Dissemination Shift\". For training lead review."
         }
       ],
       "quizzes": [
@@ -1109,7 +1938,8 @@
                   "id": 6407564,
                   "text": "So people remember to come to the Census Data Bashes"
                 }
-              ]
+              ],
+              "after": "100845484"
             },
             {
               "id": 100845501,
@@ -1136,7 +1966,8 @@
                   "id": 6407596,
                   "text": "E. Both A and D"
                 }
-              ]
+              ],
+              "after": "100845484"
             },
             {
               "id": 100845495,
@@ -1151,7 +1982,8 @@
                   "id": 6407575,
                   "text": "False"
                 }
-              ]
+              ],
+              "after": "100845488"
             },
             {
               "id": 100845499,
@@ -1166,7 +1998,8 @@
                   "id": 6407586,
                   "text": "False"
                 }
-              ]
+              ],
+              "after": "100845489"
             },
             {
               "id": 100845500,
@@ -1193,7 +2026,8 @@
                   "id": 6407591,
                   "text": "Do you have any questions about why we do the Census and how Census data are used?"
                 }
-              ]
+              ],
+              "after": "100845489"
             },
             {
               "id": 100845496,
@@ -1220,7 +2054,8 @@
                   "id": 6407580,
                   "text": "None of the above."
                 }
-              ]
+              ],
+              "after": "100845490"
             },
             {
               "id": 100845498,
@@ -1234,6 +2069,483 @@
                 {
                   "id": 6407584,
                   "text": "False"
+                }
+              ],
+              "after": "100845488"
+            }
+          ]
+        },
+        {
+          "id": 95611002,
+          "slug": "census-outreach-practice-on-shift-with-visitors-2",
+          "title": "Practice: on shift with visitors",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Practice questions. They are not needed to record your completion."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21: practice questions (outreach-volunteer-guide-2026.pdf). For training lead review.",
+          "optional": true,
+          "questions": [
+            {
+              "id": 95612018,
+              "text": "You are looking for a member of leadership and think they are in the Living Area. What do you do?",
+              "image": null,
+              "after": "100845480",
+              "choices": [
+                {
+                  "id": 956120181,
+                  "text": "Send the visitor in to look"
+                },
+                {
+                  "id": 956120182,
+                  "text": "Wait by the entrance until someone comes out"
+                },
+                {
+                  "id": 956120183,
+                  "text": "Walk in: lab coats are allowed anywhere"
+                },
+                {
+                  "id": 956120184,
+                  "text": "Ask your Shift Lead rather than walking in"
+                }
+              ]
+            },
+            {
+              "id": 95612019,
+              "text": "A teammate asks where the radios and the spare tablets are kept. Where do you send them?",
+              "image": null,
+              "after": "100845480",
+              "choices": [
+                {
+                  "id": 956120191,
+                  "text": "Behind the data displays"
+                },
+                {
+                  "id": 956120192,
+                  "text": "The Living Area"
+                },
+                {
+                  "id": 956120193,
+                  "text": "The Data Entry Office"
+                },
+                {
+                  "id": 956120194,
+                  "text": "The lounge"
+                }
+              ]
+            },
+            {
+              "id": 95612020,
+              "text": "A visitor wants a figure from several years ago that is not on the data displays. What do you reach for?",
+              "image": null,
+              "after": "100845484",
+              "choices": [
+                {
+                  "id": 956120201,
+                  "text": "The Who's Who display"
+                },
+                {
+                  "id": 956120202,
+                  "text": "The notebook of Archive Reports"
+                },
+                {
+                  "id": 956120203,
+                  "text": "A reminder sticker"
+                },
+                {
+                  "id": 956120204,
+                  "text": "A Field Note Journal"
+                }
+              ]
+            },
+            {
+              "id": 95612021,
+              "text": "A visitor wants to catch a Data Bash. Which days do you give them?",
+              "image": null,
+              "after": "95610010",
+              "choices": [
+                {
+                  "id": 956120211,
+                  "text": "Every day, Monday to Friday"
+                },
+                {
+                  "id": 956120212,
+                  "text": "Monday, Wednesday and Friday"
+                },
+                {
+                  "id": 956120213,
+                  "text": "Only the weekend of the burns"
+                },
+                {
+                  "id": 956120214,
+                  "text": "Tuesday, Thursday and Saturday"
+                }
+              ]
+            },
+            {
+              "id": 95612022,
+              "text": "A visitor steps in from the sun looking unsure. Which greeting fits?",
+              "image": null,
+              "after": "95610011",
+              "choices": [
+                {
+                  "id": 956120221,
+                  "text": "\"Hey guys, come fill out your form.\""
+                },
+                {
+                  "id": 956120222,
+                  "text": "\"First Burn? You look new.\""
+                },
+                {
+                  "id": 956120223,
+                  "text": "\"You have clearly done this before, so you know the drill.\""
+                },
+                {
+                  "id": 956120224,
+                  "text": "\"Welcome, come into the shade. Have you come across the Census before?\""
+                }
+              ]
+            },
+            {
+              "id": 95612023,
+              "text": "A visitor says, \"I am here to fill out my Census form.\" What do you do?",
+              "image": null,
+              "after": "100845488",
+              "choices": [
+                {
+                  "id": 956120231,
+                  "text": "Tell them the Census stopped collecting answers in 2013"
+                },
+                {
+                  "id": 956120232,
+                  "text": "Hand them a blank random sampling form"
+                },
+                {
+                  "id": 956120233,
+                  "text": "Have them take the online survey now on a tablet"
+                },
+                {
+                  "id": 956120234,
+                  "text": "Explain the survey is online after the Burn, give a reminder sticker and offer a Field Notes question set"
+                }
+              ]
+            },
+            {
+              "id": 95612024,
+              "text": "Someone arrives and says they are a volunteer sent from the V-Spot. What do you do?",
+              "image": null,
+              "after": "100845488",
+              "choices": [
+                {
+                  "id": 956120241,
+                  "text": "Refer them to the Shift Lead on duty"
+                },
+                {
+                  "id": 956120242,
+                  "text": "Send them away because they did not sign up"
+                },
+                {
+                  "id": 956120243,
+                  "text": "Put them in charge of serving drinks"
+                },
+                {
+                  "id": 956120244,
+                  "text": "Give them a lab coat and send them to Center Camp"
+                }
+              ]
+            },
+            {
+              "id": 95612025,
+              "text": "A researcher asks you to clear everyone out of the lounge so they can run interviews. What do you do?",
+              "image": null,
+              "after": "100845488",
+              "choices": [
+                {
+                  "id": 956120251,
+                  "text": "Refuse and end the conversation"
+                },
+                {
+                  "id": 956120252,
+                  "text": "Refer the request to your Shift Lead right away"
+                },
+                {
+                  "id": 956120253,
+                  "text": "Drop your Lab Host duties and help them"
+                },
+                {
+                  "id": 956120254,
+                  "text": "Clear the lounge: researchers work with Census"
+                }
+              ]
+            },
+            {
+              "id": 95612026,
+              "text": "Someone in uniform starts asking detailed questions about why Census collects this data, and you are not sure why. What do you do?",
+              "image": null,
+              "after": "95610012",
+              "choices": [
+                {
+                  "id": 956120261,
+                  "text": "Ask them to come into the Lab with you and find the Shift Lead"
+                },
+                {
+                  "id": 956120262,
+                  "text": "Refuse to speak to anyone in uniform"
+                },
+                {
+                  "id": 956120263,
+                  "text": "Ask them to fill out a Field Notes Journal first"
+                },
+                {
+                  "id": 956120264,
+                  "text": "Answer as well as you can so it does not look like you are hiding something"
+                }
+              ]
+            },
+            {
+              "id": 95612027,
+              "text": "A person wearing a staff ID asks the same casual questions other visitors ask. What do you do?",
+              "image": null,
+              "after": "95610012",
+              "choices": [
+                {
+                  "id": 956120271,
+                  "text": "Take them to the Living Area"
+                },
+                {
+                  "id": 956120272,
+                  "text": "Ask to see their paperwork"
+                },
+                {
+                  "id": 956120273,
+                  "text": "Talk with them as you would with any visitor"
+                },
+                {
+                  "id": 956120274,
+                  "text": "Say nothing until a Shift Lead approves"
+                }
+              ]
+            },
+            {
+              "id": 95612028,
+              "text": "A visitor asks how to find one of the Volunteer Coordinators. Where do you look?",
+              "image": null,
+              "after": "95610012",
+              "choices": [
+                {
+                  "id": 956120281,
+                  "text": "The Field Note Journals"
+                },
+                {
+                  "id": 956120282,
+                  "text": "The data displays outside"
+                },
+                {
+                  "id": 956120283,
+                  "text": "The Who's Who display in the lounge"
+                },
+                {
+                  "id": 956120284,
+                  "text": "The binders in the Data Entry Office"
+                }
+              ]
+            },
+            {
+              "id": 95612029,
+              "text": "A visitor snaps, \"Are you selling my information to the man?\" What do you do?",
+              "image": null,
+              "after": "100845490",
+              "choices": [
+                {
+                  "id": 956120291,
+                  "text": "Say the Burning Man organization never sees the data"
+                },
+                {
+                  "id": 956120292,
+                  "text": "Stay friendly: it is voluntary and confidential, no personal identifying information is collected, and explain the uses"
+                },
+                {
+                  "id": 956120293,
+                  "text": "Agree it is a worry and suggest they skip the survey"
+                },
+                {
+                  "id": 956120294,
+                  "text": "Tell them to take it up with the Rangers"
+                }
+              ]
+            },
+            {
+              "id": 95612030,
+              "text": "A visitor asks a detailed question about methodology and you do not know the answer. What do you do?",
+              "image": null,
+              "after": "95610013",
+              "choices": [
+                {
+                  "id": 956120301,
+                  "text": "Give your best estimate so they stay interested"
+                },
+                {
+                  "id": 956120302,
+                  "text": "Say the Census does not discuss methodology"
+                },
+                {
+                  "id": 956120303,
+                  "text": "Send them to Playa Info"
+                },
+                {
+                  "id": 956120304,
+                  "text": "Say you do not know and get a Data Nerd Host or your Shift Lead"
+                }
+              ]
+            },
+            {
+              "id": 95612031,
+              "text": "Nobody who could answer is free, and the visitor has to leave. What do you offer?",
+              "image": null,
+              "after": "95610013",
+              "choices": [
+                {
+                  "id": 956120311,
+                  "text": "A promise to find their camp tonight"
+                },
+                {
+                  "id": 956120312,
+                  "text": "Your own phone number"
+                },
+                {
+                  "id": 956120313,
+                  "text": "They can leave the question and their email on a tablet, or email census@burningman.org after the Burn"
+                },
+                {
+                  "id": 956120314,
+                  "text": "A suggestion to ask again next year"
+                }
+              ]
+            },
+            {
+              "id": 95612032,
+              "text": "You are walking past a performance with a big crowd. What do you do?",
+              "image": null,
+              "after": "100845489",
+              "choices": [
+                {
+                  "id": 956120321,
+                  "text": "Leave it be and find people you would not be interrupting"
+                },
+                {
+                  "id": 956120322,
+                  "text": "Announce the survey between songs"
+                },
+                {
+                  "id": 956120323,
+                  "text": "Work through the crowd handing out data sheets"
+                },
+                {
+                  "id": 956120324,
+                  "text": "Wait at the front to speak when applause starts"
+                }
+              ]
+            },
+            {
+              "id": 95612033,
+              "text": "Someone has stopped to read a data display outside the Lab. What is a good first move?",
+              "image": null,
+              "after": "100845489",
+              "choices": [
+                {
+                  "id": 956120331,
+                  "text": "Stay inside until they come in"
+                },
+                {
+                  "id": 956120332,
+                  "text": "Hand them the Archive Reports and leave them to it"
+                },
+                {
+                  "id": 956120333,
+                  "text": "Ask for their name and email"
+                },
+                {
+                  "id": 956120334,
+                  "text": "Greet them and offer a fact as a question, such as what share of Burners were first-timers last year"
+                }
+              ]
+            },
+            {
+              "id": 95612034,
+              "text": "You are sent to host at Center Camp. Apart from your own water and snack, what do you take?",
+              "image": null,
+              "after": "95610014",
+              "choices": [
+                {
+                  "id": 956120341,
+                  "text": "A radio and blank sampling forms"
+                },
+                {
+                  "id": 956120342,
+                  "text": "A cooler of drinks to serve"
+                },
+                {
+                  "id": 956120343,
+                  "text": "Lab coat and name badge, stickers, and spare pencils and ribbon for the journals"
+                },
+                {
+                  "id": 956120344,
+                  "text": "The Who's Who display"
+                }
+              ]
+            },
+            {
+              "id": 95612035,
+              "text": "At Center Camp a journal has lost its pencil, and a music set is starting. What do you do?",
+              "image": null,
+              "after": "95610014",
+              "choices": [
+                {
+                  "id": 956120351,
+                  "text": "Leave it: the journals are not your job"
+                },
+                {
+                  "id": 956120352,
+                  "text": "Call people over loudly before the set gets going"
+                },
+                {
+                  "id": 956120353,
+                  "text": "Carry the journals back to the Lab"
+                },
+                {
+                  "id": 956120354,
+                  "text": "Fix the pencil quietly and do not talk over the music"
+                }
+              ]
+            },
+            {
+              "id": 95612036,
+              "text": "You run out of data sheets and stickers after two hours of disseminating, and you borrowed nothing. What now?",
+              "image": null,
+              "after": "95610015",
+              "choices": [
+                {
+                  "id": 956120361,
+                  "text": "Wait at the Lab until the three hours are up"
+                },
+                {
+                  "id": 956120362,
+                  "text": "Keep going with numbers from memory"
+                },
+                {
+                  "id": 956120363,
+                  "text": "Take a data display from the Lab and carry on"
+                },
+                {
+                  "id": 956120364,
+                  "text": "You are done, and you do not need to go back to the Lab"
                 }
               ]
             }
@@ -1265,11 +2577,85 @@
         {
           "type": "paragraph",
           "text": "Lab Hosts that have been stationed at the Census Lab will travel to Commissary located at 5:30 between E & G to have their Dinner meal together either by bike or on foot. There will be no Census transportation to the Commissary."
+        },
+        {
+          "type": "paragraph",
+          "text": "By the end of this section you can close out a shift and leave no trace.",
+          "source": "Added 2026-12-21: section goal (outreach-volunteer-guide-2026.pdf). For training lead review."
         }
       ],
       "updatedAt": "2026-07-04T22:12:27Z",
       "lessons": [],
-      "quizzes": []
+      "quizzes": [
+        {
+          "id": 95611003,
+          "slug": "census-outreach-practice-closing-the-shift-3",
+          "title": "Practice: closing the shift",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Practice questions. They are not needed to record your completion."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21: practice questions (outreach-volunteer-guide-2026.pdf). For training lead review.",
+          "optional": true,
+          "questions": [
+            {
+              "id": 95612037,
+              "text": "The Shift Lead says your Lab shift is about to end. What do you do?",
+              "image": null,
+              "after": "100845502",
+              "choices": [
+                {
+                  "id": 956120371,
+                  "text": "Pick up only your own things"
+                },
+                {
+                  "id": 956120372,
+                  "text": "Leave the cups for the next shift"
+                },
+                {
+                  "id": 956120373,
+                  "text": "Help organize, put away drinks and supplies, and sweep for MOOP (Matter Out Of Place)"
+                },
+                {
+                  "id": 956120374,
+                  "text": "Head out so the next team has room"
+                }
+              ]
+            },
+            {
+              "id": 95612038,
+              "text": "Back from a Pop-Up, you have a loaner lab coat on and stickers in the pockets. What do you do?",
+              "image": null,
+              "after": "100845502",
+              "choices": [
+                {
+                  "id": 956120381,
+                  "text": "Pass the coat on to a friend volunteering later"
+                },
+                {
+                  "id": 956120382,
+                  "text": "Keep the coat for your next shift"
+                },
+                {
+                  "id": 956120383,
+                  "text": "Empty the pockets and return the coat to the rack at the Census Lab"
+                },
+                {
+                  "id": 956120384,
+                  "text": "Leave the coat on a DataBeast seat"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": 100845503,
@@ -1353,8 +2739,8 @@
   ],
   "counts": {
     "sections": 4,
-    "lessons": 8,
-    "quizzes": 2,
-    "questions": 13
+    "lessons": 23,
+    "quizzes": 5,
+    "questions": 51
   }
 }
