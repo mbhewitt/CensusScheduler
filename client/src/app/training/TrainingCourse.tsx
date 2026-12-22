@@ -36,6 +36,7 @@ import NextLink from "next/link";
 import { useContext, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 
+import { ChangesCallout } from "@/app/training/Changes";
 import { EditableContent } from "@/components/content/EditableContent";
 import { Hero } from "@/components/layout/Hero";
 import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
@@ -567,6 +568,8 @@ export const TrainingCourse = ({
             isRoleCourse={isRoleCourse}
           />
         )}
+
+        <ChangesCallout course={course.slug} />
 
         <Box component="section" sx={{ mb: 4 }}>
           {groups.map((g) =>
