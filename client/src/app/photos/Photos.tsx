@@ -35,6 +35,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import Link from "next/link";
 import { useSnackbar } from "notistack";
 import { useContext, useEffect, useRef, useState } from "react";
 import ReactCrop, { type PercentCrop } from "react-image-crop";
@@ -710,7 +711,13 @@ export const Photos = () => {
         {view === "curate" && (
           <Typography sx={{ mb: 2 }} variant="body2">
             Everyone&apos;s photos, removal requests first. Approve a photo to
-            let signed-in volunteers see it.
+            let signed-in volunteers see it.{" "}
+            <Link
+              href="/photos/archive"
+              style={{ textDecoration: "underline" }}
+            >
+              Old photo archive
+            </Link>
           </Typography>
         )}
         {data && !data.length && (
