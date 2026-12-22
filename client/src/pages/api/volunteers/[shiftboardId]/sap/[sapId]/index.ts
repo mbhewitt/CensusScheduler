@@ -25,13 +25,15 @@ const sapDownload = async (
     // get
     // ------------------------------------------------------------
     case "GET": {
-      // verify SAP belongs to this volunteer (or requester is admin)
+      // verify SAP belongs to this volunteer (or requester is admin) and has
+      // been delivered ('received')
       const [dbSapList] = await pool.query<RowDataPacket[]>(
         `SELECT s.filename, d.datename
         FROM op_saps s
         JOIN op_dates d ON s.date_id=d.date_id
         WHERE s.sap_id=?
-        AND s.shiftboard_id=?`,
+        AND s.shiftboard_id=?
+        AND s.status='received'`,
         [sapId, shiftboardId]
       );
 
