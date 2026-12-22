@@ -42,6 +42,7 @@ import { ShiftVolunteersDialogAdd } from "@/app/shifts/[timeId]/volunteers/Shift
 import { ShiftVolunteersDialogEdit } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogEdit";
 import { ShiftVolunteersDialogRemove } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogRemove";
 import { ShiftVolunteersDialogReview } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogReview";
+import { ShiftResources } from "@/app/shifts/[timeId]/volunteers/ShiftResources";
 import { BreadcrumbsNav } from "@/components/general/BreadcrumbsNav";
 import { DataTable } from "@/components/general/DataTable";
 import { ErrorPage } from "@/components/general/ErrorPage";
@@ -1188,6 +1189,7 @@ export const ShiftVolunteers = ({
           shift={{ ...dialogCurrent.shift, timeId: timeIdParam }}
           volunteer={dialogCurrent.volunteer}
         />
+        <ShiftResources timeId={String(timeIdParam)} />
       </Container>
     </>
   );
