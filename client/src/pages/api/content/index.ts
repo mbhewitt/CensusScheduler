@@ -3,6 +3,8 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import { isContentEditor } from "@/lib/authz";
 import { canReadCopy, type CopyReader, sanitizeContent } from "@/lib/content";
+import { unlinkBroken } from "@/lib/help.logic";
+import { helpTopics } from "@/lib/helpIndex";
 import { helpReader } from "@/lib/helpReader";
 import { readSessionFromRequest } from "@/lib/session";
 import { pool } from "lib/database";
@@ -27,11 +29,15 @@ const content = async (req: NextApiRequest, res: NextApiResponse) => {
     "SELECT id, slug, html FROM op_content WHERE valid_to IS NULL AND NOT is_draft"
   );
   const helpReadable = await helpReader(req);
+  const topics = helpTopics();
   return res.status(200).json(
     Object.fromEntries(
       rows
         .filter((r) => canReadCopy(r.slug, reader, helpReadable))
-        .map((r) => [r.slug, { html: sanitizeContent(r.html), id: r.id }])
+        .map((r) => [
+          r.slug,
+          { html: unlinkBroken(sanitizeContent(r.html), topics), id: r.id },
+        ])
     )
   );
 };

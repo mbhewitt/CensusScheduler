@@ -15,6 +15,8 @@ import {
   MenuItem,
   Stack,
   TextField,
+  ToggleButton,
+  ToggleButtonGroup,
   Typography,
 } from "@mui/material";
 import dynamic from "next/dynamic";
@@ -90,6 +92,7 @@ export const EditableContent = ({
   const [mode, setMode] = useState<"edit" | "history" | "review" | "view">(
     "view"
   );
+  const [isPreview, setIsPreview] = useState(false);
   const html = data?.[slug]?.html ?? fallbackHtml;
   const draft = versions?.find((v) => v.isDraft && v.isCurrent);
   const live = versions?.find((v) => !v.isDraft && v.isCurrent);
@@ -123,7 +126,8 @@ export const EditableContent = ({
       {mode === "edit" ? (
         <ContentEditor
           baseId={draft?.id ?? live?.id ?? null}
-          initialHtml={draft?.html ?? html}
+          // the saved text, not the reader's copy (which drops dead links)
+          initialHtml={draft?.html ?? live?.html ?? fallbackHtml}
           onCancel={() => setMode("view")}
           onSaved={() => {
             refresh();
@@ -183,11 +187,38 @@ export const EditableContent = ({
         <Dialog fullWidth maxWidth="md" onClose={() => setMode("view")} open>
           <DialogTitle>Review changes</DialogTitle>
           <DialogContent dividers>
+            <ToggleButtonGroup
+              exclusive
+              onChange={(_, value) =>
+                value !== null && setIsPreview(value === "preview")
+              }
+              size="small"
+              sx={{ mb: 2 }}
+              value={isPreview ? "preview" : "changes"}
+            >
+              <ToggleButton value="changes">Changes</ToggleButton>
+              <ToggleButton value="preview">Preview</ToggleButton>
+            </ToggleButtonGroup>
             <Typography color="text.secondary" sx={{ mb: 2 }} variant="body2">
-              Live text → draft by {draft.changedBy ?? "someone"} ({when(draft)}
-              ). <ins>Added</ins> and <del>removed</del> words are marked.
+              {isPreview ? (
+                "What readers will see once this is published."
+              ) : (
+                <>
+                  Live text → draft by {draft.changedBy ?? "someone"} (
+                  {when(draft)}). <ins>Added</ins> and <del>removed</del> words
+                  are marked.
+                </>
+              )}
             </Typography>
-            <ContentHtml html={htmlDiff(html, draft.html)} />
+            <Box data-testid={isPreview ? "content-preview" : undefined}>
+              <ContentHtml
+                html={
+                  isPreview
+                    ? draft.html
+                    : htmlDiff(live?.html ?? fallbackHtml, draft.html)
+                }
+              />
+            </Box>
           </DialogContent>
           <DialogActions>
             <Button onClick={() => setMode("view")}>Close</Button>
