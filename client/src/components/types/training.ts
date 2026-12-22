@@ -38,7 +38,8 @@ export interface INode {
   updatedAt: string;
 }
 
-export type IQuiz = INode & { questions: IQuestion[] };
+// optional = practice: not needed to record completion
+export type IQuiz = INode & { questions: IQuestion[]; optional?: boolean };
 export type ISection = INode & { lessons: INode[]; quizzes: IQuiz[] };
 
 export interface ICourseCounts {

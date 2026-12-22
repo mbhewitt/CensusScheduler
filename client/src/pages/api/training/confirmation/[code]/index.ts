@@ -10,7 +10,7 @@ import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
 import { TRAINING_CODE_TO_SLUG } from "@/lib/training";
 import { getCourse } from "@/lib/trainingContent";
-import { coursePages } from "@/lib/trainingPages";
+import { coursePages, pagesLeft } from "@/lib/trainingPages";
 import { doneIds } from "@/lib/trainingProgress";
 
 // /api/training/confirmation/[code]
@@ -28,9 +28,7 @@ const pagesLeftFor = async (code: string, shiftboardId: number) => {
   const course = slug ? await getCourse(slug) : null;
   if (!course) return [];
   const done = await doneIds(shiftboardId, slug);
-  return coursePages(course)
-    .filter((p) => !done.has(p.id))
-    .map((p) => p.title);
+  return pagesLeft(coursePages(course), done).map((p) => p.title);
 };
 
 const trainingConfirmation = async (
