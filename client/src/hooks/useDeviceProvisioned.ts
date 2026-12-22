@@ -32,6 +32,18 @@ const writeCache = (v: boolean) => {
   }
 };
 
+// One request shared by every hook instance on the page (OfflineLink uses this
+// per link, so a page with ten links used to send ten requests, and offline
+// that logged ten failures). Concurrent callers get the same promise.
+let inflight: Promise<boolean> | null = null;
+export const fetchProvisioned = () =>
+  (inflight ??= fetch("/api/auth/device", { credentials: "same-origin" })
+    .then((res) => res.json())
+    .then((data) => Boolean(data?.provisioned))
+    .finally(() => {
+      inflight = null;
+    }));
+
 export const useDeviceProvisioned = (): boolean | undefined => {
   // Start undefined for SSR-safe hydration; seed from cache inside the effect.
   const [provisioned, setProvisioned] = useState<boolean | undefined>(undefined);
@@ -44,11 +56,9 @@ export const useDeviceProvisioned = (): boolean | undefined => {
     if (cached !== undefined) setProvisioned(cached);
 
     const check = () => {
-      fetch("/api/auth/device", { credentials: "same-origin" })
-        .then((res) => res.json())
-        .then((data) => {
+      fetchProvisioned()
+        .then((val) => {
           if (cancelled) return;
-          const val = Boolean(data?.provisioned);
           setProvisioned(val);
           writeCache(val);
         })
