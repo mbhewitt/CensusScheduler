@@ -153,7 +153,7 @@ export const FUTURE_SHIFT = makeFutureShift();
 
 // ── Helper: Fill the volunteer autocomplete on sign-in ──────
 
-async function fillVolunteerAutocomplete(
+export async function fillVolunteerAutocomplete(
   page: Page,
   searchText: string
 ): Promise<void> {
