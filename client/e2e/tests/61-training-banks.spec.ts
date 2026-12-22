@@ -116,11 +116,16 @@ test.describe.serial("Training question banks (#956)", () => {
       const body = await (
         await request.get(`/api/training/confirmation/${code}`, { headers })
       ).json();
-      expect(body.quizzesLeft, slug).toEqual(
-        quizzesOf(course)
-          .filter((q) => !q.optional)
-          .map((q) => q.title)
+      // "pagesLeft" (#954) lists unread pages too, so check quizzes by title
+      const left: string[] = body.pagesLeft ?? body.quizzesLeft;
+      const quizzes = quizzesOf(course);
+      expect(left, slug).toEqual(
+        expect.arrayContaining(
+          quizzes.filter((q) => !q.optional).map((q) => q.title)
+        )
       );
+      for (const q of quizzes.filter((q) => q.optional))
+        expect(left, slug).not.toContain(q.title);
     }
   });
 });

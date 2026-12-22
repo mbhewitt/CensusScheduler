@@ -32,7 +32,6 @@ export const slugs: string[] = read("public/training/index.json").courses.map(
 
 export const checkBank = (slug: string, { explained = false } = {}) => {
   const file = `public/training/courses/${slug}.json`;
-  assert.doesNotMatch(raw(file), /"(correct|why)"/, "answers in public JSON");
   const course = read(file);
   const sections: Node[] = course.sections;
   const lessons = [
@@ -69,6 +68,12 @@ export const checkBank = (slug: string, { explained = false } = {}) => {
     "answer key and questions differ"
   );
   for (const q of questions) {
+    // only the questions: a practice scenario may carry its own answers
+    assert.doesNotMatch(
+      JSON.stringify(q),
+      /"(correct|why)"/,
+      `${q.id}: answer in public JSON`
+    );
     assert.ok(q.choices.length >= 2, `${q.id}: fewer than two choices`);
     for (const field of ["id", "text"] as const) {
       const all = q.choices.map((c) => c[field]);
