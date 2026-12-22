@@ -87,6 +87,7 @@ const passcodeSignIn = async (shiftboardId: number, passcode: string) => {
 test("an Okta sign-in that adopts a sign-up account clears its passcode", async () => {
   await clean();
   const created = await call(account, {
+    cookies: cookieOf(buildDeviceCookie("e2e")),
     body: JSON.stringify({
       email: SIGNED_UP,
       passcodeCreate: "4321",
