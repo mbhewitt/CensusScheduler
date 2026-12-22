@@ -684,21 +684,28 @@ export const VolunteerInfo = ({
       content: (
         <Box>
           <Typography sx={{ mb: 1 }}>
-            {f.submittedAt
-              ? `Thanks for filling this in. You can change your answers${f.closesAt ? ` until ${f.closesAt.slice(0, 10)}` : ""}.`
-              : "Please fill in this year\u2019s form."}
+            {!isSelfView
+              ? f.submittedAt
+                ? "They filled this in."
+                : "They haven\u2019t filled this in yet."
+              : f.submittedAt
+                ? `Thanks for filling this in. You can change your answers${f.closesAt ? ` until ${f.closesAt.slice(0, 10)}` : ""}.`
+                : "Please fill in this year\u2019s form."}
           </Typography>
           <Link
-            href={`/forms/${f.formId}`}
+            // #1062: on someone else's checklist, their answers, read only
+            href={`/forms/${f.formId}${isSelfView ? "" : `?for=${shiftboardId}`}`}
             style={{
               color: theme.palette.primary.main,
               fontWeight: 500,
               textDecoration: "underline",
             }}
           >
-            {f.submittedAt
-              ? "See or change your answers"
-              : `Fill in ${f.title}`}
+            {!isSelfView
+              ? "See their answers"
+              : f.submittedAt
+                ? "See or change your answers"
+                : `Fill in ${f.title}`}
           </Link>
         </Box>
       ),

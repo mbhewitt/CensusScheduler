@@ -5,11 +5,18 @@ import { ACCOUNT_TYPE_AUTHENTICATED } from "@/constants";
 export const metadata = {
   title: "Census | Form",
 };
-const Page = async ({ params }: { params: Promise<{ formId: string }> }) => {
+const Page = async ({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ formId: string }>;
+  searchParams: Promise<{ for?: string }>;
+}) => {
   const { formId } = await params;
+  const { for: forId } = await searchParams;
   return (
     <AuthGate accountTypeToCheck={ACCOUNT_TYPE_AUTHENTICATED}>
-      <FormFill formId={Number(formId)} />
+      <FormFill forId={forId} formId={Number(formId)} key={forId} />
     </AuthGate>
   );
 };
