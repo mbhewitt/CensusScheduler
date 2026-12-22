@@ -11,21 +11,25 @@ import type { Permission } from "@/lib/permissions.logic";
 import {
   ACCOUNT_TYPE_ADMIN,
   ACCOUNT_TYPE_AUTHENTICATED,
+  ACCOUNT_TYPE_CONTENT_EDITOR,
   ACCOUNT_TYPE_SUPER_ADMIN,
+  ACCOUNT_TYPE_FORM_EDITOR,
 } from "@/constants";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import {
   checkIsAdmin,
   checkIsAuthenticated,
+  checkIsContentEditor,
   checkIsSuperAdmin,
+  checkIsFormEditor,
 } from "@/utils/checkIsRoleExist";
 
 interface IAuthGateProps {
   accountTypeToCheck: string;
   children: React.ReactNode;
   // #940: holding this permission also lets them in (e.g. ShiftEditor)
-  permission?: Permission;
+  permission?: Permission | "form_results";
 }
 
 export const AuthGate = ({
@@ -59,17 +63,25 @@ export const AuthGate = ({
     case ACCOUNT_TYPE_SUPER_ADMIN:
       isAuthorized = checkIsSuperAdmin(accountType, roleList);
       break;
+    case ACCOUNT_TYPE_CONTENT_EDITOR:
+      isAuthorized = checkIsContentEditor(accountType, roleList);
+      break;
     case ACCOUNT_TYPE_ADMIN:
       isAuthorized = checkIsAdmin(accountType, roleList);
       break;
     case ACCOUNT_TYPE_AUTHENTICATED:
       isAuthorized = checkIsAuthenticated(accountType, isAuthenticatedSession);
       break;
+    case ACCOUNT_TYPE_FORM_EDITOR:
+      isAuthorized = checkIsFormEditor(accountType, roleList);
+      break;
     default:
   }
-  const permissions = usePermissions(Boolean(permission));
+  // signed out there is nothing to ask (and no answer would stop the redirect)
+  const asks = Boolean(permission) && isAuthenticatedSession;
+  const permissions = usePermissions(asks);
   if (permission && permissions?.has(permission)) isAuthorized = true;
-  const isCheckingPermission = Boolean(permission) && !permissions;
+  const isCheckingPermission = asks && !permissions;
 
   // determine if user has any session at all
   // ------------------------------------------------------------

@@ -63,6 +63,11 @@ export const ContentCalendar = () => {
       return false;
     }
   };
+  // opening or closing the window drops the last error
+  const show = (entry: Draft | null) => {
+    setProblem("");
+    setEdit(entry);
+  };
   const save = async () => {
     if (!edit) return;
     const { entryId, ownerName: _ownerName, ...fields } = edit;
@@ -107,7 +112,7 @@ export const ContentCalendar = () => {
                 value={year}
               />
               <Button
-                onClick={() => setEdit({ status: "todo" })}
+                onClick={() => show({ status: "todo" })}
                 variant="contained"
               >
                 Add entry
@@ -121,7 +126,9 @@ export const ContentCalendar = () => {
                 Copy {year} to {year + 1}
               </Button>
             </Stack>
-            {problem && <Typography color="error">{problem}</Typography>}
+            {problem && !edit && (
+              <Typography color="error">{problem}</Typography>
+            )}
             <Table size="small">
               <TableHead>
                 <TableRow>
@@ -155,7 +162,7 @@ export const ContentCalendar = () => {
                       />
                     </TableCell>
                     <TableCell>
-                      <Button onClick={() => setEdit(e)} size="small">
+                      <Button onClick={() => show(e)} size="small">
                         Edit
                       </Button>
                     </TableCell>
@@ -169,7 +176,7 @@ export const ContentCalendar = () => {
           </>
         )}
       </Container>
-      <Dialog fullWidth onClose={() => setEdit(null)} open={Boolean(edit)}>
+      <Dialog fullWidth onClose={() => show(null)} open={Boolean(edit)}>
         <DialogTitle>{edit?.entryId ? "Edit entry" : "Add entry"}</DialogTitle>
         <DialogContent>
           <Stack gap={2} sx={{ pt: 1 }}>
@@ -219,6 +226,12 @@ export const ContentCalendar = () => {
             {field("notes", "Notes", { minRows: 2, multiline: true })}
           </Stack>
         </DialogContent>
+        {/* outside the scrolling part, so it shows next to the buttons */}
+        {problem && (
+          <Typography color="error" role="alert" sx={{ px: 3 }}>
+            {problem}
+          </Typography>
+        )}
         <DialogActions>
           {edit?.entryId && (
             <Button
@@ -233,7 +246,7 @@ export const ContentCalendar = () => {
               Delete
             </Button>
           )}
-          <Button onClick={() => setEdit(null)}>Cancel</Button>
+          <Button onClick={() => show(null)}>Cancel</Button>
           <Button disabled={!edit?.title} onClick={save} variant="contained">
             Save
           </Button>

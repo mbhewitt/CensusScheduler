@@ -37,7 +37,7 @@ import {
 } from "@/lib/forms";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
-import { checkIsFormEditor } from "@/utils/checkIsRoleExist";
+import { checkIsAdmin, checkIsFormEditor } from "@/utils/checkIsRoleExist";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 interface IResponse {
@@ -82,7 +82,7 @@ export const FormAnswers = ({
   } = useContext(DeveloperModeContext);
   const {
     sessionState: {
-      user: { roleList },
+      user: { roleList, shiftboardId: ownId },
     },
   } = useContext(SessionContext);
   const isEditor = checkIsFormEditor(accountType, roleList);
@@ -125,6 +125,8 @@ export const FormAnswers = ({
   if (!form || !rows) return <Loading />;
 
   const answerable = form.questions.filter((q) => q.type !== "info");
+  // adding a role and opening someone else's page are Admin-only at the API
+  const isAdmin = checkIsAdmin(accountType, roleList);
   const name = (r: IResponse) =>
     r.playaName || r.worldName || `#${r.shiftboardId}`;
   const filterQ = form.questions.find((q) => q.id === filter.questionId);
@@ -362,7 +364,7 @@ export const FormAnswers = ({
           <Button onClick={downloadCsv}>Download CSV ({shown.length})</Button>
         </Stack>
 
-        {isEditor && (
+        {isAdmin && (
           <Stack direction={{ xs: "column", sm: "row" }} gap={2} sx={{ mb: 2 }}>
             <TextField
               label="Role"
@@ -392,7 +394,7 @@ export const FormAnswers = ({
           <Table size="small">
             <TableHead>
               <TableRow>
-                {isEditor && (
+                {isAdmin && (
                   <TableCell padding="checkbox">
                     <Checkbox
                       checked={
@@ -435,7 +437,7 @@ export const FormAnswers = ({
             <TableBody>
               {shown.map((r) => (
                 <TableRow key={r.shiftboardId}>
-                  {isEditor && (
+                  {isAdmin && (
                     <TableCell padding="checkbox">
                       <Checkbox
                         checked={picked.has(r.shiftboardId)}
@@ -450,9 +452,13 @@ export const FormAnswers = ({
                     </TableCell>
                   )}
                   <TableCell>
-                    <Link href={`/volunteers/${r.shiftboardId}/account`}>
-                      {name(r)}
-                    </Link>
+                    {isAdmin || r.shiftboardId === ownId ? (
+                      <Link href={`/volunteers/${r.shiftboardId}/account`}>
+                        {name(r)}
+                      </Link>
+                    ) : (
+                      name(r)
+                    )}
                   </TableCell>
                   {isEditor && <TableCell>{r.score}</TableCell>}
                   {form.decisions.map((d) => (

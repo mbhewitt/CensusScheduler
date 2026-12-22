@@ -95,6 +95,8 @@ export const Forms = () => {
           </TableHead>
           <TableBody>
             {data.map((f) => (
+              // a draft is for form editors: nobody else can open it, and
+              // Results lists published forms only
               <TableRow key={f.formId}>
                 <TableCell>{f.year}</TableCell>
                 <TableCell>{f.title}</TableCell>
@@ -110,13 +112,15 @@ export const Forms = () => {
                 </TableCell>
                 <TableCell>
                   <Stack direction="row" gap={1} flexWrap="wrap">
-                    <Button
-                      component={Link}
-                      href={`/forms/${f.formId}`}
-                      size="small"
-                    >
-                      {f.status === "draft" ? "Preview" : "View"}
-                    </Button>
+                    {(isEditor || f.status !== "draft") && (
+                      <Button
+                        component={Link}
+                        href={`/forms/${f.formId}`}
+                        size="small"
+                      >
+                        {f.status === "draft" ? "Preview" : "View"}
+                      </Button>
+                    )}
                     {isEditor && (
                       <Button
                         component={Link}
@@ -126,13 +130,19 @@ export const Forms = () => {
                         Edit
                       </Button>
                     )}
-                    <Button
-                      component={Link}
-                      href={`/results?view=form-${f.formId}`}
-                      size="small"
-                    >
-                      Answers
-                    </Button>
+                    {(isEditor || f.status !== "draft") && (
+                      <Button
+                        component={Link}
+                        href={
+                          f.status === "draft"
+                            ? `/forms/${f.formId}/answers`
+                            : `/results?view=form-${f.formId}`
+                        }
+                        size="small"
+                      >
+                        Answers
+                      </Button>
+                    )}
                   </Stack>
                 </TableCell>
               </TableRow>
