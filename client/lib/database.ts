@@ -78,6 +78,9 @@ const basePool = mysql
     keepAliveInitialDelay: 10_000,
     maxIdle: 5,
     password: process.env.MYSQL_PASSWORD,
+    // A request value must reach SQL as a value: an object parameter is sent
+    // as a string, never expanded into `key` = value SQL. Do not remove.
+    stringifyObjects: true,
     user: process.env.MYSQL_USER,
     ...sslOption,
   })
@@ -148,6 +151,7 @@ export function createFreshConnection() {
     dateStrings: true,
     host: process.env.MYSQL_HOST,
     password: process.env.MYSQL_PASSWORD,
+    stringifyObjects: true, // same rule as the pool above
     user: process.env.MYSQL_USER,
     ...sslOption,
   });
