@@ -67,11 +67,13 @@ test.describe.serial("Training progress map", () => {
     await expect(
       page.getByRole("heading", { level: 2, name: pages[0].title })
     ).toBeVisible();
-    await page.keyboard.press("End");
-    await expect(page.getByRole("link", { name: "Next" })).not.toHaveAttribute(
-      "aria-disabled",
-      "true"
-    );
+    // again if late images pushed the bottom of the page away
+    await expect(async () => {
+      await page.keyboard.press("End");
+      await expect(
+        page.getByRole("link", { name: "Next" })
+      ).not.toHaveAttribute("aria-disabled", "true", { timeout: 1000 });
+    }).toPass();
     await page.goto(`/training/${COURSE}`);
     await expect(map).toHaveAttribute(
       "aria-valuetext",
