@@ -480,13 +480,20 @@ const Upload = ({ onDone }: { onDone: () => void }) => {
   const [result, setResult] = useState<null | {
     added: number;
     failed: string[];
+    leftOut: string[];
     skipped: number;
   }>(null);
 
   const upload = async (list: FileList | null) => {
-    const files = Array.from(list ?? []).slice(0, MAX_BATCH);
+    const picked = Array.from(list ?? []);
+    const files = picked.slice(0, MAX_BATCH);
     if (!files.length) return;
-    const r = { added: 0, failed: [] as string[], skipped: 0 };
+    const r = {
+      added: 0,
+      failed: [] as string[],
+      leftOut: picked.slice(MAX_BATCH).map((f) => f.name),
+      skipped: 0,
+    };
     setResult(null);
     for (const [i, file] of files.entries()) {
       setProgress({ done: i, of: files.length });
@@ -618,7 +625,11 @@ const Upload = ({ onDone }: { onDone: () => void }) => {
         )}
         {result && (
           <Alert
-            severity={result.failed.length ? "warning" : "success"}
+            severity={
+              result.failed.length || result.leftOut.length
+                ? "warning"
+                : "success"
+            }
             sx={{ mt: 2 }}
           >
             {result.added} added
@@ -627,6 +638,15 @@ const Upload = ({ onDone }: { onDone: () => void }) => {
             {result.failed.map((f) => (
               <Box key={f}>{f}</Box>
             ))}
+            {result.leftOut.length > 0 && (
+              <Box>
+                {result.leftOut.length === 1
+                  ? "1 photo was"
+                  : `${result.leftOut.length} photos were`}{" "}
+                left out, starting with {result.leftOut[0]}: only {MAX_BATCH} go
+                at a time. Choose the rest to add them.
+              </Box>
+            )}
           </Alert>
         )}
       </CardContent>

@@ -61,9 +61,10 @@ test.describe("Offline link (email this to me)", () => {
     await expect(
       page.getByText("These tablets have no internet")
     ).toBeVisible();
+    // signed out here, so there's nowhere to email it (#1063)
     await expect(
       page.getByRole("button", { name: /Email this link to me/i })
-    ).toBeVisible();
+    ).toHaveCount(0);
   });
 
   test("confirming queues an email for the signed-in volunteer", async ({
