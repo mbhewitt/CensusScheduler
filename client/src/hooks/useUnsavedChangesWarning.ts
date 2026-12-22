@@ -4,9 +4,15 @@ import { useEffect } from "react";
 // `beforeunload`, and in-app navigation via a capture-phase click listener on
 // internal links (App Router navigation never fires `beforeunload`).
 // Browser back/forward is covered only by the unload prompt, not here.
+
+// how many things on screen hold unsaved work, for the idle sign-out notice
+let dirtyCount = 0;
+export const hasUnsavedChanges = () => dirtyCount > 0;
+
 export const useUnsavedChangesWarning = (isDirty: boolean) => {
   useEffect(() => {
     if (!isDirty) return;
+    dirtyCount += 1;
     const onBeforeUnload = (e: BeforeUnloadEvent) => e.preventDefault();
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.("a");
@@ -35,6 +41,7 @@ export const useUnsavedChangesWarning = (isDirty: boolean) => {
     window.addEventListener("beforeunload", onBeforeUnload);
     document.addEventListener("click", onClick, true);
     return () => {
+      dirtyCount -= 1;
       window.removeEventListener("beforeunload", onBeforeUnload);
       document.removeEventListener("click", onClick, true);
     };

@@ -39,6 +39,7 @@ import { useIdleTimer } from "react-idle-timer";
 import { VolunteerInfo } from "@/app/volunteers/[shiftboardId]/info/VolunteerInfo";
 import { HelpButton } from "@/components/help/HelpButton";
 import { helpProfile, helpSettings } from "@/components/help/helpContent";
+import { IdleWarning } from "@/components/layout/IdleWarning";
 import {
   pageListAdmin,
   pageListDefault,
@@ -313,6 +314,13 @@ export const Header = () => {
           </Stack>
         </Toolbar>
       </AppBar>
+
+      {isAuthenticated && (
+        <IdleWarning
+          disabled={Boolean(isDisableIdleEnabled)}
+          timeoutMs={idleTimeoutMs}
+        />
+      )}
 
       {/* avatar menu (signed in) */}
       <Menu
