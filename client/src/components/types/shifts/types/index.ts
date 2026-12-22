@@ -29,6 +29,8 @@ export interface IResShiftTypeCurrent {
   information: IResShiftTypeInformation;
   positionList: IResShiftTypePositionItem[];
   timeList: IResShiftTypeTimeItem[];
+  // #1057: when it last changed; the edit sends it back as basedOn
+  version: string;
 }
 export interface IResShiftTypeInformation {
   category: { name: string };

@@ -17,6 +17,8 @@ import { pool } from "lib/database";
 //   POST   /api/drafts { path, method, label, before, after } → saved
 //   DELETE /api/drafts?id=                            → discarded / published
 const METHODS = ["DELETE", "PATCH", "POST", "PUT"];
+// #1057: a shift type, or one of its times
+const SHIFT_EDIT = /^\/api\/shifts\/types\/\d+(\/times\/\d+)?$/;
 // MariaDB JSON is LONGTEXT, so it comes back as a string
 const json = (v: unknown) => (typeof v === "string" ? JSON.parse(v) : v);
 
@@ -78,6 +80,23 @@ const drafts = async (
       !label.trim()
     ) {
       return res.status(400).json({ statusCode: 400, message: "Bad draft" });
+    }
+    // #1057: the shift forms open on the published version, so a second edit
+    // would drop the first one's changes without anyone seeing
+    if (method === "PATCH" && SHIFT_EDIT.test(path)) {
+      const [[waiting]] = await pool.query<RowDataPacket[]>(
+        `SELECT d.changed_by, v.playa_name
+         FROM op_drafts d
+         LEFT JOIN op_volunteers v ON v.shiftboard_id = d.changed_by
+         WHERE d.path = ? AND d.method = 'PATCH' LIMIT 1`,
+        [path]
+      );
+      if (waiting) {
+        return res.status(409).json({
+          statusCode: 409,
+          message: `A draft of this is already waiting, saved by ${actorLabel(waiting.changed_by, waiting.playa_name)}. Publish or discard it before you save a new one.`,
+        });
+      }
     }
     // one pending change per row: a newer draft of the same edit replaces
     // it (creates can't clash, so they always add)
