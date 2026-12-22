@@ -17,6 +17,7 @@ export interface Stop {
 
 const BAGS = { href: "/training/sampling-bag", name: "bag check" };
 const END = { href: "/training/end-of-shift", name: "end of shift" };
+const SAFETY = { href: "/training/safety-scene", name: "lane safety" };
 const ORDER = { href: "/training/shift-timeline", name: "shift timeline" };
 const SAMPLING = { href: "/training/sampling-game", name: "sampling" };
 const TAMER = { href: "/training/traffic-tamer", name: "traffic taming" };
@@ -178,7 +179,7 @@ export const STOPS: Stop[] = [
   },
   {
     cite: "Random Sampling Guide, Keeping the Count; course, Your Sample Team and Materials",
-    games: [TAMER],
+    games: [TAMER, SAFETY],
     id: "teams",
     options: [
       {
