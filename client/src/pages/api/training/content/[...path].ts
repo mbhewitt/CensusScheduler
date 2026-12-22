@@ -16,8 +16,9 @@ export const config = { api: { responseLimit: false } };
 
 // GET /training/{index.json, courses/…, assets/…, guides/…}, rewritten here by
 // next.config.ts (#978): the store first, else the bundled file. Public at
-// those URLs, like the files are (middleware allowlists them). Answer keys are
-// not reachable from here.
+// those URLs, like the files are (middleware allowlists them). The route's own
+// address serves nothing, so it is never a way around rules set on /training/.
+// Answer keys are not reachable from here.
 const content = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method !== "GET" && req.method !== "HEAD") {
     return res
@@ -27,7 +28,10 @@ const content = async (req: NextApiRequest, res: NextApiResponse) => {
   const rel = [req.query.path ?? []].flat().join("/");
   const notFound = () =>
     res.status(404).json({ statusCode: 404, message: "Not found" });
-  res.setHeader("Cache-Control", "public, max-age=0");
+  // req.url is the address that was asked for, not the rewritten one
+  if (!req.url?.startsWith("/training/")) return notFound();
+  // revalidated every time, as the static files were; never a shared cache's
+  res.setHeader("Cache-Control", "private, no-cache");
   res.setHeader("X-Content-Type-Options", "nosniff");
 
   if (isDocPath(rel)) {
