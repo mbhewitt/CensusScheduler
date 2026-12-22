@@ -20,6 +20,7 @@ import {
   ToggleButtonGroup,
   Typography,
 } from "@mui/material";
+import dayjs from "dayjs";
 import { useSnackbar } from "notistack";
 import { useContext, useState } from "react";
 import useSWR from "swr";
@@ -31,6 +32,7 @@ import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { checkIsAdmin, checkIsFormEditor } from "@/utils/checkIsRoleExist";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { formatTime, spellDateName } from "@/utils/formatDateTime";
 
 // #760 (Mew 2026-11-30): invitees mark every lead/driver shift Preferred /
 // Only if needed / Can't do; the scheduler sees answers, history and
@@ -70,8 +72,15 @@ interface ISchedule {
   }[];
 }
 
-const dayOf = (s: IRoundShift) =>
-  [s.datename, s.date].filter(Boolean).join(" ") || "Date to be set";
+// "Saturday, September 5 · Man Burn Saturday". Shift times are Pacific.
+const dayOf = (s: IRoundShift) => {
+  const date = s.date ?? s.startTime?.slice(0, 10);
+  if (!date) return "Date to be set";
+  const day = dayjs(date).format("dddd, MMMM D");
+  const name = s.datename && spellDateName(s.datename);
+  return name && !day.startsWith(name) ? `${day} · ${name}` : day;
+};
+const timeOf = (s: IRoundShift) => formatTime(s.startTime, s.endTime);
 const nameOf = (p?: { playaName: null | string; worldName: null | string }) =>
   p?.playaName || p?.worldName || "(no name)";
 // strict overlap, like the add rules (#424)
@@ -108,6 +117,7 @@ const MyAnswers = () => {
     fetcherGet
   );
   const notify = useNotify();
+  const [saveState, setSaveState] = useState("");
   if (!data) return null;
   if (!data.shifts.length)
     return (
@@ -122,6 +132,7 @@ const MyAnswers = () => {
     const shifts = data.shifts.map((x) =>
       x.timePositionId === s.timePositionId ? { ...x, pref } : x
     );
+    setSaveState("Saving...");
     try {
       await mutate(
         fetcherTrigger("/api/lead-round", {
@@ -132,7 +143,9 @@ const MyAnswers = () => {
         }).then(() => ({ shifts })),
         { optimisticData: { shifts }, rollbackOnError: true }
       );
+      setSaveState("Saved.");
     } catch (error) {
+      setSaveState("Not saved. Try again.");
       notify(error);
     }
   };
@@ -142,8 +155,11 @@ const MyAnswers = () => {
       <Typography sx={{ mb: 2 }}>
         Mark every shift: <strong>Preferred</strong>,{" "}
         <strong>Only if needed</strong>, or <strong>Can&apos;t do</strong>.
-        Answers save as you go and you can change them until we schedule. (
-        {answered} of {data.shifts.length} answered)
+        Answers save as you go and you can change them until we schedule. Times
+        are Pacific. ({answered} of {data.shifts.length} answered)
+      </Typography>
+      <Typography role="status" sx={{ mb: 2, minHeight: "1.5em" }}>
+        {saveState}
       </Typography>
       {byDay(data.shifts).map(([day, list]) => (
         <Box key={day} sx={{ mb: 3 }}>
@@ -163,20 +179,33 @@ const MyAnswers = () => {
                   {s.position} · {s.shiftName}
                 </Typography>
                 <Typography color="text.secondary" variant="body2">
-                  {s.timeLabel}
+                  {timeOf(s)}
                 </Typography>
               </Box>
               <ToggleButtonGroup
-                aria-label={`${s.position} ${day} ${s.timeLabel}`}
+                aria-label={`${s.position} ${day} ${timeOf(s)}`}
                 exclusive
                 onChange={(_, v) => answer(s, v)}
-                size="small"
+                sx={{ width: { sm: "auto", xs: "100%" } }}
                 value={s.pref}
               >
                 {(Object.keys(PREF_LABEL) as Pref[])
                   .sort((a, b) => PREF_RANK[a] - PREF_RANK[b])
                   .map((p) => (
-                    <ToggleButton key={p} value={p}>
+                    <ToggleButton
+                      key={p}
+                      sx={{
+                        "&.Mui-selected, &.Mui-selected:hover": {
+                          bgcolor: "primary.main",
+                          color: "primary.contrastText",
+                        },
+                        bgcolor: "background.paper",
+                        borderColor: "text.secondary",
+                        color: "text.primary",
+                        flex: 1,
+                      }}
+                      value={p}
+                    >
                       {PREF_LABEL[p]}
                     </ToggleButton>
                   ))}
@@ -330,7 +359,7 @@ export const Schedule = () => {
                 <CardContent>
                   <Typography component="h3" variant="subtitle1">
                     <strong>{s.position}</strong> · {s.shiftName} ·{" "}
-                    {s.timeLabel}
+                    {timeOf(s)}
                   </Typography>
                   <Typography
                     color={filled < s.slots ? "warning.main" : "text.secondary"}

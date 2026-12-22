@@ -40,7 +40,6 @@ export interface IRoundShift {
   shiftName: string;
   slots: number;
   startTime: string;
-  timeLabel: string;
   timePositionId: number;
 }
 
@@ -48,9 +47,7 @@ const SHIFT_COLUMNS = `
   stp.time_position_id AS timePositionId, stp.slots,
   pt.position, sn.shift_name AS shiftName, sc.shift_category AS category,
   DATE_FORMAT(d.date, '%Y-%m-%d') AS date, d.datename,
-  st.start_time AS startTime, st.end_time AS endTime,
-  CONCAT_WS(' – ', COALESCE(st.start_time_text, st.start_time),
-    COALESCE(st.end_time_text, st.end_time)) AS timeLabel`;
+  st.start_time AS startTime, st.end_time AS endTime`;
 const SHIFT_ORDER =
   "ORDER BY d.date, st.start_time, sn.shift_name, pt.position";
 

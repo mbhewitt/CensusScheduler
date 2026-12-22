@@ -16,6 +16,7 @@ import {
 } from "@/components/api/assignmentNotify";
 import { actor, actorDevice } from "@/lib/actor";
 import { emailText } from "@/lib/emailTemplates";
+import { spellDateName } from "@/utils/formatDateTime";
 
 // #313 — when a volunteer (self) or admin removes someone from a
 // position with `critical=1`, notify the VC list so they can move on
@@ -74,7 +75,9 @@ async function notifyCriticalDrop(
   const ctx = rows[0];
   if (!ctx || !ctx.critical) return;
 
-  const dayLabel = ctx.datename ? `${ctx.datename} ${ctx.date}` : ctx.date;
+  const dayLabel = ctx.datename
+    ? `${spellDateName(ctx.datename)} ${ctx.date}`
+    : ctx.date;
   const timeLabel = ctx.start_time_text ? ` at ${ctx.start_time_text}` : "";
   // The volunteer whose slot is now open — vs.shiftboard_id is the removed
   // person, NOT whoever performed the removal.

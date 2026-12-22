@@ -38,7 +38,11 @@ import type { IResShiftRowItem } from "@/components/types/shifts";
 import type { IResVolunteerShiftItem } from "@/components/types/volunteers";
 import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
 import { fetcherGet } from "@/utils/fetcher";
-import { formatDateName, formatTime } from "@/utils/formatDateTime";
+import {
+  formatDateName,
+  formatTime,
+  spellDateName,
+} from "@/utils/formatDateTime";
 
 interface IScheduleProps {
   shiftboardId: number;
@@ -779,13 +783,15 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
                     )
                   }
                   renderValue={(selected) =>
-                    selected.length === 0 ? "All" : selected.join(", ")
+                    selected.length === 0
+                      ? "All"
+                      : selected.map(spellDateName).join(", ")
                   }
                 >
                   <MenuItem value={SELECT_ALL}>Select all</MenuItem>
                   {dateOptions.map((d) => (
                     <MenuItem key={d.dateName} value={d.dateName}>
-                      {d.dateName}
+                      {formatDateName(d.date, d.dateName)}
                     </MenuItem>
                   ))}
                 </Select>

@@ -93,7 +93,7 @@ test("Mon/Tue substitutes only for the LAST remaining required day", () => {
   // No CSP anywhere -> unmet, and the label nudges toward Mon/Tue.
   const none = buildRequiredDays("PreSat", {});
   assert.equal(none[0].fulfilled, false);
-  assert.equal(none[0].label, "OpenSun, or a Monday/Tuesday shift");
+  assert.equal(none[0].label, "Opening Sunday, or a Monday/Tuesday shift");
 
   // A burn-week Mon CSP completes that last day.
   assert.equal(buildRequiredDays("PreSat", { Mon: 1 })[0].fulfilled, true);

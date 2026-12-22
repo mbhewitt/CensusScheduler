@@ -76,6 +76,7 @@ import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { checkIsAdmin } from "@/utils/checkIsRoleExist";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { spellDateName } from "@/utils/formatDateTime";
 
 // human-readable display names for internal role identifiers
 const ROLE_DISPLAY_NAMES: Record<string, string> = {
@@ -496,10 +497,12 @@ export const VolunteerInfo = ({
     welcomeComplete,
   } = data;
 
-  // e.g. "Aug 25 (PreTue)" — date plus its event datename, for the SAP box.
+  // e.g. "Aug 25 (Pre-event Tuesday)" — the date and its event day, for the SAP box.
   const sapDateLabel = sapStatus.earnedSapDate
     ? `${formatDateDisplay(sapStatus.earnedSapDate)}${
-        sapStatus.earnedSapDatename ? ` (${sapStatus.earnedSapDatename})` : ""
+        sapStatus.earnedSapDatename
+          ? ` (${spellDateName(sapStatus.earnedSapDatename)})`
+          : ""
       }`
     : "";
 
@@ -567,7 +570,8 @@ export const VolunteerInfo = ({
               .filter((d) => ARRIVAL_DATENAMES.includes(d.datename))
               .map((d) => (
                 <MenuItem key={d.dateId} value={d.dateId}>
-                  {d.datename} &mdash; {formatDateDisplay(d.date)}
+                  {spellDateName(d.datename)} &mdash;{" "}
+                  {formatDateDisplay(d.date)}
                 </MenuItem>
               ))}
           </Select>

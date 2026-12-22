@@ -42,6 +42,7 @@ import type {
   ISapPerson,
 } from "@/components/types/sap";
 import { fetcherGet } from "@/utils/fetcher";
+import { formatDateName, spellDateName } from "@/utils/formatDateTime";
 
 const PEOPLE_URL = "/api/saps/people";
 const POOL_URL = "/api/saps";
@@ -421,7 +422,12 @@ export const Saps = () => {
                       </Stack>
                     </TableCell>
                     <TableCell>
-                      {p.firstShiftDayname ?? p.firstShiftDate ?? "—"}
+                      {p.firstShiftDate
+                        ? formatDateName(
+                            p.firstShiftDate,
+                            p.firstShiftDayname ?? undefined
+                          )
+                        : "—"}
                     </TableCell>
                     <TableCell>
                       {p.standing === "external" ? (
@@ -463,12 +469,13 @@ export const Saps = () => {
                           <MenuItem value="auto">
                             {p.autoLabel}
                             {p.autoLabel !== "Staff" && p.autoSapDayname
-                              ? ` (${p.autoSapDayname})`
+                              ? ` (${spellDateName(p.autoSapDayname)})`
                               : ""}
                           </MenuItem>
                           {availableDates.map((d) => (
                             <MenuItem key={d.date} value={d.date}>
-                              {(d.dayname ?? d.date) + ` (${d.count})`}
+                              {formatDateName(d.date, d.dayname ?? undefined) +
+                                ` (${d.count})`}
                             </MenuItem>
                           ))}
                           {choice !== "auto" &&
