@@ -60,6 +60,8 @@ interface IFormValues {
 interface IShiftVolunteersDialogAddProps {
   checkInType: TCheckInTypes;
   handleDialogClose: () => void;
+  // #740: the position whose "Sign up" button was tapped
+  initialTimePositionId?: number;
   isDialogOpen: boolean;
   shiftVolunteersItem: {
     can: { add: boolean };
@@ -86,6 +88,7 @@ const defaultValues: IFormValues = {
 export const ShiftVolunteersDialogAdd = ({
   checkInType,
   handleDialogClose,
+  initialTimePositionId,
   isDialogOpen,
   shiftVolunteersItem: {
     can: { add: addsOthers },
@@ -190,19 +193,20 @@ export const ShiftVolunteersDialogAdd = ({
     if (isAuthenticated && isDialogOpen) {
       reset({
         timeIdTraining: "",
-        timePositionIdShift: "",
+        timePositionIdShift: initialTimePositionId || "",
         timePositionIdTraining: "",
         volunteer: { label: `${playaName} "${worldName}"`, shiftboardId },
       });
     } else if (isDialogOpen) {
       reset({
         timeIdTraining: "",
-        timePositionIdShift: "",
+        timePositionIdShift: initialTimePositionId || "",
         timePositionIdTraining: "",
         volunteer: null,
       });
     }
   }, [
+    initialTimePositionId,
     isAuthenticated,
     isDialogOpen,
     playaName,
