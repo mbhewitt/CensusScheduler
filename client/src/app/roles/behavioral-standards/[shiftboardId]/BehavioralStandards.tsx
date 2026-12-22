@@ -24,6 +24,7 @@ import { useContext, useState } from "react";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 
+import { EditableContent } from "@/components/content/EditableContent";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
@@ -41,6 +42,22 @@ import { SessionContext } from "@/state/session/context";
 import { ensure } from "@/utils/ensure";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import { signOut } from "@/utils/signOut";
+
+// UX-58: jump links for a long page
+const SECTIONS = [
+  { id: "purpose", label: "Purpose" },
+  { id: "communication", label: "Contacts" },
+  { id: "general", label: "Any setting" },
+  { id: "black-rock-city", label: "In Black Rock City" },
+  { id: "lab-coat", label: "In a lab coat" },
+  { id: "team", label: "Fellow team members" },
+  { id: "outcomes", label: "Outcomes" },
+  { id: "sign", label: "Go to signing" },
+];
+
+// what an editor starts from (#795): the role alias only, nobody by name
+const CONTACTS_HTML =
+  "<p>Volunteer Coordinators, members of BRC Census management, and other key volunteers maintain (and regularly check) their Burning Man email addresses to enable communication in the off-season. The Census Management group alias census@burningman.org can always be used to bring issues to the attention of BRC Census leadership. If direct communication with another member of BRC Census leadership is preferred, the group alias can be used to request contact information.</p>";
 
 interface IBehavioralStandardsProps {
   shiftboardId: string;
@@ -228,6 +245,35 @@ export const BehavioralStandards = ({
           </Card>
         </Box>
         <Box component="section">
+          <Card>
+            <CardContent>
+              <EditableContent
+                fallbackHtml="<p><strong>In short:</strong> treat everyone with respect. Violence, harassment, discrimination and misuse of authority are never acceptable. Take extra care when you are wearing Census gear. If something goes wrong, tell Census leadership. The full text below is what you are agreeing to.</p>"
+                slug="standards.summary"
+              />
+              <Stack
+                aria-label="Sections"
+                component="nav"
+                direction="row"
+                spacing={1}
+                useFlexGap
+                sx={{ flexWrap: "wrap" }}
+              >
+                {SECTIONS.map(({ id, label }) => (
+                  <Button
+                    href={`#${id}`}
+                    key={id}
+                    size="small"
+                    variant="outlined"
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </Stack>
+            </CardContent>
+          </Card>
+        </Box>
+        <Box component="section" id="purpose" sx={{ scrollMarginTop: 80 }}>
           <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
             Purpose Statement
           </Typography>
@@ -267,7 +313,7 @@ export const BehavioralStandards = ({
             </CardContent>
           </Card>
         </Box>
-        <Box component="section">
+        <Box component="section" id="communication" sx={{ scrollMarginTop: 80 }}>
           <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
             Methods and Expectations of Communication
           </Typography>
@@ -283,6 +329,12 @@ export const BehavioralStandards = ({
                 situations. They rely on their fellow team members to notify
                 them of issues which could require these resources.
               </Typography>
+              {/* editable (#795). Not re-indented, so that this change doesn't
+                  reprint the lines inside in a public diff */}
+              <EditableContent
+                fallbackHtml={CONTACTS_HTML}
+                slug="standards.contacts"
+              >
               <Typography>
                 Volunteer Coordinators, members of BRC Census management, and
                 other key volunteers maintain (and regularly check) their
@@ -298,6 +350,7 @@ export const BehavioralStandards = ({
                 preferred, the group alias can be used to request contact
                 information.
               </Typography>
+              </EditableContent>
               <Typography>
                 On-playa, members of BRC Census leadership can be found at the
                 Census Lab or reached via radio on the Census channel while
@@ -318,7 +371,7 @@ export const BehavioralStandards = ({
             </CardContent>
           </Card>
         </Box>
-        <Box component="section">
+        <Box component="section" id="general" sx={{ scrollMarginTop: 80 }}>
           <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
             General Expectations in any Setting
           </Typography>
@@ -345,7 +398,7 @@ export const BehavioralStandards = ({
             </CardContent>
           </Card>
         </Box>
-        <Box component="section">
+        <Box component="section" id="black-rock-city" sx={{ scrollMarginTop: 80 }}>
           <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
             Expectations within Black Rock City
           </Typography>
@@ -383,7 +436,7 @@ export const BehavioralStandards = ({
             </CardContent>
           </Card>
         </Box>
-        <Box component="section">
+        <Box component="section" id="lab-coat" sx={{ scrollMarginTop: 80 }}>
           <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
             Expectations When in a Census Lab Coat
           </Typography>
@@ -436,7 +489,7 @@ export const BehavioralStandards = ({
             </CardContent>
           </Card>
         </Box>
-        <Box component="section">
+        <Box component="section" id="team" sx={{ scrollMarginTop: 80 }}>
           <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
             Situations with Fellow Team Members
           </Typography>
@@ -483,7 +536,7 @@ export const BehavioralStandards = ({
             </CardContent>
           </Card>
         </Box>
-        <Box component="section">
+        <Box component="section" id="outcomes" sx={{ scrollMarginTop: 80 }}>
           <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
             Potential Outcomes
           </Typography>
@@ -513,7 +566,7 @@ export const BehavioralStandards = ({
             </CardContent>
           </Card>
         </Box>
-        <Box component="section">
+        <Box component="section" id="sign" sx={{ scrollMarginTop: 80 }}>
           <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
             Acknowledgement
           </Typography>

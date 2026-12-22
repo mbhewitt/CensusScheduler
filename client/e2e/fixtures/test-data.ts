@@ -245,3 +245,14 @@ export async function navigateTo(page: Page, linkName: string): Promise<void> {
   }
   await page.getByRole("button", { name: linkName }).first().click();
 }
+
+// ── Helper: the checklist opens only the next thing to do ───
+export async function openChecklistItem(
+  page: Page,
+  name: RegExp
+): Promise<void> {
+  const summary = page.getByRole("button", { name }).first();
+  if ((await summary.getAttribute("aria-expanded")) !== "true") {
+    await summary.click();
+  }
+}
