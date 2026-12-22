@@ -162,6 +162,7 @@ Help quotes what is on main. When one of these merges, update the topic named.
 | #1011, #996, #1002 | The blue shift-release notice on Home becomes a season message; public Home wording | home.checklist, home.public |
 | #1064 | Acronyms spelled out on screens; it also edits the old help file this change removes | topics that quote a changed label |
 | #815 (in progress) | Camping and early entry become a summary with Add my plans / Change my plans, opening My plans for this year in My profile | home.checklist, account.profile |
+| #1085 | Setup Access Pass delivery | admin.saps |
 | not yet open | Survey reminder dates come from the Dates page, future ones only | public.survey-reminders |
 | #1033 | Check-in without a connection | shifts.check-in |
 | #1040, #998, #990, #1005, #1032, #1043 | Training: test out, scenarios, quick checks | training.course |

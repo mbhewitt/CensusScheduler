@@ -1143,7 +1143,7 @@ Open the menu (☰, top left), tap **Logs**, then the **Change history** tab.
 ### What this screen is for
 Load the year's batch of passes, give a pass to each person who should have one, and deliver it. A Setup Access Pass lets someone arrive early.
 
-> **As soon as you tick Assign, the volunteer can see and download that pass on their own page.** Tick it only when you want them to have it.
+> **Tick Assign only when you want this person to have the pass.**
 `,
       },
       {
@@ -1209,7 +1209,7 @@ Choosing is saved at once. It does not hold a pass for them.
 4. Tick **Assign**. A pass of that date is set aside for them at once.
 
 ### Take it back before delivery
-Untick **Assign**. The pass goes back to the unused ones. The person may already have saved it from their own page, so ask them first.
+Untick **Assign**. The pass goes back to the unused ones. Ask the person first whether they already have a copy.
 
 ### Change the date
 Untick **Assign**, choose another date, tick **Assign** again.
