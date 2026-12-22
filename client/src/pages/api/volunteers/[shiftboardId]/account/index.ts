@@ -177,7 +177,7 @@ const volunteers = async (
 
     // delete (#209): erase the account. It cannot be undone, so: your own
     // only (no admin override), signed in as yourself (no bot acting for you),
-    // and not on a shared tablet, where a 4-digit passcode is all it takes.
+    // and not on a shared tablet.
     // ------------------------------------------------------------
     case "DELETE": {
       const refuse = (statusCode: number, message: string) =>
