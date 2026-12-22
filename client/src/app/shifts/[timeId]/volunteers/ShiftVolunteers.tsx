@@ -523,7 +523,7 @@ export const ShiftVolunteers = ({
     (positionItem) => positionItem.slotsTotal > positionItem.slotsFilled
   );
   const noSignUpReasons =
-    !isAuthenticated || blockers.length === 0
+    isOver || !isAuthenticated || blockers.length === 0
       ? [
           {
             text: isOver
