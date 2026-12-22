@@ -345,6 +345,7 @@ export const ShiftVolunteersDialogAdd = ({
       // display position list
       positionListDisplay = positionListByOpen.map(
         ({
+          noSignup,
           positionName,
           roleRequiredId,
           slotsFilled,
@@ -353,7 +354,8 @@ export const ShiftVolunteersDialogAdd = ({
         }) => {
           const isShiftPositionAvailable =
             isAdmin ||
-            (slotsTotal - slotsFilled > 0 &&
+            (!noSignup &&
+              slotsTotal - slotsFilled > 0 &&
               (roleRequiredId === 0 ||
                 volunteerSelected?.roleList?.some(
                   ({ id: roleId }: { id: number }) => roleId === roleRequiredId

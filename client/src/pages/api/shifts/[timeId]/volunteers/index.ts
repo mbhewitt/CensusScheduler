@@ -75,6 +75,7 @@ const shiftVolunteers = async (
           COALESCE(NULLIF(stp.position_alias, ''), pt.position) AS position,
           pt.prerequisite_id,
           pt.enroll_position_id,
+          pt.no_signup,
           pt.role_id,
           pt.max_per_volunteer,
           pt.min_scheduled_csp,
@@ -176,6 +177,7 @@ const shiftVolunteers = async (
       const resShiftPositionList = dbShiftPositionList.map(
         ({
           enroll_position_id,
+          no_signup,
           max_per_volunteer,
           min_scheduled_csp,
           position_details,
@@ -194,6 +196,7 @@ const shiftVolunteers = async (
             minScheduledCsp:
               min_scheduled_csp == null ? null : Number(min_scheduled_csp),
             positionDetails: position_details,
+            noSignup: Boolean(no_signup),
             positionId: position_type_id,
             positionName: position,
             // #807: nothing to pick when the training is added for them

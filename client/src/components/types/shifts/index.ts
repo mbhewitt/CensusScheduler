@@ -48,6 +48,7 @@ export interface IResShiftPositionCountItem {
   maxPerVolunteer: number | null;
   minScheduledCsp: number | null;
   positionDetails: string;
+  noSignup: boolean; // #807: only the system or an Admin adds people
   positionId: number;
   positionName: string;
   prerequisiteId: number;

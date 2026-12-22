@@ -34,6 +34,7 @@ const shiftPositions = async (
           pt.critical,
           pt.end_time_offset,
           pt.enroll_position_id,
+          pt.no_signup,
           pt.lead,
           pt.position_details,
           pt.position_type_id,
@@ -58,6 +59,7 @@ const shiftPositions = async (
           end_time_offset,
           enroll_position_id,
           lead,
+          no_signup,
           position_details,
           position,
           start_time_offset,
@@ -73,6 +75,7 @@ const shiftPositions = async (
             endTimeOffset: end_time_offset,
             enrollPositionId: enroll_position_id ?? null,
             lead: Boolean(lead),
+            noSignup: Boolean(no_signup),
             details: position_details,
             name: position,
             prerequisite: {
@@ -113,6 +116,7 @@ const shiftPositions = async (
         startTimeOffset,
         grantRoleIds: grantIds,
         enrollPositionId,
+        noSignup,
       }: IReqShiftPositionItem = JSON.parse(req.body);
       // #852: the form's required fields
       if (!isName(positionName)) {
@@ -152,6 +156,13 @@ const shiftPositions = async (
         ]
       );
       await savePositionGrantRoles(Number(positionId), grantIds);
+      if (noSignup !== undefined) {
+        await pool.query(
+          `UPDATE op_position_type SET changed_by=${actor()}, no_signup=?
+           WHERE position_type_id=?`,
+          [Boolean(noSignup), positionId]
+        );
+      }
       // undefined = leave the link alone
       if (enrollPositionId !== undefined) {
         await pool.query(
