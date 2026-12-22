@@ -9,6 +9,7 @@ import {
   EventNote as EventNoteIcon,
   Keyboard as KeyboardIcon,
   Group as GroupIcon,
+  HistoryEdu as HistoryEduIcon,
   Groups3 as Groups3Icon,
   Help as HelpIcon,
   Home as HomeIcon,
@@ -163,6 +164,12 @@ export const pageListSuperAdmin = [
     icon: <AdminPanelSettingsIcon />,
     label: "Permissions",
     path: "/permissions",
+  },
+  {
+    // #426: roles earned from shift history at first sign-in
+    icon: <HistoryEduIcon />,
+    label: "Roles on join",
+    path: "/role-rules",
   },
   {
     // access log + browser telemetry (roadmap item 9)

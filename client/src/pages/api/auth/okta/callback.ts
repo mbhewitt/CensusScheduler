@@ -9,6 +9,7 @@ import { generatePasscode } from "@/utils/generatePasscode";
 import { safeReturnTo } from "@/utils/safeReturnTo";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
+import { grantJoinRoles } from "@/lib/roleJoinRules";
 
 interface OktaTokenResponse {
   access_token: string;
@@ -404,6 +405,19 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
         [newId, playaName, worldName, email, oktaId, passcode]
       );
       shiftboardId = newId;
+    }
+
+    // #426: first time this Okta identity is linked, give the roles the shift
+    // history earns. Never blocks a sign-in.
+    if (byOktaId.length === 0) {
+      try {
+        await grantJoinRoles(shiftboardId!);
+      } catch (ruleErr) {
+        console.warn(
+          "roles on join skipped:",
+          ruleErr instanceof Error ? ruleErr.message : ruleErr
+        );
+      }
     }
 
     // Burner Profile GUID + separate first/last name: one write here covers
