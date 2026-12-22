@@ -1,0 +1,2427 @@
+{
+  "slug": "airport-sampling-lead",
+  "spaceId": 0,
+  "title": "Airport Sampling Shift Lead",
+  "titleFromHive": "",
+  "titleWasTruncatedInHive": false,
+  "summary": "For Airport Sampling Shift Leads: the whole shift, from the lead bag to handing in the data.",
+  "sourceUrl": "",
+  "exportedAt": "2026-12-21T00:00:00Z",
+  "overview": {
+    "id": 7200001,
+    "slug": "airport-sampling-lead-leading-an-airport-sampling-shift-7200001",
+    "title": "Leading an Airport sampling shift",
+    "position": 1,
+    "image": null,
+    "audio": [],
+    "attachments": [],
+    "blocks": [
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "What this course covers"
+      },
+      {
+        "type": "paragraph",
+        "text": "This course walks you through an Airport sampling shift in the order you will live it: before the shift, check-in and the meal, the drive, setting up, running it, problems, and closing."
+      },
+      {
+        "type": "paragraph",
+        "text": "At the Airport, BRC Census samples people as they fly into BRC (Black Rock City). As a Shift Lead your key jobs are:"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "Protecting your team in a hazardous environment by making sure everyone follows safety procedures.",
+          "Providing your team with the supplies they need to do their jobs well.",
+          "Safeguarding the data by doing your best to see that it is collected and recorded correctly.",
+          "Making sure each volunteer feels welcomed, prepared, trusted, valued and proud of what they contribute.",
+          "Keeping the positive, cooperative relationship between Census volunteers and Airport volunteers."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Some details, especially radio channels and protocols, may change once we arrive on playa. Your Shift Lead Binder has a Post-Arrival Updates section with handwritten notes. Check it before every shift: notes can be added at any time during the event."
+      },
+      {
+        "type": "document",
+        "title": "Airport Sampling Shift Lead Guide 2026 (the full guide)",
+        "href": "/training/guides/airport-sampling-shift-lead-guide-2026.pdf",
+        "sizeKb": 546
+      }
+    ],
+    "updatedAt": "2026-12-21T00:00:00Z",
+    "source": "Airport Sampling Shift Lead Guide 2026, p.2 Overview; p.3 Post-Arrival Updates"
+  },
+  "sections": [
+    {
+      "id": 7200002,
+      "slug": "airport-sampling-lead-before-your-shift-7200002",
+      "title": "Before your shift",
+      "position": 1,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Collect the binder, the sampling bags and the lead bag, and check them.",
+            "Sign out the radio correctly.",
+            "Get the transport vehicle ready."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Airport Sampling Shift Lead Guide 2026, p.7-8 Preparing For Your Shift",
+      "lessons": [
+        {
+          "id": 7200003,
+          "slug": "airport-sampling-lead-arrive-early-and-collect-your-binder-7200003",
+          "title": "Arrive early and collect your binder",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Arrive at Census Lab 30-45 minutes before the shift starts so there is time to get your supplies in order."
+            },
+            {
+              "type": "paragraph",
+              "text": "Collect the Airport Shift Lead Binder from the Data Entry Office. It holds:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "the shift roster and shift lead checklist",
+                "labels for the data collection envelope",
+                "your shift's meal pass (a Panda pass since 2026)",
+                "a copy of the guide and other key documents"
+              ]
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Read the roster"
+            },
+            {
+              "type": "paragraph",
+              "text": "The roster tells you whether to stop at Commissary (the staff dining hall) before or after sampling, the anticipated interval number, who the other Shift Lead is, and more."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Meals"
+            },
+            {
+              "type": "paragraph",
+              "text": "Make sure you have what you need for the crew's meal. If you do not, see the Logistics Coordinator before leaving Census Lab."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Envelope and labels"
+            },
+            {
+              "type": "paragraph",
+              "text": "The data collection envelopes are stored in the shift lead bag, and your shift's labels are in the binder. Each shift needs 2 labels and 1 envelope."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.7-8 Preparing For Your Shift, steps 1, 4-6"
+        },
+        {
+          "id": 7200004,
+          "slug": "airport-sampling-lead-sampling-bags-and-the-lead-bag-7200004",
+          "title": "Sampling bags and the lead bag",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Collect the Airport sampling bags from the Data Entry Office. An Airport shift needs five bags: the sampler bags tagged Air1-Air4, and bag 1c, the Airport Shift Lead bag. If a bag is missing, report it to the Sampling Coordinator."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "In each sampling bag"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "about 70 blank sampling forms",
+                "about 6-10 mechanical pencils that work",
+                "about 80 stickers",
+                "about 100 data sheets with fun facts from last year",
+                "a sampling script"
+              ],
+              "key": "numbers"
+            },
+            {
+              "type": "paragraph",
+              "text": "Dispose of marked-up forms from a previous shift (erasure marks). If you find data on one, tell a member of Census Leadership."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "In the lead bag (1c)"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "the Shift Lead binder",
+                "a clicker",
+                "a set of numbered cards: check it is complete and in the right order. Blank cards are available to replace missing ones.",
+                "the data collection envelopes"
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.7 steps 2-3"
+        },
+        {
+          "id": 7200005,
+          "slug": "airport-sampling-lead-one-radio-7200005",
+          "title": "One radio",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Sign out one radio, even if there are two Shift Leads, and check it is fully charged before you leave."
+            },
+            {
+              "type": "paragraph",
+              "text": "Radios run about $1500 apiece and we do not want them to go missing. Fill out the Radio Plan and Sign-Out Sheet every time a radio is removed from, or returned to, the charging station."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Who holds it"
+            },
+            {
+              "type": "paragraph",
+              "text": "During the drive the radio belongs to a Shift Lead who is not driving. It is not safe to use a radio while driving: if the person with the radio is also the driver, they should ask for help or pull over to use it."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.8 step 7; p.11 Using the Radio"
+        },
+        {
+          "id": 7200006,
+          "slug": "airport-sampling-lead-the-transport-vehicle-7200006",
+          "title": "The transport vehicle",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "quote",
+              "text": "Anyone driving the transportation vehicle must first give Census Leadership a copy of their driver's license and sign the relevant driving agreement(s)."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Keys"
+            },
+            {
+              "type": "paragraph",
+              "text": "The vehicle keys are in the Data Entry Office container, hanging next to the check-in/out form. Drivers sign the keys in and out for each shift."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Stock it"
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Dispose of any MOOP (matter out of place: anything that should not be on the playa) left from earlier shifts.",
+                "Check the drinking water. If it is low and your shift begins with a meal, refill at Commissary. If it is low and your shift ends with a meal, ask a Census Lab resident to help refill it before you go.",
+                "Load your five stocked sampling bags.",
+                "Check the emergency snacks are there (only for use if the shift is delayed)."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.8 step 8"
+        },
+        {
+          "id": 7200007,
+          "slug": "airport-sampling-lead-recap-before-your-shift-7200007",
+          "title": "Recap: Before your shift",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Arrive 30-45 minutes early; binder, roster, labels and meal pass.",
+                "Five bags: Air1-Air4 and lead bag 1c with clicker, cards and envelopes.",
+                "One charged radio signed out, licensed driver, water and vehicle checked."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.7-8 Preparing For Your Shift"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7200008,
+          "slug": "airport-sampling-lead-check-yourself-before-your-shift-7200008",
+          "title": "Check yourself: Before your shift",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.7-8 Preparing For Your Shift",
+          "questions": [
+            {
+              "id": 7201001,
+              "text": "Checking a sampling bag, you find a form from an earlier shift with someone's answers faintly visible after erasing. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7210001,
+                  "text": "Add it to this shift's envelope so it gets entered"
+                },
+                {
+                  "id": 7210002,
+                  "text": "Tell a member of Census Leadership that you found data"
+                },
+                {
+                  "id": 7210003,
+                  "text": "Erase it fully and use it on your shift"
+                },
+                {
+                  "id": 7210004,
+                  "text": "Throw it in the bin at the Airport with the other scrap"
+                }
+              ],
+              "after": 7200004
+            },
+            {
+              "id": 7201002,
+              "text": "A volunteer offers to drive the Census vehicle to the Airport. They have a license with them but have never driven for Census. Can they?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7210005,
+                  "text": "Yes, as long as a Shift Lead rides beside them"
+                },
+                {
+                  "id": 7210006,
+                  "text": "Yes, if they show you a valid license before you leave and you write its number on the shift roster"
+                },
+                {
+                  "id": 7210007,
+                  "text": "Only after Census Leadership has a copy of the license and they have signed the driving agreement"
+                },
+                {
+                  "id": 7210008,
+                  "text": "No: only Shift Leads may drive the vehicle"
+                }
+              ],
+              "after": 7200006
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7200009,
+      "slug": "airport-sampling-lead-check-in-and-the-meal-7200009",
+      "title": "Check-in and the meal",
+      "position": 2,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Check volunteers in, check their gear and take the roll.",
+            "Handle having too few or too many people.",
+            "Get the team through Commissary and back to the vehicle."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Airport Sampling Shift Lead Guide 2026, p.8-10 Beginning Your Shift; Visiting the Commissary",
+      "lessons": [
+        {
+          "id": 7200010,
+          "slug": "airport-sampling-lead-check-in-and-gear-7200010",
+          "title": "Check-in and gear",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "As volunteers arrive, remind them to check in on a tablet so their shift is recorded. You will practice this in the on-playa training."
+            },
+            {
+              "type": "paragraph",
+              "text": "Once everyone has arrived, make sure they all have:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "a lab coat with a Census patch (they may borrow one from the rack)",
+                "their Census name badge",
+                "a water bottle",
+                "goggles, a dust mask, chapstick and the like",
+                "closed-toe shoes",
+                "sunscreen and/or a hat"
+              ]
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Set the tone"
+            },
+            {
+              "type": "paragraph",
+              "text": "You set the tone for everyone on the shift. Be kind, friendly, welcoming and enthusiastic, and others will follow your lead. Everyone here, you included, is a volunteer."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.8 Beginning Your Shift, steps 1-2"
+        },
+        {
+          "id": 7200011,
+          "slug": "airport-sampling-lead-roll-call-7200011",
+          "title": "Roll call",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Take the roll, and give a final reminder to check in on a tablet: if they miss this step, their volunteer work may not be recorded."
+            },
+            {
+              "type": "paragraph",
+              "text": "In the first column of the shift roster, \"P/L/C/NS\", note for each volunteer:"
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "P",
+                  "Present"
+                ],
+                [
+                  "L",
+                  "Late"
+                ],
+                [
+                  "C",
+                  "Cancel"
+                ],
+                [
+                  "NS",
+                  "No-show"
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "The fourth column gives an experience score for how many times they have sampled with us: the total number of shifts they have done, plus extra points if their last shift was this year."
+            },
+            {
+              "type": "paragraph",
+              "text": "Check in with each sampler too: do they feel prepared, and do they have any concerns? Make notes on the roster as needed."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.8-9 step 3"
+        },
+        {
+          "id": 7200012,
+          "slug": "airport-sampling-lead-too-few-or-too-many-7200012",
+          "title": "Too few or too many",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "An Airport shift needs at least 3 samplers."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Short: ask the Sampling Coordinator to help you recruit more Census Lab residents.",
+                "Over: the transport vehicle carries 7 volunteers at most. If you have more than 5 volunteers you will need to release a few. Thank anyone you release for coming."
+              ]
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Before you pull away"
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Once everyone is aboard, count them, Shift Leads and samplers, so nobody is left at the Lab.",
+                "The driver confirms all volunteers are present and seated, with no one standing in the back or on a wheel.",
+                "Check that nothing is trailing outside the vehicle."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.9 steps 4-6"
+        },
+        {
+          "id": 7200013,
+          "slug": "airport-sampling-lead-getting-to-commissary-7200013",
+          "title": "Getting to Commissary",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Each shift either begins or ends with a meal, inside the four-hour shift window, at Commissary. The top of the roster gives the plan. Commissary is on 5:30 between E and G."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Meal before the shift"
+            },
+            {
+              "type": "paragraph",
+              "text": "Leave Census Lab, travel down 6:30 to C, turn left toward 5:30, then right at 5:30 until you reach the fenced Commissary area at E. Look for the larger tented structure and park in the Commissary lot through the opening in the black partitions."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Meal after the shift"
+            },
+            {
+              "type": "paragraph",
+              "text": "Go down 5:00, the main road leaving the Airport. The Commissary lot is reached off 5:30 just before E, through the opening in the black partitions."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "The Panda pass"
+            },
+            {
+              "type": "paragraph",
+              "text": "New in 2026: Panda passes replace individual meal pogs. Use the shift roster to count meals, one per volunteer. One Shift Lead goes in first and shows the pass to the staff while volunteers file in and are scanned."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.9 Visiting the Commissary"
+        },
+        {
+          "id": 7200014,
+          "slug": "airport-sampling-lead-running-the-meal-7200014",
+          "title": "Running the meal",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Everyone must have nipples and bottom bits covered before entering (State of Nevada rules). Ask them to keep lab coats on so you can find and count them.",
+                "They wash their hands, get scanned in, get food and sit together. Remind them to look for the Census table sign if they cannot find the group.",
+                "Tell them the End Meal Time from the roster: the time everyone is gathered in the covered area outside, done with dishes, porta-potties and water.",
+                "One lead watches people leave the food service area so nobody is left behind.",
+                "Warn the group about 15 minutes before End Meal Time, and remind them to use the Commissary porta-potties before returning to the vehicle.",
+                "Ask everyone to check they have not left anything behind.",
+                "If your shift begins with a meal and water is low, refill at the station outside Commissary. Anyone with a Commissary ice pass can also get an ice block there.",
+                "Do one more headcount before leaving."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.10 Visiting the Commissary, steps 1-7"
+        },
+        {
+          "id": 7200015,
+          "slug": "airport-sampling-lead-recap-check-in-and-the-meal-7200015",
+          "title": "Recap: Check-in and the meal",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Tablet check-in, gear, then P/L/C/NS on the roster.",
+                "At least 3 samplers; release some if you have more than 5 volunteers.",
+                "Panda pass, covered up, clear End Meal Time, headcount before driving."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.8-10 Beginning Your Shift; Visiting the Commissary"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7200016,
+          "slug": "airport-sampling-lead-check-yourself-check-in-and-the-meal-7200016",
+          "title": "Check yourself: Check-in and the meal",
+          "position": 7,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.8-10 Beginning Your Shift; Visiting the Commissary",
+          "questions": [
+            {
+              "id": 7201003,
+              "text": "Seven keen volunteers have checked in for your Airport shift. What does the guide tell you to do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7210009,
+                  "text": "Take all seven, since the vehicle carries seven"
+                },
+                {
+                  "id": 7210010,
+                  "text": "Release a few, and thank them for coming"
+                },
+                {
+                  "id": 7210011,
+                  "text": "Take all of them and let some stand in the back of the vehicle"
+                },
+                {
+                  "id": 7210012,
+                  "text": "Take six and ask one to walk out and meet you"
+                }
+              ],
+              "after": 7200012
+            },
+            {
+              "id": 7201004,
+              "text": "Only two samplers have shown up and it is nearly time to go. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7210013,
+                  "text": "Cancel the shift and record the two as no-shows"
+                },
+                {
+                  "id": 7210014,
+                  "text": "Ask the Sampling Coordinator to help recruit Census Lab residents"
+                },
+                {
+                  "id": 7210015,
+                  "text": "Go with two, and take the meal first so others can catch up"
+                },
+                {
+                  "id": 7210016,
+                  "text": "Have the Shift Leads fill in as the third sampler and skip the recruiting"
+                }
+              ],
+              "after": 7200012
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7200017,
+      "slug": "airport-sampling-lead-the-drive-and-the-radio-7200017",
+      "title": "The drive and the radio",
+      "position": 3,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Get to the Airport safely and prepare samplers on the way.",
+            "Deal with parking and weather.",
+            "Use the radio the way Census does."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Airport Sampling Shift Lead Guide 2026, p.10-12 Traveling to the Airport; Using the Radio",
+      "lessons": [
+        {
+          "id": 7200018,
+          "slug": "airport-sampling-lead-on-the-way-7200018",
+          "title": "On the way",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Before the vehicle moves, the driver confirms everyone is present and seated, with no one standing in the back or on a wheel and nothing trailing. Then follow 5:00 away from the Man, past Walk-in Camping, to the Airport."
+            },
+            {
+              "type": "paragraph",
+              "text": "A Shift Lead who is not driving handles the radio. It stays on the Census channel for most of the shift, unless you need to contact Airport staff or another channel."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Before you reach the Airport Gate area"
+            },
+            {
+              "type": "paragraph",
+              "text": "Quiz samplers on:"
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "the most important points in the sampling script: participation is voluntary and confidential",
+                "how to fill out the TOP of the Census form for Airport arrivals"
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Remind them to:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "disrupt the flow of traffic as little as possible while still sampling effectively",
+                "watch for airplanes coming in, to be ready for a surge",
+                "remind participants to fill out the front and back of their forms"
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.10-11 Traveling to the Airport"
+        },
+        {
+          "id": 7200019,
+          "slug": "airport-sampling-lead-parking-and-weather-7200019",
+          "title": "Parking and weather",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Parking"
+            },
+            {
+              "type": "paragraph",
+              "text": "When the guide was published it was still an open question where the vehicle should park during a shift. Check the Post-Arrival Updates section of your binder."
+            },
+            {
+              "type": "paragraph",
+              "text": "If there is no parking, circle back to the \"Cell Phone Parking Lot\" on the road leading to the Airport. You may want to drop samplers and equipment off first, depending on how far everyone would have to walk."
+            },
+            {
+              "type": "paragraph",
+              "text": "On the first Airport shifts of the event, ask about parking and draw diagrams in the post-arrival notes for later shifts."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Weather"
+            },
+            {
+              "type": "paragraph",
+              "text": "If you have reason to worry about the weather, radio Census Lab and ask someone to listen to BMIR (Burning Man Information Radio, 94.5 FM) for a rain warning. The weather page later in this course says what to do next."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.11 Traveling to the Airport"
+        },
+        {
+          "id": 7200020,
+          "slug": "airport-sampling-lead-how-to-talk-on-the-radio-7200020",
+          "title": "How to talk on the radio",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "On the Census home channel, your handle (the name you go by on the radio) is your name or playa name. When you talk to the Airport, Lighthouse or another team, your handle is \"Census\"."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Wait until the channel is clear, then call: \"<who you want>, <who you want>, <your handle>\".",
+                "To answer a call: \"<caller>, go for <your handle>\".",
+                "In a conversation, end each statement with \"over\" so the other person knows you are waiting.",
+                "When you are done: \"<your handle> out, channel clear\".",
+                "Switching channels: wait for a break, then say \"<your handle> going to <channel name>\" so people can find you.",
+                "On the new channel: wait for a break, then \"<your handle> on comms\"."
+              ],
+              "key": "call"
+            },
+            {
+              "type": "paragraph",
+              "text": "Leave out radio jargon (\"10-9\", \"what's your 20\"), even if you know it. Others may not."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.11 General Protocol"
+        },
+        {
+          "id": 7200021,
+          "slug": "airport-sampling-lead-channels-and-a-worked-example-7200021",
+          "title": "Channels and a worked example",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "Who",
+                  "Where"
+                ],
+                [
+                  "Census home channel",
+                  "zone Org 2, channel 27"
+                ],
+                [
+                  "Airport",
+                  "zone Org 3, channel 20"
+                ]
+              ],
+              "key": "call"
+            },
+            {
+              "type": "paragraph",
+              "text": "Radios have several zones with several channels each. Switching is shown at Shift Lead training, and a printout of the radio instructions is in the binder. After a call on another channel, switch back home."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Example: tomorrow's arrival time"
+            },
+            {
+              "type": "paragraph",
+              "text": "Customs staff ask you what time Census will arrive tomorrow. You raise a teammate at Census Lab on the home channel:"
+            },
+            {
+              "type": "quote",
+              "text": "\"<Teammate>, <Teammate>, <your handle>.\" ... \"<your handle>, go for <Teammate>.\""
+            },
+            {
+              "type": "quote",
+              "text": "\"I am at the airport and the Customs folks are asking what time we will arrive for sampling tomorrow. Can you find out? Over.\" ... \"Stand by, I'll check the schedule.\""
+            },
+            {
+              "type": "paragraph",
+              "text": "While they check, other Census volunteers ideally hold their traffic until your teammate replies."
+            },
+            {
+              "type": "quote",
+              "text": "\"Tomorrow's shift will arrive at the airport at approximately 12:45 pm. Over.\" ... \"Thank you, I will let them know. <your handle> clear.\""
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.12 Channels to Know; Sample Radio Exchange"
+        },
+        {
+          "id": 7200022,
+          "slug": "airport-sampling-lead-recap-the-drive-and-the-radio-7200022",
+          "title": "Recap: The drive and the radio",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Everyone seated, nothing trailing; then 5:00 out past Walk-in Camping.",
+                "Quiz the script and the top of the form before the Airport Gate area.",
+                "Home is Org 2, channel 27; the Airport is Org 3, channel 20."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.10-12 Traveling to the Airport; Using the Radio"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7200023,
+          "slug": "airport-sampling-lead-check-yourself-the-drive-and-the-radio-7200023",
+          "title": "Check yourself: The drive and the radio",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.10-12 Traveling to the Airport; Using the Radio",
+          "questions": [
+            {
+              "id": 7201005,
+              "text": "You are the only Shift Lead with the radio, and you are also driving. The radio calls for Census. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7210017,
+                  "text": "Ignore all radio traffic until the shift is over"
+                },
+                {
+                  "id": 7210018,
+                  "text": "Hand the call to whoever is standing nearest in the back"
+                },
+                {
+                  "id": 7210019,
+                  "text": "Ask someone to help with the radio, or pull over before you use it"
+                },
+                {
+                  "id": 7210020,
+                  "text": "Answer briefly while driving, since it is only the home channel"
+                }
+              ],
+              "after": 7200018
+            },
+            {
+              "id": 7201006,
+              "text": "You arrive and there is nowhere to park the vehicle. What is the fallback?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7210021,
+                  "text": "Park beside the Office Container while you sample"
+                },
+                {
+                  "id": 7210022,
+                  "text": "Circle back to the Cell Phone Parking Lot, dropping samplers and gear first if the walk is long"
+                },
+                {
+                  "id": 7210023,
+                  "text": "Cancel the shift and return to Census Lab"
+                },
+                {
+                  "id": 7210024,
+                  "text": "Unload everyone and wait on the Airport road with the engine running until a space near the booth opens"
+                }
+              ],
+              "after": 7200019
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7200024,
+      "slug": "airport-sampling-lead-setting-up-at-the-gate-area-7200024",
+      "title": "Setting up at the gate area",
+      "position": 4,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Check in with Airport staff and prepare your samplers, with one lead or two.",
+            "Find your way through the Airport to the sampling counters.",
+            "Set the interval number and get the signs ready."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Airport Sampling Shift Lead Guide 2026, p.12-14 Before Sampling Starts",
+      "lessons": [
+        {
+          "id": 7200025,
+          "slug": "airport-sampling-lead-who-does-what-7200025",
+          "title": "Who does what",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Two things happen before samplers can set up in the gate area: (1) checking in with Airport staff, and (2) preparing samplers."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Two leads"
+            },
+            {
+              "type": "paragraph",
+              "text": "One checks in with Airport staff. The other prepares samplers."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "One lead"
+            },
+            {
+              "type": "paragraph",
+              "text": "Start with preparing samplers. Tell the volunteers to get ready while you check in, meet back at the vehicle when they have finished with porta-potty visits and other preparation, then go and check in."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Preparing samplers"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Remind everyone to take care of themselves: sunscreen, porta-potty, water.",
+                "Teams check the contents of their bags and remind each other of their interval number.",
+                "Quiz them on filling out the TOP of the form for Airport arrivals.",
+                "Have them practice the sampling script.",
+                "Ask if anyone has questions."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.12 Before Sampling Starts"
+        },
+        {
+          "id": 7200026,
+          "slug": "airport-sampling-lead-checking-in-with-airport-staff-7200026",
+          "title": "Checking in with Airport staff",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Check in at the Office Container, which you reach before the airport gate area. Tell the Airport volunteer(s) that Census has arrived to begin a sampling shift.",
+                "When everyone is ready, lead the team to the Gate area, entering the Airport by the pathway that runs past the containers.",
+                "At the Gate, a Shift Lead tells the Airport volunteers, Greeters and Airport staff at this entrance that Census is here to begin a sampling shift to collect our random samples.",
+                "Go on to the sampling counters."
+              ],
+              "key": "steps"
+            },
+            {
+              "type": "paragraph",
+              "text": "The relationship with Airport volunteers is part of your job. Say hello, be clear about why you are there, and keep it friendly."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.12-13 Step 1; entering the Gate area"
+        },
+        {
+          "id": 7200027,
+          "slug": "airport-sampling-lead-the-layout-7200027",
+          "title": "The layout",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "image",
+              "src": "/training/assets/airport-lead-layout.png",
+              "alt": "Map of the Airport arrivals area: arrivals enter at the bottom right, pass the Box Office and Customs, then the three Census booths, and leave through Greeters; Airport Road, parking and two office buildings are at the top"
+            },
+            {
+              "type": "paragraph",
+              "text": "The diagram shows arrivals coming in past the Box Office and Customs, then the Census booths, and leaving through Greeters. The guide's written steps instead describe people walking past the booth to the Customs Cabin, so the order may differ on site. The Office Container used for check-in is near parking, off Airport Road."
+            },
+            {
+              "type": "paragraph",
+              "text": "Parts of the diagram are not to scale. The booth's orientation may be changed at set-up to better fit our needs, but our location in the Airport flow of traffic should stay as shown."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.13 diagram"
+        },
+        {
+          "id": 7200028,
+          "slug": "airport-sampling-lead-interval-signs-and-start-time-7200028",
+          "title": "Interval, signs and start time",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "The interval number"
+            },
+            {
+              "type": "paragraph",
+              "text": "Your interval number should usually be 2. Ask Airport staff about expected volumes: they may have new information. You may wish to raise the interval if they are certain your shift will have an unusually high number of arrivals."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Signs"
+            },
+            {
+              "type": "paragraph",
+              "text": "Between Census shifts, a sign directs participants to walk past the booth to the Customs Cabin. Update the Census signage when you begin."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Start time"
+            },
+            {
+              "type": "paragraph",
+              "text": "Note the sampling start time in the box on your shift roster."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.14"
+        },
+        {
+          "id": 7200029,
+          "slug": "airport-sampling-lead-recap-setting-up-at-the-gate-area-7200029",
+          "title": "Recap: Setting up at the gate area",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Two leads split check-in and preparation; a lone lead prepares first.",
+                "Check in at the Office Container, then tell staff at the gate entrance.",
+                "Interval usually 2; update signs; write down the start time."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.12-14 Before Sampling Starts"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7200030,
+          "slug": "airport-sampling-lead-check-yourself-setting-up-at-the-gate-area-7200030",
+          "title": "Check yourself: Setting up at the gate area",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.12-14 Before Sampling Starts",
+          "questions": [
+            {
+              "id": 7201007,
+              "text": "You are the only Shift Lead and you have just parked. What is the order?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7210025,
+                  "text": "Get volunteers started on their preparation, then check in with Airport staff"
+                },
+                {
+                  "id": 7210026,
+                  "text": "Take everyone straight to the counters and check in afterwards"
+                },
+                {
+                  "id": 7210027,
+                  "text": "Check in first and leave the volunteers waiting in the vehicle for instructions"
+                },
+                {
+                  "id": 7210028,
+                  "text": "Send your most experienced sampler to check in while you set up"
+                }
+              ],
+              "after": 7200025
+            },
+            {
+              "id": 7201008,
+              "text": "Airport staff say a few planes are due, about what you would expect. What interval do you use?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7210029,
+                  "text": "1, so that everyone is sampled on a quiet shift"
+                },
+                {
+                  "id": 7210030,
+                  "text": "4, to be safe in case more planes arrive"
+                },
+                {
+                  "id": 7210031,
+                  "text": "Whatever count you make over the first four minutes"
+                },
+                {
+                  "id": 7210032,
+                  "text": "2"
+                }
+              ],
+              "after": 7200028
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7200031,
+      "slug": "airport-sampling-lead-running-the-shift-7200031",
+      "title": "Running the shift",
+      "position": 5,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Count arrivals and direct the selected ones with the cards and clicker.",
+            "Supervise samplers and protect the forms.",
+            "Handle skips and exceptions without breaking the interval."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Airport Sampling Shift Lead Guide 2026, p.14-16 Coordinating the Random Sampling Process; To Click or Not to Click?",
+      "lessons": [
+        {
+          "id": 7200032,
+          "slug": "airport-sampling-lead-cards-clicker-and-the-line-7200032",
+          "title": "Cards, clicker and the line",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "With two leads, one does the counting with the clicker or numbered cards and stands outside the sampling booth, where it is easy to talk with people walking from the Box Office toward Customs."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Count each arriving passenger and use the interval number to see who is selected.",
+                "Give the selected passenger the number card that matches the clicker number, and point them to a particular sampler: \"Please give this card to the friendly gentleman on the far left.\"",
+                "Keep the cards of non-selected passengers to use again, and put the set back in order after the shift.",
+                "Non-selected passengers go on to Greeters."
+              ],
+              "key": "steps"
+            },
+            {
+              "type": "paragraph",
+              "text": "The sampler collects the card, records the number on the form and saves the card."
+            },
+            {
+              "type": "paragraph",
+              "text": "Ask people waiting for a companion to stay out of the flow: in the booth if there is room, or past the booths toward Greeters. They can also carry on through the Airport process and meet outside the Airport door."
+            },
+            {
+              "type": "paragraph",
+              "text": "Samplers who are not busy wait in the recess of the booth, out of the flow, ready for selected participants."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.14-15 traffic direction"
+        },
+        {
+          "id": 7200033,
+          "slug": "airport-sampling-lead-splitting-the-roles-7200033",
+          "title": "Splitting the roles",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Two leads"
+            },
+            {
+              "type": "paragraph",
+              "text": "The lead with the cards and clicker takes traffic management. The other takes sampler management and supervises the sampling counter. You may want to trade at some point."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "One lead"
+            },
+            {
+              "type": "paragraph",
+              "text": "You are responsible for both. During a break in arrivals, ask your most experienced sampler to shadow you and learn the clicker or card numbers. You will need this when you take a break, or when something needs your attention while passengers are arriving."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Who you deal with"
+            },
+            {
+              "type": "paragraph",
+              "text": "The traffic lead is the most visible member of the Census team. You may need to deal with Box Office, Gate, Customs and Airport personnel. Radio Census Lab if you do not know how to resolve something, and ask your fellow lead or an experienced sampler to help if it happens while passengers are arriving."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.15 Coordinating the Random Sampling Process"
+        },
+        {
+          "id": 7200034,
+          "slug": "airport-sampling-lead-looking-after-samplers-and-forms-7200034",
+          "title": "Looking after samplers and forms",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Check in regularly: questions, supplies, water, a rest or a porta-potty break. Use breaks in air traffic, and because planes can arrive suddenly, send only one sampler on break at a time.",
+                "Collect completed forms from time to time. Check the top of every form you collect, and store them in the shift lead bag. You are responsible for all data on this shift: do not let forms blow away.",
+                "Spot-check whenever you can: passengers are not walking off with forms, and forms are filled out correctly. Note each sampler's performance on the roster."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Errors on forms cause big problems for the volunteers doing data entry and analysis, so be proactive. If you spot one, be kind and polite, correct it, and check again shortly."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.15 Sampler Management Tasks"
+        },
+        {
+          "id": 7200035,
+          "slug": "airport-sampling-lead-when-the-line-backs-up-skips-7200035",
+          "title": "When the line backs up: skips",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "If sampling backs the passenger line up in a way that disrupts the Box Office or other Airport operations, skip participants to keep traffic moving."
+            },
+            {
+              "type": "quote",
+              "text": "Every skipped participant needs a random sampling form with the top filled out, as described in the Random Sampling Guide."
+            },
+            {
+              "type": "paragraph",
+              "text": "You have two options:"
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Get help in the moment: hand a sampler or the other lead the skipped number card so they can complete the form.",
+                "Keep skipped cards in a separate pocket, and fill out the top of a form for each one during a quiet period or at the end of the shift."
+              ],
+              "key": "steps"
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.15-16 Traffic Management Tasks"
+        },
+        {
+          "id": 7200036,
+          "slug": "airport-sampling-lead-to-click-or-not-to-click-7200036",
+          "title": "To click or not to click",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Click every new passenger entering the event during your shift. New and re-entering passengers are not always easy to tell apart:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "New passengers will usually not have airport wristbands of any color.",
+                "Passengers may go back to their plane after passing us. Do not count them the second time through."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "You do not need to ask people whether they are an exception, but you need to know what to do if they tell you."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Law enforcement"
+            },
+            {
+              "type": "paragraph",
+              "text": "Visibly identifiable: ignore them. Do not click or sample. Law enforcement, pilots not staying in BRC and returning crew also need not wait in the Census line."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Found out after you clicked"
+            },
+            {
+              "type": "paragraph",
+              "text": "Pilots who are not entering Burning Man, vendors, Airport or Box Office crew on shift, and returnees (already entered once during this Burn): do not sample, even if the number says to. Wave them on. When the next passenger steps up, do not advance the clicker, but do sample them if the number calls for it. This keeps your interval without sampling non-participants or returnees, either of which could bias the sample."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.16"
+        },
+        {
+          "id": 7200037,
+          "slug": "airport-sampling-lead-recap-running-the-shift-7200037",
+          "title": "Recap: Running the shift",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "One person counts and hands out cards; one watches samplers and forms.",
+                "Skipped passengers still get a form with the top filled out.",
+                "Exception after a click: wave on, and give the next passenger that number."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.14-16 Coordinating the Random Sampling Process; To Click or Not to Click?"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7200038,
+          "slug": "airport-sampling-lead-check-yourself-running-the-shift-7200038",
+          "title": "Check yourself: Running the shift",
+          "position": 7,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.14-16 Coordinating the Random Sampling Process; To Click or Not to Click?",
+          "questions": [
+            {
+              "id": 7201009,
+              "text": "Two planes land together and the line is now blocking the Box Office. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7210033,
+                  "text": "Skip them and click on as if they had not arrived"
+                },
+                {
+                  "id": 7210034,
+                  "text": "Skip participants to keep it moving, and keep their cards so each gets a form with the top filled out"
+                },
+                {
+                  "id": 7210035,
+                  "text": "Hold the line where it is until the samplers catch up, because every selected passenger must be sampled"
+                },
+                {
+                  "id": 7210036,
+                  "text": "Raise the interval from 2 to 4 for the rest of the shift"
+                }
+              ],
+              "branching": true,
+              "after": 7200035
+            },
+            {
+              "id": 7201010,
+              "text": "You click a passenger whose number says to sample, and they tell you they flew in earlier this week and are coming back. What next?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7210037,
+                  "text": "Count them as a skip, fill out the top of a form for them, and carry on clicking with the next passenger"
+                },
+                {
+                  "id": 7210038,
+                  "text": "Sample them, because the number has already come up"
+                },
+                {
+                  "id": 7210039,
+                  "text": "Wave them on and click the next passenger as usual"
+                },
+                {
+                  "id": 7210040,
+                  "text": "Wave them on; do not click for the next passenger, but sample them if the number calls for it"
+                }
+              ],
+              "branching": true,
+              "after": 7200036
+            },
+            {
+              "id": 7201011,
+              "text": "A sampler's passenger wanders toward the door still holding the form. It is a good moment to check what?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7210041,
+                  "text": "That samplers are not letting passengers walk away with sampling forms"
+                },
+                {
+                  "id": 7210042,
+                  "text": "Nothing: forms can be handed to Greeters on the way out"
+                },
+                {
+                  "id": 7210043,
+                  "text": "That the passenger kept their number card as a receipt"
+                },
+                {
+                  "id": 7210044,
+                  "text": "That the sampler records it as a skip, takes a fresh form and carries on with the next passenger"
+                }
+              ],
+              "after": 7200034
+            },
+            {
+              "id": 7201012,
+              "text": "Two samplers both ask for a porta-potty break during a lull. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7210045,
+                  "text": "Ask both to wait until the shift ends"
+                },
+                {
+                  "id": 7210046,
+                  "text": "Send both, since no plane is on the runway"
+                },
+                {
+                  "id": 7210047,
+                  "text": "Send one now and the other when the first is back"
+                },
+                {
+                  "id": 7210048,
+                  "text": "Send both and cover the booth yourself with the cards in your pocket"
+                }
+              ],
+              "after": 7200034
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7200039,
+      "slug": "airport-sampling-lead-feedback-conflict-and-other-people-7200039",
+      "title": "Feedback, conflict and other people",
+      "position": 6,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Give feedback that is kind and clear, and follow up.",
+            "Settle problems in the Airport's close quarters, and know what to report.",
+            "Handle other departments and impatient passengers."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Airport Sampling Shift Lead Guide 2026, p.4-7 Representing BRC Census; p.23-24 Conflict Resolution",
+      "lessons": [
+        {
+          "id": 7200040,
+          "slug": "airport-sampling-lead-feedback-that-lands-7200040",
+          "title": "Feedback that lands",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Everything here builds on the Census Volunteer Behavioral Standards Agreement, which you sign online before coming to playa. Volunteers should feel appreciated, even while you help them fix a mistake. Sampling also needs precision, so sometimes you have to say something."
+            },
+            {
+              "type": "paragraph",
+              "text": "\"You're doing it wrong!\" lacks empathy. \"Do you think you might possibly have made a teeny tiny mistake in your count?\" is so gentle the message is lost. Be kind and clear about the problem:"
+            },
+            {
+              "type": "quote",
+              "text": "\"It got hectic for a little while there, didn't it? I just saw that you have a form for clicker numbers 3 and 9, but not for 6. Did a vehicle get clicked but not sampled, or is there a form hidden at the bottom of a bag?\""
+            },
+            {
+              "type": "paragraph",
+              "text": "Many people get anxious under close watch, so once you think you were understood, go back to your other work. Then circle back within a few minutes to make sure it is really fixed."
+            },
+            {
+              "type": "paragraph",
+              "text": "If you have had to raise the same thing twice with one volunteer, stay close and watch for a while to find the cause. If it persists, you may want to give them a break before coaching further, in case fatigue or dehydration is a factor."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.4 Interacting with Census Volunteers"
+        },
+        {
+          "id": 7200041,
+          "slug": "airport-sampling-lead-giving-feedback-safe-t-7200041",
+          "title": "Giving feedback: SAFE-T",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "As a shift lead you will give feedback to volunteers, and you may need to calm or resolve a conflict between Census volunteers (other leads included), participants or members of other departments. The Census guides borrow two tools from the Burning Man Rangers training, Conflict Resolution and De-escalation, on Hive (Burning Man's online community site). That course is recommended for all shift leads."
+            },
+            {
+              "type": "paragraph",
+              "text": "Check your feedback against SAFE-T before you give it:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "S, Specific: is it clear what the feedback is about? Vague criticism, or even praise, leaves a person unsure how, if, or even what needed changing.",
+                "A, Actionable: is it something the person can actually change? Think about what actions are possible before you speak.",
+                "F, Factual: is it objectively true? Never rely on assumption or hearsay. If you are not sure of the facts, pause.",
+                "E, Empathetic: is it given with the best of intentions? Your aim is to help the person improve. Consider how you would like to hear it.",
+                "T, Timely: soon enough that it is still relevant, but not so soon that the person is not ready to take it in."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.23 Conflict Resolution"
+        },
+        {
+          "id": 7200042,
+          "slug": "airport-sampling-lead-when-feedback-does-not-settle-it-7200042",
+          "title": "When feedback does not settle it",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Rarely, a volunteer feels strongly about the feedback or whether it was needed. Politely ask them to wait for the next pause in passenger arrivals, and use your judgment on whether they keep working until then or take a break. Often a few minutes in the shade, some water and an attentive ear are enough."
+            },
+            {
+              "type": "paragraph",
+              "text": "The Shift Lead Binder can settle a question about procedure, but watch how you use it. \"I can prove you are wrong, look at page 10\" lands very differently from \"Let's look at the guidelines and see how to proceed.\""
+            },
+            {
+              "type": "paragraph",
+              "text": "Interpersonal issues are rare at the Airport because volunteers work fairly independently, but they also work in close quarters. Give the two people a bit of space. If you can without disrupting sampling, pull each aside one at a time and simply listen. Even if you cannot fix it, being heard may help."
+            },
+            {
+              "type": "paragraph",
+              "text": "If tempers rise and there is no quick fix, stay calm and kind:"
+            },
+            {
+              "type": "quote",
+              "text": "\"It's my job as Shift Lead to keep this shift running smoothly and to ensure that everyone is following correct procedures. I'm sorry, but we need to put this conversation on hold for the moment. I think we'll need to talk to Census Leadership about this situation when we get back to the Lab.\""
+            },
+            {
+              "type": "paragraph",
+              "text": "Find them other work meanwhile. If someone is belligerent, cannot calm down, or refuses to follow proper procedure, you may tell them to stay at the transport vehicle until the shift is over."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.4-5"
+        },
+        {
+          "id": 7200043,
+          "slug": "airport-sampling-lead-handling-conflict-flame-7200043",
+          "title": "Handling conflict: FLAME",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Step into a conflict only if it is necessary, safe, and you have some initial understanding of what is going on. Then FLAME gives you a path: Find out, Listen, Analyze, Mediate, Explain."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Find out. First, do nothing: watch before jumping to conclusions. Be aware of scene safety, your body language, your mindset and your assumptions.",
+                "Listen actively. Do not just wait for your turn to talk. Hear as many sides as you can, and take notes if that helps.",
+                "Analyze. Look around you, weigh what you have learned, and confer with others if needed.",
+                "Mediate. Let the people involved decide the resolution if possible. Point out where there is room to move. Guide rather than direct.",
+                "Explain the outcome to the people directly involved, even if they reached it themselves. Keep personal information private if possible."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "The order is flexible. You will often go back from Mediate to Listen, or from Analyze to Find out. Tense situations rarely follow a neat pattern, and each step brings everyone closer to understanding what happened."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.23-24 Conflict Resolution"
+        },
+        {
+          "id": 7200044,
+          "slug": "airport-sampling-lead-notes-and-who-to-tell-7200044",
+          "title": "Notes and who to tell",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Leadership relies on leads to know who stands out, for good reasons or bad. Often a quick roster note is enough: \"this person was awesome\" or \"needed several reminders about completing the top of each sampling form\"."
+            },
+            {
+              "type": "paragraph",
+              "text": "For something more complicated, ask your fellow lead to cover you and write it up while it is fresh, with what happened and what you said. A made-up example:"
+            },
+            {
+              "type": "quote",
+              "text": "\"Sam Sample stepped away from the booth twice without telling me, first for water and then to greet a friend. Both times I asked them to tell me before leaving. The second time they sounded annoyed.\""
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Escalate"
+            },
+            {
+              "type": "paragraph",
+              "text": "If you have the slightest concern about whether someone should work another sampling shift (interpersonal, safety or repeated method errors), go to Census Management or a Volunteer Coordinator as soon as your shift is over. The \"Who's Who\" board shows who is who."
+            },
+            {
+              "type": "paragraph",
+              "text": "For an immediate risk that cannot wait, radio for \"a face-to-face at the sampling point with a member of Census leadership\"."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.5-6"
+        },
+        {
+          "id": 7200045,
+          "slug": "airport-sampling-lead-other-departments-7200045",
+          "title": "Other departments",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "You will meet Gate, Greeters, Commissary, Airport staff and others. Be friendly and professional. Many do not know that we exist or how we work now."
+            },
+            {
+              "type": "paragraph",
+              "text": "Gate staff who monitor the Airport may be concerned about the path we take to the sampling booth, since most people are not allowed there. Airport staff generally expect to see us at the booth, but new volunteers sometimes question us."
+            },
+            {
+              "type": "paragraph",
+              "text": "Usually a polite explanation is enough. Sometimes you may need to refer them to their manager, or assure them the manager knows we are there."
+            },
+            {
+              "type": "paragraph",
+              "text": "If someone wants something that contradicts our instructions, judge the effect on your shift. If you cannot do it and still keep the method, apologize politely and firmly, and pass it up:"
+            },
+            {
+              "type": "quote",
+              "text": "\"I'm sorry, but the Shift Lead Guide specifically tells us to do this a particular way. I can radio to my team to see if the Manager or Assistant Manager are around to make the call, but I can't make the change you're asking for without checking with someone in leadership first.\""
+            },
+            {
+              "type": "paragraph",
+              "text": "Document unusual interactions, good and bad: time, place or radio channel, names if known."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.6 Interacting with Other Departments"
+        },
+        {
+          "id": 7200046,
+          "slug": "airport-sampling-lead-passengers-7200046",
+          "title": "Passengers",
+          "position": 7,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Participants may not know BRC Census exists, or may be surprised to find us at the Airport, since we collected forms at Center Camp for years."
+            },
+            {
+              "type": "paragraph",
+              "text": "Most are interested and cooperative. Some are impatient to get in. Answer with empathy and a short explanation:"
+            },
+            {
+              "type": "quote",
+              "text": "\"I know you're eager to get into BRC, and we're doing our best to keep this delay as short as possible. This process is required in order for our results to be as accurate as possible. Thanks for your patience!\""
+            },
+            {
+              "type": "paragraph",
+              "text": "With questions, balance friendliness and speed, and avoid holding up the line. Someone with a lot of questions can be told how to find Census Lab once they are in BRC."
+            },
+            {
+              "type": "paragraph",
+              "text": "A roster note is often enough, and you can always find the Census Manager, Assistant Manager or a Volunteer Coordinator after your shift. If you are unsure whether something merits it, tell leadership sooner rather than later."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.7 Interacting with Participants"
+        },
+        {
+          "id": 7200047,
+          "slug": "airport-sampling-lead-recap-feedback-conflict-and-other-people-7200047",
+          "title": "Recap: Feedback, conflict and other people",
+          "position": 8,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Be kind and clear, then come back and check.",
+                "Wait for a pause, listen one at a time, and escalate what you cannot settle.",
+                "Hold the method politely; pass big requests up and write them down."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.4-7 Representing BRC Census; p.23-24 Conflict Resolution"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7200048,
+          "slug": "airport-sampling-lead-check-yourself-feedback-conflict-and-other-people-7200048",
+          "title": "Check yourself: Feedback, conflict and other people",
+          "position": 9,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.4-7 Representing BRC Census; p.23-24 Conflict Resolution",
+          "questions": [
+            {
+              "id": 7201013,
+              "text": "A sampler strongly disagrees with your correction while a plane is unloading. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7210049,
+                  "text": "Settle it now at the counter, showing them the page in the binder, so the same mistake does not happen again"
+                },
+                {
+                  "id": 7210050,
+                  "text": "Send them to the vehicle for the rest of the shift straight away"
+                },
+                {
+                  "id": 7210051,
+                  "text": "Ask them to wait for the next pause in arrivals, and decide whether they keep working or take a break meanwhile"
+                },
+                {
+                  "id": 7210052,
+                  "text": "Drop the subject and correct their forms yourself afterwards"
+                }
+              ],
+              "after": 7200042
+            },
+            {
+              "id": 7201014,
+              "text": "A new Gate staffer monitoring the Airport challenges the path your team is using. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7210053,
+                  "text": "Ignore them and keep walking, since the route is allowed"
+                },
+                {
+                  "id": 7210054,
+                  "text": "Take the team back to the vehicle until a manager comes"
+                },
+                {
+                  "id": 7210055,
+                  "text": "Explain politely who we are and how we work; if needed, refer them to their manager or say the manager knows we are there"
+                },
+                {
+                  "id": 7210056,
+                  "text": "Agree to whatever route they suggest, tell the samplers to use it from now on, and note the change on the roster"
+                }
+              ],
+              "after": 7200045
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7200049,
+      "slug": "airport-sampling-lead-weather-and-emergencies-7200049",
+      "title": "Weather and emergencies",
+      "position": 7,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Decide whether to keep sampling, shelter or drive back.",
+            "Make an emergency call from the Airport."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Airport Sampling Shift Lead Guide 2026, p.20-21 Appendices A and B",
+      "lessons": [
+        {
+          "id": 7200050,
+          "slug": "airport-sampling-lead-weather-at-the-airport-7200050",
+          "title": "Weather at the Airport",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "It does not take much rain on the playa to trigger \"shelter in place\", when driving is not permitted. You will hear it on your radio. You may be stuck for hours while the playa dries, so have a plan in mind."
+            },
+            {
+              "type": "paragraph",
+              "text": "Airport staff have very up-to-date weather information, because it affects their work so much. If weather comes up at the start or middle of a shift, you can keep sampling or shelter with Airport staff, depending on how severe it is."
+            },
+            {
+              "type": "paragraph",
+              "text": "If Airport staff or the radio issue a shelter in place, follow the Airport staff's instructions and have your volunteers do the same."
+            },
+            {
+              "type": "paragraph",
+              "text": "Rain can come before hail or lightning, neither of which is safe to be out in with the transport vehicle. The drive back to Census Lab is long, without much shelter. If you have any concern when it is time to leave, do not take chances."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.20 Appendix A: In Case of Weather"
+        },
+        {
+          "id": 7200051,
+          "slug": "airport-sampling-lead-if-you-cannot-get-back-safely-7200051",
+          "title": "If you cannot get back safely",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "If you are not 100% confident you can return to Census Lab safely:"
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Shelter in place at the Airport until conditions clear.",
+                "Radio Census Lab to tell leadership your shift may not return on time.",
+                "Follow Airport staff instructions, as long as they do not put you or your volunteers in danger. If anyone asks, say you are following the weather plan put in place by Census and Airport management.",
+                "For urgent help or time-sensitive questions, use the Airport channel and ask for the Airport Manager or Assistant Manager. If it can wait, hold off until everyone is settled in shelter."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.20 Appendix A"
+        },
+        {
+          "id": 7200052,
+          "slug": "airport-sampling-lead-emergencies-brc911-7200052",
+          "title": "Emergencies: BRC911",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "BRC911 is the radio channel for any emergency that needs outside help. BRC means Black Rock City. It is channel 1 on every zone."
+            },
+            {
+              "type": "paragraph",
+              "text": "If you can, keep two radio holders close together: one monitors your home Census channel, the other uses BRC911. Skip this if the emergency needs an immediate channel change."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Switch to BRC911 and wait for radio silence.",
+                "Say \"break break, emergency traffic\" with a very brief description of the emergency and where it is.",
+                "Once you have contact, be ready to give your name, your call sign (skip it if you do not have one), your department (Census), your location and the nature of the emergency.",
+                "Stay on BRC911 until the Rangers, Emergency Services or other teams arrive to help."
+              ],
+              "key": "call"
+            },
+            {
+              "type": "paragraph",
+              "text": "Your location is \"Airport\", of course, plus specific landmarks that will be easy to spot."
+            },
+            {
+              "type": "paragraph",
+              "text": "With advance warning of dangerous conditions, cancel the shift and return to Census Lab if you can."
+            },
+            {
+              "type": "paragraph",
+              "text": "Then use your home channel to tell the Census Manager and/or Census Lab. That has to wait until you are clear of the incident and free to switch back, or another shift lead can make the call on their radio."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.21 Appendix B: In Case of Emergency"
+        },
+        {
+          "id": 7200053,
+          "slug": "airport-sampling-lead-recap-weather-and-emergencies-7200053",
+          "title": "Recap: Weather and emergencies",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Airport staff are your weather source; follow their shelter orders.",
+                "Not 100% sure you can get back? Stay, and radio Census Lab.",
+                "BRC911, \"break break, emergency traffic\", say Airport and a landmark."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.20-21 Appendices A and B"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7200054,
+          "slug": "airport-sampling-lead-check-yourself-weather-and-emergencies-7200054",
+          "title": "Check yourself: Weather and emergencies",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.20-21 Appendices A and B",
+          "questions": [
+            {
+              "id": 7201015,
+              "text": "It is time to drive back. The sky to the south looks bad and you are fairly, but not completely, sure you would make it. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7210057,
+                  "text": "Start back and pull over to shelter in the vehicle if it starts to rain"
+                },
+                {
+                  "id": 7210058,
+                  "text": "Wait ten minutes and go if no shelter in place has been announced"
+                },
+                {
+                  "id": 7210059,
+                  "text": "Leave right away and drive fast to stay ahead of it"
+                },
+                {
+                  "id": 7210060,
+                  "text": "Shelter at the Airport and radio Census Lab that you may be late"
+                }
+              ],
+              "branching": true,
+              "after": 7200050
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7200055,
+      "slug": "airport-sampling-lead-closing-and-handing-off-7200055",
+      "title": "Closing and handing off",
+      "position": 8,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Stop sampling cleanly and seal the data.",
+            "Leave the Airport with every person and bag.",
+            "Finish at the Lab, reviews included."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Airport Sampling Shift Lead Guide 2026, p.17-18 Closing the Shift; Returning to Census Lab",
+      "lessons": [
+        {
+          "id": 7200056,
+          "slug": "airport-sampling-lead-calling-the-end-7200056",
+          "title": "Calling the end",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A shift has roughly 1 hour 45 minutes of sampling. The bottom of the roster gives estimated time frames. You can end early if conditions are difficult, samplers are fatigued, or no more planes are expected before your closing time."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "The lead with the clicker and cards"
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Stop counting incoming passengers.",
+                "Tell samplers to check their remaining forms once they finish with anyone being sampled.",
+                "Check pockets for skipped cards and complete those forms.",
+                "Record the final clicker or card number on the roster.",
+                "Record the sampling end time on the roster.",
+                "Zero the clicker, put the cards in order, and return both to the correct bag."
+              ],
+              "key": "steps"
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.17 Closing the Shift"
+        },
+        {
+          "id": 7200057,
+          "slug": "airport-sampling-lead-signs-forms-and-envelope-7200057",
+          "title": "Signs, forms and envelope",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "The lead with the samplers"
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Update the Census signs so passengers know to skip the booth until the next shift. Put other Census signs away so nobody is confused while we are gone.",
+                "Check and collect the last completed forms.",
+                "Seal the data collection envelope with 2 labels, for redundancy.",
+                "Write the final clicker or card number on both labels."
+              ]
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Then"
+            },
+            {
+              "type": "paragraph",
+              "text": "Thank your volunteers. Make sure they have all their belongings and sampling bags before leaving the Airport enclosure."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.17 Closing the Shift"
+        },
+        {
+          "id": 7200058,
+          "slug": "airport-sampling-lead-leaving-the-airport-7200058",
+          "title": "Leaving the Airport",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Leave the Airport through Greeters together.",
+                "Return to the vehicle and load all bags and supplies.",
+                "If everyone consents, this is a good time for a group photo.",
+                "Do a final headcount once everyone is aboard. The driver confirms all are seated, nobody standing in the back or on a wheel, and nothing trailing.",
+                "On the ride back to the Lab or Commissary, ask for feedback and note it on the roster."
+              ]
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "If someone wants to stay for a flight"
+            },
+            {
+              "type": "paragraph",
+              "text": "Volunteers may try for a gifted plane ride after their shift, not before, by signing up with the Ride Wrangler under the awning in front of the main Airport structures. Waits are often long. They must understand that they find their own way back, and that they miss the Commissary meal if it was planned for after the shift."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.17-18"
+        },
+        {
+          "id": 7200059,
+          "slug": "airport-sampling-lead-back-at-the-lab-7200059",
+          "title": "Back at the Lab",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Thank the volunteers again.",
+                "Ask anyone who borrowed a lab coat to return it to the rack.",
+                "De-MOOP and unload the vehicle, asking others to help as needed.",
+                "Put all completed forms in the labeled bag in the designated box in the Data Entry Office.",
+                "Return the radio to the charging station and note the time on the Radio Plan and Sign-Out Sheet.",
+                "Hang the vehicle keys on the hook in the office container and sign them back in.",
+                "Restock the sampler bags.",
+                "Review your volunteers on the Census Tablet (next page).",
+                "Return the Airport Shift Lead Binder to the Data Entry Office."
+              ],
+              "key": "steps"
+            },
+            {
+              "type": "paragraph",
+              "text": "Questions before you come to the playa can go to censusvolunteercoordinators@burningman.org."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.18 Returning to Census Lab"
+        },
+        {
+          "id": 7200060,
+          "slug": "airport-sampling-lead-review-your-volunteers-7200060",
+          "title": "Review your volunteers",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Once the volunteers have left, or before your shift ends, review each sampler on the Census Tablet. Enter notes about how each person did: the notes are what make the review process better."
+            },
+            {
+              "type": "paragraph",
+              "text": "The ratings are:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Consider for leadership",
+                "Exceeds expectations",
+                "Meets expectations (the default)",
+                "Needs coaching",
+                "Not a good fit (details are in the Tablet Manual)"
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "When you think you are done, look back over the list. If you marked everyone with the same rating, take the time to pick out a few standout volunteers and say more about them in the Notes field."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.18 step 8"
+        },
+        {
+          "id": 7200061,
+          "slug": "airport-sampling-lead-recap-closing-and-handing-off-7200061",
+          "title": "Recap: Closing and handing off",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Stop counting, finish forms, record final number and end time.",
+                "Envelope: 2 labels, final number on both; signs set to skip the booth.",
+                "Radio, keys, forms, bags, reviews, binder."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.17-18 Closing the Shift; Returning to Census Lab"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7200062,
+          "slug": "airport-sampling-lead-check-yourself-closing-and-handing-off-7200062",
+          "title": "Check yourself: Closing and handing off",
+          "position": 7,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Airport Sampling Shift Lead Guide 2026, p.17-18 Closing the Shift; Returning to Census Lab",
+          "questions": [
+            {
+              "id": 7201016,
+              "text": "You are closing and remember two skipped number cards in your pocket. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7210061,
+                  "text": "Return the cards to the set; skips at the end do not need forms"
+                },
+                {
+                  "id": 7210062,
+                  "text": "Write the two card numbers on the envelope labels instead"
+                },
+                {
+                  "id": 7210063,
+                  "text": "Fill out the top of a sampling form for each before you record and seal"
+                },
+                {
+                  "id": 7210064,
+                  "text": "Subtract two from the final clicker number on the roster"
+                }
+              ],
+              "after": 7200056
+            },
+            {
+              "id": 7201017,
+              "text": "What goes on the two envelope labels besides the shift information they already carry?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7210065,
+                  "text": "The sampling end time, on the outside label only"
+                },
+                {
+                  "id": 7210066,
+                  "text": "The playa names of the samplers, on both labels"
+                },
+                {
+                  "id": 7210067,
+                  "text": "The number of completed forms, on one label"
+                },
+                {
+                  "id": 7210068,
+                  "text": "The final clicker or card number, on both labels"
+                }
+              ],
+              "after": 7200057
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "sections": 8,
+    "lessons": 45,
+    "quizzes": 8,
+    "questions": 17
+  }
+}
