@@ -35,6 +35,7 @@ import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
 import type { IReqShiftPositionItem } from "@/components/types/shifts/positions";
 import type { IResShiftPositionDefaults } from "@/components/types/shifts/positions";
+import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 export const ShiftPositionsCreate = () => {
@@ -56,12 +57,14 @@ export const ShiftPositionsCreate = () => {
   // ------------------------------------------------------------
   const {
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
     handleSubmit,
   } = useForm({
     defaultValues,
     mode: "onBlur",
   });
+  // UX-09: leaving with unsaved changes asks first
+  useUnsavedChangesWarning(isDirty);
   const router = useRouter();
   const { enqueueSnackbar } = useSnackbar();
   const theme = useTheme();

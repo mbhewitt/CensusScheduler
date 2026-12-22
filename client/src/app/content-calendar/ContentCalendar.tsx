@@ -23,6 +23,7 @@ import { useState } from "react";
 import useSWR from "swr";
 
 import { Hero } from "@/components/layout/Hero";
+import { useGuardedClose } from "@/components/general/useGuardedClose";
 import type { ICalendarEntry } from "@/lib/contentCalendar.logic";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
@@ -51,6 +52,7 @@ export const ContentCalendar = () => {
   );
   const [edit, setEdit] = useState<Draft | null>(null);
   const [problem, setProblem] = useState("");
+  const guard = useGuardedClose(Boolean(edit), () => setEdit(null));
 
   const send = async (method: string, url: string, body?: object) => {
     setProblem("");
@@ -169,9 +171,9 @@ export const ContentCalendar = () => {
           </>
         )}
       </Container>
-      <Dialog fullWidth onClose={() => setEdit(null)} open={Boolean(edit)}>
+      <Dialog fullWidth onClose={guard.onClose} open={Boolean(edit)}>
         <DialogTitle>{edit?.entryId ? "Edit entry" : "Add entry"}</DialogTitle>
-        <DialogContent>
+        <DialogContent onInput={guard.onInput}>
           <Stack gap={2} sx={{ pt: 1 }}>
             {field("title", "What")}
             {field("link", "Page in the app (e.g. /forms)")}
@@ -239,6 +241,7 @@ export const ContentCalendar = () => {
           </Button>
         </DialogActions>
       </Dialog>
+      {guard.prompt}
     </>
   );
 };

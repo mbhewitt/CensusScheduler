@@ -54,9 +54,19 @@ export const FormEdit = ({ formId }: { formId: number }) => {
   );
   const { data: roles } = useSWR<IResRoleRowItem[]>("/api/roles", fetcherGet);
   const { enqueueSnackbar } = useSnackbar();
-  const [form, setForm] = useState<IForm | null>(null);
+  const [form, setFormState] = useState<IForm | null>(null);
+  // UX-09: any edit on this page counts until it's saved
+  const [isDirty, setIsDirty] = useState(false);
+  useUnsavedChangesWarning(isDirty);
+  const setForm = (next: IForm) => {
+    setIsDirty(true);
+    setFormState(next);
+  };
   useEffect(() => {
-    if (data) setForm(data.form);
+    if (data) {
+      setFormState(data.form);
+      setIsDirty(false);
+    }
   }, [data]);
 
   if (error) return <ErrorPage />;
@@ -107,6 +117,7 @@ export const FormEdit = ({ formId }: { formId: number }) => {
                 method: "PATCH",
               },
       });
+      setIsDirty(false);
       await mutate();
       enqueueSnackbar(
         <SnackbarText>
@@ -374,7 +385,21 @@ export const FormEdit = ({ formId }: { formId: number }) => {
             ? "Draft: only form editors can see it, from Preview. Publish when leadership has reviewed it."
             : "Published: volunteers see it while it's open. Saved changes wait in Drafts until a form editor publishes them."}
         </Typography>
-        <Stack direction="row" gap={2} flexWrap="wrap">
+        {/* stays in reach: the page is long */}
+        <Stack
+          direction="row"
+          gap={2}
+          flexWrap="wrap"
+          sx={{
+            bgcolor: "background.default",
+            borderTop: 1,
+            borderColor: "divider",
+            bottom: 0,
+            py: 1,
+            position: "sticky",
+            zIndex: 2,
+          }}
+        >
           <Button onClick={() => save()} variant="contained">
             Save
           </Button>

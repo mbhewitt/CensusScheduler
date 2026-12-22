@@ -40,6 +40,7 @@ import type {
   IResShiftPositionDefaults,
   IResShiftPositionItem,
 } from "@/components/types/shifts/positions";
+import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 interface IShiftPositionsUpdateProps {
@@ -75,13 +76,15 @@ export const ShiftPositionsUpdate = ({
   // ------------------------------------------------------------
   const {
     control,
-    formState: { defaultValues: defaultValuesLoaded, errors },
+    formState: { defaultValues: defaultValuesLoaded, errors, isDirty },
     handleSubmit,
     reset,
   } = useForm({
     defaultValues,
     mode: "onBlur",
   });
+  // UX-09: leaving with unsaved changes asks first
+  useUnsavedChangesWarning(isDirty);
   const { enqueueSnackbar } = useSnackbar();
   const theme = useTheme();
 

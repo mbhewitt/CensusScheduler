@@ -5,6 +5,7 @@ import { type RichTextEditorRef } from "mui-tiptap";
 import { useEffect, useRef, useState } from "react";
 
 import { RichEditor } from "@/components/content/RichTextField";
+import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import { checkCopy, type ICopyIssue } from "@/lib/styleCheck";
 
 export interface IContentVersion {
@@ -53,6 +54,9 @@ const ContentEditor = ({
   const [conflict, setConflict] = useState<IContentVersion | null>(null);
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  // UX-09: leaving the page mid-edit asks first
+  const [isDirty, setIsDirty] = useState(false);
+  useUnsavedChangesWarning(isDirty);
   // the version this save is "on top of"; moves forward after a conflict
   const [base, setBase] = useState(baseId);
   // #873 c: grammar + BM style issues; each must be fixed or ignored to save
@@ -176,7 +180,11 @@ const ContentEditor = ({
           {error}
         </Alert>
       )}
-      <RichEditor content={initialHtml} ref={rteRef} />
+      <RichEditor
+        content={initialHtml}
+        onUpdate={() => setIsDirty(true)}
+        ref={rteRef}
+      />
       {issues.length > 0 && (
         <Alert severity="info" sx={{ mt: 1 }}>
           <Typography variant="body2" sx={{ mb: 0.5 }}>
