@@ -590,21 +590,26 @@ export const VolunteerInfo = ({
           </Typography>
           <Typography color="text.secondary" sx={{ mb: 1 }} variant="body2">
             The arrival date you selected is prior to the gate opening at the
-            event. Do you already have a pass for early entry through a
-            different department, or would you like Census to provide this?
+            event. Do you already have early entry another way (theme camp, art
+            project, department, etc.), or would you like Census to provide this?
           </Typography>
           <Select
             aria-label="Early entry source"
             onChange={(e) => handleOtherSapToggle(e.target.value === "other")}
             size="small"
-            sx={{ minWidth: { xs: "100%", sm: 300 } }}
+            // the options are long: wrap them on a phone, don't widen the page
+            sx={{
+              maxWidth: "100%",
+              minWidth: { xs: "100%", sm: 300 },
+              "& .MuiSelect-select": { whiteSpace: "normal" },
+            }}
             value={hasOtherSap ? "other" : "census"}
           >
             <MenuItem value="census">
               I would like Census to provide early entry
             </MenuItem>
             <MenuItem value="other">
-              I already have early entry through another department
+              I already have early entry another way
             </MenuItem>
           </Select>
         </Box>

@@ -1,4 +1,4 @@
-import { test, expect, request } from "@playwright/test";
+import { test, expect, request, type Page } from "@playwright/test";
 import dayjs from "dayjs";
 import {
   insertVolunteer,
@@ -162,9 +162,17 @@ test.describe("VIP Page", () => {
     await expect(page.getByText(/^Early Entry$/)).toHaveCount(0);
   });
 
+  // signInAs provisions the browser as a tablet, which the client treats as on
+  // playa; drop that so an off-playa build shows the off-playa checklist
+  const signInOffPlaya = async (page: Page) => {
+    await signInAs(page, vipVolunteer);
+    await page.context().clearCookies({ name: "census-device" });
+    await page.evaluate(() => sessionStorage.clear());
+  };
+
   test("VIP page shows plans (arrival + early entry)", async ({ page }) => {
     test.skip(isOnPlayaBuild, "on-playa plans item is camping only (#646)");
-    await signInAs(page, vipVolunteer);
+    await signInOffPlaya(page);
 
     await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
 
@@ -181,7 +189,7 @@ test.describe("VIP Page", () => {
 
   test("arrival date dropdown shows selected date", async ({ page }) => {
     test.skip(isOnPlayaBuild, "arrival UI is off-playa only (#646)");
-    await signInAs(page, vipVolunteer);
+    await signInOffPlaya(page);
 
     await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
 
@@ -223,7 +231,7 @@ test.describe("VIP Page", () => {
 
   test("early entry dropdown defaults to Census", async ({ page }) => {
     test.skip(isOnPlayaBuild, "early entry UI is off-playa only (#646)");
-    await signInAs(page, vipVolunteer);
+    await signInOffPlaya(page);
 
     await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
 
@@ -240,7 +248,7 @@ test.describe("VIP Page", () => {
     // Reset OtherSAP state via API first
     await removeRole(vipVolunteer.shiftboardId, ROLE_OTHER_SAP_ID);
 
-    await signInAs(page, vipVolunteer);
+    await signInOffPlaya(page);
 
     await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
 
@@ -250,11 +258,11 @@ test.describe("VIP Page", () => {
     });
     await expect(earlyEntrySelect).toBeVisible({ timeout: 10_000 });
 
-    // Toggle to "other department"
+    // Toggle to "another way"
     await earlyEntrySelect.click();
     await page
       .getByRole("option", {
-        name: /already have early entry through another department/i,
+        name: /already have early entry another way/i,
       })
       .click();
 
@@ -265,7 +273,7 @@ test.describe("VIP Page", () => {
 
     // Reset: switch back to Census
     const updatedSelect = page.locator('[role="combobox"]').filter({
-      hasText: /another department/i,
+      hasText: /another way/i,
     });
     await updatedSelect.click();
     await page
