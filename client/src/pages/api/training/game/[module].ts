@@ -2,7 +2,9 @@ import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { actor } from "@/lib/actor";
+import { cleanMastered, hasAll } from "@/lib/masteredSet";
 import { cleanState, type GameModule, isComplete } from "@/lib/samplingGame";
+import { ROUND_IDS } from "@/lib/shiftTimeline";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
@@ -36,6 +38,12 @@ const sampling = (m: GameModule, role: number) =>
 const MODULES: Record<string, ReturnType<typeof module_>> = {
   airport: sampling("airport", 2000049), // migration 042
   gate: sampling("gate", 2000048),
+  // migration 160
+  "shift-timeline": module_(
+    2000160,
+    cleanMastered(ROUND_IDS),
+    hasAll(ROUND_IDS)
+  ),
 };
 
 const game = async (

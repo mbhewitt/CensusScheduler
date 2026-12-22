@@ -14,4 +14,11 @@ export const PRACTICE_GAMES: PracticeGame[] = [
     href: "/training/sampling-game",
     title: "Random Sampling practice game",
   },
+  {
+    blurb:
+      "Put a sampling shift in order, from arriving at Census Lab to closing out.",
+    courses: ["random-sampling"],
+    href: "/training/shift-timeline",
+    title: "Shift timeline practice",
+  },
 ];
