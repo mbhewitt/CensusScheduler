@@ -1,14 +1,19 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import { expect, test } from "@playwright/test";
 
 import {
   ADMIN_VOLUNTEER,
   ROLE_SUPER_ADMIN_ID,
+  signInAs,
   makeTestVolunteer,
 } from "../fixtures/test-data";
 import {
   assignRole,
   cleanupAllTestData,
   closePool,
+  getPool,
   insertVolunteer,
 } from "../helpers/db";
 import { buildSessionCookieHeader } from "../helpers/session";
@@ -85,5 +90,47 @@ test.describe.serial("SAP shift exemption (#580)", () => {
     });
     expect(["complete", "missing"]).toContain(person.standing);
     expect(person.missingSummary).not.toContain("12 CSP");
+  });
+
+  test("the migration keeps today's Staff waived; new Staff are not", async ({
+    page,
+    request,
+  }) => {
+    const role = 9_000_580;
+    await getPool().execute(
+      "INSERT INTO op_roles (role_id, role, census_shift_points) VALUES (?, 'E2E Points Role', 16)",
+      [role]
+    );
+    await assignRole(volunteer.shiftboardId, role);
+    await assignRole(volunteer.shiftboardId, 2000006);
+    const exempt = async () =>
+      (
+        await (
+          await request.get(`/api/volunteers/${volunteer.shiftboardId}/info`, {
+            headers: admin(),
+          })
+        ).json()
+      ).roleThresholds.find(
+        (t: { role: string }) => t.role === "E2E Points Role"
+      ).exempt;
+    const item = async () => {
+      await page.goto(`/volunteers/${volunteer.shiftboardId}/info`);
+      return page.getByText(/shift requirements for E2E Points Role/);
+    };
+
+    // Staff alone no longer waives the points
+    expect(await exempt()).toBe(false);
+    await signInAs(page, volunteer);
+    await (await item()).click();
+    await expect(page.getByText("at least 16 CSP")).toBeVisible();
+
+    const sql = readFileSync(
+      path.join(process.cwd(), "../migrations/087_staff_points_exemptions.sql"),
+      "utf8"
+    ).replace(/^--.*$/gm, "");
+    for (const statement of sql.split(";")) {
+      if (statement.trim()) await getPool().query(statement);
+    }
+    expect(await exempt()).toBe(true);
   });
 });

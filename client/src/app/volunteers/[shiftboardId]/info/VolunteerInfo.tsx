@@ -845,23 +845,19 @@ export const VolunteerInfo = ({
     });
   }
 
-  // Staff are exempt from CSP tracking \u2014 same copy is reused below for
-  // role-threshold (camp / ticket) items so a Staff volunteer never sees a
-  // CSP gauge anywhere in the checklist (per Mew 2026-05-25).
-  const staffNoCspCopy = (
-    <Typography>
-      As Census Staff we know you will work your butt off, so we don&rsquo;t
-      track CSP.
-    </Typography>
-  );
-
-  // Staff bypass
+  // #580: the Staff role is a staff credential: early entry, no Census SAP.
+  // Anything else a staff member is excused from is an exemption (#613).
   if (isStaff) {
     checklistItems.push({
       id: "staff",
       label: "Staff \u2014 Early entry confirmed",
       done: true,
-      content: staffNoCspCopy,
+      content: (
+        <Typography>
+          Your staff credential covers early entry, so you don&rsquo;t need a
+          Census SAP.
+        </Typography>
+      ),
     });
   }
 
@@ -894,8 +890,6 @@ export const VolunteerInfo = ({
   );
 
   // Role-based thresholds (Counter Culture, Census Lab, Census Ticket).
-  // Staff short-circuit: the CSP gauge is replaced by the no-CSP copy,
-  // regardless of actual currentCsp/requiredCsp.
   for (const rt of roleThresholds) {
     const displayRole = ROLE_DISPLAY_NAMES[rt.role] ?? rt.role;
     const withSteward = rt.role === "CensusLabCamp" && !labStewardExempt;
@@ -906,12 +900,10 @@ export const VolunteerInfo = ({
     checklistItems.push({
       id: `role-${rt.role}`,
       label: `Meet shift requirements for ${displayRole}`,
-      done: (isStaff || rt.fulfilled) && (!withSteward || hasLabStewardShift),
+      done: rt.fulfilled && (!withSteward || hasLabStewardShift),
       content: (
         <Box>
-          {isStaff ? (
-            staffNoCspCopy
-          ) : rt.exempt ? (
+          {rt.exempt ? (
             <Typography>
               Census has marked this requirement as not needed for you.
             </Typography>
@@ -1180,13 +1172,9 @@ export const VolunteerInfo = ({
   const completedItems = shownItems.filter((item) => item.done);
 
   // show CSP bar when relevant
-  // Staff are CSP-exempt across the whole checklist (per Mew 2026-05-25),
-  // so the global gauge should not appear at all for them — even if they
-  // happen to have a role threshold attached.
   const showCspBar =
-    !isStaff &&
-    ((isPreOpen && !hasOtherSap && !sapStatus.shiftsExempt) ||
-      roleThresholds.some((rt) => !rt.exempt));
+    (isPreOpen && !isStaff && !hasOtherSap && !sapStatus.shiftsExempt) ||
+    roleThresholds.some((rt) => !rt.exempt);
 
   // render
   // ------------------------------------------------------------
