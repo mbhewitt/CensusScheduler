@@ -20,6 +20,7 @@ import {
   checkIsAuthenticated,
   checkIsSuperAdmin,
 } from "@/utils/checkIsRoleExist";
+import { useSignOutStatus } from "@/utils/signOutStatus";
 
 interface IAuthGateProps {
   accountTypeToCheck: string;
@@ -70,6 +71,8 @@ export const AuthGate = ({
   const permissions = usePermissions(Boolean(permission));
   if (permission && permissions?.has(permission)) isAuthorized = true;
   const isCheckingPermission = Boolean(permission) && !permissions;
+  // leaving the page now could drop the person off the sign-out screen
+  const signOutStatus = useSignOutStatus();
 
   // determine if user has any session at all
   // ------------------------------------------------------------
@@ -81,6 +84,7 @@ export const AuthGate = ({
   useEffect(() => {
     // before hydration a signed-in user still reads signed-out; redirecting
     // then bounced every full page load through /sign-in and back
+    if (signOutStatus) return;
     if (isHydrated && !isAuthorized && !hasSession && !isCheckingPermission) {
       if (pathname) {
         // keep ?query and #hash (e.g. #profile opens the pop-up, #814)
@@ -99,6 +103,7 @@ export const AuthGate = ({
     hasSession,
     pathname,
     router,
+    signOutStatus,
   ]);
 
   // render

@@ -2,13 +2,19 @@ import {
   createContext,
   Dispatch,
   ReactNode,
+  useCallback,
   useEffect,
   useMemo,
   useReducer,
   useState,
 } from "react";
+import { mutate } from "swr";
 
-import { SESSION_STATE_STORAGE } from "@/constants";
+import {
+  SESSION_SIGN_IN,
+  SESSION_SIGN_OUT,
+  SESSION_STATE_STORAGE,
+} from "@/constants";
 import {
   ISessionAction,
   ISessionState,
@@ -48,10 +54,14 @@ const sessionInitial: ISessionState = {
 export const SessionProvider = ({ children }: ISessionProviderProps) => {
   // reducer
   // ------------------------------------------------------------
-  const [sessionState, sessionDispatch] = useReducer(
-    sessionReducer,
-    sessionInitial
-  );
+  const [sessionState, dispatch] = useReducer(sessionReducer, sessionInitial);
+  // Fetched data belongs to whoever was signed in, and many of its keys carry
+  // no user id: drop it all at every sign-in and sign-out.
+  const sessionDispatch = useCallback((action: ISessionAction) => {
+    if (action.type === SESSION_SIGN_IN || action.type === SESSION_SIGN_OUT)
+      mutate(() => true, undefined, { revalidate: false });
+    dispatch(action);
+  }, []);
 
   // other hooks
   // ------------------------------------------------------------
@@ -88,7 +98,7 @@ export const SessionProvider = ({ children }: ISessionProviderProps) => {
     }
     // if session state was persisted then rehydrate context from it
     if (sessionStateStorage.settings?.isAuthenticated) {
-      sessionDispatch({
+      dispatch({
         payload: sessionStateStorage,
         type: SESSION_STATE_STORAGE,
       });

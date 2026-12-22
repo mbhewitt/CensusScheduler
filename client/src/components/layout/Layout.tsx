@@ -1,5 +1,6 @@
 import { ReactNode, useContext, useEffect } from "react";
 
+import { SignOutUnfinished } from "@/components/general/SignOutUnfinished";
 import { DeveloperCard } from "@/components/layout/developer-card";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
@@ -48,6 +49,7 @@ export const Layout = ({ children }: ILayoutProps) => {
       {children}
       <Footer />
       {(isAccountTypeEnabled || isDateTimeEnabled) && <DeveloperCard />}
+      <SignOutUnfinished />
     </>
   );
 };
