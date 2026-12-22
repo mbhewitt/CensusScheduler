@@ -16,7 +16,7 @@ import { fetcherGet } from "@/utils/fetcher";
 const LABELS: Record<TSeason, string> = {
   event: "Event under way",
   full: "All shifts filled",
-  off: "Off season (shifts not released yet)",
+  off: "Off season",
   open: "Shifts open",
   survey: "Survey",
 };
@@ -79,7 +79,7 @@ export const SeasonPicker = () => {
       onChange={(e) => choose(e.target.value)}
       select
       size="small"
-      sx={{ minWidth: { sm: 360, xs: "100%" }, mt: 1 }}
+      sx={{ mt: 1, width: { sm: 360, xs: 1 } }}
       value={data.chosen}
     >
       <MenuItem value="auto">Automatic (now: {LABELS[data.auto]})</MenuItem>
