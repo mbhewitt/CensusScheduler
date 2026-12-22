@@ -29,6 +29,7 @@ import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
 import type { IResRoleRowItem } from "@/components/types/roles";
+import { csvText } from "@/lib/csv";
 import {
   choicesOf,
   type FormAnswers as Answers,
@@ -62,7 +63,7 @@ const matches = (
   if (type === "ranking") return Array.isArray(a) && a.length > 0 && hit(a[0]);
   return Array.isArray(a) ? a.some(hit) : typeof a === "string" && hit(a);
 };
-const csvCell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+const csvCell = (v: string | number) => `"${csvText(v).replace(/"/g, '""')}"`;
 
 // /forms/[formId]/answers (#844), SuperAdmin / FormEditor: per-question totals, every answer,
 // a CSV, and "Add role" for the people ticked (always a person's call, never

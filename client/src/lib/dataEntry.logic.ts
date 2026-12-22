@@ -10,6 +10,8 @@
 // An option whose label ends in "*" has a write-in line; its words go in
 // `${id}_text`.
 
+import { csvText } from "./csv";
+
 export interface EntryField {
   digits?: number; // num: how many digits fit on the paper
   id: string;
@@ -154,8 +156,9 @@ export interface EntryFormRow {
 }
 
 const cell = (v: unknown) => {
-  const s = String(v ?? "");
-  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  const s = csvText(v);
+  // ; and tab too: some spreadsheets split an unquoted cell on them
+  return /[",;\t\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 const line = (vals: unknown[]) => vals.map(cell).join(",");
 const fieldColumns = (fields: EntryField[]) =>
