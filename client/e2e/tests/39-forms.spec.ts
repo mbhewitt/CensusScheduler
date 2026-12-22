@@ -195,7 +195,7 @@ test.describe("Yearly forms (#844)", () => {
       data: JSON.stringify({
         slug: SLUG,
         title: "E2E Meerkat Form",
-        year: 2096,
+        year: 2092, // a year no other test here uses
       }),
       headers: as(editor.shiftboardId),
     });
