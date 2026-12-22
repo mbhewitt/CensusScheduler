@@ -59,7 +59,9 @@ interface IAgendaItem {
   department: string;
   csp: string;
   canceled: boolean;
-  // set on "mine" rows only — drives the #308 critical-drop warning
+  // set on "mine" rows only: the position held, and the #308 critical-drop
+  // warning
+  positionName?: string;
   critical?: boolean;
   state: "mine" | "open" | "full" | "conflict" | "ineligible";
   slots?: { filled: number; total: number };
@@ -138,9 +140,9 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
         dateName: s.dateName,
         startTime: s.startTime,
         endTime: s.endTime,
-        title: s.positionName,
-        // mine payload has no shift type — department is the best available
-        type: m.department.name,
+        title: s.shiftName,
+        type: s.shiftName,
+        positionName: s.positionName,
         department: m.department.name,
         csp: cspLabel(s.csp, s.csp),
         canceled: s.canceled,
@@ -190,7 +192,7 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
                 ? "conflict"
                 : "open",
         slots: { filled: o.slotsFilled, total: o.slotsTotal },
-        conflictWith: clash ? clash.shift.positionName : undefined,
+        conflictWith: clash ? clash.shift.shiftName : undefined,
         // Shown even when full (Chipper 2026-07-07): both facts are useful —
         // if it's full AND they lack the role, they know not to check back
         // hoping a slot opens (it wouldn't help), and they learn which role
@@ -347,12 +349,8 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
   // (still narrowed by the other filters), and the bottom section is dropped.
   //
   // Type/Availability describe *open (browse) shifts* and never hide a shift
-  // you're already signed up for: a "mine" item has no shift-type (its `type`
-  // is a department-name fallback, so a Type filter can't match it) and its
-  // state is "mine" (never "open"/"full", so an Availability filter can't
-  // match it either). Applying those two to your own shifts silently dropped
-  // them from the top list — the bug Chipper hit (2026-07-15). So they're
-  // exempt; only Timeline/Date (real properties of a mine item) narrow it.
+  // you're already signed up for (Chipper 2026-07-15): only Timeline/Date
+  // narrow your own.
   const mainDays = useMemo(
     () =>
       groupByDay(
@@ -514,6 +512,11 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
                   <Typography variant="body2">
                     🕐 {formatTime(item.startTime, item.endTime)}
                   </Typography>
+                  {item.positionName && (
+                    <Typography variant="body2">
+                      Position: {item.positionName}
+                    </Typography>
+                  )}
                   {item.slots && (
                     <Typography variant="body2">
                       👥{" "}
@@ -969,7 +972,7 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
               date: removeDialogItem.date,
               dateName: removeDialogItem.dateName,
               endTime: removeDialogItem.endTime,
-              positionName: removeDialogItem.title,
+              positionName: removeDialogItem.positionName ?? "",
               startTime: removeDialogItem.startTime,
               timePositionId: removeDialogItem.timePositionId ?? 0,
             }}
