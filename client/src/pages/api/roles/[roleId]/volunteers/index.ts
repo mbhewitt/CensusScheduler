@@ -5,7 +5,12 @@ import type {
   IReqRoleVolunteerItem,
   IResRoleVolunteerItem,
 } from "@/components/types/roles";
+import { ROLE_SUPER_ADMIN_ID } from "@/constants";
+import { isAdmin, isSuperAdmin } from "@/lib/authz";
+import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
+import { sendFormInvites } from "@/lib/formInvites";
 
 const roleVolunteers = async (req: NextApiRequest, res: NextApiResponse) => {
   const { roleId } = req.query;
@@ -23,6 +28,7 @@ const roleVolunteers = async (req: NextApiRequest, res: NextApiResponse) => {
         FROM op_volunteer_roles AS vr
         JOIN op_volunteers AS v
         ON vr.shiftboard_id=v.shiftboard_id
+        AND v.delete_volunteer=false
         JOIN op_roles AS r
         ON r.role_id=vr.role_id
         AND r.role_id=?
@@ -65,7 +71,7 @@ const roleVolunteers = async (req: NextApiRequest, res: NextApiResponse) => {
         await pool.query<RowDataPacket[]>(
           `UPDATE op_volunteer_roles
           SET
-            add_role=true,
+            changed_by = ${actor()}, add_role=true,
             remove_role=false
           WHERE role_id=?
           AND shiftboard_id=?`,
@@ -75,15 +81,21 @@ const roleVolunteers = async (req: NextApiRequest, res: NextApiResponse) => {
       } else {
         await pool.query(
           `INSERT INTO op_volunteer_roles (
-            add_role,
+            changed_by, add_role,
             remove_role,
             role_id,
             shiftboard_id
           )
-          VALUES (true, false, ?, ?)`,
+          VALUES (${actor()}, true, false, ?, ?)`,
           [roleId, shiftboardId]
         );
       }
+
+      // #844: an invite role for a published form sends its invite email
+      await sendFormInvites({
+        roleId: Number(roleId),
+        shiftboardId: Number(shiftboardId),
+      });
 
       return res.status(201).json({
         statusCode: 201,
@@ -100,7 +112,7 @@ const roleVolunteers = async (req: NextApiRequest, res: NextApiResponse) => {
       await pool.query<RowDataPacket[]>(
         `UPDATE op_volunteer_roles
         SET
-          add_role=false,
+          changed_by = ${actor()}, add_role=false,
           remove_role=true
         WHERE role_id=?
         AND shiftboard_id=?`,
@@ -125,4 +137,48 @@ const roleVolunteers = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 };
 
-export default roleVolunteers;
+// Server-side authorization (was previously unguarded — anyone logged in could
+// grant ANY role, incl. SuperAdmin, to anyone = privilege escalation, #595).
+// Rule (Mew 2026-08-05): granting/revoking the SuperAdmin role requires
+// SuperAdmin; granting/revoking any other role requires Admin. Reads (GET)
+// require Admin.
+export default withAuth(async (req, res, session) => {
+  const roleId = Number(req.query.roleId);
+  const needsSuperAdmin = roleId === ROLE_SUPER_ADMIN_ID;
+  const allowed = needsSuperAdmin
+    ? await isSuperAdmin(session.shiftboardId)
+    : await isAdmin(session.shiftboardId);
+  if (!allowed) {
+    return res.status(403).json({
+      statusCode: 403,
+      message: needsSuperAdmin
+        ? "Super admin role required"
+        : "Admin role required",
+    });
+  }
+  // Lockout guard (#45, Mew 2026-08-05): a super-admin may not remove the
+  // SuperAdmin role from themselves, nor remove the LAST super-admin — either
+  // would risk locking everyone out of super-admin.
+  if (needsSuperAdmin && req.method === "DELETE") {
+    const { shiftboardId: targetId } = JSON.parse(req.body);
+    if (Number(targetId) === session.shiftboardId) {
+      return res.status(403).json({
+        statusCode: 403,
+        message: "You can't remove your own Super admin role",
+      });
+    }
+    const [superAdminRows] = await pool.query<RowDataPacket[]>(
+      `SELECT COUNT(*) AS count
+       FROM op_volunteer_roles
+       WHERE role_id = ? AND remove_role = false`,
+      [ROLE_SUPER_ADMIN_ID]
+    );
+    if ((superAdminRows[0]?.count ?? 0) <= 1) {
+      return res.status(403).json({
+        statusCode: 403,
+        message: "Can't remove the last Super admin",
+      });
+    }
+  }
+  return roleVolunteers(req, res);
+});

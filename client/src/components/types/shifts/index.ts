@@ -14,8 +14,11 @@ export interface IResShiftRowItem {
   department: {
     name: string;
   };
+  // #869: set (Pacific) only for admins, when the shift is still embargoed
+  embargoedUntil: string | null;
   endTime: string;
   id: number;
+  isOffPlaya: boolean;
   slotsFilled: number;
   slotsTotal: number;
   startTime: string;
@@ -23,9 +26,13 @@ export interface IResShiftRowItem {
 }
 export interface IReqShiftVolunteerItem {
   id: number;
-  noShow: string;
   shiftboardId: number;
   timePositionId: number | string;
+}
+// POST /api/shifts/[timeId]/volunteers/preflight (C-863 A2)
+export interface IResShiftAddPreflight {
+  blockers: { code: string; message: string }[];
+  warnings: string[];
 }
 
 // details
@@ -34,6 +41,12 @@ export interface IResShiftPositionCountItem {
   // sap_points for the position; surfaced in the positions table on
   // /shifts/[timeId]/volunteers and used wherever CSP per position is shown.
   csp: number;
+  // Config-driven signup-rule knobs (migration 006). null = no rule.
+  // maxPerVolunteer: most signups one volunteer should hold for this position
+  // across all shifts; minScheduledCsp: CSP they must already have scheduled to
+  // take it. The signup dialog warns (allow-proceed) when over/under.
+  maxPerVolunteer: number | null;
+  minScheduledCsp: number | null;
   positionDetails: string;
   positionId: number;
   positionName: string;
@@ -44,8 +57,24 @@ export interface IResShiftPositionCountItem {
   timePositionId: number;
 }
 export interface IResShiftVolunteerRowItem {
-  isCheckedIn: string;
+  // signed the Behavioral Standards; the UI shows it to admins/leads only
+  bsSigned: boolean;
+  // #940: the viewer may leave this person a review here
+  canReview: boolean;
+  // position is critical=1 — drives the #308 acknowledge-the-gap warning
+  critical: boolean;
+  isCheckedIn: boolean;
+  // #848: on a shift type/position hidden from them; admins only
+  isExcluded: boolean;
   notes: string;
+  // #940 R5: their reviews from earlier times of this same shift, if the
+  // viewer may see them
+  pastReviews: {
+    date: string;
+    notes: string;
+    position: string;
+    rating: null | number;
+  }[];
   playaName: string;
   positionName: string;
   rating: number;
@@ -54,6 +83,8 @@ export interface IResShiftVolunteerRowItem {
   worldName: string;
 }
 export interface IResShiftVolunteerInformation {
+  // #940: what the viewer may do to other people on this shift, now
+  can: { add: boolean; cancel: boolean; checkIn: boolean; remove: boolean };
   positionList: IResShiftPositionCountItem[];
   shift: {
     canceled: boolean;
@@ -64,6 +95,7 @@ export interface IResShiftVolunteerInformation {
     meal: string;
     notes: string;
     startTime: string;
+    typeId: number;
     typeName: string;
   };
   volunteerList: IResShiftVolunteerRowItem[];

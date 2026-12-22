@@ -1,15 +1,7 @@
 "use client";
 
 import { Chat as ChatIcon } from "@mui/icons-material";
-import {
-  Box,
-  Card,
-  CardContent,
-  Chip,
-  Container,
-  Grid,
-  Typography,
-} from "@mui/material";
+import { Box, Chip, Container, Typography } from "@mui/material";
 import { green, grey, red } from "@mui/material/colors";
 import { FilterType } from "mui-datatables";
 import { useRouter } from "next/navigation";
@@ -76,14 +68,14 @@ export const Volunteers = () => {
       },
     },
     {
-      name: "World name",
+      name: "Default world name",
       options: {
         filter: false,
         sortThirdClickReset: true,
       },
     },
     {
-      name: "Att.",
+      name: "Attended",
       options: {
         filter: false,
         setCellHeaderProps: setCellHeaderPropsCenter,
@@ -93,7 +85,17 @@ export const Volunteers = () => {
       },
     },
     {
-      name: "Abs.",
+      name: "CSP",
+      options: {
+        filter: false,
+        setCellHeaderProps: setCellHeaderPropsCenter,
+        setCellProps: setCellPropsCenter,
+        sortCompare: sortCompareShiftCount,
+        sortThirdClickReset: true,
+      },
+    },
+    {
+      name: "Absent",
       options: {
         customFilterListOptions: {
           render: (value: string) => `Absent: ${value}`,
@@ -117,7 +119,7 @@ export const Volunteers = () => {
       },
     },
     {
-      name: "Rem.",
+      name: "Remaining",
       options: {
         customFilterListOptions: {
           render: (value: string) => `Remaining: ${value}`,
@@ -180,9 +182,10 @@ export const Volunteers = () => {
   ];
   const dataTable = data.map(
     ({
+      absentCount,
       attendedCount,
+      csp,
       isNotes,
-      noShowCount,
       playaName,
       remainingCount,
       shiftboardId,
@@ -197,8 +200,15 @@ export const Volunteers = () => {
         ) : (
           <Typography sx={{ color: grey[500], fontSize: "14px" }}>0</Typography>
         ),
-        noShowCount > 0 ? (
-          <Chip label={noShowCount} sx={{ background: red[100] }} />
+        csp > 0 ? (
+          <Typography sx={{ fontSize: "14px", fontWeight: 600 }}>
+            {csp}
+          </Typography>
+        ) : (
+          <Typography sx={{ color: grey[500], fontSize: "14px" }}>0</Typography>
+        ),
+        absentCount > 0 ? (
+          <Chip label={absentCount} sx={{ background: red[100] }} />
         ) : (
           <Typography sx={{ color: grey[500], fontSize: "14px" }}>0</Typography>
         ),
@@ -247,41 +257,6 @@ export const Volunteers = () => {
             dataTable={dataTable}
             optionListCustom={optionListCustom}
           />
-        </Box>
-        <Box component="section">
-          <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
-            Legend
-          </Typography>
-          <Card sx={{ mb: 2 }}>
-            <CardContent>
-              <Grid container>
-                <Grid size={2}>
-                  <Typography component="p" variant="h6">
-                    Att.
-                  </Typography>
-                </Grid>
-                <Grid alignItems="center" container size={10}>
-                  <Typography component="p">Attended</Typography>
-                </Grid>
-                <Grid size={2}>
-                  <Typography component="p" variant="h6">
-                    Abs.
-                  </Typography>
-                </Grid>
-                <Grid alignItems="center" container size={10}>
-                  <Typography component="p">Absent</Typography>
-                </Grid>
-                <Grid size={2}>
-                  <Typography component="p" variant="h6">
-                    Rem.
-                  </Typography>
-                </Grid>
-                <Grid alignItems="center" container size={10}>
-                  <Typography component="p">Remaining</Typography>
-                </Grid>
-              </Grid>
-            </CardContent>
-          </Card>
         </Box>
       </Container>
     </>

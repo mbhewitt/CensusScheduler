@@ -18,6 +18,7 @@ import {
   Stack,
   Switch,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import dayjs from "dayjs";
@@ -48,9 +49,11 @@ import {
   UPDATE_REVIEW_RES,
   UPDATE_TYPE_CHECK_IN,
 } from "@/constants";
+import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { checkIsAdmin } from "@/utils/checkIsRoleExist";
+import { confirmUncheckIn } from "@/utils/confirmUncheckIn";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
 import { getCheckInType } from "@/utils/getCheckInType";
@@ -70,6 +73,7 @@ interface IVolunteerShiftsProps {
 interface IState {
   dialogItem: number;
   shift: {
+    critical: boolean;
     date: string;
     dateName: string;
     endTime: string;
@@ -79,7 +83,7 @@ interface IState {
     timePositionId: number;
   };
   volunteer: {
-    noShow: string;
+    isCheckedIn: boolean;
     notes: string;
     rating: null | number;
   };
@@ -97,15 +101,25 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
   } = useContext(DeveloperModeContext);
   const {
     sessionState: {
-      user: { roleList, playaName, worldName },
+      user: {
+        roleList,
+        playaName,
+        shiftboardId: shiftboardIdViewer,
+        worldName,
+      },
     },
   } = useContext(SessionContext);
+  // Check-in is a walk-up (on-playa) feature; a provisioned tablet counts as
+  // on-playa so the lab tablet shows the check-in column + toggle. Hook must be
+  // above the early return below.
+  const isOnPlaya = useIsOnPlaya() === true;
 
   // state
   // ------------------------------------------------------------
   const [dialogCurrent, setDialogCurrent] = useState<IState>({
     dialogItem: 0,
     shift: {
+      critical: false,
       date: "",
       dateName: "",
       endTime: "",
@@ -115,7 +129,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
       timePositionId: 0,
     },
     volunteer: {
-      noShow: "",
+      isCheckedIn: false,
       notes: "",
       rating: null,
     },
@@ -145,6 +159,8 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
   // ------------------------------------------------------------
   const { enqueueSnackbar } = useSnackbar();
   const theme = useTheme();
+  // match the same 600px breakpoint the shared DataTable switches at
+  const isMobile = useMediaQuery("(max-width:600px)");
 
   // side effects
   // ------------------------------------------------------------
@@ -170,39 +186,17 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                   volunteerShiftItem.shift.timePositionId === timePositionId
               );
               if (volunteerShiftItemFound) {
-                volunteerShiftItemFound.volunteer.noShow = checked ? "" : "Yes";
+                volunteerShiftItemFound.volunteer.isCheckedIn = checked;
               }
 
               mutate(dataMutate);
             }
           }
         );
-        socket.on(
-          UPDATE_REVIEW_RES,
-          ({
-            notes,
-            rating,
-            timePositionId,
-          }: {
-            notes: string;
-            rating: number;
-            timePositionId: number;
-          }) => {
-            if (data) {
-              const dataMutate = structuredClone(data);
-              const volunteerShiftItemFound = dataMutate.find(
-                (volunteerShiftItem: IResVolunteerShiftItem) =>
-                  volunteerShiftItem.shift.timePositionId === timePositionId
-              );
-              if (volunteerShiftItemFound) {
-                volunteerShiftItemFound.volunteer.notes = notes;
-                volunteerShiftItemFound.volunteer.rating = rating;
-              }
-
-              mutate(dataMutate);
-            }
-          }
-        );
+        // #940: carries no review; refetch what this viewer may see
+        socket.on(UPDATE_REVIEW_RES, () => {
+          mutate();
+        });
         socket.on(REMOVE_SHIFT_VOLUNTEER_RES, ({ timePositionId }) => {
           if (data) {
             const dataMutate = structuredClone(data);
@@ -238,7 +232,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
     return (
       <>
         <Typography component="h2" sx={{ mb: 1 }} variant="h4">
-          Shifts
+          My Shifts
         </Typography>
         <ErrorAlert />
       </>
@@ -247,17 +241,22 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
     return (
       <>
         <Typography component="h2" sx={{ mb: 1 }} variant="h4">
-          Shifts
+          My Shifts
         </Typography>
         <Loading />
       </>
     );
 
   const isAdmin = checkIsAdmin(accountType, roleList);
+  // #940: nobody reviews (or sees reviews of) themselves
+  const canReview = isAdmin && shiftboardIdViewer !== shiftboardId;
   const handleCheckInToggle = async ({
     shift: { positionName, timePositionId },
     volunteer: { isCheckedIn, playaName, shiftboardId, worldName },
   }: ISwitchValues) => {
+    if (!confirmUncheckIn(isCheckedIn, playaName, worldName, positionName)) {
+      return;
+    }
     try {
       const body: IReqSwitchValues = {
         isCheckedIn,
@@ -328,6 +327,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
     {
       name: "Check in",
       options: {
+        display: (isOnPlaya ? "true" : "excluded") as "true" | "excluded",
         filter: false,
         searchable: false,
         setCellHeaderProps: setCellHeaderPropsCenter,
@@ -365,6 +365,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
       department: { name: departmentName },
       shift: {
         canceled,
+        critical,
         date,
         dateName,
         endTime,
@@ -373,7 +374,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
         timeId,
         timePositionId,
       },
-      volunteer: { noShow, notes, rating },
+      volunteer: { isCheckedIn, notes, rating },
     }: IResVolunteerShiftItem) => {
       // evaluate the check-in type and available features
       const checkInType = getCheckInType({
@@ -423,6 +424,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                   setDialogCurrent({
                     dialogItem: DialogList.Remove,
                     shift: {
+                      critical,
                       date,
                       dateName,
                       endTime,
@@ -432,7 +434,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                       timePositionId,
                     },
                     volunteer: {
-                      noShow: "",
+                      isCheckedIn: false,
                       notes: "",
                       rating: null,
                     },
@@ -483,7 +485,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
         positionName,
         positionCell,
         <Switch
-          checked={noShow === ""}
+          checked={isCheckedIn}
           disabled={!isCheckInAvailable}
           onChange={(event) =>
             handleCheckInToggle({
@@ -504,12 +506,13 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
 
         // if volunteer is admin
         // then display volunteer shift review and volunteer menu
-        isAdmin ? (
+        canReview ? (
           <IconButton
             onClick={() => {
               setDialogCurrent({
                 dialogItem: DialogList.Review,
                 shift: {
+                  critical,
                   date,
                   dateName,
                   endTime,
@@ -519,7 +522,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                   timePositionId,
                 },
                 volunteer: {
-                  noShow: "",
+                  isCheckedIn: false,
                   notes,
                   rating,
                 },
@@ -573,7 +576,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
         sx={{ mb: 2 }}
       >
         <Typography component="h2" variant="h4">
-          Shifts
+          My Shifts
         </Typography>
         <Button
           onClick={() => {
@@ -586,11 +589,209 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
           Add shift
         </Button>
       </Stack>
-      <DataTable
-        columnList={columnList}
-        dataTable={dataTable}
-        optionListCustom={optionListCustom}
-      />
+      {isMobile ? (
+        <Stack spacing={1}>
+          {data.map(
+            ({
+              department: { name: departmentName },
+              shift: {
+                canceled,
+                critical,
+                date,
+                dateName,
+                endTime,
+                positionName,
+                startTime,
+                timeId,
+                timePositionId,
+              },
+              volunteer: { isCheckedIn, notes, rating },
+            }: IResVolunteerShiftItem) => {
+              // evaluate the check-in type and available features
+              const checkInType = getCheckInType({
+                dateTime: dayjs(dateTimeValue),
+                endTime: dayjs(endTime),
+                startTime: dayjs(startTime),
+              });
+              let isVolunteerRemoveAvailable = false;
+              let isCheckInAvailable = false;
+
+              switch (checkInType) {
+                case SHIFT_FUTURE:
+                  isVolunteerRemoveAvailable = true;
+                  isCheckInAvailable = false;
+                  break;
+                case SHIFT_DURING: {
+                  isVolunteerRemoveAvailable = true;
+                  isCheckInAvailable = true;
+                  break;
+                }
+                case SHIFT_PAST: {
+                  isVolunteerRemoveAvailable = isAdmin;
+                  isCheckInAvailable = isAdmin;
+                  break;
+                }
+                default: {
+                  throw new Error(`Unknown check-in type: ${checkInType}`);
+                }
+              }
+
+              return (
+                <Box
+                  key={`${timePositionId}-volunteer-shift-card`}
+                  sx={{
+                    bgcolor: "background.paper",
+                    border: 1,
+                    borderColor: "divider",
+                    borderRadius: 1,
+                    px: 2,
+                    py: 1,
+                  }}
+                >
+                  {/* line 1: position (bold) + canceled marker */}
+                  <Typography sx={{ fontWeight: 700 }}>
+                    <Box
+                      component="span"
+                      sx={
+                        canceled
+                          ? { textDecoration: "line-through" }
+                          : undefined
+                      }
+                    >
+                      {positionName}
+                    </Box>
+                    {canceled && (
+                      <Typography
+                        component="span"
+                        sx={{ color: "error.main", fontWeight: 700, ml: 1 }}
+                      >
+                        CANCELED
+                      </Typography>
+                    )}
+                  </Typography>
+                  {/* line 2: date · time (secondary) + inline controls */}
+                  <Stack
+                    alignItems="center"
+                    direction="row"
+                    justifyContent="space-between"
+                  >
+                    <Typography
+                      variant="body2"
+                      sx={{ color: "text.secondary" }}
+                    >
+                      {formatDateName(date, dateName)} ·{" "}
+                      {formatTime(startTime, endTime)}
+                    </Typography>
+                    <Stack alignItems="center" direction="row">
+                      {isOnPlaya && (
+                        <Switch
+                          checked={isCheckedIn}
+                          disabled={!isCheckInAvailable}
+                          onChange={(event) =>
+                            handleCheckInToggle({
+                              shift: {
+                                positionName,
+                                timePositionId,
+                              },
+                              volunteer: {
+                                isCheckedIn: event.target.checked,
+                                playaName,
+                                shiftboardId: Number(shiftboardId),
+                                worldName,
+                              },
+                            })
+                          }
+                        />
+                      )}
+                      {canReview && (
+                        <IconButton
+                          onClick={() => {
+                            setDialogCurrent({
+                              dialogItem: DialogList.Review,
+                              shift: {
+                                critical,
+                                date,
+                                dateName,
+                                endTime,
+                                positionName,
+                                startTime,
+                                timeId: 0,
+                                timePositionId,
+                              },
+                              volunteer: {
+                                isCheckedIn: false,
+                                notes,
+                                rating,
+                              },
+                            });
+                            setIsDialogOpen(true);
+                          }}
+                        >
+                          {rating ? (
+                            <ChatIcon color="primary" />
+                          ) : (
+                            <ChatIcon color="disabled" />
+                          )}
+                        </IconButton>
+                      )}
+                      <MoreMenu
+                        Icon={<MoreHorizIcon />}
+                        MenuList={
+                          <MenuList>
+                            <Link href={`/shifts/${timeId}/volunteers`}>
+                              <MenuItem>
+                                <ListItemIcon>
+                                  <Groups3Icon />
+                                </ListItemIcon>
+                                <ListItemText>View volunteers</ListItemText>
+                              </MenuItem>
+                            </Link>
+                            <MenuItem
+                              disabled={!isVolunteerRemoveAvailable}
+                              onClick={() => {
+                                setDialogCurrent({
+                                  dialogItem: DialogList.Remove,
+                                  shift: {
+                                    critical,
+                                    date,
+                                    dateName,
+                                    endTime,
+                                    positionName,
+                                    startTime,
+                                    timeId,
+                                    timePositionId,
+                                  },
+                                  volunteer: {
+                                    isCheckedIn: false,
+                                    notes: "",
+                                    rating: null,
+                                  },
+                                });
+                                setIsDialogOpen(true);
+                              }}
+                            >
+                              <ListItemIcon>
+                                <EventBusyIcon />
+                              </ListItemIcon>
+                              <ListItemText>Remove shift</ListItemText>
+                            </MenuItem>
+                          </MenuList>
+                        }
+                      />
+                    </Stack>
+                  </Stack>
+                </Box>
+              );
+            }
+          )}
+        </Stack>
+      ) : (
+        <DataTable
+          columnList={columnList}
+          dataTable={dataTable}
+          optionListCustom={optionListCustom}
+        />
+      )}
 
       {/* remove dialog */}
       <VolunteerShiftsDialogRemove

@@ -4,11 +4,21 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import type { IReqToggleProfileUpdated } from "@/components/types/volunteer-info";
 import { pool } from "lib/database";
 import { withAuth } from "@/lib/withAuth";
+import { isOwnerOrAdmin } from "@/lib/authz";
+import { actor } from "@/lib/actor";
 
 const ROLE_BURNER_PROFILE_UPDATED_ID = 2000010;
 
-const profileUpdated = async (req: NextApiRequest, res: NextApiResponse) => {
+const profileUpdated = async (
+  req: NextApiRequest,
+  res: NextApiResponse,
+  session: { shiftboardId: number }
+) => {
   const { shiftboardId } = req.query;
+
+  if (!(await isOwnerOrAdmin(session, Number(shiftboardId)))) {
+    return res.status(403).json({ statusCode: 403, message: "Forbidden" });
+  }
 
   switch (req.method) {
     // post
@@ -21,6 +31,12 @@ const profileUpdated = async (req: NextApiRequest, res: NextApiResponse) => {
       // So to actually uncheck the box we must DELETE the row;
       // flipping add_role/remove_role keeps it visible. (Issue #332)
       if (updated === false) {
+        // stamp who, so the row's last version in history names the deleter
+        await pool.query(
+          `UPDATE op_volunteer_roles SET changed_by = ${actor()}
+          WHERE role_id=? AND shiftboard_id=?`,
+          [ROLE_BURNER_PROFILE_UPDATED_ID, shiftboardId]
+        );
         await pool.query<RowDataPacket[]>(
           `DELETE FROM op_volunteer_roles
           WHERE role_id=?
@@ -46,7 +62,7 @@ const profileUpdated = async (req: NextApiRequest, res: NextApiResponse) => {
       if (dbVolunteerRoleFirst) {
         await pool.query<RowDataPacket[]>(
           `UPDATE op_volunteer_roles
-          SET add_role=?, remove_role=?
+          SET changed_by = ${actor()}, add_role=?, remove_role=?
           WHERE role_id=?
           AND shiftboard_id=?`,
           [true, false, ROLE_BURNER_PROFILE_UPDATED_ID, shiftboardId]
@@ -54,12 +70,12 @@ const profileUpdated = async (req: NextApiRequest, res: NextApiResponse) => {
       } else {
         await pool.query<RowDataPacket[]>(
           `INSERT INTO op_volunteer_roles (
-            add_role,
+            changed_by, add_role,
             remove_role,
             role_id,
             shiftboard_id
           )
-          VALUES (?, ?, ?, ?)`,
+          VALUES (${actor()}, ?, ?, ?, ?)`,
           [true, false, ROLE_BURNER_PROFILE_UPDATED_ID, shiftboardId]
         );
       }

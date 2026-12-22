@@ -2,6 +2,7 @@ import { RowDataPacket } from "mysql2";
 import { NextApiRequest, NextApiResponse } from "next";
 
 import type { IReqDoodle, IResDoodle } from "@/components/types/doodle";
+import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
 const doodle = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -32,6 +33,14 @@ const doodle = async (req: NextApiRequest, res: NextApiResponse) => {
     case "PATCH": {
       // update image URL
       const { imageUrl }: IReqDoodle = JSON.parse(req.body);
+      // #852: what the canvas sends, a PNG data URL (capped at 2 MB)
+      if (
+        typeof imageUrl !== "string" ||
+        !imageUrl.startsWith("data:image/png;base64,") ||
+        imageUrl.length > 2_000_000
+      ) {
+        return res.status(400).json({ statusCode: 400, message: "Bad image" });
+      }
 
       await pool.query<RowDataPacket[]>(
         `UPDATE op_doodles
@@ -59,4 +68,4 @@ const doodle = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 };
 
-export default doodle;
+export default withAuth(doodle);

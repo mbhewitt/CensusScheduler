@@ -8,20 +8,19 @@ export interface IReqPasscode {
 // ------------------------------------------------------------
 export interface IReqVolunteerAccount {
   email: string;
-  emergencyContact: string;
+  emailBounced?: boolean;
   location: string;
   notes: string;
-  phone: string;
   playaName: string;
   worldName: string;
 }
 export interface IResVolunteerAccount {
   email: string;
-  emergencyContact: string;
+  emailBouncedAt?: string | null;
   isCreated: boolean;
+  isDiscordLinked?: boolean;
   location: string;
   notes: string;
-  phone: string;
   playaName: string;
   roleList: IResVolunteerRoleItem[];
   shiftboardId: number;
@@ -42,8 +41,9 @@ export interface IResVolunteerRoleItem {
 // ------------------------------------------------------------
 export interface IResVolunteerShiftCountItem {
   attendedCount: number;
+  csp: number;
+  absentCount: number;
   isNotes: boolean;
-  noShowCount: number;
   playaName: string;
   remainingCount: number;
   shiftboardId: string;
@@ -55,16 +55,23 @@ export interface IResVolunteerShiftItem {
   };
   shift: {
     canceled: boolean;
+    // position is critical=1 — drives the #308 acknowledge-the-gap warning
+    critical: boolean;
+    // csp = sap_points for this signup; positionId = op_position_type id.
+    // Used by the add dialog to total a volunteer's scheduled CSP and count
+    // how many of a given position they hold (signup-rule warnings, #436/#429).
+    csp: number;
     date: string;
     dateName: string;
     endTime: string;
+    positionId: number;
     positionName: string;
     startTime: string;
     timeId: number;
     timePositionId: number;
   };
   volunteer: {
-    noShow: string;
+    isCheckedIn: boolean;
     notes: string;
     rating: null | number;
   };

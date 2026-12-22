@@ -25,7 +25,7 @@ import type {
   IResShiftTypeCurrent,
   IResShiftTypeRowItem,
 } from "@/components/types/shifts/types";
-import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
 
 interface IShiftTypesDialogDeleteProps {
@@ -85,13 +85,14 @@ export const ShiftTypesDialogDelete = ({
     try {
       // update database
       await trigger({
+        draft: { before: null, label: `Delete shift type "${name}"` },
         method: "DELETE",
       });
       mutate("/api/shifts/types");
 
       enqueueSnackbar(
         <SnackbarText>
-          <strong>{name}</strong> type has been deleted
+          <strong>{name}</strong> type delete {DRAFT_SAVED}
         </SnackbarText>,
         {
           variant: "success",
@@ -198,8 +199,7 @@ export const ShiftTypesDialogDelete = ({
         <Button
           disabled={
             (data &&
-              data.positionList.length > 0 &&
-              data.timeList.length > 0) ||
+              (data.positionList.length > 0 || data.timeList.length > 0)) ||
             isMutating
           }
           onClick={handleShiftTypeDelete}

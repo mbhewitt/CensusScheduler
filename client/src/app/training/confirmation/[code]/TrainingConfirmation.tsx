@@ -10,6 +10,7 @@ import {
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import NextLink from "next/link";
+import { useRouter } from "next/navigation";
 import { useSnackbar } from "notistack";
 import { useContext, useEffect, useRef } from "react";
 import useSWR from "swr";
@@ -35,11 +36,31 @@ export const TrainingConfirmation = ({ code }: ITrainingConfirmationProps) => {
   // context
   // ------------------------------------------------------------
   const {
+    isHydrated,
     sessionDispatch,
     sessionState: {
+      settings: { isAuthenticated },
       user: { shiftboardId },
     },
   } = useContext(SessionContext);
+  const router = useRouter();
+
+  // #649: without a live session the confirmation used to render an infinite
+  // spinner and record NOTHING (no error, no prompt) — silently losing the
+  // completion. Instead, send the volunteer to sign-in and return them here so
+  // the completion is credited to the right account. Waits for isHydrated:
+  // the context's localStorage restore hasn't run on this first render yet.
+  const redirectedRef = useRef(false);
+  const returnTo = `/training/confirmation/${code}`;
+  const goSignIn = () => {
+    if (redirectedRef.current) return;
+    redirectedRef.current = true;
+    router.replace(`/sign-in?returnTo=${encodeURIComponent(returnTo)}`);
+  };
+  useEffect(() => {
+    if (isHydrated && !isAuthenticated) goSignIn();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isHydrated, isAuthenticated]);
 
   // fetching, mutation, revalidation
   // ------------------------------------------------------------
@@ -76,6 +97,7 @@ export const TrainingConfirmation = ({ code }: ITrainingConfirmationProps) => {
     if (!data) return;
     if ((data as unknown as { statusCode?: number }).statusCode) return;
     if (data.alreadyConfirmed) return;
+    if (data.quizzesLeft?.length) return;
     if (autoFiredRef.current) return;
     autoFiredRef.current = true;
 
@@ -110,18 +132,18 @@ export const TrainingConfirmation = ({ code }: ITrainingConfirmationProps) => {
         }
       }
     })();
-  }, [
-    data,
-    shiftboardId,
-    trigger,
-    sessionDispatch,
-    enqueueSnackbar,
-    mutate,
-  ]);
+  }, [data, shiftboardId, trigger, sessionDispatch, enqueueSnackbar, mutate]);
+
+  // #649: a fetch error here is almost always an expired/invalid session
+  // (server 401) — resume via sign-in rather than a dead-end error page.
+  useEffect(() => {
+    if (error) goSignIn();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [error]);
 
   // logic
   // ------------------------------------------------------------
-  if (error) return <ErrorPage />;
+  if (error) return <Loading />;
   if (!data) return <Loading />;
   // GET returns { statusCode, message } shaped objects on 404 / 400 — treat
   // those as the error page rather than rendering the success layout.
@@ -133,6 +155,23 @@ export const TrainingConfirmation = ({ code }: ITrainingConfirmationProps) => {
   }
 
   const { training, volunteer, alreadyConfirmed } = data;
+
+  if (data.quizzesLeft?.length) {
+    return (
+      <Container component="main" sx={{ py: 4 }}>
+        <Typography component="h2" sx={{ mb: 1 }} variant="h5">
+          Almost there: pass the quizzes for {training.name} first.
+        </Typography>
+        <Typography sx={{ mb: 2 }}>
+          Still to pass: {data.quizzesLeft.join(", ")}. You can retry as often
+          as you like.
+        </Typography>
+        <MuiLink component={NextLink} href={`/training/${data.course}`}>
+          Back to the course
+        </MuiLink>
+      </Container>
+    );
+  }
 
   // render
   // ------------------------------------------------------------
@@ -187,10 +226,10 @@ export const TrainingConfirmation = ({ code }: ITrainingConfirmationProps) => {
                     .
                   </Typography>
                   <Typography color="text.secondary" variant="body2">
-                    Note: To review this training material later, use the
-                    links from the completed checklist item on your account.
-                    From there, you can return to the course on Hive or
-                    view/print a PDF copy of the course.
+                    Note: To review this training material later, use the links
+                    from the completed checklist item on your account. From
+                    there, you can return to the course on Hive or view/print a
+                    PDF copy of the course.
                   </Typography>
                 </>
               )}

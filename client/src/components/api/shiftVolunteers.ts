@@ -4,16 +4,24 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import type { IReqReviewValues, IReqSwitchValues } from "@/components/types";
 import { UPDATE_TYPE_CHECK_IN, UPDATE_TYPE_REVIEW } from "@/constants";
+import { extractActingAsToken } from "@/lib/actingAs";
+import { canOnPosition } from "@/lib/permissions";
+import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { enqueueEmail } from "lib/mail";
 import {
+  lookupActorDisplayName,
   notifyRemoval,
+  SHIFT_NOT_PAST_SQL,
   type RemovalCause,
 } from "@/components/api/assignmentNotify";
+import { actor, actorDevice } from "@/lib/actor";
+import { emailText } from "@/lib/emailTemplates";
 
 // #313 — when a volunteer (self) or admin removes someone from a
 // position with `critical=1`, notify the VC list so they can move on
-// refilling. Pairs with the warning dialog from #308: the volunteer
-// has already acknowledged the gap before this code runs.
+// refilling. The warning dialog from #308 (which would make the
+// volunteer acknowledge the gap before a self-drop) is not built yet,
+// so the email no longer claims a warning was shown (#402).
 const VC_LIST_EMAIL = "censusvolunteercoordinators@burningman.org";
 const APP_BASE_URL =
   process.env.APP_BASE_URL ?? "https://volunteers.census.burningman.org";
@@ -32,7 +40,9 @@ interface CriticalDropContext extends RowDataPacket {
 async function notifyCriticalDrop(
   pool: Pool,
   shiftboardId: number,
-  timePositionId: number
+  timePositionId: number,
+  actorShiftboardId: number | null,
+  viaPumpkin = false
 ): Promise<void> {
   const [rows] = await pool.query<CriticalDropContext[]>(
     `SELECT
@@ -57,6 +67,7 @@ async function notifyCriticalDrop(
        ON v.shiftboard_id = vs.shiftboard_id
      WHERE vs.shiftboard_id = ?
        AND vs.time_position_id = ?
+       AND ${SHIFT_NOT_PAST_SQL}
      LIMIT 1`,
     [shiftboardId, timePositionId]
   );
@@ -65,24 +76,43 @@ async function notifyCriticalDrop(
 
   const dayLabel = ctx.datename ? `${ctx.datename} ${ctx.date}` : ctx.date;
   const timeLabel = ctx.start_time_text ? ` at ${ctx.start_time_text}` : "";
+  // The volunteer whose slot is now open — vs.shiftboard_id is the removed
+  // person, NOT whoever performed the removal.
   const volunteerLabel = ctx.playa_name
     ? `${ctx.playa_name}${ctx.world_name ? ` "${ctx.world_name}"` : ""}`
     : (ctx.world_name ?? `shiftboard_id ${shiftboardId}`);
 
+  // Distinguish a self-drop from an admin/coordinator removal so the CVC
+  // list can tell who is no longer covering the shift AND who took the
+  // action. Per Mew (2026-06-08): name the volunteer, not just the actor.
+  const isSelfDrop =
+    actorShiftboardId == null || actorShiftboardId === shiftboardId;
+  const actorName = isSelfDrop
+    ? null
+    : await lookupActorDisplayName(pool, actorShiftboardId);
+  const removedByLabel = isSelfDrop
+    ? "themselves (self-drop)"
+    : (actorName ?? "an administrator");
+  const removedBy = viaPumpkin
+    ? `${removedByLabel} (via pumpkin)`
+    : removedByLabel;
+
+  const { bodyText, subject } = await emailText(
+    pool,
+    "email.critical-opening",
+    {
+      by: removedBy,
+      day: dayLabel,
+      link: `${APP_BASE_URL}/shifts/${ctx.shift_times_id}/volunteers`,
+      position: ctx.position,
+      time: timeLabel.trim(),
+      volunteer: volunteerLabel,
+    }
+  );
   await enqueueEmail({
     to: VC_LIST_EMAIL,
-    subject: `[Census] CRITICAL OPENING: ${ctx.position} on ${dayLabel}`,
-    bodyText: [
-      "A volunteer just dropped a critical position. The slot is now open.",
-      "",
-      `Position: ${ctx.position}`,
-      `Shift: ${dayLabel}${timeLabel}`,
-      `Dropped by: ${volunteerLabel}`,
-      "",
-      `Manage this shift's volunteers: ${APP_BASE_URL}/shifts/${ctx.shift_times_id}/volunteers`,
-      "",
-      "Note: the volunteer was shown a warning before this drop completed, so they're aware they left a critical gap.",
-    ].join("\n"),
+    subject,
+    bodyText,
     category: "critical-drop",
   });
 }
@@ -90,9 +120,43 @@ async function notifyCriticalDrop(
 export const shiftVolunteerUpdate = async (
   pool: Pool,
   req: NextApiRequest,
-  res: NextApiResponse
+  res: NextApiResponse,
+  session: { shiftboardId: number }
 ) => {
-  const { updateType } = JSON.parse(req.body);
+  // Grants decide (#940): check-in for a shift's leads, VCs/Managers/Admins,
+  // anyone signed in on playa inside the check-in window, tablets in the
+  // walk-up window;
+  // reviews for VCs/Managers/Admins, and a shift's leads for its non-leads.
+  // Guarded here (not per-route) so both mounts are covered —
+  // /api/volunteers/[shiftboardId]/shifts only checks the URL's id, not the
+  // body's shiftboardId being written.
+  const {
+    shiftboardId: subject,
+    timePositionId,
+    updateType,
+  } = JSON.parse(req.body);
+  const permission =
+    updateType === UPDATE_TYPE_REVIEW
+      ? "reviews:write"
+      : "shift_volunteers:check_in";
+  if (
+    // nobody reviews themselves (#804 hard rule)
+    (permission === "reviews:write" &&
+      Number(subject) === session.shiftboardId) ||
+    !(await canOnPosition(session, permission, {
+      onPlaya: isOnPlayaRequest(req.cookies),
+      subjectShiftboardId: Number(subject),
+      timePositionId: Number(timePositionId),
+    }))
+  ) {
+    return res.status(403).json({
+      statusCode: 403,
+      message:
+        permission === "reviews:write"
+          ? "You can't review this person on this shift."
+          : "You can't check people in on this shift right now.",
+    });
+  }
 
   switch (updateType) {
     // patch - shift volunteer check-in
@@ -103,11 +167,11 @@ export const shiftVolunteerUpdate = async (
       await pool.query<RowDataPacket[]>(
         `UPDATE op_volunteer_shifts
         SET
-          noshow=?,
+          changed_by = ${actor()}, changed_device = ${actorDevice()}, checked_in=?,
           update_shift=true
         WHERE shiftboard_id=?
         AND time_position_id=?`,
-        [isCheckedIn ? "" : "Yes", shiftboardId, timePositionId]
+        [isCheckedIn ? 1 : 0, shiftboardId, timePositionId]
       );
 
       return res.status(200).json({
@@ -120,16 +184,26 @@ export const shiftVolunteerUpdate = async (
     case UPDATE_TYPE_REVIEW: {
       const { notes, rating, shiftboardId, timePositionId }: IReqReviewValues =
         JSON.parse(req.body);
+      // #852, the review dialog's rules: a 1–5 rating (or none), short notes
+      // (radio buttons may send "4")
+      const stars = rating == null ? null : Number(rating);
+      if (
+        (stars !== null &&
+          !(Number.isInteger(stars) && stars >= 1 && stars <= 5)) ||
+        (notes != null && (typeof notes !== "string" || notes.length > 2000))
+      ) {
+        return res.status(400).json({ statusCode: 400, message: "Bad review" });
+      }
 
       await pool.query<RowDataPacket[]>(
         `UPDATE op_volunteer_shifts
         SET
-          notes=?,
+          changed_by = ${actor()}, changed_device = ${actorDevice()}, notes=?,
           rating=?,
           update_shift=true
         WHERE shiftboard_id=?
         AND time_position_id=?`,
-        [notes, rating, shiftboardId, timePositionId]
+        [notes, stars, shiftboardId, timePositionId]
       );
 
       return res.status(200).json({
@@ -156,15 +230,40 @@ export const shiftVolunteerRemove = async (
 ) => {
   const { shiftboardId, timePositionId } = JSON.parse(req.body);
 
+  // Grants decide (#940): yourself until a day after the shift ends (the
+  // self_drop window: skew between the server clock and playa-local times
+  // never blocks a legitimate during/just-after drop); a shift's leads, VCs,
+  // Managers and Admins anyone, any time. Guarded here (not per-route) so
+  // both mounts are covered.
+  if (
+    !(await canOnPosition(session, "shift_volunteers:remove", {
+      onPlaya: isOnPlayaRequest(req.cookies),
+      subjectShiftboardId: Number(shiftboardId),
+      timePositionId: Number(timePositionId),
+    }))
+  ) {
+    return res.status(403).json({
+      statusCode: 403,
+      message:
+        Number(shiftboardId) === session.shiftboardId
+          ? "Past shifts can only be removed by an admin"
+          : "Forbidden",
+    });
+  }
   await pool.query<RowDataPacket[]>(
     `UPDATE op_volunteer_shifts
     SET
-      add_shift=false,
-      remove_shift=true
+      changed_by = ${actor()}, changed_device = ${actorDevice()}, add_shift=false,
+      remove_shift=true,
+      removed_at=NOW()
     WHERE shiftboard_id=?
     AND time_position_id=?`,
     [shiftboardId, timePositionId]
   );
+
+  const viaPumpkin = Boolean(extractActingAsToken(req.headers.authorization));
+  // C-863 A4: failures are reported in warnings[] instead of plain success.
+  const warnings: string[] = [];
 
   // Best-effort notifications. Wrapped so an enqueue failure doesn't
   // bubble up and 500 the remove request — the DB write is the
@@ -181,8 +280,17 @@ export const shiftVolunteerRemove = async (
   // not reachable from this handler — it fires only when the whole
   // shift's `canceled` flag flips, which is its own endpoint.
   try {
-    await notifyCriticalDrop(pool, shiftboardId, timePositionId);
+    await notifyCriticalDrop(
+      pool,
+      shiftboardId,
+      timePositionId,
+      session.shiftboardId,
+      viaPumpkin
+    );
   } catch (err) {
+    warnings.push(
+      "Removed, but the critical-opening email could not be queued."
+    );
     console.error(
       `[critical-drop] notifyCriticalDrop failed for shiftboard_id=${shiftboardId} time_position_id=${timePositionId}:`,
       err
@@ -193,8 +301,9 @@ export const shiftVolunteerRemove = async (
       session.shiftboardId === shiftboardId
         ? { kind: "self" }
         : { kind: "by-other", actorShiftboardId: session.shiftboardId };
-    await notifyRemoval(pool, shiftboardId, timePositionId, cause);
+    await notifyRemoval(pool, shiftboardId, timePositionId, cause, viaPumpkin);
   } catch (err) {
+    warnings.push("Removed, but the removal email could not be queued.");
     console.error(
       `[removal-notify] notifyRemoval failed for shiftboard_id=${shiftboardId} time_position_id=${timePositionId}:`,
       err
@@ -204,5 +313,6 @@ export const shiftVolunteerRemove = async (
   return res.status(200).json({
     statusCode: 200,
     message: "OK",
+    warnings,
   });
 };

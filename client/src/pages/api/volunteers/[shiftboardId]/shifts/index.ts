@@ -4,6 +4,9 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import type { IResVolunteerShiftItem } from "@/components/types/volunteers";
 import { pool } from "lib/database";
 import { withAuth } from "@/lib/withAuth";
+import { isOwnerOrAdmin } from "@/lib/authz";
+import { isOnPlayaRequest } from "@/lib/onPlaya";
+import { can } from "@/lib/permissions";
 import {
   shiftVolunteerRemove,
   shiftVolunteerUpdate,
@@ -14,17 +17,44 @@ const volunteerShifts = async (
   res: NextApiResponse,
   session: { shiftboardId: number }
 ) => {
+  const { shiftboardId } = req.query;
+
+  // #940 R10: VCs/Managers (reviews:view) read someone's shifts to review
+  // them; changes stay owner/Admin
+  if (
+    !(await isOwnerOrAdmin(session, Number(shiftboardId))) &&
+    !(
+      req.method === "GET" &&
+      (await can(session, "reviews:view", {
+        onPlaya: isOnPlayaRequest(req.cookies),
+        subjectShiftboardId: Number(shiftboardId),
+      }))
+    )
+  ) {
+    return res.status(403).json({ statusCode: 403, message: "Forbidden" });
+  }
+
   switch (req.method) {
     // get
     // ------------------------------------------------------------
     case "GET": {
+      // #940: nobody sees their own reviews; others by grant (VCs,
+      // Managers, Admins)
+      const seesReviews =
+        Number(shiftboardId) !== session.shiftboardId &&
+        (await can(session, "reviews:view", {
+          onPlaya: isOnPlayaRequest(req.cookies),
+          subjectShiftboardId: Number(shiftboardId),
+        }));
       // get all volunteer shifts
-      const { shiftboardId } = req.query;
       const [dbVolunteerShiftList] = await pool.query<RowDataPacket[]>(
         `SELECT
           d.date,
           d.datename,
-          pt.position,
+          COALESCE(NULLIF(stp.position_alias, ''), pt.position) AS position,
+          pt.critical,
+          stp.position_type_id,
+          stp.sap_points,
           sc.department,
           st.canceled,
           st.end_time,
@@ -32,7 +62,7 @@ const volunteerShifts = async (
           st.start_time,
           st.start_time_text,
           stp.shift_times_id,
-          vs.noshow,
+          vs.checked_in,
           vs.notes,
           vs.rating,
           vs.time_position_id
@@ -57,15 +87,18 @@ const volunteerShifts = async (
       const resVolunteerShiftList = dbVolunteerShiftList.map(
         ({
           canceled,
+          checked_in,
+          critical,
           date,
           datename,
           department,
           end_time,
           end_time_text,
-          noshow,
           notes,
           position,
+          position_type_id,
           rating,
+          sap_points,
           shift_times_id,
           start_time,
           start_time_text,
@@ -77,18 +110,21 @@ const volunteerShifts = async (
             },
             shift: {
               canceled: Boolean(canceled),
+              critical: Boolean(critical),
+              csp: Number(sap_points ?? 0),
               date: date,
               dateName: datename ?? "",
               endTime: end_time ?? end_time_text,
+              positionId: position_type_id,
               positionName: position,
               startTime: start_time ?? start_time_text,
               timeId: shift_times_id,
               timePositionId: time_position_id,
             },
             volunteer: {
-              noShow: noshow,
-              notes: notes ?? "",
-              rating,
+              isCheckedIn: Boolean(checked_in),
+              notes: seesReviews ? (notes ?? "") : "",
+              rating: seesReviews ? rating : null,
             },
           };
 
@@ -103,7 +139,7 @@ const volunteerShifts = async (
     // ------------------------------------------------------------
     case "PATCH": {
       // update volunteer in shift
-      return shiftVolunteerUpdate(pool, req, res);
+      return shiftVolunteerUpdate(pool, req, res, session);
     }
 
     // delete

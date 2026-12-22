@@ -1,13 +1,12 @@
-import type { Pool } from "mysql2/promise";
 import type { RowDataPacket } from "mysql2";
+import type { Pool } from "mysql2/promise";
 
+import { emailText } from "@/lib/emailTemplates";
+import { htmlToText } from "@/utils/richText";
 import { enqueueEmail, supersedeQueuedByDedupeKey } from "lib/mail";
 
-// Pair-key shared by the assignment + removal enqueues for one
-// volunteer × position assignment. When a removal arrives, the queue
-// uses this to find any still-queued assignment for the same key and
-// collapse the pair (mark them sent without actually sending) — see
-// #391.
+// #391: marks one volunteer's queued "you're on this position" email, so a
+// removal can cancel it out while it is still unsent.
 const assignmentDedupeKey = (shiftboardId: number, timePositionId: number) =>
   `assign:${shiftboardId}:${timePositionId}`;
 
@@ -50,6 +49,13 @@ interface ShiftContext extends RowDataPacket {
   world_name: string | null;
 }
 
+// Mew 2026-10-01 (#768): changes to a shift whose date has passed (recording
+// meeting attendance after the fact, cleanup) email nobody. Every assignment,
+// removal, cancel and restore notice reads its context through a query with
+// this clause, so a past shift returns no row and nothing is sent.
+// op_dates.date is playa-local; the DB clock is UTC.
+export const SHIFT_NOT_PAST_SQL = `(d.date IS NULL OR d.date >= DATE(CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles')))`;
+
 const SHIFT_CONTEXT_QUERY = `
   SELECT
     pt.position,
@@ -82,8 +88,10 @@ const SHIFT_CONTEXT_QUERY = `
     ON d.date_id = st.start_date_id
   LEFT JOIN op_volunteers v
     ON v.shiftboard_id = vs.shiftboard_id
+    AND v.delete_volunteer = false -- no email (null is skipped)
   WHERE vs.shiftboard_id = ?
     AND vs.time_position_id = ?
+    AND ${SHIFT_NOT_PAST_SQL}
   LIMIT 1
 `;
 
@@ -140,7 +148,11 @@ function buildIcs(args: {
   sequence?: number;
 }): string {
   const escape = (s: string) =>
-    s.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
+    s
+      .replace(/\\/g, "\\\\")
+      .replace(/\n/g, "\\n")
+      .replace(/,/g, "\\,")
+      .replace(/;/g, "\\;");
   const status = args.method === "CANCEL" ? "CANCELLED" : "CONFIRMED";
   const lines = [
     "BEGIN:VCALENDAR",
@@ -173,7 +185,7 @@ function shiftIcsUid(
   return `census-shift-${timePositionId}-${shiftboardId}@volunteers.census.burningman.org`;
 }
 
-async function lookupActorDisplayName(
+export async function lookupActorDisplayName(
   pool: Pool,
   actorShiftboardId: number | null
 ): Promise<string | null> {
@@ -215,13 +227,21 @@ function renderShiftBody(
     );
   }
   if (notBlank(ctx.shift_details)) {
-    lines.push("", "About this shift type:", `  ${ctx.shift_details.trim()}`);
+    lines.push(
+      "",
+      "About this shift type:",
+      `  ${htmlToText(ctx.shift_details)}`
+    );
   }
   if (notBlank(ctx.position_details)) {
-    lines.push("", "About this position:", `  ${ctx.position_details.trim()}`);
+    lines.push(
+      "",
+      "About this position:",
+      `  ${htmlToText(ctx.position_details)}`
+    );
   }
   if (notBlank(ctx.shift_notes)) {
-    lines.push("", "Shift notes:", `  ${ctx.shift_notes.trim()}`);
+    lines.push("", "Shift notes:", `  ${htmlToText(ctx.shift_notes)}`);
   }
   if (notBlank(ctx.meal)) {
     lines.push("", `Meal: ${ctx.meal.trim()}`);
@@ -235,10 +255,10 @@ function renderShiftBody(
   return lines.join("\n");
 }
 
-function greetingFor(ctx: ShiftContext): string {
-  if (notBlank(ctx.playa_name)) return `Hi ${ctx.playa_name.trim()},`;
-  if (notBlank(ctx.world_name)) return `Hi ${ctx.world_name.trim()},`;
-  return "Hi,";
+function nameFor(ctx: ShiftContext): string {
+  if (notBlank(ctx.playa_name)) return ctx.playa_name.trim();
+  if (notBlank(ctx.world_name)) return ctx.world_name.trim();
+  return "";
 }
 
 function timeLabelFor(ctx: ShiftContext): string | null {
@@ -252,7 +272,9 @@ export async function notifyAssignment(
   pool: Pool,
   shiftboardId: number,
   timePositionId: number | string,
-  actorShiftboardId: number | null = null
+  actorShiftboardId: number | null = null,
+  // C-863 A4: the add came through the pumpkin ops bot.
+  viaPumpkin = false
 ): Promise<void> {
   const [rows] = await pool.query<ShiftContext[]>(SHIFT_CONTEXT_QUERY, [
     shiftboardId,
@@ -275,21 +297,25 @@ export async function notifyAssignment(
     ? null
     : await lookupActorDisplayName(pool, actorShiftboardId);
 
-  const opener = isSelfAction
-    ? "You're assigned to the following Census shift:"
-    : `You were assigned to the following Census shift by ${actorName ?? "an administrator"}:`;
-
-  const bodyText = [
-    greetingFor(ctx),
-    "",
-    opener,
-    "",
-    renderShiftBody(ctx, dayLabel, timeLabel),
-    "",
-    "A calendar invite is attached.",
-    "",
-    `Manage your shifts: ${APP_BASE_URL}/`,
-  ].join("\n");
+  const shift = renderShiftBody(ctx, dayLabel, timeLabel);
+  const name = nameFor(ctx);
+  const link = `${APP_BASE_URL}/`;
+  const subjectVars = { day: dayLabel, position: ctx.position };
+  const { bodyText, subject } = isSelfAction
+    ? await emailText(pool, "email.assignment.self", {
+        ...subjectVars,
+        link,
+        name,
+        shift,
+        via: viaPumpkin ? " (added via pumpkin at your request)" : "",
+      })
+    : await emailText(pool, "email.assignment.by-other", {
+        ...subjectVars,
+        by: `${viaPumpkin ? "via pumpkin for" : "by"} ${actorName ?? "an administrator"}`,
+        link,
+        name,
+        shift,
+      });
 
   const icsDate = dateToIcs(ctx.date);
   const icsStart = timeToIcs(ctx.start_time);
@@ -310,7 +336,7 @@ export async function notifyAssignment(
   await enqueueEmail({
     to: ctx.email,
     recipientShiftboardId: shiftboardId,
-    subject: `Census: assigned to ${ctx.position} on ${dayLabel}`,
+    subject,
     bodyText,
     ics: icsContent
       ? {
@@ -320,6 +346,73 @@ export async function notifyAssignment(
       : undefined,
     category: "assignment",
     dedupeKey: assignmentDedupeKey(shiftboardId, timePositionId),
+  });
+}
+
+// #760: a published lead round sends each person ONE email listing all their
+// new shifts, with one .ics holding every event.
+export async function notifyRoundAssignments(
+  pool: Pool,
+  shiftboardId: number,
+  timePositionIds: number[]
+): Promise<void> {
+  const blocks: { ctx: ShiftContext; id: number; text: string }[] = [];
+  for (const id of timePositionIds) {
+    const [[ctx]] = await pool.query<ShiftContext[]>(SHIFT_CONTEXT_QUERY, [
+      shiftboardId,
+      id,
+    ]);
+    if (!ctx) continue; // past, or gone
+    const dayLabel = ctx.datename ? `${ctx.datename} ${ctx.date}` : ctx.date;
+    blocks.push({
+      ctx,
+      id,
+      text: renderShiftBody(ctx, dayLabel, timeLabelFor(ctx)),
+    });
+  }
+  const first = blocks[0]?.ctx;
+  if (!first?.email) return;
+  const { bodyText, subject } = await emailText(pool, "email.lead-round", {
+    count: String(blocks.length),
+    link: `${APP_BASE_URL}/`,
+    name: nameFor(first),
+    shifts: blocks.map((b) => b.text).join("\n\n— — —\n\n"),
+  });
+  const events = blocks.flatMap(({ ctx, id, text }) => {
+    const date = dateToIcs(ctx.date);
+    const startTime = timeToIcs(ctx.start_time);
+    const endTime = timeToIcs(ctx.end_time);
+    if (!date || !startTime || !endTime) return [];
+    const ics = buildIcs({
+      uid: shiftIcsUid(shiftboardId, id),
+      summary: `Census: ${ctx.position}`,
+      description: text,
+      date,
+      startTime,
+      endTime,
+      method: "PUBLISH",
+    });
+    return [
+      ics.slice(ics.indexOf("BEGIN:VEVENT"), ics.indexOf("END:VCALENDAR")),
+    ];
+  });
+  const head =
+    "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Census Scheduler//Census Shift//EN\r\nMETHOD:PUBLISH\r\nCALSCALE:GREGORIAN\r\n";
+  await enqueueEmail({
+    to: first.email,
+    recipientShiftboardId: shiftboardId,
+    subject,
+    bodyText,
+    ics: events.length
+      ? {
+          filename: "census-lead-shifts.ics",
+          content: Buffer.from(
+            `${head}${events.join("")}END:VCALENDAR`,
+            "utf8"
+          ),
+        }
+      : undefined,
+    category: "assignment",
   });
 }
 
@@ -341,7 +434,9 @@ export async function notifyRemoval(
   pool: Pool,
   shiftboardId: number,
   timePositionId: number | string,
-  cause: RemovalCause
+  cause: RemovalCause,
+  // C-863 A4: the removal came through the pumpkin ops bot.
+  viaPumpkin = false
 ): Promise<void> {
   const [rows] = await pool.query<ShiftContext[]>(SHIFT_CONTEXT_QUERY, [
     shiftboardId,
@@ -359,46 +454,36 @@ export async function notifyRemoval(
   const dayLabel = ctx.datename ? `${ctx.datename} ${ctx.date}` : ctx.date;
   const timeLabel = timeLabelFor(ctx);
 
-  let opener: string;
-  let subject: string;
-  let calendarLine: string;
+  const shift = renderShiftBody(ctx, dayLabel, timeLabel);
+  const name = nameFor(ctx);
+  const link = `${APP_BASE_URL}/`;
+  const vars = {
+    day: dayLabel,
+    link,
+    name,
+    position: ctx.position,
+    shift,
+    shiftName: ctx.shift_name,
+  };
+  let email: { bodyText: string; subject: string };
   if (cause.kind === "self") {
-    opener = "You've removed yourself from the following Census shift:";
-    subject = `Census: you dropped ${ctx.position} on ${dayLabel}`;
-    calendarLine =
-      "A calendar cancellation is attached — your calendar should drop the event automatically.";
+    email = await emailText(pool, "email.removal.self", {
+      ...vars,
+      via: viaPumpkin ? " (via pumpkin)" : "",
+    });
   } else if (cause.kind === "shift-canceled") {
-    opener = "The following Census shift has been canceled:";
-    subject = `Census: ${ctx.shift_name} on ${dayLabel} canceled`;
-    calendarLine =
-      "A calendar cancellation is attached — your calendar should drop the event automatically.";
+    email = await emailText(pool, "email.shift-canceled", vars);
   } else {
     const actorName = await lookupActorDisplayName(
       pool,
       cause.actorShiftboardId
     );
-    opener = `You were removed from the following Census shift by ${actorName ?? "an administrator"}:`;
-    subject = `Census: removed from ${ctx.position} on ${dayLabel}`;
-    calendarLine =
-      "A calendar cancellation is attached — your calendar should drop the event automatically.";
+    email = await emailText(pool, "email.removal.by-other", {
+      ...vars,
+      by: `${viaPumpkin ? "via pumpkin for" : "by"} ${actorName ?? "an administrator"}`,
+    });
   }
-
-  const closingLine =
-    cause.kind === "shift-canceled"
-      ? `Manage your shifts: ${APP_BASE_URL}/`
-      : `If this was a mistake, you can re-add yourself: ${APP_BASE_URL}/`;
-
-  const bodyText = [
-    greetingFor(ctx),
-    "",
-    opener,
-    "",
-    renderShiftBody(ctx, dayLabel, timeLabel),
-    "",
-    calendarLine,
-    "",
-    closingLine,
-  ].join("\n");
+  const { bodyText, subject } = email;
 
   const icsDate = dateToIcs(ctx.date);
   const icsStart = timeToIcs(ctx.start_time);
@@ -416,18 +501,14 @@ export async function notifyRemoval(
         })
       : null;
 
-  // Collapse with the paired assignment if it's still queued (#391).
-  // When the assignment never actually shipped, neither the calendar
-  // nor any inbox knows about it — so the removal email is noise.
-  // If the assignment already drained, supersedeQueuedByDedupeKey
-  // returns 0 and we fall through to enqueue the removal normally.
-  const dedupeKey = assignmentDedupeKey(shiftboardId, Number(timePositionId));
-  const superseded = await supersedeQueuedByDedupeKey(dedupeKey, ctx.email);
-  if (superseded > 0) {
-    console.warn(
-      `[assign-notify] collapsed pair: shiftboard_id=${shiftboardId} time_position_id=${timePositionId} (${superseded} row(s) superseded)`
+  // #391: removed before the assignment email left the queue, so neither one
+  // needs to go out. A canceled shift is not a removal: they are still on it.
+  if (cause.kind !== "shift-canceled") {
+    const superseded = await supersedeQueuedByDedupeKey(
+      assignmentDedupeKey(shiftboardId, Number(timePositionId)),
+      ctx.email
     );
-    return;
+    if (superseded > 0) return;
   }
 
   await enqueueEmail({
@@ -441,9 +522,7 @@ export async function notifyRemoval(
           content: Buffer.from(icsContent, "utf8"),
         }
       : undefined,
-    category:
-      cause.kind === "shift-canceled" ? "shift-canceled" : "removal",
-    dedupeKey,
+    category: cause.kind === "shift-canceled" ? "shift-canceled" : "removal",
   });
 }
 
@@ -459,10 +538,14 @@ export async function notifyRemoval(
 // recent CANCEL. Repeated cancel→restore cycles would need
 // further bumps; out of scope until/unless that becomes a real
 // workflow (in practice an un-cancel is the end of the story).
+//
+// With `before` (the old day/time) it's the reschedule notice instead (#731,
+// Mew 2026-09-05): new time + updated invite, free to drop without penalty.
 export async function notifyRestoration(
   pool: Pool,
   shiftboardId: number,
-  timePositionId: number | string
+  timePositionId: number | string,
+  before?: string
 ): Promise<void> {
   const [rows] = await pool.query<ShiftContext[]>(SHIFT_CONTEXT_QUERY, [
     shiftboardId,
@@ -480,17 +563,19 @@ export async function notifyRestoration(
   const dayLabel = ctx.datename ? `${ctx.datename} ${ctx.date}` : ctx.date;
   const timeLabel = timeLabelFor(ctx);
 
-  const bodyText = [
-    greetingFor(ctx),
-    "",
-    "Good news — a Census shift you were on has been un-canceled. Your assignment is back on:",
-    "",
-    renderShiftBody(ctx, dayLabel, timeLabel),
-    "",
-    "A calendar invite is attached — your calendar should pick the event back up automatically.",
-    "",
-    `Manage your shifts: ${APP_BASE_URL}/`,
-  ].join("\n");
+  const { bodyText, subject } = await emailText(
+    pool,
+    before ? "email.shift-rescheduled" : "email.shift-restored",
+    {
+      before: before ?? "",
+      day: dayLabel,
+      link: `${APP_BASE_URL}/`,
+      name: nameFor(ctx),
+      shift: renderShiftBody(ctx, dayLabel, timeLabel),
+      shiftName: ctx.shift_name,
+      time: timeLabel ?? "",
+    }
+  );
 
   const icsDate = dateToIcs(ctx.date);
   const icsStart = timeToIcs(ctx.start_time);
@@ -505,21 +590,92 @@ export async function notifyRestoration(
           startTime: icsStart,
           endTime: icsEnd,
           method: "PUBLISH",
-          sequence: 2,
+          // ponytail: fixed bump; a second reschedule reuses 3, which most
+          // clients still apply (they match on UID + DTSTAMP)
+          sequence: before ? 3 : 2,
         })
       : null;
 
   await enqueueEmail({
     to: ctx.email,
     recipientShiftboardId: shiftboardId,
-    subject: `Census: ${ctx.shift_name} on ${dayLabel} is back on`,
+    subject,
     bodyText,
     ics: icsContent
       ? {
-          filename: `census-${ctx.position.replace(/\s+/g, "-").toLowerCase()}-restored.ics`,
+          filename: `census-${ctx.position.replace(/\s+/g, "-").toLowerCase()}-${before ? "moved" : "restored"}.ics`,
           content: Buffer.from(icsContent, "utf8"),
         }
       : undefined,
-    category: "shift-restored",
+    category: before ? "shift-rescheduled" : "shift-restored",
   });
+}
+
+// A shift time flipped canceled (true) or back (false): email every volunteer
+// still on it. Shared by the shift-type form save and the single-time PATCH
+// (/api/shifts/types/[typeId]/times/[timeId]). Best-effort: enqueue failures
+// log and the caller still succeeds. Past shifts send nothing
+// (SHIFT_NOT_PAST_SQL).
+export async function notifyCancelFlip(
+  pool: Pool,
+  timeId: number,
+  isCanceled: boolean
+): Promise<void> {
+  await eachOnShift(
+    pool,
+    timeId,
+    isCanceled ? "shift-canceled" : "shift-restored",
+    (v) =>
+      isCanceled
+        ? notifyRemoval(pool, v.shiftboard_id, v.time_position_id, {
+            kind: "shift-canceled",
+          })
+        : notifyRestoration(pool, v.shiftboard_id, v.time_position_id)
+  );
+}
+
+// A shift time's date or start/end changed (#731): email everyone on it the
+// new time (`before` = the old one) with an updated calendar invite.
+export async function notifyRescheduled(
+  pool: Pool,
+  timeId: number,
+  before: string
+): Promise<void> {
+  await eachOnShift(pool, timeId, "shift-rescheduled", (v) =>
+    notifyRestoration(pool, v.shiftboard_id, v.time_position_id, before)
+  );
+}
+
+async function eachOnShift(
+  pool: Pool,
+  timeId: number,
+  tag: string,
+  send: (v: RowDataPacket) => Promise<void>
+): Promise<void> {
+  try {
+    const [rows] = await pool.query<RowDataPacket[]>(
+      `SELECT DISTINCT vs.shiftboard_id, vs.time_position_id
+       FROM op_volunteer_shifts vs
+       JOIN op_shift_time_position stp
+         ON stp.time_position_id = vs.time_position_id
+       WHERE stp.shift_times_id = ?
+         AND vs.remove_shift = false`,
+      [timeId]
+    );
+    for (const v of rows) {
+      try {
+        await send(v);
+      } catch (err) {
+        console.error(
+          `[${tag}-notify] enqueue failed for shiftboard_id=${v.shiftboard_id} time_position_id=${v.time_position_id}:`,
+          err
+        );
+      }
+    }
+  } catch (err) {
+    console.error(
+      `[${tag}-notify] fan-out failed for shift_times_id=${timeId}:`,
+      err
+    );
+  }
 }

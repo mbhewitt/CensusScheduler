@@ -1,15 +1,19 @@
 import {
+  Close as CloseIcon,
   ExpandLess as ExpandLessIcon,
   ExpandMore as ExpandMoreIcon,
   Login as LoginIcon,
   Logout as LogoutIcon,
-  ManageAccounts as ManageAccountsIcon,
   Menu as MenuIcon,
 } from "@mui/icons-material";
 import {
   AppBar,
+  Avatar,
   Box,
+  Button,
   Collapse,
+  Dialog,
+  DialogContent,
   Divider,
   Drawer,
   IconButton,
@@ -19,6 +23,8 @@ import {
   ListItemIcon,
   ListItemText,
   ListSubheader,
+  Menu,
+  MenuItem,
   Stack,
   Toolbar,
 } from "@mui/material";
@@ -30,18 +36,26 @@ import { useSnackbar } from "notistack";
 import { Fragment, useContext, useEffect, useState } from "react";
 import { useIdleTimer } from "react-idle-timer";
 
+import { VolunteerInfo } from "@/app/volunteers/[shiftboardId]/info/VolunteerInfo";
+import { HelpButton } from "@/components/help/HelpButton";
+import { helpProfile, helpSettings } from "@/components/help/helpContent";
 import {
   pageListAdmin,
   pageListDefault,
   pageListSuperAdmin,
 } from "@/components/layout/pageList";
 import { IDLE_MINUTES } from "@/constants";
+import { useDeviceProvisioned } from "@/hooks/useDeviceProvisioned";
+import { usePermissions } from "@/hooks/usePermissions";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import {
   checkIsAdmin,
+  checkIsLeadRound,
   checkIsAuthenticated,
   checkIsBehavioralStandardsSigned,
+  checkIsContentEditor,
+  checkIsFormEditor,
   checkIsSuperAdmin,
 } from "@/utils/checkIsRoleExist";
 import { signOut } from "@/utils/signOut";
@@ -67,7 +81,15 @@ export const Header = () => {
   // state
   // ------------------------------------------------------------
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [isCollapseNavOpen, setIsCollapseNavOpen] = useState(true);
+  const [avatarAnchorEl, setAvatarAnchorEl] = useState<HTMLElement | null>(
+    null
+  );
+  const [popup, setPopup] = useState<"profile" | "settings" | null>(null);
+  // per-group open state for collapsible nav sections (Shifts, Labels, ...);
+  // groups default to open
+  const [collapseNavOpen, setCollapseNavOpen] = useState<
+    Record<string, boolean>
+  >({});
 
   // other hooks
   // ------------------------------------------------------------
@@ -92,9 +114,21 @@ export const Header = () => {
     );
   };
 
+  // Short idle auto-logout for shared tablets: the timer resets on activity, so
+  // "logged out 5 min after activity stops," and a walk-up doesn't leave someone
+  // else signed in. Keyed purely on whether this browser is an authed tablet (has
+  // the census-device cookie) — per Mew 2026-08-21, same signal as passcode. A
+  // provisioned tablet gets the short window; everyone else (Okta volunteers on
+  // their own phones) gets ~24h so they aren't kicked out for stepping away. An
+  // unprovisioned device can't passcode in anyway, so it never holds a shared
+  // session that needs the short timer.
+  const isProvisionedTablet = useDeviceProvisioned();
+  const idleTimeoutMs = isProvisionedTablet
+    ? IDLE_MINUTES * 60 * 1000
+    : 24 * 60 * 60 * 1000;
   useIdleTimer({
     onIdle: handleSignOut,
-    timeout: isDisableIdleEnabled ? undefined : IDLE_MINUTES * 60 * 1000,
+    timeout: isDisableIdleEnabled ? undefined : idleTimeoutMs,
   });
 
   // side effects
@@ -109,8 +143,12 @@ export const Header = () => {
   // landed on — the BS page is still accessible via /info if they want
   // to sign it. Per @mbhewitt 2026-05-24: on-playa walk-ups still need
   // the gate; off-playa it's friction we don't want.
-  // NEXT_PUBLIC_* inlines at build time so this is a static decision.
-  const isOnPlaya = process.env.NEXT_PUBLIC_PIN_ENABLED !== "false";
+  // Build flag OR a provisioned tablet — a cloud/prod tablet gets the on-playa
+  // behavior (e.g. the behavioral-standards gate) too. Reuses the device signal
+  // already fetched above rather than calling useIsOnPlaya (one fewer fetch).
+  const isOnPlaya =
+    process.env.NEXT_PUBLIC_PIN_ENABLED !== "false" ||
+    isProvisionedTablet === true;
 
   useEffect(() => {
     if (
@@ -134,10 +172,79 @@ export const Header = () => {
   // ------------------------------------------------------------
   const isAdmin = checkIsAdmin(accountType, roleList);
   const isSuperAdmin = checkIsSuperAdmin(accountType, roleList);
+  // #940: pages someone reaches by a permission rather than being an admin
+  // (ShiftEditor, ResetPassword)
+  const permissions = usePermissions(isAuthenticated && !isSuperAdmin);
+  const permissionPages = isSuperAdmin
+    ? []
+    : [
+        ...(permissions?.has("shift_setup:update")
+          ? [
+              ...(pageListSuperAdmin.find(({ label }) => label === "Shifts")
+                ?.children ?? []),
+              ...pageListAdmin.filter(({ path }) => path === "/drafts"),
+            ]
+          : []),
+        // #940 R1/R9: a form's results roles reach its answers in Results
+        ...(permissions?.has("form_results") && !isAdmin
+          ? pageListAdmin.filter(({ path }) => path === "/results")
+          : []),
+        // #850: content and form editors own the yearly text
+        ...(checkIsContentEditor(accountType, roleList) ||
+        checkIsFormEditor(accountType, roleList)
+          ? pageListAdmin.filter(({ path }) => path === "/content-calendar")
+          : []),
+        // #734: keyers, leads, the coordinator and the statistician
+        ...(["entry:key", "entry:lead", "entry:view", "entry:export"].some(
+          (p) => permissions?.has(p as "entry:key")
+        )
+          ? pageListAdmin.filter(({ path }) => path === "/data-entry")
+          : []),
+        ...(permissions?.has("volunteer_passcode:reset") && !isAdmin
+          ? pageListAdmin.filter(({ path }) => path === "/passcode-reset")
+          : []),
+      ];
 
-  const handleCollapseNavClick = () => {
-    setIsCollapseNavOpen((prev) => !prev);
+  const handleCollapseNavClick = (label: string) => {
+    setCollapseNavOpen((prev) => ({
+      ...prev,
+      [label]: !(prev[label] ?? true),
+    }));
   };
+  // Avatar: first letter of the playa name, else world-name initials (Chipper).
+  const worldNameParts = worldName.trim().split(/\s+/);
+  const avatarInitials = (
+    playaName.trim().charAt(0) ||
+    `${worldNameParts[0].charAt(0)}${
+      worldNameParts.length > 1 ? worldNameParts.at(-1)!.charAt(0) : ""
+    }` ||
+    "?"
+  ).toUpperCase();
+
+  // The pop-ups follow the URL hash (#profile / #settings), so any link or
+  // button can open one over the current page.
+  useEffect(() => {
+    const syncPopup = () => {
+      const hash = window.location.hash.slice(1);
+      setPopup(hash === "profile" || hash === "settings" ? hash : null);
+    };
+    syncPopup();
+    window.addEventListener("hashchange", syncPopup);
+    return () => window.removeEventListener("hashchange", syncPopup);
+  }, [pathname]);
+  const openPopup = (name: "profile" | "settings") => {
+    setAvatarAnchorEl(null);
+    window.location.hash = name;
+  };
+  const closePopup = () => {
+    setPopup(null);
+    window.history.replaceState(
+      window.history.state,
+      "",
+      window.location.pathname + window.location.search
+    );
+  };
+
   const handleDrawerOpen = () => {
     setIsDrawerOpen(true);
   };
@@ -157,13 +264,13 @@ export const Header = () => {
               width: 1,
             }}
           >
-            <IconButton onClick={handleDrawerOpen}>
+            <IconButton aria-label="Open menu" onClick={handleDrawerOpen}>
               <MenuIcon sx={{ color: theme.palette.common.white }} />
             </IconButton>
             <Box
               sx={{
                 height: theme.spacing(5),
-                mr: theme.spacing(5),
+                mx: theme.spacing(2),
                 position: "relative",
                 width: 1,
               }}
@@ -175,9 +282,90 @@ export const Header = () => {
                 src="/general/logo-header.svg"
               />
             </Box>
+            {isAuthenticated ? (
+              <IconButton
+                aria-label="Account menu"
+                onClick={(event) => setAvatarAnchorEl(event.currentTarget)}
+                size="small"
+              >
+                <Avatar
+                  sx={{
+                    bgcolor: theme.palette.common.white,
+                    color: theme.palette.text.primary,
+                    height: theme.spacing(4.5),
+                    width: theme.spacing(4.5),
+                  }}
+                >
+                  {avatarInitials}
+                </Avatar>
+              </IconButton>
+            ) : (
+              <Button
+                color="inherit"
+                component={Link}
+                href="/sign-in"
+                sx={{ flexShrink: 0 }}
+                variant="outlined"
+              >
+                Sign in
+              </Button>
+            )}
           </Stack>
         </Toolbar>
       </AppBar>
+
+      {/* avatar menu (signed in) */}
+      <Menu
+        anchorEl={avatarAnchorEl}
+        onClose={() => setAvatarAnchorEl(null)}
+        open={Boolean(avatarAnchorEl)}
+      >
+        <MenuItem onClick={() => openPopup("profile")}>My profile</MenuItem>
+        <MenuItem
+          component={Link}
+          href={`/volunteers/${shiftboardId}/schedule`}
+          onClick={() => setAvatarAnchorEl(null)}
+        >
+          My shifts
+        </MenuItem>
+        <MenuItem onClick={() => openPopup("settings")}>App settings</MenuItem>
+        <MenuItem
+          onClick={() => {
+            setAvatarAnchorEl(null);
+            handleSignOut();
+          }}
+        >
+          Sign out
+        </MenuItem>
+      </Menu>
+
+      {/* My profile / App settings pop-ups, over whatever page you're on */}
+      <Dialog
+        fullWidth
+        maxWidth="lg"
+        onClose={closePopup}
+        open={isAuthenticated && popup !== null}
+        sx={{ "& .MuiDialog-paper": { minHeight: "80vh" } }}
+      >
+        <IconButton
+          aria-label="Close"
+          onClick={closePopup}
+          sx={{ position: "absolute", right: 8, top: 8, zIndex: 1 }}
+        >
+          <CloseIcon />
+        </IconButton>
+        {popup && (
+          <HelpButton
+            help={popup === "profile" ? helpProfile : helpSettings}
+            sx={{ position: "absolute", right: 52, top: 8, zIndex: 1 }}
+          />
+        )}
+        <DialogContent>
+          {popup && (
+            <VolunteerInfo section={popup} shiftboardId={shiftboardId} />
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* drawer */}
       <Drawer anchor="left" onClose={handleDrawerClose} open={isDrawerOpen}>
@@ -204,18 +392,32 @@ export const Header = () => {
                   if (path === "/shifts" && !isAuthenticated && !isOnPlaya) {
                     return false;
                   }
+                  // photos need the internet and an account (#762)
+                  if (path === "/photos" && (!isAuthenticated || isOnPlaya)) {
+                    return false;
+                  }
+                  if (
+                    path === "/lead-shifts" &&
+                    (!isAuthenticated ||
+                      isOnPlaya ||
+                      !checkIsLeadRound(accountType, roleList))
+                  ) {
+                    return false;
+                  }
                   return true;
                 })
                 .map(({ icon, label, path }) => (
-                <ListItem disablePadding key={path}>
-                  <Link href={path} onClick={handleDrawerClose}>
-                    <ListItemButton selected={pathname === path}>
-                      <ListItemIcon>{icon}</ListItemIcon>
-                      <ListItemText primary={label} />
-                    </ListItemButton>
-                  </Link>
-                </ListItem>
-              ))}
+                  <Fragment key={path}>
+                    <ListItem disablePadding>
+                      <Link href={path} onClick={handleDrawerClose}>
+                        <ListItemButton selected={pathname === path}>
+                          <ListItemIcon>{icon}</ListItemIcon>
+                          <ListItemText primary={label} />
+                        </ListItemButton>
+                      </Link>
+                    </ListItem>
+                  </Fragment>
+                ))}
             </List>
             {/* admin nav */}
             {isAdmin && (
@@ -235,20 +437,40 @@ export const Header = () => {
                 </List>
               </>
             )}
+            {permissionPages.length > 0 && (
+              <>
+                <Divider />
+                <List subheader={<ListSubheader>Tools</ListSubheader>}>
+                  {permissionPages.map(({ icon, label, path }) => (
+                    <ListItem disablePadding key={path}>
+                      <Link href={path} onClick={handleDrawerClose}>
+                        <ListItemButton selected={pathname === path}>
+                          <ListItemIcon>{icon}</ListItemIcon>
+                          <ListItemText primary={label} />
+                        </ListItemButton>
+                      </Link>
+                    </ListItem>
+                  ))}
+                </List>
+              </>
+            )}
             {/* super admin nav */}
             {isSuperAdmin && (
               <>
                 <Divider />
-                <List subheader={<ListSubheader>Super admin</ListSubheader>}>
+                <List subheader={<ListSubheader>Admin setup</ListSubheader>}>
                   {pageListSuperAdmin.map(({ children, icon, label, path }) => {
                     if (children) {
+                      const isGroupOpen = collapseNavOpen[label] ?? true;
                       return (
                         <Fragment key={label}>
                           <ListItem disablePadding>
-                            <ListItemButton onClick={handleCollapseNavClick}>
+                            <ListItemButton
+                              onClick={() => handleCollapseNavClick(label)}
+                            >
                               <ListItemIcon>{icon}</ListItemIcon>
                               <ListItemText primary={label} />
-                              {isCollapseNavOpen ? (
+                              {isGroupOpen ? (
                                 <ExpandLessIcon />
                               ) : (
                                 <ExpandMoreIcon />
@@ -256,7 +478,7 @@ export const Header = () => {
                             </ListItemButton>
                           </ListItem>
                           <Collapse
-                            in={isCollapseNavOpen}
+                            in={isGroupOpen}
                             timeout="auto"
                             unmountOnExit
                           >
@@ -306,23 +528,6 @@ export const Header = () => {
                   </ListSubheader>
                 }
               >
-                <ListItem disablePadding>
-                  <Link
-                    href={`/volunteers/${shiftboardId}/info`}
-                    onClick={handleDrawerClose}
-                  >
-                    <ListItemButton
-                      selected={
-                        pathname === `/volunteers/${shiftboardId}/info`
-                      }
-                    >
-                      <ListItemIcon>
-                        <ManageAccountsIcon />
-                      </ListItemIcon>
-                      <ListItemText>Account</ListItemText>
-                    </ListItemButton>
-                  </Link>
-                </ListItem>
                 <ListItem disablePadding>
                   <Link href="/sign-in">
                     <ListItemButton

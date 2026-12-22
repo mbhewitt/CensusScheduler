@@ -2,10 +2,19 @@ import { RowDataPacket } from "mysql2";
 import { NextApiRequest, NextApiResponse } from "next";
 
 import type { IReqRoleItem, IResRoleRowItem } from "@/components/types/roles";
+import { withWriteGuard } from "@/lib/withWriteGuard";
+import { PROTECTED_ROLE_IDS } from "@/constants";
+import { isName } from "@/lib/setupRules";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 const roles = async (req: NextApiRequest, res: NextApiResponse) => {
   const { roleId } = req.query;
+  if (req.method !== "GET" && PROTECTED_ROLE_IDS.includes(Number(roleId))) {
+    return res
+      .status(403)
+      .json({ statusCode: 403, message: "Built-in roles can't be changed" });
+  }
 
   switch (req.method) {
     // get
@@ -14,6 +23,7 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
       // get role
       const [dbRoleList] = await pool.query<RowDataPacket[]>(
         `SELECT
+          discord,
           display,
           role,
           role_id
@@ -22,8 +32,9 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
         [roleId]
       );
       const [resRoleFirst] = dbRoleList.map(
-        ({ display, role, role_id }: RowDataPacket) => {
+        ({ discord, display, role, role_id }: RowDataPacket) => {
           const resRoleItem: IResRoleRowItem = {
+            discord: Boolean(discord),
             display: Boolean(display),
             id: role_id,
             name: role,
@@ -41,11 +52,17 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
     case "PATCH": {
       // update role
       const { name }: IReqRoleItem = JSON.parse(req.body);
+      // #852: the form's required fields
+      if (!isName(name)) {
+        return res
+          .status(400)
+          .json({ statusCode: 400, message: "A name is required." });
+      }
 
       await pool.query<RowDataPacket[]>(
         `UPDATE op_roles
         SET
-          role=?,
+          changed_by = ${actor()}, role=?,
           update_role=true
         WHERE role_id=?`,
         [name, roleId]
@@ -60,10 +77,23 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
     // delete
     // ------------------------------------------------------------
     case "DELETE": {
+      // the dialog blocks this; same check server-side so a direct call
+      // can't orphan live rows under a deleted parent (#876)
+      const [dbInUse] = await pool.query<RowDataPacket[]>(
+        `SELECT 1 FROM op_volunteer_roles WHERE role_id=? AND remove_role=false LIMIT 1`,
+        [roleId]
+      );
+      if (dbInUse.length > 0) {
+        return res.status(409).json({
+          statusCode: 409,
+          message:
+            "Volunteers still have this role. Remove it from them first.",
+        });
+      }
       // delete role
       await pool.query<RowDataPacket[]>(
         `UPDATE op_roles
-        SET delete_role=true
+        SET changed_by = ${actor()}, delete_role=true
         WHERE role_id=?`,
         [roleId]
       );
@@ -86,4 +116,4 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 };
 
-export default roles;
+export default withWriteGuard(roles, "superadmin", { draft: true });

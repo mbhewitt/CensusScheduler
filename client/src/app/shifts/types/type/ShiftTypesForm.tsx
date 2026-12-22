@@ -24,7 +24,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { DatePicker, TimePicker } from "@mui/x-date-pickers";
+import { TimePicker } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import dayjs from "dayjs";
@@ -44,6 +44,7 @@ import {
   UseFormSetValue,
   UseFormWatch,
 } from "react-hook-form";
+import useSWR from "swr";
 
 import {
   IFormValues,
@@ -53,13 +54,17 @@ import {
 import { ShiftTypesPositionDialogAdd } from "@/app/shifts/types/type/ShiftTypesPositionDialogAdd";
 import { ShiftTypesTimeDialogAdd } from "@/app/shifts/types/type/ShiftTypesTimeDialogAdd";
 import { ShiftTypesTimeDialogUpdate } from "@/app/shifts/types/type/ShiftTypesTimeDialogUpdate";
+import { DescriptionField } from "@/components/content/DescriptionField";
+import { FormattedText } from "@/components/general/FormattedText";
 import { SnackbarText } from "@/components/general/SnackbarText";
+import { IResDateRowItem } from "@/components/types/dates";
 import type {
   IResShiftTypeCategoryItem,
   IResShiftTypeDefaults,
 } from "@/components/types/shifts/types";
 import { COLOR_BURNING_MAN_BROWN, MEAL_LIST } from "@/constants";
 import { ensure } from "@/utils/ensure";
+import { fetcherGet } from "@/utils/fetcher";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
 
 dayjs.extend(utc);
@@ -77,6 +82,7 @@ interface IShiftTypesFormProps {
   dataDefaults: IResShiftTypeDefaults;
   errors: FieldErrors<IFormValues>;
   getValues: UseFormGetValues<IFormValues>;
+  historyId?: number; // set when updating: enables the details History
   handlePositionRemove: (
     index: number,
     name: string,
@@ -120,6 +126,13 @@ export const processInformation = (
       id: categoryIdFound,
     },
     details: formValues.information.details,
+    hiddenRole: {
+      id:
+        dataDefaults.roleList.find(
+          ({ name }) => name === formValues.information.hiddenRole.name
+        )?.id ?? null,
+    },
+    isCheckInDefault: formValues.information.isCheckInDefault,
     isCore: formValues.information.isCore,
     isOffPlaya: formValues.information.isOffPlaya,
     name: formValues.information.name,
@@ -156,6 +169,8 @@ export const defaultValues: IFormValues = {
   information: {
     category: { name: "" },
     details: "",
+    hiddenRole: { name: "" },
+    isCheckInDefault: false,
     isCore: false,
     isOffPlaya: false,
     name: "",
@@ -194,6 +209,7 @@ export const ShiftTypesForm = ({
   dataDefaults,
   errors,
   getValues,
+  historyId,
   handlePositionRemove,
   handleTimeRemove,
   positionFields,
@@ -242,12 +258,27 @@ export const ShiftTypesForm = ({
   });
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
+  // fetcher
+  // ------------------------------------------------------------
+  // event days from the Dates table — used to label saved time rows with
+  // the day name (e.g. "Aug 30 - OpenSun"); the time dialog offers these
+  // same days as a dropdown
+  const { data: dateList }: { data: IResDateRowItem[] | undefined } = useSWR(
+    "/api/dates",
+    fetcherGet
+  );
+
   // other hooks
   // ------------------------------------------------------------
   const { enqueueSnackbar } = useSnackbar();
 
   // logic
   // ------------------------------------------------------------
+  const dateNameMap: { [date: string]: string } = {};
+  (dateList ?? []).forEach(({ date, name }) => {
+    dateNameMap[dayjs(date).format("YYYY-MM-DD")] = name;
+  });
+
   const handlePositionAdd = ({
     alias,
     name,
@@ -330,7 +361,9 @@ export const ShiftTypesForm = ({
       notes,
       positionList,
       startTime: `${dateNew} ${startTimeNew}`,
-      timeId: 0,
+      // a unique temporary id (#533): with every new time at 0, editing one
+      // new time overwrote all of them; the API treats <= 0 as new
+      timeId: -Date.now(),
     };
     const timeFieldsMutate = structuredClone(timeFields);
 
@@ -468,13 +501,40 @@ export const ShiftTypesForm = ({
               <Grid size={6}>
                 <Controller
                   control={control}
+                  name="information.hiddenRole.name"
+                  render={({ field }) => (
+                    <FormControl fullWidth variant="standard">
+                      <InputLabel id="hiddenRole">Hidden from role</InputLabel>
+                      <Select
+                        {...field}
+                        label="Hidden from role"
+                        labelId="hiddenRole"
+                      >
+                        <MenuItem key={0} value="">
+                          <em>None</em>
+                        </MenuItem>
+                        {dataDefaults.roleList.map(({ id, name }) => (
+                          <MenuItem key={id} value={name}>
+                            {name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  )}
+                />
+              </Grid>
+              <Grid size={12}>
+                <Controller
+                  control={control}
                   name="information.details"
                   render={({ field }) => (
-                    <TextField
-                      {...field}
-                      fullWidth
+                    <DescriptionField
+                      history={
+                        historyId ? { id: historyId, kind: "type" } : undefined
+                      }
                       label="Details"
-                      variant="standard"
+                      onChange={field.onChange}
+                      value={field.value}
                     />
                   )}
                 />
@@ -510,6 +570,22 @@ export const ShiftTypesForm = ({
                           />
                         }
                         label="Off playa"
+                      />
+                    )}
+                  />
+                  <Controller
+                    control={control}
+                    name="information.isCheckInDefault"
+                    render={({ field: { value, ...field } }) => (
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            {...field}
+                            checked={value}
+                            color="secondary"
+                          />
+                        }
+                        label="Check in by default"
                       />
                     )}
                   />
@@ -702,13 +778,13 @@ export const ShiftTypesForm = ({
                       control={control}
                       name={`positionList.${positionIndex}.details`}
                       render={({ field }) => (
-                        <TextField
-                          {...field}
-                          disabled
-                          fullWidth
-                          label="Details"
-                          variant="standard"
-                        />
+                        // read-only here; edited on the position's own page
+                        <Box>
+                          <Typography color="text.secondary" variant="caption">
+                            Details
+                          </Typography>
+                          <FormattedText text={field.value} />
+                        </Box>
                       )}
                     />
                   </Grid>
@@ -771,20 +847,23 @@ export const ShiftTypesForm = ({
                         control={control}
                         name={`timeList.${timeIndex}.date`}
                         render={({ field: { value } }) => (
-                          <LocalizationProvider dateAdapter={AdapterDayjs}>
-                            <DatePicker
-                              disabled
-                              label="Date"
-                              slotProps={{
-                                textField: {
-                                  fullWidth: true,
-                                  required: true,
-                                  variant: "standard",
-                                },
-                              }}
-                              value={dayjs(value)}
-                            />
-                          </LocalizationProvider>
+                          <TextField
+                            disabled
+                            fullWidth
+                            label="Day"
+                            required
+                            value={
+                              value
+                                ? formatDateName(
+                                    value,
+                                    dateNameMap[
+                                      dayjs(value).format("YYYY-MM-DD")
+                                    ]
+                                  )
+                                : ""
+                            }
+                            variant="standard"
+                          />
                         )}
                       />
                     </Grid>
@@ -1001,7 +1080,7 @@ export const ShiftTypesForm = ({
                                   <TextField
                                     disabled
                                     fullWidth
-                                    label="SAP points"
+                                    label="CSP"
                                     required
                                     type="number"
                                     value={value}

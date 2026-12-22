@@ -1,6 +1,7 @@
 import nodemailer from "nodemailer";
 
 import { classifyError } from "./classify";
+import { MAN_BURN_MARKER, manBurnLineHtml, manBurnLineText } from "./manBurn";
 import type { EmailRow, MailConfig, SendResult, Transport } from "./types";
 
 // Pull the METHOD value out of an .ics payload so we can hand the
@@ -61,11 +62,24 @@ export function createSmtpTransport(config: MailConfig): Transport {
   const transporter = nodemailer.createTransport({
     host: config.smtpHost,
     port: config.smtpPort,
-    secure: false,
-    // Local Exim on the prod EC2 box accepts unauthenticated submission
-    // from localhost. No TLS required for the localhost hop — the upstream
-    // SES relay handles TLS to the wider internet.
-    tls: { rejectUnauthorized: false },
+    // Two supported shapes:
+    //  - Cloud/prod: unauthenticated hop to local Exim on 127.0.0.1:25; the
+    //    upstream SES relay handles TLS to the wider internet. Cert checks
+    //    stay relaxed because the peer is localhost.
+    //  - On-playa: authenticated submission straight to a real provider
+    //    (SMTP_SECURE=1 SMTP_USER/SMTP_PASS, e.g. Gmail on 465 as
+    //    mu@burningman.org — same account the legacy PHP mailer used), with
+    //    full certificate verification.
+    secure: config.smtpSecure,
+    auth: config.smtpUser
+      ? { user: config.smtpUser, pass: config.smtpPass ?? "" }
+      : undefined,
+    // Strict cert verification whenever credentials are in play (covers 587
+    // STARTTLS too) — the relaxed setting exists only for the localhost hop.
+    tls:
+      config.smtpSecure || config.smtpUser
+        ? undefined
+        : { rejectUnauthorized: false },
   });
 
   return {
@@ -79,14 +93,24 @@ export function createSmtpTransport(config: MailConfig): Transport {
               bodyText: row.bodyText,
               bodyHtml: row.bodyHtml,
             };
+        // Every outgoing email leads with the Man-burn countdown (Mew
+        // 2026-09-11), unless the body already includes the line (e.g. the nudge
+        // email renders its own styled header) — so it's never duplicated.
+        const bodyText = headers.bodyText.includes(MAN_BURN_MARKER)
+          ? headers.bodyText
+          : manBurnLineText() + headers.bodyText;
+        const bodyHtml =
+          headers.bodyHtml && !headers.bodyHtml.includes(MAN_BURN_MARKER)
+            ? manBurnLineHtml() + headers.bodyHtml
+            : headers.bodyHtml;
         await transporter.sendMail({
           from: row.from,
           to: headers.to,
           cc: headers.cc ?? undefined,
           replyTo: row.replyTo,
           subject: row.subject,
-          text: headers.bodyText,
-          html: headers.bodyHtml ?? undefined,
+          text: bodyText,
+          html: bodyHtml ?? undefined,
           // Use nodemailer's `icalEvent` so the calendar payload lives
           // inside a multipart/alternative as text/calendar. Outlook
           // renders that as a native event banner ("Add to calendar")
@@ -98,6 +122,17 @@ export function createSmtpTransport(config: MailConfig): Transport {
                 content: row.ics.content,
                 method: extractIcsMethod(row.ics.content),
               }
+            : undefined,
+          // Generic file attachments (e.g. a SAP PDF) ride as normal
+          // attachments, distinct from the inline calendar part above.
+          attachments: row.attachment
+            ? [
+                {
+                  filename: row.attachment.filename,
+                  content: row.attachment.content,
+                  contentType: "application/pdf",
+                },
+              ]
             : undefined,
         });
         return { ok: true };

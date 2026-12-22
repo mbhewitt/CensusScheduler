@@ -3,14 +3,23 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import type { IReqSignIn } from "@/components/types/sign-in";
 import type { IResVolunteerAccount } from "@/components/types/volunteers";
+import { isProvisionedDevice } from "@/lib/device";
 import { buildSessionCookie } from "@/lib/session";
+import { hasRole } from "@/lib/authz";
+import { ROLE_NO_LOGIN_ID } from "@/constants";
 import { pool } from "lib/database";
 
 const signIn = async (req: NextApiRequest, res: NextApiResponse) => {
-  if (process.env.NEXT_PUBLIC_PIN_ENABLED === "false") {
+  // Passcode availability is based purely on whether this browser is an authed
+  // tablet (the trusted-device cookie), NOT on the build's NEXT_PUBLIC_PIN_ENABLED
+  // flag (per Mew 2026-08-21). That decouples passcode from the on-playa build
+  // signal: the off-playa origin (PIN_ENABLED=false) still lets a *provisioned
+  // tablet* passcode in, while everyone else can't. The device cookie is minted
+  // only via the super-admin QR flow, so this is the real gate. See lib/device.ts.
+  if (!isProvisionedDevice(req.cookies)) {
     return res.status(403).json({
       statusCode: 403,
-      message: "Passcode sign-in is not enabled for this deployment",
+      message: "This device is not authorized for passcode sign-in.",
     });
   }
 
@@ -19,28 +28,42 @@ const signIn = async (req: NextApiRequest, res: NextApiResponse) => {
     // ------------------------------------------------------------
     case "POST": {
       // check email and passcode credentials
-      const { passcode, shiftboardId }: IReqSignIn = JSON.parse(req.body);
+      const body =
+        typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body ?? {};
+      const { passcode, shiftboardId }: IReqSignIn = body;
       const [dbVolunteerList] = await pool.query<RowDataPacket[]>(
         `SELECT
           core_crew,
           email,
-          emergency_contact,
           playa_name,
           shiftboard_id,
           world_name
         FROM op_volunteers
         WHERE passcode=?
-        AND shiftboard_id=?`,
-        [passcode, shiftboardId]
+        AND shiftboard_id=?
+        AND delete_volunteer=false`,
+        // Compared as text: MySQL's loose typing lets a number or boolean
+        // match text it should not.
+        [String(passcode), String(shiftboardId)]
       );
       const [volunteerFirst] = dbVolunteerList;
 
       // if credentials do not exist
-      // then send error message
+      // then send error message. fetcherTrigger throws on non-2xx and SignIn's
+      // catch surfaces this message verbatim as the error toast, so make it the
+      // friendly, user-facing text (not a generic "Not found").
       if (!volunteerFirst) {
         return res.status(404).json({
           statusCode: 404,
-          message: "Not found",
+          message: "Name / passcode combination is incorrect",
+        });
+      }
+
+      // #848: excluded from logging in
+      if (await hasRole(Number(shiftboardId), ROLE_NO_LOGIN_ID)) {
+        return res.status(403).json({
+          statusCode: 403,
+          message: "Please contact Census",
         });
       }
 
@@ -53,6 +76,7 @@ const signIn = async (req: NextApiRequest, res: NextApiResponse) => {
         JOIN op_roles AS r
         ON vr.role_id=r.role_id
         AND vr.remove_role=false
+        AND r.delete_role=false
         WHERE vr.shiftboard_id=?`,
         [shiftboardId]
       );
@@ -62,11 +86,9 @@ const signIn = async (req: NextApiRequest, res: NextApiResponse) => {
       }));
       const resAccount: IResVolunteerAccount = {
         email: volunteerFirst.email,
-        emergencyContact: volunteerFirst.emergency_contact,
         isCreated: volunteerFirst.create_volunteer,
         location: volunteerFirst.location,
         notes: volunteerFirst.notes,
-        phone: volunteerFirst.phone,
         playaName: volunteerFirst.playa_name,
         roleList: resRoleList,
         shiftboardId: volunteerFirst.shiftboard_id,

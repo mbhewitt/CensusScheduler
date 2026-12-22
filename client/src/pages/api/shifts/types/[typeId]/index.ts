@@ -2,21 +2,31 @@ import { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import {
+  notifyCancelFlip,
+  notifyRescheduled,
+} from "@/components/api/assignmentNotify";
+import {
   IReqShiftTypeItem,
   IResShiftTypeCurrent,
   IResShiftTypeInformation,
   IResShiftTypePositionItem,
   IResShiftTypeTimeItem,
 } from "@/components/types/shifts/types";
-import { generateId } from "@/utils/generateId";
-import { pool } from "lib/database";
-import {
-  notifyRemoval,
-  notifyRestoration,
-} from "@/components/api/assignmentNotify";
+import { actor, actorDevice } from "@/lib/actor";
+import { toDescriptionHtml } from "@/lib/content";
+import { isOnPlayaRequest } from "@/lib/onPlaya";
+import { canFlipCanceled } from "@/lib/permissions";
+import { withWriteGuard } from "@/lib/withWriteGuard";
 import { handleTimeListAdd } from "@/pages/api/shifts/types";
+import { generateId } from "@/utils/generateId";
+import { shiftTypeProblem } from "@/lib/setupRules";
+import { pool } from "lib/database";
 
-const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
+const shiftTypeUpdate = async (
+  req: NextApiRequest,
+  res: NextApiResponse,
+  session: { shiftboardId: number }
+) => {
   const { typeId } = req.query;
 
   switch (req.method) {
@@ -28,18 +38,24 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
         `SELECT
           sc.shift_category,
           sn.core,
+          sn.default_checked_in,
+          hr.role AS hidden_role,
           sn.off_playa,
           sn.shift_details,
           sn.shift_name
         FROM op_shift_name AS sn
         LEFT JOIN op_shift_category AS sc
         ON sc.shift_category_id=sn.shift_category_id
+        LEFT JOIN op_roles AS hr
+        ON hr.role_id=sn.hidden_role_id
         WHERE sn.shift_name_id=?`,
         [typeId]
       );
       const [resInformation] = dbInformationList.map(
         ({
           core,
+          default_checked_in,
+          hidden_role,
           off_playa,
           shift_category,
           shift_details,
@@ -48,6 +64,8 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
           const information: IResShiftTypeInformation = {
             category: { name: shift_category ?? "" },
             details: shift_details,
+            hiddenRole: { name: hidden_role ?? "" },
+            isCheckInDefault: Boolean(default_checked_in),
             isCore: Boolean(core),
             isOffPlaya: Boolean(off_playa),
             name: shift_name,
@@ -214,32 +232,88 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
     // patch
     // ------------------------------------------------------------
     case "PATCH": {
+      // #852: the shift type form's required fields and limits
+      const problem = shiftTypeProblem(JSON.parse(req.body));
+      if (problem) {
+        return res.status(400).json({ statusCode: 400, message: problem });
+      }
       // update shift type
       const {
         information: {
           category: { id: categoryId },
           details,
+          hiddenRole,
+          isCheckInDefault,
           isCore,
           isOffPlaya,
           name,
         },
         timeList,
       }: IReqShiftTypeItem = JSON.parse(req.body);
+      // before any write: a cancel flip needs shift:cancel (#940 R7)
+      if (
+        !(await canFlipCanceled(
+          session,
+          isOnPlayaRequest(req.cookies),
+          timeList
+        ))
+      ) {
+        return res.status(403).json({
+          statusCode: 403,
+          message: "You can't cancel or restore this shift here.",
+        });
+      }
       let dbTimeIdExist = 0;
+      const [[dbTypeBefore]] = await pool.query<RowDataPacket[]>(
+        `SELECT default_checked_in FROM op_shift_name WHERE shift_name_id=?`,
+        [typeId]
+      );
 
       // update information row
       await pool.query(
         `UPDATE op_shift_name
         SET
-          core=?,
+          changed_by = ${actor()}, core=?,
+          default_checked_in=?,
+          hidden_role_id=?,
           update_shift=true,
           off_playa=?,
           shift_category_id=?,
           shift_details=?,
           shift_name=?
         WHERE shift_name_id=?`,
-        [isCore, isOffPlaya, categoryId, details, name, typeId]
+        [
+          isCore,
+          isCheckInDefault,
+          hiddenRole?.id || null,
+          isOffPlaya,
+          categoryId,
+          toDescriptionHtml(details),
+          name,
+          typeId,
+        ]
       );
+      // #840: turning "check in by default" on pre-checks everyone already
+      // signed up (Mew 3.7); a lead can uncheck. Only on the off->on edge, so
+      // later saves don't undo a lead's uncheck.
+      if (
+        isCheckInDefault &&
+        dbTypeBefore &&
+        !dbTypeBefore.default_checked_in
+      ) {
+        await pool.query(
+          `UPDATE op_volunteer_shifts vs
+          JOIN op_shift_time_position stp
+            ON stp.time_position_id=vs.time_position_id
+          JOIN op_shift_times st
+            ON st.shift_times_id=stp.shift_times_id
+          SET vs.changed_by = ${actor()}, vs.changed_device = ${actorDevice()}, vs.checked_in=1
+          WHERE st.shift_name_id=?
+          AND vs.remove_shift=false
+          AND vs.checked_in=0`,
+          [typeId]
+        );
+      }
 
       // update time rows
       const [dbTimeList] = await pool.query<RowDataPacket[]>(
@@ -268,53 +342,89 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
       // assigned volunteers exactly once per cancellation. Done before
       // the UPDATEs fire.
       const wasCanceledMap = new Map<number, boolean>();
+      // and the prior start/end, to spot a reschedule (#731)
+      const wasTimeMap = new Map<number, { end: string; start: string }>();
       if (timeListUpdate.length > 0) {
         const [priorStates] = await pool.query<RowDataPacket[]>(
-          `SELECT shift_times_id, canceled FROM op_shift_times
+          `SELECT shift_times_id, canceled, start_time, end_time FROM op_shift_times
            WHERE shift_times_id IN (?)`,
           [timeListUpdate.map(({ timeId }) => timeId)]
         );
         for (const row of priorStates) {
           wasCanceledMap.set(row.shift_times_id, Boolean(row.canceled));
+          wasTimeMap.set(row.shift_times_id, {
+            end: String(row.end_time).slice(0, 16),
+            start: String(row.start_time).slice(0, 16),
+          });
         }
       }
+      const isMoved = ({
+        endTime,
+        startTime,
+        timeId,
+      }: (typeof timeList)[0]) => {
+        const was = wasTimeMap.get(timeId);
+        // only a full stored datetime (an old bare "HH:mm" row isn't comparable)
+        return (
+          !!was &&
+          /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(was.start) &&
+          (was.start !== String(startTime).slice(0, 16) ||
+            was.end !== String(endTime).slice(0, 16))
+        );
+      };
 
       // Await the UPDATEs so transition detection / notify happens
       // after the writes land (the previous forEach(async) pattern
       // raced the route's response).
       await Promise.all(
-        timeListUpdate.map(
-          async ({ canceled, endTime, timeId, instance, meal, notes, startTime }) => {
-            // Refresh start_date_id / end_date_id alongside the start_time /
-            // end_time change — a date edit must update the FK or downstream
-            // joins keep pointing at the old date row. See [[fix-handleTimeListAdd]].
-            await pool.query<RowDataPacket[]>(
-              `UPDATE op_shift_times
+        timeListUpdate.map(async (timeItem) => {
+          const {
+            canceled,
+            endTime,
+            timeId,
+            instance,
+            meal,
+            notes,
+            startTime,
+          } = timeItem;
+          // Refresh start_date_id / end_date_id alongside the start_time /
+          // end_time change — a date edit must update the FK or downstream
+          // joins keep pointing at the old date row. See [[fix-handleTimeListAdd]].
+          // start_time_text / end_time_text ("HH:mm") must be written too:
+          // the Shift Types form GET reads ONLY the _text columns, so
+          // skipping them leaves the form's time fields blank/red (#395).
+          await pool.query<RowDataPacket[]>(
+            `UPDATE op_shift_times
               SET
-                canceled=?,
+                changed_by = ${actor()}, canceled=?,
                 end_date_id=(SELECT date_id FROM op_dates WHERE date = DATE(?) AND delete_date = false LIMIT 1),
                 end_time=?,
+                end_time_text=DATE_FORMAT(?, '%H:%i'),
                 meal=?,
                 notes=?,
                 update_shift_time=true,
                 shift_instance=?,
                 start_date_id=(SELECT date_id FROM op_dates WHERE date = DATE(?) AND delete_date = false LIMIT 1),
-                start_time=?
+                start_time=?,
+                start_time_text=DATE_FORMAT(?, '%H:%i'),
+                rescheduled_at=IF(?, NOW(), rescheduled_at)
               WHERE shift_times_id=?`,
-              [
-                Boolean(canceled),
-                endTime,
-                endTime,
-                meal === "None" ? "" : meal,
-                notes,
-                instance,
-                startTime,
-                startTime,
-                timeId,
-              ]
-            );
-          }
-        )
+            [
+              Boolean(canceled),
+              endTime,
+              endTime,
+              endTime,
+              meal === "None" ? "" : meal,
+              notes,
+              instance,
+              startTime,
+              startTime,
+              startTime,
+              isMoved(timeItem),
+              timeId,
+            ]
+          );
+        })
       );
 
       // For each shift_times_id that flipped 0→1 (newly canceled) or
@@ -324,93 +434,73 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
       for (const t of timeListUpdate) {
         const wasCanceled = wasCanceledMap.get(t.timeId) ?? false;
         const isCanceled = Boolean(t.canceled);
-        if (wasCanceled === isCanceled) continue;
-        const tag = isCanceled ? "shift-canceled" : "shift-restored";
-        try {
-          const [rows] = await pool.query<RowDataPacket[]>(
-            `SELECT DISTINCT vs.shiftboard_id, vs.time_position_id
-             FROM op_volunteer_shifts vs
-             JOIN op_shift_time_position stp
-               ON stp.time_position_id = vs.time_position_id
-             WHERE stp.shift_times_id = ?
-               AND vs.remove_shift = false`,
-            [t.timeId]
-          );
-          for (const v of rows) {
-            try {
-              if (isCanceled) {
-                await notifyRemoval(
-                  pool,
-                  v.shiftboard_id,
-                  v.time_position_id,
-                  { kind: "shift-canceled" }
-                );
-              } else {
-                await notifyRestoration(
-                  pool,
-                  v.shiftboard_id,
-                  v.time_position_id
-                );
-              }
-            } catch (err) {
-              console.error(
-                `[${tag}-notify] enqueue failed for shiftboard_id=${v.shiftboard_id} time_position_id=${v.time_position_id}:`,
-                err
-              );
-            }
-          }
-        } catch (err) {
-          console.error(
-            `[${tag}-notify] fan-out failed for shift_times_id=${t.timeId}:`,
-            err
+        if (wasCanceled !== isCanceled) {
+          await notifyCancelFlip(pool, t.timeId, isCanceled);
+        } else if (isMoved(t) && !isCanceled) {
+          const was = wasTimeMap.get(t.timeId)!;
+          await notifyRescheduled(
+            pool,
+            t.timeId,
+            `${was.start}–${was.end.slice(11)}`
           );
         }
       }
-      timeListAdd.forEach(
-        async ({ endTime, instance, meal, notes, startTime }) => {
-          const [dbTime] = await pool.query<RowDataPacket[]>(
-            `SELECT shift_times_id
-            FROM op_shift_times
-            WHERE end_time=?
-            AND start_time=?`,
-            [endTime, startTime]
-          );
-          const [dbTimeFirst] = dbTime;
-          dbTimeIdExist = dbTimeFirst?.shift_times_id;
-
-          if (dbTimeFirst) {
-            await pool.query<RowDataPacket[]>(
-              `UPDATE op_shift_times
-              SET
-                add_shift_time=true,
-                meal=?,
-                notes=?,
-                remove_shift_time=false,
-                shift_instance=?
-              WHERE shift_times_id=?`,
-              [meal === "None" ? "" : meal, notes, instance, dbTimeIdExist]
-            );
-          } else {
-            // insert new shift time rows
-            handleTimeListAdd({
-              timeList: timeListAdd,
-              typeId: Number(typeId),
-            });
-          }
-        }
-      );
-      timeListRemove.forEach(async ({ shift_times_id }) => {
-        await pool.query<RowDataPacket[]>(
-          `UPDATE op_shift_times
-          SET
-            add_shift_time=false,
-            remove_shift_time=true,
-            shift_instance=?
-          WHERE shift_times_id=?`,
-          // use shift times ID for shift instance because shift instance must be unique
-          [shift_times_id, shift_times_id]
+      // Sequential for-of so each write is awaited before the handler responds
+      // (a bare forEach(async ...) returned 200 before the writes landed, so the
+      // added shift/position looked missing on refetch — #515). Brand-new shift
+      // times are collected here and inserted LAST (see handleTimeListAdd below),
+      // AFTER dbTimePositionList is read and the position remove-pass runs — if
+      // they were inserted now, their freshly-generated positions would be in
+      // dbTimePositionList but not in the request payload, so the remove-pass
+      // would immediately delete the position we just added.
+      const timeListAddNew: typeof timeListAdd = [];
+      for (const timeItem of timeListAdd) {
+        const { endTime, instance, meal, notes, startTime } = timeItem;
+        const [dbTime] = await pool.query<RowDataPacket[]>(
+          // only revive a removed time of THIS type; unscoped, it matched
+          // (and overwrote) another type's time with the same start/end (#876)
+          `SELECT shift_times_id
+          FROM op_shift_times
+          WHERE shift_name_id=?
+          AND end_time=?
+          AND start_time=?
+          AND remove_shift_time=true
+          LIMIT 1`,
+          [typeId, endTime, startTime]
         );
-      });
+        const [dbTimeFirst] = dbTime;
+        dbTimeIdExist = dbTimeFirst?.shift_times_id;
+
+        if (dbTimeFirst) {
+          await pool.query<RowDataPacket[]>(
+            `UPDATE op_shift_times
+            SET
+              changed_by = ${actor()}, add_shift_time=true,
+              meal=?,
+              notes=?,
+              remove_shift_time=false,
+              shift_instance=?
+            WHERE shift_times_id=?`,
+            [meal === "None" ? "" : meal, notes, instance, dbTimeIdExist]
+          );
+        } else {
+          timeListAddNew.push(timeItem);
+        }
+      }
+      await Promise.all(
+        timeListRemove.map(async ({ shift_times_id }) => {
+          await pool.query<RowDataPacket[]>(
+            `UPDATE op_shift_times
+            SET
+              changed_by = ${actor()}, add_shift_time=false,
+              remove_shift_time=true,
+              shift_instance=?
+            WHERE shift_times_id=?`,
+            // use shift times ID for shift instance because shift instance must be unique
+            [shift_times_id, shift_times_id]
+          );
+        })
+      );
 
       // update time position rows
       const [dbTimePositionList] = await pool.query<RowDataPacket[]>(
@@ -445,9 +535,12 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
       const timePositionListAdd = timePositionList.filter(
         ({ timeId, timePositionId }) => {
           return !(
-            timeId === 0 ||
-            dbTimePositionList.some(
-              ({ time_position_id }) => time_position_id === timePositionId
+            // new times (timeId <= 0, a temporary id) add their own positions
+            (
+              timeId <= 0 ||
+              dbTimePositionList.some(
+                ({ time_position_id }) => time_position_id === timePositionId
+              )
             )
           );
         }
@@ -467,55 +560,59 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
         }
       );
 
-      timePositionListUpdate.forEach(
-        async ({ alias, sapPoints, slots, timePositionId }) => {
-          await pool.query<RowDataPacket[]>(
-            `UPDATE op_shift_time_position
-            SET
-              position_alias=?,
-              sap_points=?,
-              slots=?,
-              update_time_position=true
-            WHERE time_position_id=?`,
-            [alias, sapPoints, slots, timePositionId]
-          );
-        }
-      );
-      timePositionListAdd.forEach(
-        async ({ alias, positionId, sapPoints, slots, timeId }) => {
-          const [dbTimePosition] = await pool.query<RowDataPacket[]>(
-            `SELECT time_position_id
-            FROM op_shift_time_position
-            WHERE shift_times_id=?
-            AND position_type_id=?`,
-            [dbTimeIdExist || timeId, positionId]
-          );
-          const [dbTimePositionFirst] = dbTimePosition;
-
-          // if time position exists already
-          // then update add_time_position and remove_time_position fields
-          if (dbTimePositionFirst) {
+      await Promise.all(
+        timePositionListUpdate.map(
+          async ({ alias, sapPoints, slots, timePositionId }) => {
             await pool.query<RowDataPacket[]>(
               `UPDATE op_shift_time_position
               SET
-                add_time_position=true,
+                changed_by = ${actor()}, position_alias=?,
+                sap_points=?,
+                slots=?,
+                update_time_position=true
+              WHERE time_position_id=?`,
+              [alias, sapPoints, slots, timePositionId]
+            );
+          }
+        )
+      );
+      await Promise.all(
+        timePositionListAdd.map(
+          async ({ alias, positionId, sapPoints, slots, timeId }) => {
+            const [dbTimePosition] = await pool.query<RowDataPacket[]>(
+              `SELECT time_position_id
+            FROM op_shift_time_position
+            WHERE shift_times_id=?
+            AND position_type_id=?`,
+              [dbTimeIdExist || timeId, positionId]
+            );
+            const [dbTimePositionFirst] = dbTimePosition;
+
+            // if time position exists already
+            // then update add_time_position and remove_time_position fields
+            if (dbTimePositionFirst) {
+              await pool.query<RowDataPacket[]>(
+                `UPDATE op_shift_time_position
+              SET
+                changed_by = ${actor()}, add_time_position=true,
                 position_alias=?,
                 sap_points=?,
                 slots=?,
                 remove_time_position=false
               WHERE time_position_id=?`,
-              [alias, sapPoints, slots, dbTimePositionFirst.time_position_id]
-            );
-            // else insert them into the table
-          } else {
-            const timePositionIdNew = generateId(
-              `SELECT time_position_id
-              FROM op_shift_time_position`
-            );
+                [alias, sapPoints, slots, dbTimePositionFirst.time_position_id]
+              );
+              // else insert them into the table
+            } else {
+              const timePositionIdNew = await generateId(
+                `SELECT time_position_id
+              FROM op_shift_time_position
+              WHERE time_position_id=?`
+              );
 
-            await pool.query(
-              `INSERT INTO op_shift_time_position (
-                add_time_position,
+              await pool.query(
+                `INSERT INTO op_shift_time_position (
+                changed_by, add_time_position,
                 position_alias,
                 position_type_id,
                 sap_points,
@@ -523,24 +620,37 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
                 slots,
                 time_position_id
               )
-              VALUES (true, ?, ?, ?, ?, ?, ?)`,
-              [alias, positionId, sapPoints, timeId, slots, timePositionIdNew]
+              VALUES (${actor()}, true, ?, ?, ?, ?, ?, ?)`,
+                [alias, positionId, sapPoints, timeId, slots, timePositionIdNew]
+              );
+            }
+          }
+        )
+      );
+      await Promise.all(
+        timePositionListRemove.map(
+          async ({ time_position_id: timePositionId }) => {
+            await pool.query<RowDataPacket[]>(
+              `UPDATE op_shift_time_position
+              SET
+                changed_by = ${actor()}, add_time_position=false,
+                remove_time_position=true
+              WHERE time_position_id=?`,
+              [timePositionId]
             );
           }
-        }
+        )
       );
-      timePositionListRemove.forEach(
-        async ({ time_position_id: timePositionId }) => {
-          await pool.query<RowDataPacket[]>(
-            `UPDATE op_shift_time_position
-            SET
-              add_time_position=false,
-              remove_time_position=true
-            WHERE time_position_id=?`,
-            [timePositionId]
-          );
-        }
-      );
+
+      // Insert brand-new shift times (and their positions) LAST — after the
+      // reads and remove-pass above — and await it so the writes are committed
+      // before we respond (#515). handleTimeListAdd is itself sequential.
+      if (timeListAddNew.length > 0) {
+        await handleTimeListAdd({
+          timeList: timeListAddNew,
+          typeId: Number(typeId),
+        });
+      }
 
       return res.status(200).json({
         statusCode: 200,
@@ -551,10 +661,22 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
     // delete
     // ------------------------------------------------------------
     case "DELETE": {
+      // the dialog blocks this; same check server-side so a direct call
+      // can't orphan live rows under a deleted parent (#876)
+      const [dbInUse] = await pool.query<RowDataPacket[]>(
+        `SELECT 1 FROM op_shift_times WHERE shift_name_id=? AND remove_shift_time=false LIMIT 1`,
+        [typeId]
+      );
+      if (dbInUse.length > 0) {
+        return res.status(409).json({
+          statusCode: 409,
+          message: "This shift type still has times. Remove them first.",
+        });
+      }
       // delete shift type
       await pool.query<RowDataPacket[]>(
         `UPDATE op_shift_name
-        SET delete_shift=true
+        SET changed_by = ${actor()}, delete_shift=true
         WHERE shift_name_id=?`,
         [typeId]
       );
@@ -577,4 +699,8 @@ const shiftTypeUpdate = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 };
 
-export default shiftTypeUpdate;
+// Super admin only, like the setup pages' AuthGate (#535, #687).
+export default withWriteGuard(shiftTypeUpdate, "superadmin", {
+  draft: true,
+  permission: "shift_setup:update",
+});

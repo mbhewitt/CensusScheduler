@@ -34,7 +34,9 @@ export interface IFormValues {
   information: {
     category: { name: string };
     details: string;
+    hiddenRole: { name: string };
     isCore: boolean;
+    isCheckInDefault: boolean;
     isOffPlaya: boolean;
     name: string;
   };

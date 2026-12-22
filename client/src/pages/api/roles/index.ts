@@ -2,8 +2,11 @@ import { RowDataPacket } from "mysql2";
 import { NextApiRequest, NextApiResponse } from "next";
 
 import type { IResRoleRowItem } from "@/components/types/roles";
+import { withWriteGuard } from "@/lib/withWriteGuard";
 import { generateId } from "@/utils/generateId";
+import { isName } from "@/lib/setupRules";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 const roles = async (req: NextApiRequest, res: NextApiResponse) => {
   switch (req.method) {
@@ -13,6 +16,7 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
       // get all roles
       const [dbRoleList] = await pool.query<RowDataPacket[]>(
         `SELECT
+          discord,
           display,
           role,
           role_id
@@ -20,15 +24,18 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
         WHERE delete_role=false
         ORDER BY role COLLATE utf8mb4_general_ci`
       );
-      const resRoleList = dbRoleList.map(({ display, role, role_id }) => {
-        const resRoleItem: IResRoleRowItem = {
-          display: Boolean(display),
-          id: role_id,
-          name: role,
-        };
+      const resRoleList = dbRoleList.map(
+        ({ discord, display, role, role_id }) => {
+          const resRoleItem: IResRoleRowItem = {
+            discord: Boolean(discord),
+            display: Boolean(display),
+            id: role_id,
+            name: role,
+          };
 
-        return resRoleItem;
-      });
+          return resRoleItem;
+        }
+      );
 
       return res.status(200).json(resRoleList);
     }
@@ -38,7 +45,13 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
     case "POST": {
       // create role
       const { name } = JSON.parse(req.body);
-      const roleIdNew = generateId(
+      // #852: the form's required fields
+      if (!isName(name)) {
+        return res
+          .status(400)
+          .json({ statusCode: 400, message: "A name is required." });
+      }
+      const roleIdNew = await generateId(
         `SELECT role_id
         FROM op_roles
         WHERE role_id=?`
@@ -46,13 +59,13 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
 
       await pool.query(
         `INSERT INTO op_roles (
-          create_role,
+          changed_by, create_role,
           delete_role,
           display,
           role,
           role_id
         )
-        VALUES (true, false, true, ?, ?)`,
+        VALUES (${actor()}, true, false, true, ?, ?)`,
         [name, roleIdNew]
       );
 
@@ -74,4 +87,4 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 };
 
-export default roles;
+export default withWriteGuard(roles, "superadmin", { draft: true });

@@ -24,7 +24,7 @@ import type {
   IResRoleRowItem,
   IResRoleVolunteerItem,
 } from "@/components/types/roles";
-import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 interface IRolesDialogDeleteProps {
   handleDialogClose: () => void;
@@ -83,13 +83,14 @@ export const RolesDialogDelete = ({
     try {
       // update database
       await trigger({
+        draft: { before: null, label: `Delete role "${name}"` },
         method: "DELETE",
       });
       mutate("/api/roles");
 
       enqueueSnackbar(
         <SnackbarText>
-          <strong>{name}</strong> role has been deleted
+          <strong>{name}</strong> role delete {DRAFT_SAVED}
         </SnackbarText>,
         {
           variant: "success",

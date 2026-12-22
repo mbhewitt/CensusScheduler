@@ -13,16 +13,14 @@ import {
   CardContent,
   CircularProgress,
   Container,
-  Divider,
   IconButton,
   Stack,
   TextField,
-  Typography,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSnackbar } from "notistack";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
@@ -34,10 +32,13 @@ import type { IVolunteerOption } from "@/components/types";
 import type { IReqSignIn } from "@/components/types/sign-in";
 import type { IResVolunteerDefaultItem } from "@/components/types/volunteers";
 import { SESSION_SIGN_IN } from "@/constants";
+import { useDeviceProvisioned } from "@/hooks/useDeviceProvisioned";
 import { SessionContext } from "@/state/session/context";
 import { ensure } from "@/utils/ensure";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { isPwaStandalone } from "@/utils/isPwa";
 import { resetFilterList } from "@/utils/resetFilterList";
+import { safeReturnTo } from "@/utils/safeReturnTo";
 
 interface IFormValues {
   volunteer: null | IVolunteerOption;
@@ -89,6 +90,16 @@ export const SignIn = () => {
   const oauthError = searchParams?.get("error");
   const isOAuthConfigured = process.env.NEXT_PUBLIC_OKTA_ENABLED === "true";
   const isPinEnabled = process.env.NEXT_PUBLIC_PIN_ENABLED !== "false";
+  // Passcode is offered iff this browser is an authed tablet (has the trusted
+  // device cookie) — decoupled from the NEXT_PUBLIC_PIN_ENABLED build flag (per
+  // Mew 2026-08-21), so the off-playa origin still offers passcode to a
+  // provisioned tablet while participants never see it. The server gate in
+  // /api/sign-in enforces this regardless; this just hides the form.
+  // On a provisioned tablet (passcode mode) we also HIDE Okta — a shared tablet
+  // should only offer passcode, not OAuth (per Chipper + Mew 2026-08-25).
+  const isProvisionedTablet = useDeviceProvisioned();
+  const showPasscode = isProvisionedTablet === true;
+  const showOkta = isOAuthConfigured && !showPasscode;
 
   // Forward returnTo through the Okta init so the callback can land the user
   // back where they started (e.g. /training/confirmation/[code] after clicking
@@ -96,14 +107,23 @@ export const SignIn = () => {
   // /api/auth/okta/callback falls back to /volunteers/{id}/info, and the
   // user loses their place in the training-confirmation flow.
   const returnToParam = searchParams?.get("returnTo");
-  const oktaHref = returnToParam
-    ? `/api/auth/okta?returnTo=${encodeURIComponent(returnToParam)}`
-    : "/api/auth/okta";
+  // Signed in from an installed PWA? Tell the Okta init so the callback issues a
+  // long-lived session ("stay signed in until logout"). Detected client-side
+  // after mount, so first render (SSR) is the non-PWA href.
+  const [isPwa, setIsPwa] = useState(false);
+  useEffect(() => setIsPwa(isPwaStandalone()), []);
+  const oktaParams = new URLSearchParams();
+  if (returnToParam) oktaParams.set("returnTo", returnToParam);
+  if (isPwa) oktaParams.set("pwa", "1");
+  const oktaQuery = oktaParams.toString();
+  const oktaHref = oktaQuery ? `/api/auth/okta?${oktaQuery}` : "/api/auth/okta";
 
   // logic
   // ------------------------------------------------------------
   if (error) return <ErrorPage />;
-  if (!data) return <Loading />;
+  // Wait for the device check too, so we render the right auth options once
+  // (no Okta button flashing in before it's hidden on a provisioned tablet).
+  if (!data || isProvisionedTablet === undefined) return <Loading />;
 
   // form submission
   // ------------------------------------------------------------
@@ -155,15 +175,12 @@ export const SignIn = () => {
           }
         );
 
-        // Land them somewhere useful: a returnTo if present (e.g. they
-        // came from a training-confirmation link), otherwise their
-        // account page. Matches the Okta callback default in
-        // pages/api/auth/okta/callback.ts. Per Mew 2026-05-25.
-        const returnTo =
-          returnToParam && returnToParam.startsWith("/")
-            ? returnToParam
-            : `/volunteers/${dataVolunteerItem.shiftboardId}/info`;
-        router.push(returnTo);
+        // Land them somewhere useful: a returnTo if present (e.g. they came
+        // from a training-confirmation link), otherwise their own account.
+        // safeReturnTo rejects a returnTo pointing at ANOTHER volunteer's
+        // page — on a shared tablet the pre-login page is often the previous
+        // user's account (Miah landed on Lizard King's, 2026-09-03).
+        router.push(safeReturnTo(returnToParam, dataVolunteerItem.shiftboardId));
       }
     } catch (error) {
       if (error instanceof Error) {
@@ -206,7 +223,7 @@ export const SignIn = () => {
               </Alert>
             </CardContent>
           )}
-          {isOAuthConfigured && (
+          {showOkta && (
             <CardContent>
               <Button
                 fullWidth
@@ -217,16 +234,9 @@ export const SignIn = () => {
               >
                 Sign in to Census
               </Button>
-              {isPinEnabled && (
-                <Divider sx={{ mt: 2 }}>
-                  <Typography color="text.secondary" variant="body2">
-                    or use passcode
-                  </Typography>
-                </Divider>
-              )}
             </CardContent>
           )}
-          {isPinEnabled && (
+          {showPasscode && (
           <form autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
             <CardContent>
               <Stack spacing={2}>
