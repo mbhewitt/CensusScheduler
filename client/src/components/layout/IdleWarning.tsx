@@ -49,12 +49,13 @@ export const IdleWarning = ({
           You&apos;ll be signed out in a minute, and what you typed will be
           lost.
         </DialogContentText>
+        {/* inside the content: the theme gives actions no padding */}
+        <DialogActions>
+          <Button onClick={() => setIsOpen(false)} variant="contained">
+            Stay signed in
+          </Button>
+        </DialogActions>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={() => setIsOpen(false)} variant="contained">
-          Stay signed in
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 };
