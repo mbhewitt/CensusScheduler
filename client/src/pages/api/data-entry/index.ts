@@ -122,7 +122,9 @@ const dataEntry = withAuth(async (req, res: NextApiResponse, session) => {
       site: string;
     };
     if (body?.rekey) {
-      // someone else's original envelope that nobody has re-keyed yet
+      // Someone else's original envelope that nobody has re-keyed, or is
+      // re-keying: a re-key left unfinished for an hour no longer counts (its
+      // screen is gone, so it can't be resumed). Finished = as many forms.
       const [[pick]] = await pool.query<RowDataPacket[]>(
         `SELECT e.envelope_id, e.site, DATE_FORMAT(e.shift_date, '%Y-%m-%d') AS shift_date,
           e.shift_label, e.lane
@@ -131,7 +133,14 @@ const dataEntry = withAuth(async (req, res: NextApiResponse, session) => {
           AND EXISTS (SELECT 1 FROM op_entry_form AS f
             WHERE f.envelope_id = e.envelope_id AND NOT f.remove_form)
           AND NOT EXISTS (SELECT 1 FROM op_entry_envelope AS r
-            WHERE r.rekey_of = e.envelope_id)
+            WHERE r.rekey_of = e.envelope_id AND (
+              (SELECT COUNT(*) FROM op_entry_form AS f
+                WHERE f.envelope_id = r.envelope_id AND NOT f.remove_form) >=
+              (SELECT COUNT(*) FROM op_entry_form AS f
+                WHERE f.envelope_id = e.envelope_id AND NOT f.remove_form)
+              OR COALESCE((SELECT MAX(f.keyed_at) FROM op_entry_form AS f
+                WHERE f.envelope_id = r.envelope_id), r.keyed_at)
+                > ${NOW_PT} - INTERVAL 1 HOUR))
         ORDER BY RAND() LIMIT 1`,
         [layoutYear, me]
       );
