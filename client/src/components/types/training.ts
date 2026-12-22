@@ -72,4 +72,6 @@ export interface CourseIndexEntry {
   counts: ICourseCounts;
   file: string;
   hiveUrl?: string | null;
+  /** Written for the app; there is no Hive copy to send people to. */
+  appOnly?: boolean;
 }

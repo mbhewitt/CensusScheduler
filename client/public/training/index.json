@@ -79,6 +79,20 @@
         "questions": 0
       },
       "file": "/training/courses/data-entry.json"
+    },
+    {
+      "slug": "airport-sampling-lead",
+      "title": "Airport Sampling Shift Lead",
+      "summary": "For Airport Sampling Shift Leads: the whole shift, from the lead bag to handing in the data.",
+      "image": null,
+      "counts": {
+        "sections": 8,
+        "lessons": 46,
+        "quizzes": 8,
+        "questions": 19
+      },
+      "file": "/training/courses/airport-sampling-lead.json",
+      "appOnly": true
     }
   ]
 }
