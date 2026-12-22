@@ -18,17 +18,17 @@ const TABLES = {
   },
 };
 
-// GET /api/logs?kind=access|telemetry&from&to&person&device&q (roadmap item 9,
+// GET /api/logs?kind=access|telemetry&from&to&person&device&q&limit&offset&upto (roadmap item 9,
 // Mew 2026-11-29: SuperAdmins read the logs). from/to are ISO times; person
-// is a shiftboard id or part of a playa name. Newest 500 matching rows.
+// is a shiftboard id or part of a playa name. Newest matching rows first, 500
+// at most. UX-44: the page reads them 50 at a time; upto = the newest row id it
+// showed, so requests logged while paging do not shift the later pages.
 const logs = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method !== "GET") {
     return res.status(405).json({ statusCode: 405, message: "GET only" });
   }
-  const { device, from, kind, person, q, to } = req.query as Record<
-    string,
-    string | undefined
-  >;
+  const { device, from, kind, limit, offset, person, q, to, upto } =
+    req.query as Record<string, string | undefined>;
   const t = TABLES[kind as keyof typeof TABLES];
   if (!t) {
     return res.status(400).json({ statusCode: 400, message: "Bad kind" });
@@ -53,6 +53,10 @@ const logs = async (req: NextApiRequest, res: NextApiResponse) => {
     where.push("l.device LIKE ?");
     params.push(`${device}%`);
   }
+  if (Number(upto) > 0) {
+    where.push("l.id <= ?");
+    params.push(Number(upto));
+  }
   if (q) {
     where.push(`${t.text} LIKE ?`);
     params.push(`%${q}%`);
@@ -64,8 +68,12 @@ const logs = async (req: NextApiRequest, res: NextApiResponse) => {
      LEFT JOIN op_volunteers v ON v.shiftboard_id = l.shiftboard_id
      ${where.length ? `WHERE ${where.join(" AND ")}` : ""}
      ORDER BY l.at DESC, l.id DESC
-     LIMIT 500`,
-    params
+     LIMIT ? OFFSET ?`,
+    [
+      ...params,
+      Math.min(Math.max(Math.trunc(Number(limit)) || 500, 1), 500),
+      Math.max(Math.trunc(Number(offset)) || 0, 0),
+    ]
   );
   return res.status(200).json(rows);
 };

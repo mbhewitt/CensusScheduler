@@ -33,6 +33,7 @@ import { enqueueSnackbar } from "notistack";
 import { useEffect, useRef, useState } from "react";
 import useSWR, { useSWRConfig } from "swr";
 
+import { stackOnPhone, usePaged } from "@/components/general/longTable";
 import { Hero } from "@/components/layout/Hero";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
@@ -53,7 +54,14 @@ const rowKey = (p: ISapPerson) =>
   p.shiftboardId != null ? `v${p.shiftboardId}` : `e${p.email}`;
 
 const targetBody = (p: ISapPerson) =>
-  p.shiftboardId != null ? { shiftboardId: p.shiftboardId } : { email: p.email };
+  p.shiftboardId != null
+    ? { shiftboardId: p.shiftboardId }
+    : { email: p.email };
+
+const matches = (query: string, ...fields: (string | null | undefined)[]) => {
+  const q = query.trim().toLowerCase();
+  return !q || fields.some((f) => f?.toLowerCase().includes(q));
+};
 
 async function readError(res: Response): Promise<string> {
   try {
@@ -73,9 +81,21 @@ export const Saps = () => {
 
   const { data: peopleData, error: peopleError } = useSWR<IResSapPeople>(
     PEOPLE_URL,
-    fetcherGet,
+    fetcherGet
   );
   const { data: poolData } = useSWR<IResSapPool>(POOL_URL, fetcherGet);
+
+  // UX-44: hundreds of rows at the burn: search, and 50 to a page
+  const [peopleQuery, setPeopleQuery] = useState("");
+  const [sapQuery, setSapQuery] = useState("");
+  const foundPeople = (peopleData?.people ?? []).filter((p) =>
+    matches(peopleQuery, p.name, p.worldName, p.email)
+  );
+  const foundSaps = (poolData?.saps ?? []).filter((s) =>
+    matches(sapQuery, s.ticketId, s.sapDate, s.assignee, s.disposition)
+  );
+  const peoplePaged = usePaged(foundPeople);
+  const sapPaged = usePaged(foundSaps);
 
   // Per-row chosen date in the dropdown (defaults to "auto").
   const [dateChoice, setDateChoice] = useState<Record<string, string>>({});
@@ -99,7 +119,7 @@ export const Saps = () => {
   useEffect(() => {
     const id = setInterval(() => {
       const isEditing = document.activeElement?.closest(
-        'input, textarea, select, [role="combobox"], [role="listbox"], [role="menu"]',
+        'input, textarea, select, [role="combobox"], [role="listbox"], [role="menu"]'
       );
       if (
         document.hidden ||
@@ -117,7 +137,7 @@ export const Saps = () => {
   if (peopleError) return <ErrorPage />;
   if (!peopleData) return <Loading />;
 
-  const { availableDates, people, burnYear } = peopleData;
+  const { availableDates, burnYear } = peopleData;
 
   const setRowBusy = (key: string, value: boolean) =>
     setBusy((b) => ({ ...b, [key]: value }));
@@ -138,7 +158,7 @@ export const Saps = () => {
       enqueueSnackbar(
         `Ingested ${j.ingested}, ${j.duplicates} duplicate(s)` +
           (quarantined ? `, ${quarantined} unreadable page(s)` : ""),
-        { variant: quarantined ? "warning" : "success" },
+        { variant: quarantined ? "warning" : "success" }
       );
       refresh();
     } finally {
@@ -296,7 +316,7 @@ export const Saps = () => {
       `Unlock ${p.name}? Assigning a new SAP will permanently BURN their ` +
         `delivered SAP (ticket ${p.assignment.ticketId ?? p.assignment.sapId}) — ` +
         `burned SAPs can never be reassigned to anyone. ` +
-        `(To re-send the same SAP, use Re-download / Email again instead.)`,
+        `(To re-send the same SAP, use Re-download / Email again instead.)`
     );
     if (ok) setUnlocked((u) => ({ ...u, [rowKey(p)]: true }));
   };
@@ -352,8 +372,22 @@ export const Saps = () => {
         <Typography variant="h5" sx={{ mb: 1 }}>
           People
         </Typography>
-        <TableContainer component={Paper} sx={{ mb: 4 }}>
-          <Table size="small">
+        <TextField
+          fullWidth
+          label="Search people by name or email"
+          onChange={(e) => {
+            setPeopleQuery(e.target.value);
+            peoplePaged.toFirst();
+          }}
+          size="small"
+          sx={{ maxWidth: 400, mb: 1 }}
+          type="search"
+          value={peopleQuery}
+        />
+        {!foundPeople.length && <Typography>Nobody matches.</Typography>}
+        {peoplePaged.pager}
+        <TableContainer component={Paper}>
+          <Table size="small" sx={stackOnPhone}>
             <TableHead>
               <TableRow>
                 <TableCell>Name</TableCell>
@@ -366,7 +400,7 @@ export const Saps = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {people.map((p) => {
+              {peoplePaged.shown.map((p) => {
                 const key = rowKey(p);
                 const assignment = p.assignment;
                 const isReceived = assignment?.status === "received";
@@ -388,11 +422,7 @@ export const Saps = () => {
                 return (
                   <TableRow key={key} hover sx={{ bgcolor: rowBg }}>
                     <TableCell>
-                      <Stack
-                        direction="row"
-                        spacing={1}
-                        alignItems="center"
-                      >
+                      <Stack direction="row" spacing={1} alignItems="center">
                         {p.shiftboardId != null ? (
                           <MuiLink
                             component={Link}
@@ -420,10 +450,10 @@ export const Saps = () => {
                         )}
                       </Stack>
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-label="First shift">
                       {p.firstShiftDayname ?? p.firstShiftDate ?? "—"}
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-label="To-do">
                       {p.standing === "external" ? (
                         <Tooltip title="Getting a SAP from another group">
                           <span>External SAP</span>
@@ -449,7 +479,7 @@ export const Saps = () => {
                         </Stack>
                       )}
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-label="SAP date">
                       {assignment && !isUnlocked ? (
                         <span>{assignment.sapDate}</span>
                       ) : (
@@ -480,10 +510,13 @@ export const Saps = () => {
                         </Select>
                       )}
                     </TableCell>
-                    <TableCell align="center">
+                    <TableCell align="center" data-label="Assign">
                       {isReceived && !isUnlocked ? (
                         <Tooltip title="Issued — locked. Click to unlock and reassign.">
-                          <IconButton size="small" onClick={() => handleUnlock(p)}>
+                          <IconButton
+                            size="small"
+                            onClick={() => handleUnlock(p)}
+                          >
                             <LockIcon color="disabled" fontSize="small" />
                           </IconButton>
                         </Tooltip>
@@ -567,12 +600,18 @@ export const Saps = () => {
             </TableBody>
           </Table>
         </TableContainer>
+        <Box sx={{ mb: 4 }}>{peoplePaged.pager}</Box>
 
         {/* off-book */}
         <Typography variant="h5" sx={{ mb: 1 }}>
           Add off-book person
         </Typography>
-        <Stack direction="row" spacing={2} sx={{ mb: 4 }} alignItems="center">
+        <Stack
+          alignItems={{ sm: "center", xs: "stretch" }}
+          direction={{ sm: "row", xs: "column" }}
+          spacing={2}
+          sx={{ mb: 4 }}
+        >
           <TextField
             label="Email"
             size="small"
@@ -598,8 +637,21 @@ export const Saps = () => {
         <Typography variant="h5" sx={{ mb: 1 }}>
           All SAPs
         </Typography>
+        <TextField
+          fullWidth
+          label="Search ticket id, date, name or status"
+          onChange={(e) => {
+            setSapQuery(e.target.value);
+            sapPaged.toFirst();
+          }}
+          size="small"
+          sx={{ maxWidth: 400, mb: 1 }}
+          type="search"
+          value={sapQuery}
+        />
+        {sapPaged.pager}
         <TableContainer component={Paper}>
-          <Table size="small">
+          <Table size="small" sx={stackOnPhone}>
             <TableHead>
               <TableRow>
                 <TableCell>Date</TableCell>
@@ -609,11 +661,11 @@ export const Saps = () => {
               </TableRow>
             </TableHead>
             <TableBody>
-              {(poolData?.saps ?? []).map((s) => (
+              {sapPaged.shown.map((s) => (
                 <TableRow key={s.sapId} hover>
-                  <TableCell>{s.sapDate}</TableCell>
-                  <TableCell>{s.ticketId}</TableCell>
-                  <TableCell>
+                  <TableCell data-label="Date">{s.sapDate}</TableCell>
+                  <TableCell data-label="Ticket ID">{s.ticketId}</TableCell>
+                  <TableCell data-label="Status">
                     <Chip
                       size="small"
                       label={
@@ -631,12 +683,15 @@ export const Saps = () => {
                       }
                     />
                   </TableCell>
-                  <TableCell>{s.assignee ?? "—"}</TableCell>
+                  <TableCell data-label="Assignee">
+                    {s.assignee ?? "—"}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
           </Table>
         </TableContainer>
+        {sapPaged.pager}
       </Container>
     </>
   );
