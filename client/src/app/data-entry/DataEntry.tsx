@@ -23,6 +23,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 
+import { HelpButton } from "@/components/help/HelpButton";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { Hero } from "@/components/layout/Hero";
@@ -499,9 +500,12 @@ const FormList = ({ data, onSaved }: { data: IData; onSaved: () => void }) => {
       >
         {open && (
           <>
-            <DialogTitle>
-              {open.envelope.site} {open.envelope.shiftDate} · form {open.seq}
-            </DialogTitle>
+            <Box sx={{ alignItems: "center", display: "flex" }}>
+              <DialogTitle sx={{ flexGrow: 1 }}>
+                {open.envelope.site} {open.envelope.shiftDate} · form {open.seq}
+              </DialogTitle>
+              <HelpButton dialog="entry-form" sx={{ mr: 1 }} />
+            </Box>
             <DialogContent>
               {message && <Alert severity="error">{message}</Alert>}
               {open.canEdit ? (

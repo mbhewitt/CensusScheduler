@@ -24,6 +24,7 @@ import {
   type Spot,
 } from "@/app/training/sampling-game/art";
 import { PaperForm } from "@/app/training/sampling-game/PaperForm";
+import { HelpButton } from "@/components/help/HelpButton";
 import { Hero } from "@/components/layout/Hero";
 import {
   blankForm,
@@ -866,6 +867,7 @@ export const SamplingGame = () => {
           </Stack>
         </DialogContent>
         <DialogActions>
+          <HelpButton dialog="game-how-to-play" sx={{ mr: "auto" }} />
           <Button onClick={() => setIntro(false)} variant="contained">
             Let&apos;s go
           </Button>
@@ -884,6 +886,7 @@ export const SamplingGame = () => {
           </Stack>
         </DialogContent>
         <DialogActions>
+          <HelpButton dialog="game-shift-lead" sx={{ mr: "auto" }} />
           <Button onClick={() => lead?.go()} variant="contained">
             Got it
           </Button>
@@ -897,6 +900,7 @@ export const SamplingGame = () => {
           </Typography>
         </DialogContent>
         <DialogActions>
+          <HelpButton dialog="game-paused" sx={{ mr: "auto" }} />
           <Button onClick={() => setPaused(false)} variant="contained">
             Resume
           </Button>

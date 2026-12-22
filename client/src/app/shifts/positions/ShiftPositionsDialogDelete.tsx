@@ -62,6 +62,7 @@ export const ShiftPositionsDialogDelete = ({
   if (error)
     return (
       <DialogContainer
+        help="position-delete"
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
         text="Delete shift position"
@@ -72,6 +73,7 @@ export const ShiftPositionsDialogDelete = ({
   if (!data)
     return (
       <DialogContainer
+        help="position-delete"
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
         text="Delete shift position"
@@ -118,6 +120,7 @@ export const ShiftPositionsDialogDelete = ({
   // ------------------------------------------------------------
   return (
     <DialogContainer
+      help="position-delete"
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
       text="Delete shift position"

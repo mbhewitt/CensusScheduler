@@ -137,6 +137,7 @@ export const ShiftVolunteersDialogEdit = ({
 
   return (
     <DialogContainer
+      help="shift-edit"
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
       text="Edit this shift"

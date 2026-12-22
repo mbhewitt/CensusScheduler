@@ -38,7 +38,6 @@ import { useIdleTimer } from "react-idle-timer";
 
 import { VolunteerInfo } from "@/app/volunteers/[shiftboardId]/info/VolunteerInfo";
 import { HelpButton } from "@/components/help/HelpButton";
-import { helpProfile, helpSettings } from "@/components/help/helpContent";
 import {
   pageListAdmin,
   pageListDefault,
@@ -282,6 +281,8 @@ export const Header = () => {
                 src="/general/logo-header.svg"
               />
             </Box>
+            {/* #440: help for whatever is on screen, on every page */}
+            <HelpButton />
             {isAuthenticated ? (
               <IconButton
                 aria-label="Account menu"
@@ -356,7 +357,7 @@ export const Header = () => {
         </IconButton>
         {popup && (
           <HelpButton
-            help={popup === "profile" ? helpProfile : helpSettings}
+            dialog={popup}
             sx={{ position: "absolute", right: 52, top: 8, zIndex: 1 }}
           />
         )}

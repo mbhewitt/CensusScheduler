@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Box,
   Button,
   Chip,
   Container,
@@ -22,6 +23,7 @@ import {
 import { useState } from "react";
 import useSWR from "swr";
 
+import { HelpButton } from "@/components/help/HelpButton";
 import { Hero } from "@/components/layout/Hero";
 import type { ICalendarEntry } from "@/lib/contentCalendar.logic";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
@@ -170,7 +172,12 @@ export const ContentCalendar = () => {
         )}
       </Container>
       <Dialog fullWidth onClose={() => setEdit(null)} open={Boolean(edit)}>
-        <DialogTitle>{edit?.entryId ? "Edit entry" : "Add entry"}</DialogTitle>
+        <Box sx={{ alignItems: "center", display: "flex" }}>
+          <DialogTitle sx={{ flexGrow: 1 }}>
+            {edit?.entryId ? "Edit entry" : "Add entry"}
+          </DialogTitle>
+          <HelpButton dialog="calendar-item" sx={{ mr: 1 }} />
+        </Box>
         <DialogContent>
           <Stack gap={2} sx={{ pt: 1 }}>
             {field("title", "What")}

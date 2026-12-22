@@ -99,6 +99,7 @@ export const RolesDialogCreate = ({
   // ------------------------------------------------------------
   return (
     <DialogContainer
+      help="create-role"
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
       text="Create role"

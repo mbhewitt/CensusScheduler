@@ -1,8 +1,10 @@
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { OptionsObject, SnackbarKey, SnackbarMessage } from "notistack";
 import { Dispatch } from "react";
+import { mutate } from "swr";
 
 import { SnackbarText } from "@/components/general/SnackbarText";
+import { forgetPlace } from "@/components/help/helpLinks";
 import { DEVELOPER_MODE_RESET, SESSION_SIGN_OUT } from "@/constants";
 import { IDeveloperModeAction } from "@/state/developer-mode/reducer";
 import { ISessionAction } from "@/state/session/reducer";
@@ -37,6 +39,10 @@ export const signOut = (
     });
 
     resetFilterList();
+    // #440: the next person at a shared tablet gets nothing fetched for, or
+    // remembered about, this one
+    forgetPlace();
+    void mutate(() => true, undefined, { revalidate: false });
 
     enqueueSnackbar(
       <SnackbarText>

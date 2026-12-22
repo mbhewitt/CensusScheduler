@@ -66,6 +66,7 @@ export const ShiftTypesPositionDialogRemove = ({
   if (error)
     return (
       <DialogContainer
+        help="position-remove"
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
         text="Remove position"
@@ -76,6 +77,7 @@ export const ShiftTypesPositionDialogRemove = ({
   if (!data)
     return (
       <DialogContainer
+        help="position-remove"
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
         text="Remove position"
@@ -102,6 +104,7 @@ export const ShiftTypesPositionDialogRemove = ({
   // ------------------------------------------------------------
   return (
     <DialogContainer
+      help="position-remove"
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
       text="Remove position"

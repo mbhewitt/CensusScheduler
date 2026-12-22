@@ -115,6 +115,7 @@ export const RoleVolunteersDialogRemove = ({
   // ------------------------------------------------------------
   return (
     <DialogContainer
+      help="remove-role-volunteer"
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
       text="Remove role volunteer"

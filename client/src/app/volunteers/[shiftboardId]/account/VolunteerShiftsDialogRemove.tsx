@@ -129,6 +129,7 @@ export const VolunteerShiftsDialogRemove = ({
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
       text="Remove volunteer shift"
+      help="remove-volunteer"
     >
       <DialogContentText>
         <Typography component="span">

@@ -42,6 +42,7 @@ import "react-image-crop/dist/ReactCrop.css";
 import useSWR from "swr";
 
 import { EditableContent } from "@/components/content/EditableContent";
+import { HelpButton } from "@/components/help/HelpButton";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
 import type { IPhotoEdits } from "@/lib/photos";
@@ -232,6 +233,9 @@ const PhotoDialog = ({
   return (
     <Dialog fullWidth maxWidth="md" onClose={onClose} open>
       <DialogContent>
+        <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+          <HelpButton dialog="photo" />
+        </Box>
         {editing ? (
           <CropEditor
             edits={edits}

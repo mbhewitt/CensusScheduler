@@ -145,6 +145,7 @@ export const VolunteerShiftsDialogReview = ({
   // ------------------------------------------------------------
   return (
     <DialogContainer
+      help="edit-review"
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
       text="Update review"

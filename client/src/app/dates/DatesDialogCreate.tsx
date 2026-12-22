@@ -104,6 +104,7 @@ export const DatesDialogCreate = ({
   // ------------------------------------------------------------
   return (
     <DialogContainer
+      help="date-create"
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
       text="Create date"

@@ -79,7 +79,7 @@ test.describe("Avatar menu + profile pop-ups (#814, #631)", () => {
     await expect(page).toHaveURL(/\/training#profile$/);
 
     // "?" opens the help for the pop-up (#814)
-    await dialog.getByRole("button", { name: "Help: My profile" }).click();
+    await dialog.getByRole("button", { name: "Help for this window" }).click();
     await expect(
       page.getByRole("dialog").getByText("Help: My profile")
     ).toBeVisible();

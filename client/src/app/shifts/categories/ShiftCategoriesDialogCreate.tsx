@@ -105,6 +105,7 @@ export const ShiftCategoriesDialogCreate = ({
     <DialogContainer
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
+      help="category-create"
       text="Create shift category"
     >
       <form autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
