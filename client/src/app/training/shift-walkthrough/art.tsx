@@ -184,7 +184,6 @@ const CityMap = ({ route }: { route: keyof typeof ROUTES }) => (
     <Box
       component="g"
       sx={{
-        "@media (prefers-reduced-motion: reduce)": { animation: "none" },
         animation: `${drive} 3s ease-in-out both`,
         offsetDistance: "100%",
         offsetPath: `path("${ROUTES[route]}")`,
@@ -440,7 +439,18 @@ export const StopArt = ({ id }: { id: string }) => {
   const { art, label } = SCENES[id];
   const map = id === "home" || id.startsWith("to-");
   return (
-    <Box sx={{ mb: 1 }}>
+    <Box
+      sx={{
+        // the borrowed figure and clicker animate too
+        "@media (prefers-reduced-motion: reduce)": {
+          "& *": {
+            animation: "none !important",
+            transition: "none !important",
+          },
+        },
+        mb: 1,
+      }}
+    >
       <Box
         aria-label={label}
         component="svg"

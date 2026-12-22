@@ -314,7 +314,7 @@ export const Sampler = ({
         animation: pose === "wave" ? `${wave} .5s ease-in-out 3` : undefined,
         transform: pose === "stop" ? "rotate(-150deg)" : "rotate(-20deg)",
         transformBox: "view-box",
-        transformOrigin: `${x + 9}px ${y - 46}px`,
+        transformOrigin: "9px -46px", // the shoulder, in the figure's own space
         transition: "transform .3s",
       }}
     >
