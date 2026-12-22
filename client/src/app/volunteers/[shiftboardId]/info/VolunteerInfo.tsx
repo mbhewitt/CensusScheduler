@@ -58,6 +58,7 @@ import { BreadcrumbsNav } from "@/components/general/BreadcrumbsNav";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
+import { useConfirm } from "@/components/general/useConfirm";
 import { helpChecklistPage } from "@/components/help/helpContent";
 import { Hero } from "@/components/layout/Hero";
 import type { IResVolunteerInfo } from "@/components/types/volunteer-info";
@@ -70,6 +71,8 @@ import type {
 import {
   ARRIVAL_DATENAMES,
   ROLE_ADMIN_ID,
+  ROLE_DO_NOT_CONTACT_ID,
+  ROLE_NO_LOGIN_ID,
   ROLE_SUPER_ADMIN_ID,
 } from "@/constants";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
@@ -90,6 +93,18 @@ const ROLE_DISPLAY_NAMES: Record<string, string> = {
   TrainingDataEntryWizComplete: "Training: Data Entry Wiz",
   TrainingDataBeastDriverComplete: "Training: Data Beast Driver",
   TrainingWelcomeComplete: "Training: Welcome",
+};
+
+// what a role change does beyond the role itself, said before it happens
+const ROLE_ADD_EFFECTS: Record<number, string> = {
+  [ROLE_SUPER_ADMIN_ID]:
+    "Admins can see and change everything, including other people's accounts and roles. It can't be removed again from this page.",
+  [ROLE_NO_LOGIN_ID]: "They are signed out and can't sign in again.",
+  [ROLE_DO_NOT_CONTACT_ID]: "The app stops sending them email.",
+};
+const ROLE_REMOVE_EFFECTS: Record<number, string> = {
+  [ROLE_NO_LOGIN_ID]: "They can sign in again.",
+  [ROLE_DO_NOT_CONTACT_ID]: "The app can email them again.",
 };
 
 // format ISO date string to readable format like "Aug 17"
@@ -446,6 +461,40 @@ export const VolunteerInfo = ({
     },
     [shiftboardId, mutate, mutateAccount, enqueueSnackbar]
   );
+
+  // UX-04: a click in the roles list only asks; the dialog does the change
+  const { confirm, confirmDialog } = useConfirm();
+  const askRoleToggle = (roleId: number, roleName: string, has: boolean) => {
+    const role = <strong>{ROLE_DISPLAY_NAMES[roleName] ?? roleName}</strong>;
+    const who = (
+      <strong>
+        {accountData?.playaName} &quot;{accountData?.worldName}&quot;
+      </strong>
+    );
+    const effect = has
+      ? ROLE_REMOVE_EFFECTS[roleId]
+      : (ROLE_ADD_EFFECTS[roleId] ??
+        "If an open form is for people with this role, they are emailed an invitation to fill it in.");
+    confirm({
+      body: (
+        <>
+          {has ? (
+            <>
+              Remove the {role} role from {who}?
+            </>
+          ) : (
+            <>
+              Give {who} the {role} role?
+            </>
+          )}
+          {effect && <Box sx={{ mt: 2 }}>{effect}</Box>}
+        </>
+      ),
+      confirmLabel: has ? "Remove role" : "Add role",
+      onConfirm: () => handleRoleToggle(roleId, roleName, has),
+      title: has ? "Remove role" : "Add role",
+    });
+  };
 
   // notes form submission
   const onNotesSubmit: SubmitHandler<{ notes: string }> = async (
@@ -1614,7 +1663,7 @@ export const VolunteerInfo = ({
                                   }}
                                   onClick={() => {
                                     if (!isProtected) {
-                                      handleRoleToggle(r.id, r.name, true);
+                                      askRoleToggle(r.id, r.name, true);
                                     }
                                   }}
                                 >
@@ -1655,7 +1704,7 @@ export const VolunteerInfo = ({
                                     },
                                   }}
                                   onClick={() =>
-                                    handleRoleToggle(r.id, r.name, false)
+                                    askRoleToggle(r.id, r.name, false)
                                   }
                                 >
                                   <ListItemIcon sx={{ minWidth: 36 }}>
@@ -1738,6 +1787,7 @@ export const VolunteerInfo = ({
       </Container>
 
       {passcodeDialog}
+      {confirmDialog}
     </Box>
   );
 };

@@ -839,42 +839,6 @@ export const ShiftVolunteers = ({
               />
             </Stack>
           )}
-          {can.cancel && (
-            // #940 R7: whoever may cancel this shift (on playa its leads,
-            // VCs, Managers) does it here, right away
-            <Button
-              color={isShiftCanceled ? "primary" : "error"}
-              onClick={async () => {
-                if (
-                  !window.confirm(
-                    isShiftCanceled
-                      ? "Restore this shift? Everyone on it is emailed."
-                      : "Cancel this shift? Everyone on it is emailed."
-                  )
-                ) {
-                  return;
-                }
-                try {
-                  await fetcherTrigger(`/api/shifts/${timeIdParam}/cancel`, {
-                    arg: {
-                      body: { canceled: !isShiftCanceled },
-                      method: "PATCH",
-                    },
-                  });
-                  mutateShiftVolunteersItem();
-                } catch (error) {
-                  if (error instanceof Error) {
-                    enqueueSnackbar(error.message, { variant: "error" });
-                  }
-                }
-              }}
-              size="small"
-              sx={{ mb: 2 }}
-              variant="outlined"
-            >
-              {isShiftCanceled ? "Restore shift" : "Cancel shift"}
-            </Button>
-          )}
           {/*
            * Suppress any row whose right-column value is empty so we
            * don't render a lonely "Meal" or "Notes" label with nothing
@@ -1148,6 +1112,44 @@ export const ShiftVolunteers = ({
             />
           )}
         </Box>
+
+        {can.cancel && (
+          // #940 R7: whoever may cancel this shift (on playa its leads,
+          // VCs, Managers) does it here, right away. At the bottom, away
+          // from Add volunteer, so a gloved mis-tap doesn't open it.
+          <Button
+            color={isShiftCanceled ? "primary" : "error"}
+            onClick={async () => {
+              if (
+                !window.confirm(
+                  isShiftCanceled
+                    ? "Restore this shift? Everyone on it is emailed."
+                    : "Cancel this shift? Everyone on it is emailed."
+                )
+              ) {
+                return;
+              }
+              try {
+                await fetcherTrigger(`/api/shifts/${timeIdParam}/cancel`, {
+                  arg: {
+                    body: { canceled: !isShiftCanceled },
+                    method: "PATCH",
+                  },
+                });
+                mutateShiftVolunteersItem();
+              } catch (error) {
+                if (error instanceof Error) {
+                  enqueueSnackbar(error.message, { variant: "error" });
+                }
+              }
+            }}
+            size="small"
+            sx={{ mb: 4, mt: 4 }}
+            variant="outlined"
+          >
+            {isShiftCanceled ? "Restore shift" : "Cancel shift"}
+          </Button>
+        )}
 
         {/* add dialog */}
         <ShiftVolunteersDialogAdd
