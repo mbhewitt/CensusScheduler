@@ -110,9 +110,7 @@ test.describe("shift setup screens (#1057)", () => {
     const updated = await page.request.patch(
       `/api/shifts/types/${FUTURE_SHIFT.shiftNameId}`,
       {
-        data: JSON.stringify(
-          typeBody([FUTURE_SHIFT.positionTypeId, GONE.id])
-        ),
+        data: JSON.stringify(typeBody([FUTURE_SHIFT.positionTypeId, GONE.id])),
       }
     );
     expect(updated.status()).toBe(409);
@@ -137,9 +135,7 @@ test.describe("shift setup screens (#1057)", () => {
     await page.goto("/shifts/types/create");
     await page.getByRole("textbox", { name: "Name" }).first().fill("E2E New");
     await page.getByRole("combobox", { name: /Category/ }).click();
-    await page
-      .getByRole("option", { name: FUTURE_SHIFT.categoryName })
-      .click();
+    await page.getByRole("option", { name: FUTURE_SHIFT.categoryName }).click();
 
     const dialog = page.getByRole("dialog");
     const addPosition = async (name: string) => {
@@ -241,7 +237,9 @@ test.describe("shift setup screens (#1057)", () => {
       const res = await page.request.get(
         `/api/drafts?prefix=${encodeURIComponent(prefix)}`
       );
-      return ((await res.json()) as { path: string }[]).map((d) => d.path).sort();
+      return ((await res.json()) as { path: string }[])
+        .map((d) => d.path)
+        .sort();
     };
     expect(await under("/api/forms/1")).toEqual(["/api/forms/1"]);
     expect(await under("/api/shifts/positions/1")).toEqual([

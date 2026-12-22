@@ -114,13 +114,7 @@ const LABELS: Record<string, string> = {
   type: "Type",
 };
 // database ids: they identify a row, and mean nothing to a reader
-const HIDDEN = new Set([
-  "id",
-  "key",
-  "positionId",
-  "timeId",
-  "timePositionId",
-]);
+const HIDDEN = new Set(["id", "key", "positionId", "timeId", "timePositionId"]);
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj =>

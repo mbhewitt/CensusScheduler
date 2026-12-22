@@ -57,11 +57,12 @@ test("every draft-only route is a draft path", () => {
   const routes = readdirSync(api, { encoding: "utf8", recursive: true })
     .filter((f) => f.endsWith(".ts"))
     .filter((f) =>
-      /withWriteGuard\([^;]*draft: true/.test(readFileSync(join(api, f), "utf8"))
+      /withWriteGuard\([^;]*draft: true/.test(
+        readFileSync(join(api, f), "utf8")
+      )
     )
     .map(
-      (f) =>
-        `/api/${f.replace(/(\/index)?\.ts$/, "").replace(/\[\w+\]/g, "1")}`
+      (f) => `/api/${f.replace(/(\/index)?\.ts$/, "").replace(/\[\w+\]/g, "1")}`
     );
   assert.ok(routes.length >= 10, `only found ${routes.length}`);
   assert.deepEqual(

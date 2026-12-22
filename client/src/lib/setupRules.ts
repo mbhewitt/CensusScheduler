@@ -26,7 +26,9 @@ export const shiftTypeProblem = (body: {
     const end = Date.parse(String(t.endTime));
     if (!(start < end)) return "Each time must end after it starts.";
     const positions = (t.positionList ?? []).map((p) => p.positionId);
-    if (new Set(positions.filter(Boolean)).size < positions.filter(Boolean).length)
+    if (
+      new Set(positions.filter(Boolean)).size < positions.filter(Boolean).length
+    )
       return "A time lists the same position twice.";
     for (const p of t.positionList ?? []) {
       const slots = Number(p.slots);
