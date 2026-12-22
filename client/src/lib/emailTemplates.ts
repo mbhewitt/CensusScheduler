@@ -88,6 +88,13 @@ export const EMAIL_TEMPLATES = [
     subject: "Census: {{form}}: {{decision}}",
   },
   {
+    fields: ["name", "photo", "link"],
+    html: "<p>Hi {{name}},</p><p>Someone asked for photo #{{photo}} to be removed. It stays up until a curator decides; requests are listed first here: {{link}}</p>",
+    label: "Photo removal requested (to the photo curators)",
+    slug: "email.photo-removal",
+    subject: "Census: removal requested for photo #{{photo}}",
+  },
+  {
     fields: ["position", "day", "time", "volunteer", "by", "link"],
     html: "<p>A critical position is now open and needs to be refilled.</p><p>Position: {{position}}<br>Shift: {{day}} {{time}}<br>Volunteer: {{volunteer}}<br>Removed by: {{by}}</p><p>Manage this shift's volunteers: {{link}}</p>",
     label: "Critical opening (to the volunteer coordinators)",

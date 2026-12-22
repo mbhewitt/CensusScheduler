@@ -1,8 +1,10 @@
 import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
+import { ROLE_CONTENT_EDITOR_ID, ROLE_SUPER_ADMIN_ID } from "@/constants";
 import { actor } from "@/lib/actor";
 import { isContentEditor } from "@/lib/authz";
+import { emailText } from "@/lib/emailTemplates";
 import {
   applyEdits,
   cleanEdits,
@@ -15,8 +17,44 @@ import {
 } from "@/lib/photos";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
+import { enqueueEmail } from "lib/mail";
 
 const CREDITS = ["playa", "world", "none"];
+const APP_BASE_URL =
+  process.env.APP_BASE_URL ?? "https://volunteers.census.burningman.org";
+
+// #1063: tell the people who decide on removal requests (curators, i.e.
+// ContentEditors; Admins when nobody holds that role). The requester and their
+// note stay in the app.
+const tellCurators = async (photoId: number) => {
+  const holders = async (roleId: number) =>
+    (
+      await pool.query<RowDataPacket[]>(
+        `SELECT v.shiftboard_id, v.playa_name, v.email
+        FROM op_volunteer_roles AS r
+        JOIN op_volunteers AS v ON v.shiftboard_id = r.shiftboard_id
+        WHERE r.role_id = ? AND NOT r.remove_role AND v.email <> ''
+          AND v.delete_volunteer = false`,
+        [roleId]
+      )
+    )[0];
+  let curators = await holders(ROLE_CONTENT_EDITOR_ID);
+  if (!curators.length) curators = await holders(ROLE_SUPER_ADMIN_ID);
+  for (const c of curators) {
+    const { bodyText, subject } = await emailText(pool, "email.photo-removal", {
+      link: `${APP_BASE_URL}/photos`,
+      name: c.playa_name ?? "there",
+      photo: String(photoId),
+    });
+    await enqueueEmail({
+      to: c.email,
+      recipientShiftboardId: Number(c.shiftboard_id),
+      subject,
+      bodyText,
+      category: "photo-removal",
+    });
+  }
+};
 
 // The photo's owner and what this user may do with it (#762, Mew 11/30):
 // owners edit and delete until a curator approves it; after that they can only
@@ -148,6 +186,13 @@ const photoHandler = async (
       [thumb, id]
     );
   if (oldFile) await deletePhotoFile(oldFile);
+  // once per waiting request, not each time someone presses the button again
+  if (set.removal_requested_by && !photo.removal_requested_by) {
+    // the request is saved and listed either way
+    await tellCurators(id).catch((err) =>
+      console.error(`[photos] removal notice for #${id} failed:`, err)
+    );
+  }
   return res.status(200).json({ id });
 };
 
