@@ -1,10 +1,22 @@
 "use client";
 
-import { Box, Card, CardContent, Container, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  Card,
+  CardContent,
+  Container,
+  Typography,
+} from "@mui/material";
+import Link from "next/link";
+import { useContext } from "react";
 
 import { EditableContent } from "@/components/content/EditableContent";
 import { Hero } from "@/components/layout/Hero";
 import { EMAIL_TEMPLATES } from "@/lib/emailTemplates";
+import { DeveloperModeContext } from "@/state/developer-mode/context";
+import { SessionContext } from "@/state/session/context";
+import { checkIsSuperAdmin } from "@/utils/checkIsRoleExist";
 
 const FIELD_HELP: Record<string, string> = {
   before: 'the old day and time, e.g. "2027-08-28 09:00–12:00"',
@@ -35,6 +47,15 @@ const FIELD_HELP: Record<string, string> = {
 // #795: every app email's subject and body, edited like the rest of the
 // app copy.
 export const Emails = () => {
+  const {
+    developerModeState: { accountType },
+  } = useContext(DeveloperModeContext);
+  const {
+    sessionState: {
+      user: { roleList },
+    },
+  } = useContext(SessionContext);
+
   // render
   // ------------------------------------------------------------
   return (
@@ -53,6 +74,16 @@ export const Emails = () => {
           typed. Edits are saved as a draft; the email keeps its current text
           until someone publishes the draft.
         </Typography>
+        {checkIsSuperAdmin(accountType, roleList) && (
+          <Button
+            component={Link}
+            href="/emails/catalog"
+            sx={{ mb: 2 }}
+            variant="outlined"
+          >
+            Email catalog: when each one goes, and to whom
+          </Button>
+        )}
         {EMAIL_TEMPLATES.map((t) => (
           <Card key={t.slug} sx={{ mb: 2 }}>
             <CardContent>

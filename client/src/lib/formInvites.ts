@@ -2,6 +2,7 @@ import type { RowDataPacket } from "mysql2";
 
 import { NOW_PT } from "@/lib/content";
 import { emailText } from "@/lib/emailTemplates";
+import { canEmailSql } from "@/lib/exclusions";
 import { holdsAnySql } from "@/lib/formsDb";
 import { pool } from "lib/database";
 import { enqueueEmail } from "lib/mail";
@@ -13,14 +14,12 @@ const APP_BASE_URL =
 // form is published (not closed) and the person holds its invite role and not
 // its hidden role. Called after a form is saved and after a role is granted,
 // so whichever happens last sends it. The email queue is the record of who
-// got one (category form-invite:<id>). DoNotContact / unsubscribed are
-// skipped by the queue itself.
-// ponytail: a skipped (DNC) person is re-checked on every call; cheap.
-export const sendFormInvites = async (scope: {
-  formId?: number;
-  roleId?: number;
-  shiftboardId?: number;
-}) => {
+// got one (category form-invite:<id>). Returns how many are due; dryRun sends
+// nothing (the email catalog's count, #757).
+export const sendFormInvites = async (
+  scope: { formId?: number; roleId?: number; shiftboardId?: number },
+  { dryRun = false } = {}
+) => {
   const filters = [
     ["f.form_id", scope.formId],
     ["ivr.role_id", scope.roleId],
@@ -42,12 +41,13 @@ export const sendFormInvites = async (scope: {
         AND (f.closes_at IS NULL OR f.closes_at > ${NOW_PT})
         AND COALESCE(v.email, '') <> ''
         AND NOT ${holdsAnySql("f.hidden_role_ids", "v.shiftboard_id")}
+        AND ${canEmailSql("v.shiftboard_id")}
         AND NOT EXISTS (SELECT 1 FROM op_email_queue q
           WHERE q.category = CONCAT('form-invite:', f.form_id) AND q.\`to\` = v.email)
         ${where.join(" ")}`,
       params
     );
-    for (const r of due) {
+    for (const r of dryRun ? [] : due) {
       const { bodyText, subject } = await emailText(pool, "email.form-invite", {
         form: r.title,
         link: `${APP_BASE_URL}/forms/${r.form_id}`,
@@ -62,8 +62,11 @@ export const sendFormInvites = async (scope: {
         to: r.email,
       });
     }
+    return due.length;
   } catch (err) {
     // never fail the save / role grant over an email
+    if (dryRun) throw err;
     console.error("[forms] invite emails failed", err);
+    return 0;
   }
 };
