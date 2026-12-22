@@ -38,8 +38,13 @@ export const giveCompletion = async (
   }
 };
 
-// call after cleanupAllTestData (the role grants reference these)
+// Call BEFORE cleanupAllTestData: it deletes test roles by id range, which can
+// include this one, and the training row would still point at it.
 export const removeTraining = async () => {
+  await getPool().query(
+    `DELETE FROM op_volunteer_roles WHERE role_id IN
+    (SELECT role_id FROM op_roles WHERE role LIKE 'Trained E2E %')`
+  );
   await getPool().query(
     "DELETE FROM op_trainings WHERE training_name LIKE 'E2E Course %'"
   );

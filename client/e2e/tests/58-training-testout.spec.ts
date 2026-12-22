@@ -41,6 +41,7 @@ const headers = { cookie: buildSessionCookieHeader(id) };
 
 test.describe.serial("Training test-out for returning volunteers", () => {
   test.beforeAll(async () => {
+    await removeTraining();
     await cleanupAllTestData();
     await insertVolunteer(veteran);
     await agreeToStandards(veteran.shiftboardId);
@@ -48,8 +49,8 @@ test.describe.serial("Training test-out for returning volunteers", () => {
   test.afterAll(async () => {
     for (const t of ["op_training_testout", "op_training_progress"])
       await getPool().query(`DELETE FROM ${t} WHERE shiftboard_id = ?`, [id]);
-    await cleanupAllTestData();
     await removeTraining();
+    await cleanupAllTestData();
     await closePool();
   });
 
