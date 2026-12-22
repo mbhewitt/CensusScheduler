@@ -53,4 +53,20 @@ test.describe("Checklist", () => {
       page.getByRole("button", { name: /View my current shifts/ })
     ).not.toContainText("Action needed");
   });
+
+  // UX-58: a long page gets a summary and a way to jump around it
+  test("the standards page has a summary and jump links", async ({ page }) => {
+    await signInAs(page, volunteer);
+    await page.goto(`/roles/behavioral-standards/${volunteer.shiftboardId}`);
+    await expect(page.getByText("In short:")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Sign agreement" })
+    ).not.toBeInViewport();
+    await page.getByRole("link", { name: "Go to signing" }).press("Enter");
+    await expect(
+      page.getByRole("button", { name: "Sign agreement" })
+    ).toBeInViewport();
+    // unpublished, the contacts read as they did
+    await expect(page.getByText(/Volunteer Coordinators, members/)).toBeVisible();
+  });
 });
