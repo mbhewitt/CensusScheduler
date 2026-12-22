@@ -233,26 +233,31 @@ const Audio = ({ clips }: { clips: INode["audio"] }) =>
 // right = passed, which "Record my completion" needs; retries are unlimited.
 const QuizView = ({
   course,
+  onGraded,
   onPassed,
   quiz,
+  url = "/api/training/quiz",
 }: {
   course: string;
+  onGraded?: () => void;
   onPassed?: () => void;
-  quiz: IQuiz;
+  quiz: Pick<IQuiz, "blocks" | "id" | "questions" | "title">;
+  url?: string;
 }) => {
   const [picked, setPicked] = useState<Record<number, number>>({});
   const [graded, setGraded] = useState<null | {
+    correct?: number; // instead of results (test-out)
     passed: boolean;
-    results: Record<number, boolean>;
+    results?: Record<number, boolean>;
   }>(null);
   const [failed, setFailed] = useState(false);
-  const correctCount = graded
+  const correctCount = graded?.results
     ? Object.values(graded.results).filter(Boolean).length
-    : 0;
+    : (graded?.correct ?? 0);
   const check = async () => {
     setFailed(false);
     try {
-      const res = await fetch("/api/training/quiz", {
+      const res = await fetch(url, {
         body: JSON.stringify({ answers: picked, course, quizId: quiz.id }),
         headers: { "Content-Type": "application/json" },
         method: "POST",
@@ -260,6 +265,7 @@ const QuizView = ({
       if (!res.ok) throw new Error();
       const result = await res.json();
       setGraded(result);
+      onGraded?.();
       if (result.passed) onPassed?.();
     } catch {
       setFailed(true);
@@ -303,14 +309,14 @@ const QuizView = ({
             <Stack spacing={1}>
               {question.choices.map((choice) => {
                 const isPicked = picked[question.id] === choice.id;
-                const reveal = graded !== null && isPicked;
+                const reveal = !!graded?.results && isPicked;
                 return (
                   <Button
                     key={choice.id}
                     variant={isPicked ? "contained" : "outlined"}
                     color={
                       reveal
-                        ? graded.results[question.id]
+                        ? graded?.results?.[question.id]
                           ? "success"
                           : "error"
                         : "primary"
@@ -339,9 +345,15 @@ const QuizView = ({
           </Button>
           {graded && (
             <Typography>
-              {graded.passed
+              {graded.passed && correctCount === quiz.questions.length
                 ? "Passed: all correct."
-                : `${correctCount} of ${quiz.questions.length} correct. Fix the red ones and check again.`}
+                : `${graded.passed ? "Passed: " : ""}${correctCount} of ${quiz.questions.length} correct.${
+                    graded.passed
+                      ? ""
+                      : graded.results
+                        ? " Fix the red ones and check again."
+                        : " Read the course, or change your answers and try again."
+                  }`}
             </Typography>
           )}
           {failed && (
@@ -350,6 +362,75 @@ const QuizView = ({
             </Typography>
           )}
         </Stack>
+      </CardContent>
+    </Card>
+  );
+};
+
+// Returning volunteers (finished it in an earlier year): a mixed quiz
+// instead of the reading. Nothing to see for anyone else.
+const TestOut = ({
+  course,
+  onPassed,
+}: {
+  course: string;
+  onPassed: () => void;
+}) => {
+  const {
+    sessionState: {
+      settings: { isAuthenticated },
+    },
+  } = useContext(SessionContext);
+  const { data, mutate } = useSWR<{
+    passedOn: null | string;
+    quiz: null | Pick<IQuiz, "blocks" | "id" | "questions" | "title">;
+    since: null | string;
+  }>(
+    isAuthenticated ? `/api/training/testout?course=${course}` : null,
+    fetcherGet,
+    { revalidateOnFocus: false }
+  );
+  const [open, setOpen] = useState(false);
+  // quiz is null once the year's tries are used up
+  if (!data?.since) return null;
+
+  return (
+    <Card sx={{ mb: 2 }}>
+      <CardContent>
+        <Typography component="h2" sx={{ fontWeight: 700, mb: 1 }}>
+          Welcome back
+        </Typography>
+        {data.passedOn ? (
+          <Typography>
+            You tested out of this course on {data.passedOn}. The pages are
+            still here whenever you want them.
+          </Typography>
+        ) : !data.quiz ? (
+          <Typography>
+            The test-out quiz is not available. Read the course below.
+          </Typography>
+        ) : (
+          <>
+            <Typography sx={{ mb: 2 }}>
+              You finished this course in {data.since.slice(0, 4)}. If you
+              remember it, pass a short mixed quiz (8 of 10) instead of
+              reading it again.
+            </Typography>
+            {open ? (
+              <QuizView
+                course={course}
+                onGraded={() => void mutate()}
+                onPassed={onPassed}
+                quiz={data.quiz}
+                url="/api/training/testout"
+              />
+            ) : (
+              <Button onClick={() => setOpen(true)} variant="outlined">
+                Take the test-out quiz
+              </Button>
+            )}
+          </>
+        )}
       </CardContent>
     </Card>
   );
@@ -492,7 +573,9 @@ export const TrainingCourse = ({
   basicsHiveUrl?: string | null;
   isRoleCourse?: boolean;
 }) => {
-  const { completed, done, loaded } = useTrainingProgress(course.slug);
+  const { completed, done, loaded, refresh } = useTrainingProgress(
+    course.slug
+  );
   const open = (i: number) =>
     completed || isOpen(pages as TrainingPage[], done, i);
   const allDone = firstOpen(pages as TrainingPage[], done) === -1;
@@ -567,6 +650,8 @@ export const TrainingCourse = ({
             isRoleCourse={isRoleCourse}
           />
         )}
+
+        <TestOut course={course.slug} onPassed={refresh} />
 
         <Box component="section" sx={{ mb: 4 }}>
           {groups.map((g) =>
