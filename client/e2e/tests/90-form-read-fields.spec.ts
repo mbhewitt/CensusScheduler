@@ -57,9 +57,7 @@ test.describe("Form reading: fields by reader", () => {
     await closePool();
   });
 
-  test("each reader gets the fields they use", async ({
-    request,
-  }) => {
+  test("each reader gets the fields they use", async ({ request }) => {
     const made = await request.post("/api/forms", {
       data: JSON.stringify({ slug: SLUG, title: "E2E Fields", year: 2093 }),
       headers: as(editor.shiftboardId),
