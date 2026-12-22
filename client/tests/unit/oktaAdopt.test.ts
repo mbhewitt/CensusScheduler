@@ -18,12 +18,25 @@ import ownPasscode from "../../src/pages/api/volunteers/[shiftboardId]/account/p
 const SIGNED_UP = "e2e-adopt-signup@test.local";
 const IMPORTED = "e2e-adopt-imported@test.local";
 const IMPORTED_ID = 9_061_001;
+// the same person's newer Shiftboard email, and their Shiftboard id
+const NEWER = "e2e-adopt-newer@test.local";
+const SHIFTBOARD_ID = 9_061_002;
 
-const clean = () =>
-  pool.query("DELETE FROM op_volunteers WHERE email IN (?, ?)", [
+const clean = async () => {
+  await pool.query("DELETE FROM op_volunteers WHERE email IN (?, ?, ?)", [
     SIGNED_UP,
     IMPORTED,
+    NEWER,
   ]);
+  // sb_pinfo is an ETL mirror, not in the app schema: minimal stand-in
+  await pool.query(
+    "CREATE TABLE IF NOT EXISTS sb_pinfo (shiftboard_id BIGINT, email VARCHAR(255), valid_from DATETIME, valid_to DATETIME)"
+  );
+  await pool.query("DELETE FROM sb_pinfo WHERE email IN (?, ?)", [
+    SIGNED_UP,
+    NEWER,
+  ]);
+};
 after(async () => {
   await clean();
   await pool.end();
@@ -84,8 +97,8 @@ const passcodeSignIn = async (shiftboardId: number, passcode: string) => {
   return out.status;
 };
 
-test("an Okta sign-in that adopts a sign-up account clears its passcode", async () => {
-  await clean();
+// someone makes a sign-up account with this email and passcode 4321
+const signUp = async () => {
   const created = await call(account, {
     body: JSON.stringify({
       email: SIGNED_UP,
@@ -96,7 +109,12 @@ test("an Okta sign-in that adopts a sign-up account clears its passcode", async 
     method: "POST",
   });
   assert.equal(created.status, 201);
-  const id = Number(created.body?.shiftboardId);
+  return Number(created.body?.shiftboardId);
+};
+
+test("an Okta sign-in that adopts a sign-up account clears its passcode", async () => {
+  await clean();
+  const id = await signUp();
   assert.equal(await passcodeSignIn(id, "4321"), 200);
 
   await oktaSignIn(SIGNED_UP, "e2e-adopt-1");
@@ -124,4 +142,26 @@ test("an imported account keeps its passcode when Okta adopts it", async () => {
   );
   await oktaSignIn(IMPORTED, "e2e-adopt-2");
   assert.equal(await passcodeSignIn(IMPORTED_ID, "1234"), 200);
+});
+
+// #780: before any Okta sign-in, the id reconcile job (and a migration) can move
+// a sign-up account to its Shiftboard id and stop marking it as new
+test("a sign-up account no longer marked new still loses its passcode", async () => {
+  // adopted by the email on the account, then by a newer Shiftboard email
+  for (const email of [SIGNED_UP, NEWER]) {
+    await clean();
+    const id = await signUp();
+    await pool.query(
+      "UPDATE op_volunteers SET shiftboard_id=?, create_volunteer=false WHERE shiftboard_id=?",
+      [SHIFTBOARD_ID, id]
+    );
+    await pool.query(
+      "INSERT INTO sb_pinfo (shiftboard_id, email, valid_from) VALUES (?, ?, NOW())",
+      [SHIFTBOARD_ID, email]
+    );
+    assert.equal(await passcodeSignIn(SHIFTBOARD_ID, "4321"), 200);
+
+    await oktaSignIn(email, `e2e-adopt-${email}`);
+    assert.equal(await passcodeSignIn(SHIFTBOARD_ID, "4321"), 404, email);
+  }
 });

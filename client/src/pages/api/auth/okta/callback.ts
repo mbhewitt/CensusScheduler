@@ -197,7 +197,19 @@ async function buildAccountResponse(shiftboardId: number) {
 // An Okta sign-in that takes over an account by email: on an account made by
 // sign-up or Okta, whoever made it chose the email and may not be this person,
 // so its passcode is cleared. Imported accounts (email locked) keep theirs.
-const PASSCODE_ON_ADOPT = "IF(create_volunteer, NULL, passcode)";
+// Read from row history, by id or by email: the flag can be switched off and
+// the id changed before this sign-in, and neither may save the passcode.
+const wasMadeBySignUp = async (shiftboardId: number) => {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `SELECT 1 FROM op_volunteers AS v
+    JOIN op_volunteers FOR SYSTEM_TIME ALL AS h
+      ON h.create_volunteer AND (h.shiftboard_id=v.shiftboard_id OR h.email=v.email)
+    WHERE v.shiftboard_id=?
+    LIMIT 1`,
+    [shiftboardId]
+  );
+  return rows.length > 0;
+};
 
 // GET /api/auth/okta/callback — handle Okta OIDC callback
 const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -323,9 +335,15 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
         await pool.query(
           `UPDATE op_volunteers
           SET changed_by = ${actor()}, okta_id=?, playa_name=?, world_name=?,
-              passcode=${PASSCODE_ON_ADOPT}
+              passcode=IF(?, NULL, passcode)
           WHERE shiftboard_id=?`,
-          [oktaId, playaName, worldName, shiftboardId]
+          [
+            oktaId,
+            playaName,
+            worldName,
+            await wasMadeBySignUp(shiftboardId!),
+            shiftboardId,
+          ]
         );
       }
     }
@@ -364,9 +382,18 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
               `UPDATE op_volunteers
               SET changed_by = ${actor()}, okta_id=?, playa_name=?, world_name=?,
                   email_bounced_at=IF(email <=> ?, email_bounced_at, NULL), email=?,
-                  passcode=${PASSCODE_ON_ADOPT}
+                  passcode=IF(?, NULL, passcode)
               WHERE shiftboard_id=?`,
-              [oktaId, playaName, worldName, email, email, shiftboardId]
+              [
+                oktaId,
+                playaName,
+                worldName,
+                email,
+                email,
+                // read before this UPDATE changes the email
+                await wasMadeBySignUp(canonicalId),
+                shiftboardId,
+              ]
             );
           } else {
             // Canonical id known from Shiftboard history but no row exists
