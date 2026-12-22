@@ -70,15 +70,6 @@ interface IAgendaItem {
 const cspLabel = (min: number, max: number) =>
   min === max ? `${min}` : `${min}-${max}`;
 
-// Friendlier labels for the internal gating-role names in the "Requires: …"
-// reason. Falls back to the raw role name (Chipper-approved auto-fallback).
-const FRIENDLY_ROLE: Record<string, string> = {
-  CensusLabCamp: "Census Lab camper",
-  CounterCultureCamp: "Counter Culture camper",
-  CensusTicket: "Census ticket holder",
-};
-const friendlyRole = (role: string) => FRIENDLY_ROLE[role] ?? role;
-
 // Strict time overlap (touching endpoints — back-to-back shifts — are fine).
 const overlaps = (aStart: string, aEnd: string, bStart: string, bEnd: string) =>
   dayjs(aStart).isBefore(dayjs(bEnd)) && dayjs(bStart).isBefore(dayjs(aEnd));
@@ -197,7 +188,7 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
         // to pursue to become eligible later. Label is "Full", note adds the
         // role. Both true, both shown.
         ineligibleReason: isIneligible
-          ? `Requires the ${requiredRoles.map(friendlyRole).join(" or ")} role`
+          ? `Requires the ${requiredRoles.join(" or ")} role`
           : undefined,
       });
     }

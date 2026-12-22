@@ -14,6 +14,7 @@ import {
 import { DialogContainer } from "@/components/general/DialogContainer";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import type { IResRoleRowItem } from "@/components/types/roles";
+import { PROTECTED_ROLE_IDS } from "@/constants";
 import { DRAFT_SAVED, fetcherTrigger } from "@/utils/fetcher";
 
 interface IRolesDialogUpdateProps {
@@ -43,7 +44,7 @@ export const RolesDialogUpdate = ({
     control,
     formState: { errors },
     handleSubmit,
-    setValue,
+    reset,
   } = useForm({
     defaultValues,
     mode: "onBlur",
@@ -54,9 +55,13 @@ export const RolesDialogUpdate = ({
   // ------------------------------------------------------------
   useEffect(() => {
     if (isDialogOpen) {
-      setValue("name", roleItem.name);
+      reset({
+        displayName: roleItem.displayName,
+        name: roleItem.name,
+        notes: roleItem.notes ?? "",
+      });
     }
-  }, [isDialogOpen, roleItem, setValue]);
+  }, [isDialogOpen, roleItem, reset]);
 
   // form submission
   // ------------------------------------------------------------
@@ -66,7 +71,11 @@ export const RolesDialogUpdate = ({
       await trigger({
         body: formValues,
         draft: {
-          before: { name: roleItem.name },
+          before: {
+            displayName: roleItem.displayName,
+            name: roleItem.name,
+            notes: roleItem.notes ?? "",
+          },
           label: `Role "${roleItem.name}"`,
         },
         method: "PATCH",
@@ -111,6 +120,7 @@ export const RolesDialogUpdate = ({
         <RolesDialogForm
           control={control}
           errors={errors}
+          isNameLocked={PROTECTED_ROLE_IDS.includes(roleItem.id)}
           roleName={roleItem.name}
           roleList={roleList}
         />

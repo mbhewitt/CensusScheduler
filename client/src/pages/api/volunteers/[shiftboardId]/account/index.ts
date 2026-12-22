@@ -28,7 +28,7 @@ const volunteers = async (
       // get volunteer account
       const [dbRoleList] = await pool.query<RowDataPacket[]>(
         `SELECT
-          r.role,
+          COALESCE(r.display_name, r.role) AS role,
           r.role_id
         FROM op_roles as r
         JOIN op_volunteer_roles AS vr

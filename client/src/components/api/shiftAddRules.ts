@@ -114,7 +114,7 @@ export async function checkShiftAdd(
        pt.min_scheduled_csp,
        pt.prerequisite_id,
        COALESCE(NULLIF(stp.position_alias, ''), pt.position) AS position,
-       r.role AS role_required,
+       COALESCE(r.display_name, r.role) AS role_required,
        (SELECT COUNT(*)
         FROM op_volunteer_shifts vs
         JOIN op_volunteers v

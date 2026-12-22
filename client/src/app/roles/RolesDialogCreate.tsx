@@ -40,7 +40,7 @@ export const RolesDialogCreate = ({
     control,
     formState: { errors },
     handleSubmit,
-    setValue,
+    reset,
   } = useForm({
     defaultValues,
     mode: "onBlur",
@@ -52,9 +52,9 @@ export const RolesDialogCreate = ({
   useEffect(() => {
     if (isDialogOpen) {
       clearErrors();
-      setValue("name", "");
+      reset(defaultValues);
     }
-  }, [clearErrors, isDialogOpen, setValue]);
+  }, [clearErrors, isDialogOpen, reset]);
 
   // form submission
   // ------------------------------------------------------------
