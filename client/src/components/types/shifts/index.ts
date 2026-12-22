@@ -52,6 +52,8 @@ export interface IResShiftPositionCountItem {
   positionName: string;
   prerequisiteId: number;
   roleRequiredId: number;
+  // "" when the position needs no role
+  roleRequiredName: string;
   slotsFilled: number;
   slotsTotal: number;
   timePositionId: number;
@@ -98,5 +100,12 @@ export interface IResShiftVolunteerInformation {
     typeId: number;
     typeName: string;
   };
+  // why the viewer can't sign themselves up; empty when they can (UX-12)
+  signUpBlockers: {
+    code: string;
+    message: string;
+    // "" when it holds for the whole shift
+    positionName: string;
+  }[];
   volunteerList: IResShiftVolunteerRowItem[];
 }

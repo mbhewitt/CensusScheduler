@@ -7,6 +7,7 @@ import { notifyAssignment } from "@/components/api/assignmentNotify";
 import {
   checkShiftAdd,
   insertSignup,
+  signUpBlockers,
   type IShiftAddCheck,
 } from "@/components/api/shiftAddRules";
 import {
@@ -73,6 +74,7 @@ const shiftVolunteers = async (
           COALESCE(NULLIF(stp.position_alias, ''), pt.position) AS position,
           pt.prerequisite_id,
           pt.role_id,
+          r.role,
           pt.max_per_volunteer,
           pt.min_scheduled_csp,
           sn.shift_details,
@@ -101,6 +103,8 @@ const shiftVolunteers = async (
         JOIN op_position_type AS pt
         ON pt.delete_position=false
         AND pt.position_type_id=stp.position_type_id
+        LEFT JOIN op_roles AS r
+        ON r.role_id=pt.role_id
         WHERE st.remove_shift_time=false
         AND st.shift_times_id=?
         ${hiddenFilterSql(sessionGet?.shiftboardId)}
@@ -178,6 +182,7 @@ const shiftVolunteers = async (
           position_type_id,
           position,
           prerequisite_id,
+          role,
           role_id,
           sap_points,
           slots,
@@ -194,6 +199,7 @@ const shiftVolunteers = async (
             positionName: position,
             prerequisiteId: prerequisite_id ?? 0,
             roleRequiredId: role_id ?? 0,
+            roleRequiredName: role ?? "",
             slotsFilled: 0,
             slotsTotal: slots,
             timePositionId: time_position_id,
@@ -320,6 +326,20 @@ const shiftVolunteers = async (
         if (positionFound) positionFound.slotsFilled += 1;
       });
 
+      // UX-12: why this viewer can't sign themselves up, if they can't. Those
+      // who add other people (can.add) get the button whatever their own case.
+      const isOnShift = resShiftVolunteerList.some(
+        (v) => Number(v.shiftboardId) === viewer
+      );
+      const blockers =
+        viewer > 0 && !canAdd && !isOnShift && !resShiftPositionFirst.canceled
+          ? await signUpBlockers(
+              pool,
+              { isOnPlaya, shiftboardId: viewer },
+              resShiftPositionList
+            )
+          : [];
+
       const resShiftVolunteerDetails: IResShiftVolunteerInformation = {
         can: {
           add: canAdd,
@@ -344,6 +364,7 @@ const shiftVolunteers = async (
           typeId: resShiftPositionFirst.shift_name_id,
           typeName: resShiftPositionFirst.shift_name,
         },
+        signUpBlockers: blockers,
         volunteerList: resShiftVolunteerList,
       };
 

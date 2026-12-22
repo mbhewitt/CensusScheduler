@@ -16,7 +16,7 @@ interface IShareButtonProps {
   label?: string;
   // Defaults preserve existing call sites; the shift page passes
   // variant="text" + color="inherit" + size="small" so Share reads as a quiet
-  // secondary action beneath the filled "Add this shift" button.
+  // secondary action beneath the filled sign-up button.
   variant?: "contained" | "outlined" | "text";
   color?: "inherit" | "primary" | "secondary";
   size?: "small" | "medium" | "large";

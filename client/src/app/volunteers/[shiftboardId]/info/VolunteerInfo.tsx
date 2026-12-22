@@ -76,21 +76,7 @@ import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { checkIsAdmin } from "@/utils/checkIsRoleExist";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
-
-// human-readable display names for internal role identifiers
-const ROLE_DISPLAY_NAMES: Record<string, string> = {
-  CounterCultureCamp: "Camping with Counter Culture",
-  CensusLabCamp: "Camping with Census Lab",
-  CensusTicket: "Census Ticket",
-  BurnerProfileUpdated: "Burner Profile Updated",
-  OtherSAP: "Other SAP",
-  TrainingCensusBasicsComplete: "Training: Census Basics",
-  TrainingRandomSamplingComplete: "Training: Random Sampling",
-  TrainingOutReachComplete: "Training: OutReach",
-  TrainingDataEntryWizComplete: "Training: Data Entry Wiz",
-  TrainingDataBeastDriverComplete: "Training: Data Beast Driver",
-  TrainingWelcomeComplete: "Training: Welcome",
-};
+import { ROLE_DISPLAY_NAMES } from "@/utils/roleNames";
 
 // format ISO date string to readable format like "Aug 17"
 // Use UTC to avoid timezone offset shifting the displayed day

@@ -3,7 +3,9 @@
 import {
   Chat as ChatIcon,
   Edit as EditIcon,
+  EventBusy as EventBusyIcon,
   Groups3 as Groups3Icon,
+  Login as LoginIcon,
   ManageAccounts as ManageAccountsIcon,
   MoreHoriz as MoreHorizIcon,
   PersonAddAlt1 as PersonAddAlt1Icon,
@@ -22,6 +24,7 @@ import {
   IconButton,
   ListItemIcon,
   ListItemText,
+  Link as MuiLink,
   MenuItem,
   MenuList,
   Stack,
@@ -32,7 +35,7 @@ import {
 import dayjs from "dayjs";
 import Link from "next/link";
 import { useSnackbar } from "notistack";
-import { Fragment, useContext, useEffect, useState } from "react";
+import { Fragment, useContext, useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import useSWR, { KeyedMutator } from "swr";
 import useSWRMutation from "swr/mutation";
@@ -77,6 +80,7 @@ import {
   checkIsAuthenticated,
   checkIsSuperAdmin,
 } from "@/utils/checkIsRoleExist";
+import { roleDisplayName } from "@/utils/roleNames";
 import { confirmUncheckIn } from "@/utils/confirmUncheckIn";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
@@ -128,6 +132,7 @@ export const ShiftVolunteers = ({
   // page-load time, so boxes never appeared until a reload (Chipper 2026-09-08).
   const now = useNow();
   const {
+    isHydrated,
     sessionState: {
       settings: { isAuthenticated: isAuthenticatedSession },
       user: { roleList, shiftboardId },
@@ -285,6 +290,22 @@ export const ShiftVolunteers = ({
     })();
   }, [dataShiftVolunteersItem, enqueueSnackbar, mutateShiftVolunteersItem]);
 
+  // UX-50: removing yourself takes the button you pressed with it; put focus
+  // on whatever replaced it once the roster no longer has you
+  const actionsRef = useRef<HTMLDivElement>(null);
+  const refocusRef = useRef(false);
+  const isOnRoster = Boolean(
+    dataShiftVolunteersItem?.volunteerList.some(
+      (volunteerItem) => volunteerItem.shiftboardId === shiftboardId
+    )
+  );
+  useEffect(() => {
+    if (refocusRef.current && !isDialogOpen && !isOnRoster) {
+      refocusRef.current = false;
+      actionsRef.current?.querySelector<HTMLElement>("a, button")?.focus();
+    }
+  }, [isDialogOpen, isOnRoster]);
+
   // logic
   // ------------------------------------------------------------
   if (errorShiftVolunteersItem) return <ErrorPage />;
@@ -364,13 +385,14 @@ export const ShiftVolunteers = ({
   });
   const isShiftCanceled = Boolean(dataShiftVolunteersItem.shift.canceled);
   // Whether the current viewer is already on this shift. Drives the share
-  // message wording and hides the non-admin "Add this shift" self-signup
-  // button (you can't add a shift you're already on).
-  const isSignedUp =
-    shiftboardId > 0 &&
-    dataShiftVolunteersItem.volunteerList.some(
-      (volunteerItem) => volunteerItem.shiftboardId === shiftboardId
-    );
+  // message wording and replaces the non-admin sign-up button with "You're
+  // signed up" (you can't add a shift you're already on).
+  const myRows = dataShiftVolunteersItem.volunteerList.filter(
+    (volunteerItem) => volunteerItem.shiftboardId === shiftboardId
+  );
+  const isSignedUp = shiftboardId > 0 && myRows.length > 0;
+  // UX-12: the server's reasons this viewer can't take any position
+  const blockers = dataShiftVolunteersItem.signUpBlockers ?? [];
   let isVolunteerAddAvailable = false;
   let isCheckInAvailable = false;
 
@@ -391,8 +413,10 @@ export const ShiftVolunteers = ({
     case SHIFT_DURING: {
       // On-playa: whoever is running the shift can check people in and a
       // non-admin can still self-add unless already on it. Off-playa both are
-      // admin-only (enforced server-side in the API route too).
-      isVolunteerAddAvailable = can.add || (isOnPlaya && !isSignedUp);
+      // admin-only (enforced server-side in the API route too). Signed out, the
+      // API refuses the add, so the button there is "Sign in to sign up".
+      isVolunteerAddAvailable =
+        can.add || (isAuthenticated && isOnPlaya && !isSignedUp);
       isCheckInAvailable = can.checkIn;
       break;
     }
@@ -404,6 +428,9 @@ export const ShiftVolunteers = ({
     default: {
       throw new Error(`Unknown check-in type: ${checkInType}`);
     }
+  }
+  if (blockers.length > 0 && !can.add) {
+    isVolunteerAddAvailable = false;
   }
   // Canceled shifts: no one (including admins) can add volunteers
   // via this page — they have to flip the canceled flag back off
@@ -442,6 +469,72 @@ export const ShiftVolunteers = ({
     isAuthenticated &&
     rowShiftboardId === shiftboardId &&
     checkInType !== SHIFT_PAST;
+
+  // why there's no sign-up button, and what to do about it (UX-12)
+  const signInHref = `/sign-in?returnTo=${encodeURIComponent(
+    `/shifts/${timeIdParam}/volunteers`
+  )}`;
+  const otherShifts = { href: "/shifts", label: "See other shifts" };
+  const describeBlocker = ({
+    code,
+    message,
+    positionName,
+  }: (typeof blockers)[number]) => {
+    const role =
+      dataShiftVolunteersItem.positionList.find(
+        (positionItem) => positionItem.positionName === positionName
+      )?.roleRequiredName ?? "";
+    const text = positionName ? `${positionName}: ${message}` : message;
+    switch (code) {
+      case "role-required":
+        return {
+          text: `${positionName} needs the ${roleDisplayName(role)} role.`,
+          action: role.startsWith("Training")
+            ? { href: "/training", label: "Go to Training" }
+            : { href: "/contact", label: "Ask how to get this role" },
+        };
+      case "behavioral-standards":
+        return {
+          text,
+          action: {
+            href: `/roles/behavioral-standards/${shiftboardId}`,
+            label: "Sign the Behavioral Standards",
+          },
+        };
+      case "max-per-volunteer":
+      case "time-conflict":
+        return {
+          text,
+          action: { href: "/shifts?mine=1", label: "See my shifts" },
+        };
+      case "min-csp":
+        return {
+          text,
+          action: { href: "/shifts", label: "Find a work shift" },
+        };
+      case "admin-only":
+        return { text, action: { href: "/contact", label: "Contact us" } };
+      default:
+        return { text, action: otherShifts };
+    }
+  };
+  const isOver = checkInType === SHIFT_PAST;
+  const hasOpenSlot = dataShiftVolunteersItem.positionList.some(
+    (positionItem) => positionItem.slotsTotal > positionItem.slotsFilled
+  );
+  const noSignUpReasons =
+    isOver || !isAuthenticated || blockers.length === 0
+      ? [
+          {
+            text: isOver
+              ? "This shift is over."
+              : hasOpenSlot
+                ? "Sign-up for this shift is closed."
+                : "This shift is full.",
+            action: otherShifts,
+          },
+        ]
+      : blockers.map(describeBlocker);
 
   // prepare datatable positions
   const columnListPositions = [
@@ -784,46 +877,119 @@ export const ShiftVolunteers = ({
             )}
           </Box>
           {!isShiftCanceled && (
-            // Add-this-shift is the primary action and sits on top (Chipper
+            // Signing up is the primary action and sits on top (Chipper
             // 2026-08-07): the signup button was buried down by the Volunteers
             // table, so on mobile the only prominent button volunteers saw was
-            // Share and they couldn't find how to add themselves. Add is the big
+            // Share and they couldn't find how to add themselves. It is the big
             // filled button; Share sits underneath as a quiet text button (with
-            // the standard Material share icon) so it reads as the lesser action.
+            // the standard Material share icon) so it reads as the lesser
+            // action. When there's no button, the reason is here instead
+            // (UX-12).
             <Stack
               direction="column"
-              spacing={0.5}
+              spacing={1}
               useFlexGap
               alignItems="flex-start"
+              ref={actionsRef}
               sx={{ mb: 2 }}
             >
-              <Button
-                disabled={!isVolunteerAddAvailable}
-                onClick={() => {
-                  setDialogCurrent({
-                    dialogItem: DialogList.Add,
-                    shift: {
-                      critical: false,
-                      positionName: "",
-                      timePositionId: 0,
-                    },
-                    volunteer: {
-                      notes: "",
-                      playaName: "",
-                      rating: null,
-                      shiftboardId: 0,
-                      worldName: "",
-                    },
-                  });
-                  setIsDialogOpen(true);
-                }}
-                size="large"
-                startIcon={<PersonAddAlt1Icon />}
-                type="button"
-                variant="contained"
-              >
-                {can.add ? "Add volunteer" : "Add this shift"}
-              </Button>
+              {isSignedUp &&
+                myRows.map(({ critical, positionName, timePositionId }) => (
+                  <Alert
+                    key={timePositionId}
+                    severity="success"
+                    sx={{ width: 1 }}
+                    action={
+                      isSelfRemoveAvailable(shiftboardId) && (
+                        <Button
+                          color="error"
+                          onClick={() => {
+                            refocusRef.current = true;
+                            setDialogCurrent({
+                              dialogItem: DialogList.Remove,
+                              shift: {
+                                critical,
+                                positionName,
+                                timePositionId,
+                              },
+                              volunteer: {
+                                notes: "",
+                                playaName: myRows[0].playaName,
+                                rating: null,
+                                shiftboardId,
+                                worldName: myRows[0].worldName,
+                              },
+                            });
+                            setIsDialogOpen(true);
+                          }}
+                          size="small"
+                          startIcon={<EventBusyIcon />}
+                          variant="outlined"
+                        >
+                          Remove
+                        </Button>
+                      )
+                    }
+                  >
+                    You&apos;re signed up as <strong>{positionName}</strong>.
+                  </Alert>
+                ))}
+              {isVolunteerAddAvailable ? (
+                <Button
+                  onClick={() => {
+                    setDialogCurrent({
+                      dialogItem: DialogList.Add,
+                      shift: {
+                        critical: false,
+                        positionName: "",
+                        timePositionId: 0,
+                      },
+                      volunteer: {
+                        notes: "",
+                        playaName: "",
+                        rating: null,
+                        shiftboardId: 0,
+                        worldName: "",
+                      },
+                    });
+                    setIsDialogOpen(true);
+                  }}
+                  size="large"
+                  startIcon={<PersonAddAlt1Icon />}
+                  type="button"
+                  variant="contained"
+                >
+                  {can.add ? "Add volunteer" : "Sign up for this shift"}
+                </Button>
+              ) : !isHydrated || isSignedUp ? null : !isAuthenticated &&
+                !isOver &&
+                hasOpenSlot ? (
+                <Button
+                  component={Link}
+                  href={signInHref}
+                  size="large"
+                  startIcon={<LoginIcon />}
+                  variant="contained"
+                >
+                  Sign in to sign up
+                </Button>
+              ) : (
+                <Alert severity="info" sx={{ width: 1 }}>
+                  {noSignUpReasons.map(({ text, action }) => (
+                    <Box key={text}>
+                      {text}{" "}
+                      <MuiLink
+                        component={Link}
+                        href={action.href}
+                        sx={{ fontWeight: 700 }}
+                        underline="always"
+                      >
+                        {action.label}
+                      </MuiLink>
+                    </Box>
+                  ))}
+                </Alert>
+              )}
               <ShareButton
                 title="Black Rock City Census shift"
                 text={
