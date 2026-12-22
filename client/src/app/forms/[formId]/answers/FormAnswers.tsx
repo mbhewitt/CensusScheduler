@@ -38,6 +38,7 @@ import {
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { checkIsFormEditor } from "@/utils/checkIsRoleExist";
+import { csvCell } from "@/utils/csv";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 interface IResponse {
@@ -62,7 +63,6 @@ const matches = (
   if (type === "ranking") return Array.isArray(a) && a.length > 0 && hit(a[0]);
   return Array.isArray(a) ? a.some(hit) : typeof a === "string" && hit(a);
 };
-const csvCell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
 
 // /forms/[formId]/answers (#844), SuperAdmin / FormEditor: per-question totals, every answer,
 // a CSV, and "Add role" for the people ticked (always a person's call, never

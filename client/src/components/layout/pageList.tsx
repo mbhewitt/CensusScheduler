@@ -12,6 +12,7 @@ import {
   Groups3 as Groups3Icon,
   Help as HelpIcon,
   Home as HomeIcon,
+  GridOn as GridOnIcon,
   Inventory2 as Inventory2Icon,
   LockReset as LockResetIcon,
   AdminPanelSettings as AdminPanelSettingsIcon,
@@ -180,6 +181,12 @@ export const pageListSuperAdmin = [
     icon: <Inventory2Icon />,
     label: "Planning",
     path: "/planning",
+  },
+  {
+    // #578: shifts x positions with fill counts
+    icon: <GridOnIcon />,
+    label: "Staffing",
+    path: "/staffing",
   },
   {
     // label + shift-roster PDF downloads live on this page
