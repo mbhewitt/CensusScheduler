@@ -2,6 +2,7 @@ import { RowDataPacket } from "mysql2";
 import { NextApiRequest, NextApiResponse } from "next";
 
 import type { IReqShiftCategoryItem } from "@/components/types/shifts/categories";
+import { CATEGORY_IN_USE, isCategoryInUse } from "@/lib/categoryInUse";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { isName } from "@/lib/setupRules";
 import { pool } from "lib/database";
