@@ -1,7 +1,17 @@
 import { test, expect } from "@playwright/test";
 
-import { closePool, cleanupAllTestData, insertVolunteer } from "../helpers/db";
-import { IDS, makeTestVolunteer, signInAs } from "../fixtures/test-data";
+import {
+  assignRole,
+  closePool,
+  cleanupAllTestData,
+  insertVolunteer,
+} from "../helpers/db";
+import {
+  IDS,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
+  makeTestVolunteer,
+  signInAs,
+} from "../fixtures/test-data";
 
 // #478 item 4: the "Get more involved" box stacks under the whole checklist on a
 // phone; a button at the top of the page takes you to it.
@@ -14,6 +24,8 @@ const volunteer = makeTestVolunteer({
 test.beforeAll(async () => {
   await cleanupAllTestData();
   await insertVolunteer(volunteer);
+  // unsigned volunteers are sent to the standards page instead
+  await assignRole(volunteer.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
 });
 
 test.afterAll(async () => {
