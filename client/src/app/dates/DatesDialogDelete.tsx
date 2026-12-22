@@ -181,6 +181,7 @@ export const DatesDialogDelete = ({
           Cancel
         </Button>
         <Button
+          color="error"
           disabled={isMutating || (data && data.length > 0)}
           onClick={handleDateDelete}
           startIcon={

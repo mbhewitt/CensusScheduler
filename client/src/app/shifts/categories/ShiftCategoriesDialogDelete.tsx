@@ -174,6 +174,7 @@ export const ShiftCategoriesDialogDelete = ({
           Cancel
         </Button>
         <Button
+          color="error"
           disabled={isMutating}
           onClick={handleShiftCategoryDelete}
           startIcon={

@@ -165,6 +165,7 @@ export const ShiftPositionsDialogDelete = ({
           Cancel
         </Button>
         <Button
+          color="error"
           disabled={(data && data.length > 0) || isMutating}
           onClick={handleShiftPositionDelete}
           startIcon={

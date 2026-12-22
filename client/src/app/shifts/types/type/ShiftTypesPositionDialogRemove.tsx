@@ -148,6 +148,7 @@ export const ShiftTypesPositionDialogRemove = ({
           Cancel
         </Button>
         <Button
+          color="error"
           disabled={data && data.length > 0}
           onClick={handlePositionRemove}
           startIcon={<GroupRemoveIcon />}
