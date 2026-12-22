@@ -1,6 +1,7 @@
 import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
+import { IDS_OF_SQL } from "@/lib/aliases";
 import { isOwnerOrAdmin } from "@/lib/authz";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
@@ -46,7 +47,7 @@ const stats = async (
      FROM (
        SELECT h.burn_year, h.department, h.csp
        FROM op_shift_history h
-       WHERE h.shiftboard_id = ? AND h.checked_in AND NOT h.canceled
+       WHERE h.shiftboard_id IN ${IDS_OF_SQL} AND h.checked_in AND NOT h.canceled
        UNION ALL
        SELECT ${BURN_YEAR(day)}, sc.department, COALESCE(stp.sap_points, 0)
        FROM op_volunteer_shifts vs
@@ -60,7 +61,7 @@ const stats = async (
          AND ${day} < DATE(CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles'))
          AND ${BURN_YEAR(day)} > (SELECT COALESCE(MAX(burn_year), 0) FROM op_shift_history)
      ) x`,
-    [shiftboardId, shiftboardId]
+    [shiftboardId, shiftboardId, shiftboardId]
   );
   return res.status(200).json({
     dataEntry: Number(row.dataEntry),

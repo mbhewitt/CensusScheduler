@@ -2,6 +2,7 @@ import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { actor, withSystem } from "@/lib/actor";
+import { resolveAlias } from "@/lib/aliases";
 import { pool } from "lib/database";
 
 // POST /api/cron/reconcile-ids[?dryRun=1] (#875; was ~/census-etl/
@@ -30,8 +31,10 @@ const reconcileIds = async (req: NextApiRequest, res: NextApiResponse) => {
   const [cands] = await pool.query<RowDataPacket[]>(CANDIDATES);
   const fixed: { from: number; to: number }[] = [];
   const merges: { from: number; to: number }[] = [];
-  for (const { new_id: to, old_id: from } of cands) {
-    if (to == null || to === from) continue;
+  for (const { new_id: found, old_id: from } of cands) {
+    if (found == null) continue;
+    const to = await resolveAlias(found); // #435
+    if (to === from) continue;
     const [taken] = await pool.query<RowDataPacket[]>(
       "SELECT 1 FROM op_volunteers WHERE shiftboard_id = ?",
       [to]

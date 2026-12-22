@@ -46,9 +46,10 @@ export const involvementScores = async (
   if (!ids.length) return new Map();
   const [rows] = await pool.query<RowDataPacket[]>(
     `SELECT id, ROUND(16 * SUM(pts)) AS score FROM (
-      SELECT h.shiftboard_id AS id, ${valueSql(asOfYear)} AS pts
+      SELECT COALESCE(a.primary_shiftboard_id, h.shiftboard_id) AS id, ${valueSql(asOfYear)} AS pts
       FROM op_shift_history h
-      WHERE h.shiftboard_id IN (?) AND h.burn_year <= ?
+      LEFT JOIN op_volunteer_aliases a ON a.secondary_shiftboard_id = h.shiftboard_id
+      WHERE COALESCE(a.primary_shiftboard_id, h.shiftboard_id) IN (?) AND h.burn_year <= ?
       UNION ALL
       SELECT shiftboard_id, 25 FROM op_volunteers
       WHERE core_crew AND shiftboard_id IN (?)
