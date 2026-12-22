@@ -127,7 +127,10 @@ export const helpViewer = async (
 
   // on a shift's page: what can be done on that shift. Elsewhere: whether the
   // reader could do it on some shift (their own, for a lead).
-  const people = shiftTimesId ? await onTheShift(shiftTimesId) : [];
+  // not the reader: what you may do to yourself is not "for others"
+  const people = shiftTimesId
+    ? (await onTheShift(shiftTimesId)).filter((id) => id !== me)
+    : [];
   const onShift = await Promise.all(
     SHIFT_TAGS.map(async ([, p]) =>
       shiftTimesId

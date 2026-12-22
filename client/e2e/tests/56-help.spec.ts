@@ -322,6 +322,15 @@ test.describe("In-app help", () => {
         await signInAs(page, admin);
         signedIn = true;
       }
+      if (signedIn) {
+        // a shared tablet's session lasts five minutes, less than this walk
+        const [name, value] = buildSessionCookieHeader(
+          admin.shiftboardId
+        ).split("=");
+        await page
+          .context()
+          .addCookies([{ name, value, url: "http://localhost:3000" }]);
+      }
       await page.goto(to);
       await page
         .getByRole("button", { name: "Help for this screen" })
@@ -332,6 +341,11 @@ test.describe("In-app help", () => {
       await expect
         .soft(help, to)
         .not.toHaveAccessibleName("Help: Finding your way around");
+      // a page that sent us to sign in was not looked at
+      if (to !== "/sign-in")
+        await expect
+          .soft(help, to)
+          .not.toHaveAccessibleName("Help: Sign in and sign out");
       await expect.soft(help.getByRole("progressbar"), to).toHaveCount(0);
       const heading = await help.locator("h2").first().innerText();
       opened.add(heading.replace(/^Help: /, "").trim());
