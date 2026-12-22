@@ -22,9 +22,13 @@ import {
 } from "@mui/material";
 import Link from "next/link";
 import { useState } from "react";
+import useSWR from "swr";
 
+import { EditableContent } from "@/components/content/EditableContent";
 import { Hero } from "@/components/layout/Hero";
 import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
+import { reportLinks } from "@/lib/facts";
+import { fetcherGet } from "@/utils/fetcher";
 
 export const reportList = [
   {
@@ -147,10 +151,20 @@ export const reportList = [
 ];
 export const Reports = () => {
   // The report files below are bundled locally (/reports/...), so they work
-  // offline on playa. The external archive link is dead offline, so show it
+  // offline on playa. The external links are dead offline, so show them
   // only when definitively off-playa: useIsOnPlaya, not the build flag, so
-  // provisioned prod tablets hide it too (#629, #735).
+  // provisioned prod tablets hide them too (#629, #735).
   const isOnPlaya = useIsOnPlaya() !== false;
+  // the link addresses are shared facts, edited on /shared-text (#327, #139)
+  const { data: content } = useSWR<Record<string, { html: string }>>(
+    "/api/content",
+    fetcherGet
+  );
+  const links = reportLinks(
+    Object.fromEntries(
+      Object.entries(content ?? {}).map(([slug, v]) => [slug, v.html])
+    )
+  );
 
   // Reports open IN-APP in a full-screen dialog (iframe), not a new tab. The
   // provisioned tablets block pop-ups / new tabs, so target="_blank" links did
@@ -175,6 +189,12 @@ export const Reports = () => {
       <Container component="main" sx={{ flex: 1 }}>
         <Card>
           <CardContent>
+            <Box sx={{ mb: 1 }}>
+              <EditableContent
+                fallbackHtml="<p>Black Rock City (BRC) Census reports describe who takes part in Burning Man and how that changes over time. Select a report to read it here. The reports are stored in this app, so they also open on the Census Lab tablets without an internet connection.</p>"
+                slug="reports.intro"
+              />
+            </Box>
             <List disablePadding>
               {reportList.map(({ id, text, url }) => {
                 return (
@@ -191,19 +211,16 @@ export const Reports = () => {
                 );
               })}
             </List>
-            {!isOnPlaya && (
-              <Typography sx={{ mt: 2 }}>
-                Looking for older reports? Visit the{" "}
-                <Link
-                  href="https://brc-census.github.io/reports/"
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  Census Report Archive
-                </Link>
-                .
-              </Typography>
-            )}
+            {!isOnPlaya &&
+              links.map(({ href, lead, name, slug }) => (
+                <Typography key={slug} sx={{ mt: 2 }}>
+                  {lead}{" "}
+                  <Link href={href} rel="noopener noreferrer" target="_blank">
+                    {name}
+                  </Link>
+                  .
+                </Typography>
+              ))}
           </CardContent>
         </Card>
       </Container>

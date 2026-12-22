@@ -31,7 +31,8 @@ export const SharedText = () => (
           <Typography color="text.secondary" sx={{ mb: 2 }} variant="body2">
             Used in more than one place. Publish one of the specific links empty
             and it uses the general survey link. Publish a contact form address
-            empty and that option stops emailing.
+            empty and that option stops emailing. Publish a Reports page link
+            empty and it is hidden.
           </Typography>
           {FACTS.map((f) => (
             <Box key={f.slug} sx={{ mb: 2 }}>
