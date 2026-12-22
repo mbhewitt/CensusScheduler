@@ -57,6 +57,7 @@ import { OfflineLink } from "@/components/general/OfflineLink";
 import { BreadcrumbsNav } from "@/components/general/BreadcrumbsNav";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
+import { SeasonBanner } from "@/components/general/SeasonBanner";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { helpChecklistPage } from "@/components/help/helpContent";
 import { Hero } from "@/components/layout/Hero";
@@ -1375,9 +1376,11 @@ export const VolunteerInfo = ({
       <Container maxWidth="lg">
         {/* your own page is Home (#814), so it carries Home's banner */}
         {isSelfView && (
-          <Alert severity="info" sx={{ mb: 3 }}>
-            2027 Black Rock City Census volunteer shifts will be released in
-            June.
+          <Alert
+            severity="info"
+            sx={{ mb: 3, "& h2": { m: 0, typography: "body1" } }}
+          >
+            <SeasonBanner />
           </Alert>
         )}
         {/* Header (breadcrumbs + welcome + on-playa/SAP) spans full width.

@@ -163,6 +163,8 @@ const PUBLIC_PATHS = new Set([
   "/",
   "/manifest.webmanifest",
   "/api/training/quiz",
+  // #784: which message the signed-out Home leads with
+  "/api/season",
 ]);
 
 // On-playa the offline course pages are readable without a session, so a
