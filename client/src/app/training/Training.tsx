@@ -17,6 +17,7 @@ import {
 import NextLink from "next/link";
 import { useContext } from "react";
 
+import { PracticeGames } from "@/app/training/PracticeGames";
 import { Hero } from "@/components/layout/Hero";
 import type { CourseIndexEntry } from "@/components/types/training";
 import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
@@ -69,27 +70,7 @@ export const Training = ({ courses }: ITrainingProps) => {
       />
 
       <Container component="main">
-        {isAuthenticated && (
-          <Box component="section" sx={{ mb: 3 }}>
-            <Card>
-              <CardActionArea
-                component={NextLink}
-                href="/training/sampling-game"
-              >
-                <CardContent>
-                  <Typography component="h2" variant="h6">
-                    Random Sampling practice game
-                  </Typography>
-                  <Typography color="text.secondary">
-                    Practice the clicker, the script, refusals and the top of
-                    the form at Gate and the Airport. Your progress saves, and
-                    finishing is recorded on your account.
-                  </Typography>
-                </CardContent>
-              </CardActionArea>
-            </Card>
-          </Box>
-        )}
+        {isAuthenticated && <PracticeGames />}
         {/* Hold off until the tablet check resolves, so off playa doesn't
             flash the offline layout's course links first. */}
         {isOnPlaya === undefined ? null : hiveFirst ? (
@@ -154,7 +135,10 @@ export const Training = ({ courses }: ITrainingProps) => {
                 {offlineCourses.map((course, i) => (
                   <span key={course.slug}>
                     {i > 0 && " · "}
-                    <Link component={NextLink} href={`/training/${course.slug}`}>
+                    <Link
+                      component={NextLink}
+                      href={`/training/${course.slug}`}
+                    >
                       {course.title}
                     </Link>
                   </span>
