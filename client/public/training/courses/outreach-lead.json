@@ -1,0 +1,2211 @@
+{
+  "slug": "outreach-lead",
+  "spaceId": 0,
+  "title": "Outreach Shift Lead",
+  "titleFromHive": "",
+  "titleWasTruncatedInHive": false,
+  "summary": "For Outreach Shift Leads: hosting at Census Lab and on DataBeast PopUps, from the binder to closing up.",
+  "sourceUrl": "",
+  "exportedAt": "2026-12-21T00:00:00Z",
+  "overview": {
+    "id": 7400001,
+    "slug": "outreach-lead-leading-an-outreach-shift-7400001",
+    "title": "Leading an Outreach shift",
+    "position": 1,
+    "image": null,
+    "audio": [],
+    "attachments": [],
+    "blocks": [
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "What this course covers"
+      },
+      {
+        "type": "paragraph",
+        "text": "This course walks you through an Outreach shift in order: before the shift, opening it, safety and the radio, hosting at Census Lab, going out, people, problems and closing. A Lab Host is the volunteer who welcomes visitors and talks with them about the Census."
+      },
+      {
+        "type": "paragraph",
+        "text": "The goals of an Outreach shift are to help Hosts feel engaged and that they belong, to give them accurate information to share at the Lab and the DataBeast PopUps (the Census vehicle's stops around the city), and to give them ways to draw visitors in."
+      },
+      {
+        "type": "paragraph",
+        "text": "As a Shift Lead your key jobs are:"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "Protecting your team in a hazardous environment by making sure everyone follows safety procedures.",
+          "Providing the supplies they need to do their jobs well.",
+          "Safeguarding access to the office and the tablets.",
+          "Making sure each volunteer feels welcomed, prepared, trusted, valued and proud of what they contribute.",
+          "Keeping a positive, cooperative relationship between Outreach volunteers."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Radio channels and protocols may change once we arrive on playa. Read the Post-Arrival Updates, handwritten notes in the Outreach Shift Lead Binder, before every shift."
+      },
+      {
+        "type": "document",
+        "title": "Outreach Shift Lead Guide (the full guide)",
+        "href": "/training/guides/outreach-shift-lead-guide-2026.pdf",
+        "sizeKb": 2621
+      }
+    ],
+    "updatedAt": "2026-12-21T00:00:00Z",
+    "source": "Outreach Shift Lead Guide, p.2 Goals and Overview; p.3 Post-Arrival Updates"
+  },
+  "sections": [
+    {
+      "id": 7400002,
+      "slug": "outreach-lead-before-your-shift-7400002",
+      "title": "Before your shift",
+      "position": 1,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Know what to complete before you arrive on playa.",
+            "Collect the binder, meal passes and radio, and gather materials."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Outreach Shift Lead Guide, p.2-3 Overview; p.10-11 Preparing For Your Shift",
+      "lessons": [
+        {
+          "id": 7400003,
+          "slug": "outreach-lead-before-you-come-to-playa-7400003",
+          "title": "Before you come to playa",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Before reading the Shift Lead Guide, complete the online training every Census volunteer takes on Hive (Burning Man's online community site). It gives you the words and the method of random sampling."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "The Hive \"Basics & Outreach Course\" prepares you for what your Outreach Hosts are expected to do.",
+                "Read the Census Outreach Volunteer Guide and the Tablet Training Manual, both on Hive, before your on-playa training.",
+                "The Census Hive community page has useful information and links to the training materials.",
+                "Review and acknowledge the Census Volunteer Behavioral Standards Agreement before you arrive."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.2-3 Overview"
+        },
+        {
+          "id": 7400004,
+          "slug": "outreach-lead-arrive-early-and-read-the-roster-7400004",
+          "title": "Arrive early and read the roster",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Arrive at Census Lab 30-45 minutes before the shift starts."
+            },
+            {
+              "type": "paragraph",
+              "text": "Collect the Outreach Shift Lead Binder from the Data Entry Office. It holds:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "the shift roster and shift lead checklist",
+                "the Post-Arrival Updates, to read before each shift",
+                "meal pogs or Panda passes, only for 4-hour Lab Host shifts",
+                "a copy of the guide and other key documents"
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Review the roster for your shift. Make sure you have enough meal pogs or Panda passes for the Lab Host crew. If not, get more from the Outreach Coordinator or a Manager before you leave for Commissary (the staff dining hall)."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.10-11 steps 1-3"
+        },
+        {
+          "id": 7400005,
+          "slug": "outreach-lead-radio-and-materials-7400005",
+          "title": "Radio and materials",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Sign out one radio. For a PopUp, check it is fully charged. The Radio Sign-Out Sheet is filled out every time a radio leaves or returns to the charging station.",
+                "Radio the Outreach Coordinator to say you have arrived and are preparing for your shift.",
+                "Gather the materials below."
+              ],
+              "key": "steps"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "tablet",
+                "ID stamp",
+                "stickers",
+                "information resources: Population Analysis (last year's report on who came), Field Note Journal(s), data sheets",
+                "Host umbrellas"
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.11 steps 4-6"
+        },
+        {
+          "id": 7400006,
+          "slug": "outreach-lead-recap-before-your-shift-7400006",
+          "title": "Recap: Before your shift",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Hive training, Basics & Outreach, both manuals, standards acknowledged.",
+                "Arrive 30-45 minutes early; binder, roster, meal passes.",
+                "One radio signed out, Outreach Coordinator told, materials gathered."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.2-3 Overview; p.10-11 Preparing For Your Shift"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7400007,
+          "slug": "outreach-lead-check-yourself-before-your-shift-7400007",
+          "title": "Check yourself: Before your shift",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.2-3 Overview; p.10-11 Preparing For Your Shift",
+          "questions": [
+            {
+              "id": 7401001,
+              "text": "You have collected your binder and materials and signed out the radio. What radio call comes next?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7410001,
+                  "text": "None yet: keep the channel clear and use the radio only if something goes wrong on shift"
+                },
+                {
+                  "id": 7410002,
+                  "text": "Announce on the Census channel that the Lab is open"
+                },
+                {
+                  "id": 7410003,
+                  "text": "Tell the Outreach Coordinator you have arrived and are preparing for your shift"
+                },
+                {
+                  "id": 7410004,
+                  "text": "Call BRC911 to test that the radio works"
+                }
+              ],
+              "after": 7400004
+            },
+            {
+              "id": 7401002,
+              "text": "Who gets meal pogs or Panda passes through your binder?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7410005,
+                  "text": "The crew of a 4-hour Lab Host shift only"
+                },
+                {
+                  "id": 7410006,
+                  "text": "Visitors who fill in a Field Note Journal"
+                },
+                {
+                  "id": 7410007,
+                  "text": "Data Disseminators going out on Friday"
+                },
+                {
+                  "id": 7410008,
+                  "text": "Every Outreach volunteer, on any shift"
+                }
+              ],
+              "after": 7400004
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7400008,
+      "slug": "outreach-lead-opening-the-shift-7400008",
+      "title": "Opening the shift",
+      "position": 2,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Check Hosts in, including drop-ins.",
+            "Check you have enough Hosts, with the gear they need.",
+            "Brief the team and hand out roles."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Outreach Shift Lead Guide, p.11-12 Beginning Your Shift",
+      "lessons": [
+        {
+          "id": 7400009,
+          "slug": "outreach-lead-check-in-and-drop-ins-7400009",
+          "title": "Check-in and drop-ins",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "As volunteers arrive, check them in on a tablet so their shift is recorded. Look over the Tablet Training Manual on Hive; on-playa training covers tablets in detail."
+            },
+            {
+              "type": "paragraph",
+              "text": "Most Lab Hosts will have done the Hive training and read the Outreach Host Guide. Some are drop-ins, referred by the Volunteer Resource Team at the V-Spot. A Host will send a drop-in to you."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Have them create an account on the tablet.",
+                "Give them time to read the Outreach Host Guide (a copy is in the Data Entry Office) before they start.",
+                "When possible, they work at Census Lab within earshot of a Host who did the Hive training, so they can ask for help."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Do not leave anyone unsupervised with the review binders: set down while you are elsewhere, one could easily wander off."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.11 step 1; p.13 drop-ins"
+        },
+        {
+          "id": 7400010,
+          "slug": "outreach-lead-roll-call-7400010",
+          "title": "Roll call",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Do a final check that everyone has checked in on a tablet, so their volunteer work is recorded. Check in with each Host and note things on the roster: you can use the notes for the volunteer evaluation at the end."
+            },
+            {
+              "type": "paragraph",
+              "text": "In the first column of the roster, \"P/L/C/NS\":"
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "P",
+                  "Present"
+                ],
+                [
+                  "L",
+                  "Late"
+                ],
+                [
+                  "C",
+                  "Cancel"
+                ],
+                [
+                  "NS",
+                  "No-show"
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "The fourth column is an \"experience\" score, the number of shifts a person has sampled with us. It is not currently tracked for Lab Hosts, so ask whether they feel prepared or have concerns."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.11 step 2"
+        },
+        {
+          "id": 7400011,
+          "slug": "outreach-lead-enough-hosts-ready-to-go-7400011",
+          "title": "Enough Hosts, ready to go",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "Shift",
+                  "Minimum Hosts"
+                ],
+                [
+                  "Census Lab",
+                  "2"
+                ],
+                [
+                  "PopUp",
+                  "3"
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Short? Radio the Outreach Coordinator or one of the Census Managers to help you recruit Census Lab residents to fill in."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Everyone should have"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "a lab coat with a Census patch (borrow one from the rack if needed)",
+                "their Census name badge",
+                "a water bottle (refills in the Census Lab kitchen area or on the DataBeast)",
+                "goggles, a dust mask, chapstick and the like",
+                "closed-toe shoes",
+                "sunscreen and/or a hat"
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.12 steps 3-4"
+        },
+        {
+          "id": 7400012,
+          "slug": "outreach-lead-introductions-and-briefing-7400012",
+          "title": "Introductions and briefing",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Tell the volunteers we are so glad they have joined as Lab Hosts. This matters: for many people they are the face of the Census. Hosts can leave visitors feeling good about the Census, curious about what we show them, and eager to take part, especially by completing the online Census after the event. Participation is what it is all about."
+            },
+            {
+              "type": "paragraph",
+              "text": "Then spend a few minutes on:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "how to prepare for their Lab Host shift",
+                "Host roles",
+                "the information resources available",
+                "the Data Bash (an on-playa Census outreach event) guest speaker and topic",
+                "PopUp locations",
+                "what you will be doing during the shift"
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.12 steps 5-6"
+        },
+        {
+          "id": 7400013,
+          "slug": "outreach-lead-hand-out-roles-7400013",
+          "title": "Hand out roles",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Find out your team's strengths and weaknesses."
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "Look for",
+                  "For"
+                ],
+                [
+                  "A \"Data Nerd\"",
+                  "the technical questions, such as how our method works"
+                ],
+                [
+                  "Someone good with technology (Lab)",
+                  "helping with tablet duties"
+                ],
+                [
+                  "Someone outgoing",
+                  "outside, inviting people into the Lab or onto the DataBeast"
+                ],
+                [
+                  "Someone quieter who prefers inside",
+                  "tending bar, or asking people to fill in Field Note Journals"
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Rotate positions, to keep Hosts interested and give them a rest from heat and sun."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.12 step 7"
+        },
+        {
+          "id": 7400014,
+          "slug": "outreach-lead-recap-opening-the-shift-7400014",
+          "title": "Recap: Opening the shift",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Tablet check-in for all; drop-ins read the Host Guide first.",
+                "Minimum 2 at the Lab, 3 for PopUps.",
+                "Welcome them, brief them, give roles and rotate."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.11-12 Beginning Your Shift"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7400015,
+          "slug": "outreach-lead-check-yourself-opening-the-shift-7400015",
+          "title": "Check yourself: Opening the shift",
+          "position": 7,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.11-12 Beginning Your Shift",
+          "questions": [
+            {
+              "id": 7401003,
+              "text": "Mid-shift, someone walks up and says they are a drop-in volunteer. What happens?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7410009,
+                  "text": "They start hosting at once, since there is no time for reading"
+                },
+                {
+                  "id": 7410010,
+                  "text": "They are sent to Center Camp on their own, where it is quieter"
+                },
+                {
+                  "id": 7410011,
+                  "text": "They are thanked and asked to sign up for a later shift, once they have taken the Hive course"
+                },
+                {
+                  "id": 7410012,
+                  "text": "They create a tablet account, read the Outreach Host Guide, then work near a trained Host"
+                }
+              ],
+              "branching": true,
+              "after": 7400009
+            },
+            {
+              "id": 7401004,
+              "text": "It is time to leave for a PopUp and two Hosts are here. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7410013,
+                  "text": "Go with two, since two is the minimum"
+                },
+                {
+                  "id": 7410014,
+                  "text": "Radio the Outreach Coordinator or a Census Manager to help find Lab residents"
+                },
+                {
+                  "id": 7410015,
+                  "text": "Invite a couple of keen visitors from the lounge to ride along and act as extra Hosts"
+                },
+                {
+                  "id": 7410016,
+                  "text": "Cancel the PopUp and mark the missing people as cancelled"
+                }
+              ],
+              "after": 7400011
+            },
+            {
+              "id": 7401005,
+              "text": "Your most outgoing Host has been outside in the sun inviting people in for a long stretch. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7410017,
+                  "text": "Rotate them to another position"
+                },
+                {
+                  "id": 7410018,
+                  "text": "Move the whole team outside to share the sun"
+                },
+                {
+                  "id": 7410019,
+                  "text": "Send them home early as a reward for the effort"
+                },
+                {
+                  "id": 7410020,
+                  "text": "Leave them there: they are the best at it"
+                }
+              ],
+              "after": 7400013
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7400016,
+      "slug": "outreach-lead-safety-and-the-radio-7400016",
+      "title": "Safety and the radio",
+      "position": 3,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Keep Hosts safe from traffic, people and weather.",
+            "Follow the serving guidelines.",
+            "Make clear radio calls."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Outreach Shift Lead Guide, p.8-10 Safety & Serving Guidelines; Using the Radio",
+      "lessons": [
+        {
+          "id": 7400017,
+          "slug": "outreach-lead-keeping-hosts-safe-7400017",
+          "title": "Keeping Hosts safe",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Lab Hosting and Data Dissemination are generally safe. Still:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Anyone stepping onto the road or open playa watches for bikes and vehicles. The speed limit may be 5 mph, but not everybody obeys it.",
+                "Be thoughtful about physical contact.",
+                "A Host who feels unsafe with a participant excuses themself and finds you or a member of Census Leadership to report it. They do not leave in anyone's vehicle, and they stay with their team.",
+                "Weather can be harsh: hot sun, and dust storms that can cut visibility to near zero. Stay alert and watch out for each other as you head to shelter.",
+                "Hosts tell you when they need a break to rest or use a porta potty, so you know where they are."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.8 Safety"
+        },
+        {
+          "id": 7400018,
+          "slug": "outreach-lead-serving-drinks-7400018",
+          "title": "Serving drinks",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "When alcohol is served, at parties or on the DataBeast:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Check every ID. No exceptions.",
+                "Stamp each hand once the ID has been checked, for refills."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "The ID stamp is one of the materials you gather before the shift."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.8 Serving Guidelines; its discretion sentence is left out, matching the Outreach volunteer course"
+        },
+        {
+          "id": 7400019,
+          "slug": "outreach-lead-how-to-talk-on-the-radio-7400019",
+          "title": "How to talk on the radio",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "On the Census home channel, your handle (the name you go by on the radio) is your name or playa name. With another team, your handle is \"Census\"."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Wait until the channel is clear, then call: \"<who you want>, <who you want>, <your handle>\".",
+                "To answer: \"<caller>, go for <your handle>\".",
+                "Finish each statement by taking your finger off the talk button and listening, so they know you are waiting.",
+                "When you have been given instructions, start your reply with \"copy that\" and repeat what you heard.",
+                "When you are done: \"<your handle>, clear\".",
+                "Switching channels: wait for a break, say \"<your handle> going to <channel name>\", and on the new channel say \"<your handle> on comms\"."
+              ],
+              "key": "call"
+            },
+            {
+              "type": "paragraph",
+              "text": "Leave out radio jargon (\"10-4\", \"what's your 20\"). Others may not know it."
+            },
+            {
+              "type": "paragraph",
+              "text": "Do not use a radio while driving. Radios cost about $1500 or more each."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.9 General Protocol"
+        },
+        {
+          "id": 7400020,
+          "slug": "outreach-lead-channels-and-a-worked-example-7400020",
+          "title": "Channels and a worked example",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Census' home channel is Census, zone Org 2, channel 27. Check the Post-Arrival Updates for changes. Switching zones and channels is shown at Shift Lead training, and a printout is in the binder. Switch back home after any call elsewhere."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Example: a researcher you do not know about"
+            },
+            {
+              "type": "paragraph",
+              "text": "A visitor says the Lab is supposed to run their research project. You radio the Outreach Coordinator:"
+            },
+            {
+              "type": "quote",
+              "text": "\"<Coordinator>, <Coordinator>, <your handle>.\" ... \"<your handle>, go for <Coordinator>.\""
+            },
+            {
+              "type": "quote",
+              "text": "\"I am at the Lab and <researcher's name> is here to have us conduct their research project.\" (give the details you have) \"I am not familiar with it. Can you let me know how to proceed?\""
+            },
+            {
+              "type": "quote",
+              "text": "\"I am also not familiar with it. I'll check with the Managers, then come over. Please ask them to take a seat in the Lounge and wait until I arrive.\""
+            },
+            {
+              "type": "quote",
+              "text": "\"Copy that. Thank you, I will ask them to wait in the Lounge until you arrive. <your handle> clear.\""
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.9-10"
+        },
+        {
+          "id": 7400021,
+          "slug": "outreach-lead-recap-safety-and-the-radio-7400021",
+          "title": "Recap: Safety and the radio",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Watch for bikes and vehicles, dust and each other; know where Hosts are.",
+                "Check every ID and stamp hands when serving.",
+                "Call, say it, copy back instructions, then \"<handle>, clear\"."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.8-10 Safety & Serving Guidelines; Using the Radio"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7400022,
+          "slug": "outreach-lead-check-yourself-safety-and-the-radio-7400022",
+          "title": "Check yourself: Safety and the radio",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.8-10 Safety & Serving Guidelines; Using the Radio",
+          "questions": [
+            {
+              "id": 7401006,
+              "text": "A Host says a participant made them feel unsafe and offered them a ride to \"talk it over\". What should happen?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7410021,
+                  "text": "They leave the shift and walk back to camp on their own"
+                },
+                {
+                  "id": 7410022,
+                  "text": "They finish the conversation politely on their own, so nobody feels accused, and mention it at shift end"
+                },
+                {
+                  "id": 7410023,
+                  "text": "They stay with the team and report it to you or Census Leadership; they do not get in the vehicle"
+                },
+                {
+                  "id": 7410024,
+                  "text": "They accept the ride if another Host knows where they are going"
+                }
+              ],
+              "branching": true,
+              "after": 7400017
+            },
+            {
+              "id": 7401007,
+              "text": "The Outreach Coordinator radios: \"Bring the umbrellas in, dust is coming.\" How do you answer?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7410025,
+                  "text": "\"Copy that\", then repeat the instruction, then \"<your handle>, clear\""
+                },
+                {
+                  "id": 7410026,
+                  "text": "\"Census\", and nothing else"
+                },
+                {
+                  "id": 7410027,
+                  "text": "Key the button twice without speaking"
+                },
+                {
+                  "id": 7410028,
+                  "text": "\"10-4, over and out\", so the channel is freed up as quickly as it can be"
+                }
+              ],
+              "after": 7400019
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7400023,
+      "slug": "outreach-lead-hosting-at-census-lab-7400023",
+      "title": "Hosting at Census Lab",
+      "position": 4,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Show Hosts around the Lab and place them.",
+            "Help them engage visitors and handle hard questions.",
+            "Look after tablets, Center Camp and dinner."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Outreach Shift Lead Guide, p.7-8 Census Lab Layout; p.13-16",
+      "lessons": [
+        {
+          "id": 7400024,
+          "slug": "outreach-lead-the-lab-layout-7400024",
+          "title": "The Lab layout",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "image",
+              "src": "/training/assets/outreach-lead-lab-layout.jpg",
+              "alt": "Plan of Census Lab at 6:30 and A: data entry office, lounge, private living area, storage container, DataBeast parking, bike rack along 6:30 and a data wall"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Data Entry Office: completed forms, computers, binders, radios, tablets, office supplies, Airport sampling bags and blank forms.",
+                "Lounge: open shaded space. Data Bashes are held here on Monday, Wednesday and Friday. The Data Bash schedule, Who's Who poster, reports, tablet kiosk on the front desk, bar, stickers, data sheets, loaner coats and umbrellas are all there.",
+                "Living Area: private, for team members who camp at the Lab. Avoid it if you can; as Shift Lead, you are the one to go in for bar supplies or to find leadership. Water refills are in the Lab kitchen.",
+                "Data walls around the Lab show highlights of past years. Hosts use them to draw people in."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.7 Census Lab Layout"
+        },
+        {
+          "id": 7400025,
+          "slug": "outreach-lead-where-hosts-work-7400025",
+          "title": "Where Hosts work",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Outside: engaging people who stop at the data displays, and inviting them in.",
+                "Inside: welcoming people who come in.",
+                "Data Bashes: preparing the lounge and serving drinks for talks, games and socials.",
+                "Sometimes Center Camp, depending on what is happening at the Lab."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "You decide with your Hosts who takes which position and when they switch."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Fellow volunteers"
+            },
+            {
+              "type": "paragraph",
+              "text": "Census volunteers will drop by to report for another shift, see the schedule, read documentation or ask things. Hosts help them or send them to you. Manuals for each area are in binders in the Data Entry Office. Hive training is not available on playa."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.13 What Happens During a Lab Host Shift"
+        },
+        {
+          "id": 7400026,
+          "slug": "outreach-lead-engaging-visitors-7400026",
+          "title": "Engaging visitors",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Entice with data: suggest a Census fact you think will interest them.",
+                "If they want to take the Census survey, explain it is online only now and we would love them to complete it after the event. Offer a sticker as a reminder.",
+                "They can ask for a reminder email on a tablet at the Lab.",
+                "Invite them to answer one or more question sets in the Field Note Journals.",
+                "Send hard questions to a Data Nerd on shift or to you. Visitors can also leave a message on the tablet to be answered after the event."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.13 step 8"
+        },
+        {
+          "id": 7400027,
+          "slug": "outreach-lead-unknown-answers-and-researchers-7400027",
+          "title": "Unknown answers and researchers",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Do not guess"
+            },
+            {
+              "type": "paragraph",
+              "text": "Hosts say honestly that they do not know, and offer to help find out: ask a Data Nerd, look at past data reports, or invite the visitor to leave a question and email address on a tablet for leadership to answer after the event. Visitors can also email census@burningman.org after the event."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Researchers"
+            },
+            {
+              "type": "paragraph",
+              "text": "Researchers may be at the Lab collecting data for their own academic projects. Hosts send them to you. Introduce yourself, ask about the research, and discuss how it could fit with the Lab's other activities."
+            },
+            {
+              "type": "paragraph",
+              "text": "If a request makes you uncomfortable or seems excessive, such as clearing everyone out of the lounge or stopping Host duties to help them, radio the Outreach Coordinator or Census Manager right away."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.14"
+        },
+        {
+          "id": 7400028,
+          "slug": "outreach-lead-tour-checklist-7400028",
+          "title": "Tour checklist",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Give your Hosts a tour:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "where water and bar supplies are",
+                "how to set up the bar and lounge for Data Bashes",
+                "the Who's Who board",
+                "the Data Entry Office",
+                "the tablet kiosk and where the roving tablets are stored",
+                "data sheets",
+                "outside data displays",
+                "Field Note Journals",
+                "Population Analysis reports",
+                "umbrella storage"
+              ],
+              "key": "steps"
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.14 Give Lab Hosts on Duty a Tour"
+        },
+        {
+          "id": 7400029,
+          "slug": "outreach-lead-tablets-7400029",
+          "title": "Tablets",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "You have a tablet in addition to the kiosk. A technically inclined Host may be assigned one to help you."
+            },
+            {
+              "type": "quote",
+              "text": "Be certain the tablets are being held in someone's hand or a host is attending a visitor while they are using it. NEVER set a tablet down unattended!"
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "For visitors"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "the Contact tab: send themselves a reminder to complete the online Census, or send leadership a message",
+                "the Population Analysis report"
+              ]
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "For Census volunteers"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "help signing up for more shifts or checking their schedule",
+                "check-in for other shifts is done by their Airport, Gate or PopUp Shift Leads"
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.14-15 Tablets"
+        },
+        {
+          "id": 7400030,
+          "slug": "outreach-lead-hosting-at-center-camp-7400030",
+          "title": "Hosting at Center Camp",
+          "position": 7,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "With extra Hosts at the Lab, you may send someone to Center Camp. Before they go they gather:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "what they need for an hour or two of self-care: water, sunglasses, a snack",
+                "a lab coat and name badge",
+                "a stack of Census stickers",
+                "mechanical pencils and ribbon to tie them, as backup for the journals",
+                "if available, one hard copy of last year's Population Analysis and materials for any activity"
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Make sure everything comes back to the Lab. There they will find 1-2 Census stations with Field Note Journals: check they are still there and usable, pencils attached, and fix any problem. Then they host from the station or move around. They avoid walking through performances, distracting people, or upstaging music."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.15"
+        },
+        {
+          "id": 7400031,
+          "slug": "outreach-lead-dinner-at-commissary-7400031",
+          "title": "Dinner at Commissary",
+          "position": 8,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Each 4-hour Lab shift ends with dinner at Commissary, inside the shift window: have the team cleaned up and ready to leave by 5:30 pm. Attending is optional, and people stay as long or as short as they like. Meal tickets are for your shift crew only and cannot be moved to another day or time."
+            },
+            {
+              "type": "paragraph",
+              "text": "Commissary is on 5:30 between E and G. Travel together: down 6:30 to C, left toward 5:30, then right at 5:30 to the fenced area at E and the large tented structure. Bicycle parking is inside the fence, on the right by the porta potties."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Nipples and private parts are covered before entering (State of Nevada rules, for everyone).",
+                "Hand each person a meal ticket before the hand-washing station, and warn them to keep it dry: water, sweat or soap can wash off the ink.",
+                "Hand washing, ticket scan at the tables, food, seating.",
+                "Encourage sitting together; have the team watch that nobody is left on their own.",
+                "Say they need not return to the Lab, and to check they have left nothing behind."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.15-16 Visiting the Commissary"
+        },
+        {
+          "id": 7400032,
+          "slug": "outreach-lead-recap-hosting-at-census-lab-7400032",
+          "title": "Recap: Hosting at Census Lab",
+          "position": 9,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Tour, then positions; rotate between outside, inside and bar.",
+                "Data fact, online survey, sticker; never guess an answer.",
+                "Tablets always held or attended."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.7-8 Census Lab Layout; p.13-16"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7400033,
+          "slug": "outreach-lead-check-yourself-hosting-at-census-lab-7400033",
+          "title": "Check yourself: Hosting at Census Lab",
+          "position": 10,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.7-8 Census Lab Layout; p.13-16",
+          "questions": [
+            {
+              "id": 7401008,
+              "text": "A visitor asks how the results were weighted, and the Host is not sure. What should the Host do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7410029,
+                  "text": "Say they do not know, then get the Data Nerd or offer to take a question and email on a tablet"
+                },
+                {
+                  "id": 7410030,
+                  "text": "Give their best guess and say it is a guess, so the conversation stays friendly and the visitor keeps listening"
+                },
+                {
+                  "id": 7410031,
+                  "text": "Hand them the tablet and walk off to look it up"
+                },
+                {
+                  "id": 7410032,
+                  "text": "Say Census does not discuss its methods"
+                }
+              ],
+              "after": 7400027
+            },
+            {
+              "id": 7401009,
+              "text": "A Host has put a tablet down on the bar to pour a drink. What is wrong, and what now?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7410033,
+                  "text": "Move it to the lounge table where more people are"
+                },
+                {
+                  "id": 7410034,
+                  "text": "It only matters outside the Lab"
+                },
+                {
+                  "id": 7410035,
+                  "text": "Nothing, as long as the Host can see it from the bar and no visitor has walked up to it"
+                },
+                {
+                  "id": 7410036,
+                  "text": "A tablet is never set down unattended: pick it up and remind the Host kindly"
+                }
+              ],
+              "after": 7400029
+            },
+            {
+              "id": 7401010,
+              "text": "A researcher asks you to clear everyone out of the lounge for their study. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7410037,
+                  "text": "Refuse and ask them to leave the Lab"
+                },
+                {
+                  "id": 7410038,
+                  "text": "Radio the Outreach Coordinator or Census Manager right away"
+                },
+                {
+                  "id": 7410039,
+                  "text": "Ask your Hosts to vote on it"
+                },
+                {
+                  "id": 7410040,
+                  "text": "Clear the lounge for a little while, since research is what the Lab exists for"
+                }
+              ],
+              "after": 7400027
+            },
+            {
+              "id": 7401011,
+              "text": "A visitor wants to fill in the Census survey there and then. What do you tell them?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7410041,
+                  "text": "Give them a paper sampling form from the Data Entry Office"
+                },
+                {
+                  "id": 7410042,
+                  "text": "Let them take it on the Shift Lead tablet"
+                },
+                {
+                  "id": 7410043,
+                  "text": "Have them answer the question sets in a Field Note Journal, which counts as their Census survey for this year"
+                },
+                {
+                  "id": 7410044,
+                  "text": "The survey is online only; invite them to complete it after the event and offer a sticker as a reminder"
+                }
+              ],
+              "after": 7400026
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7400034,
+      "slug": "outreach-lead-popups-and-data-dissemination-7400034",
+      "title": "PopUps and Data Dissemination",
+      "position": 5,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Run the departure checks for a DataBeast PopUp.",
+            "Look after Friday's Data Dissemination volunteers."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Outreach Shift Lead Guide, p.16-18",
+      "lessons": [
+        {
+          "id": 7400035,
+          "slug": "outreach-lead-what-a-popup-is-7400035",
+          "title": "What a PopUp is",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The DataBeast leaves Census Lab for a city plaza or popular art installation, at locations set at the Sunday Shift Lead Training. At each stop Hosts share Census data, give out stickers and ask people to answer questions in the Field Note Journals. Depending on the location, you may serve drinks."
+            },
+            {
+              "type": "paragraph",
+              "text": "A Host's first and foremost goal is to get people excited about the Census, so they remember to complete the online survey at home. Do not interrupt what people are doing."
+            },
+            {
+              "type": "paragraph",
+              "text": "If you stop within the city, try to reach camp leads nearby and ask for support: a poster about Data Bashes and last year's data, a word about Census at their next camp meeting, or follow-up emails encouraging campmates to take the online Census."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.16"
+        },
+        {
+          "id": 7400036,
+          "slug": "outreach-lead-before-departing-7400036",
+          "title": "Before departing",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Ask for or assign a volunteer to ride up front with the DataBeast driver, to navigate and be a spotter for pedestrians, bikes and vehicles while driving and parking. They handle communication on the driver's radio about the travel plan, directed by you from the top of the DataBeast.",
+                "Once aboard, count heads so no one is left behind.",
+                "Close the Bottom Door, to discourage ride-alongs.",
+                "The driver confirms the stairs are raised and everyone is present and seated. Nothing trails outside.",
+                "When all is safe, radio the Host in the cab: \"Ready to Roll\"."
+              ],
+              "key": "steps"
+            },
+            {
+              "type": "paragraph",
+              "text": "On the way and on arrival, make sure nothing unexpected will get in the way. If it will, go on to your secondary location."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.17 Before Departing Census Lab"
+        },
+        {
+          "id": 7400037,
+          "slug": "outreach-lead-popup-planning-map-7400037",
+          "title": "PopUp planning map",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "image",
+              "src": "/training/assets/outreach-lead-popup-map.jpg",
+              "alt": "Planning map of Black Rock City divided into the 2:00, 3:00, 4:30, 6:00, 7:30, 9:00 and 10:00 sectors, with plazas, the Esplanade and large sound camps marked"
+            },
+            {
+              "type": "paragraph",
+              "text": "The map splits the city into sectors named for their clock positions. PopUp stops are city plazas or popular art, decided at the Sunday training. Large sound camps sit at the 2:00 and 10:00 ends."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.17 PopUp Planning Map"
+        },
+        {
+          "id": 7400038,
+          "slug": "outreach-lead-friday-data-dissemination-7400038",
+          "title": "Friday: Data Dissemination",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "If you lead the Friday shift, volunteers may come for their Data Dissemination shift (handing out preliminary results around the city). You or a Host can check them in and hand out stickers, preliminary results data sheets and other outreach tools."
+            },
+            {
+              "type": "paragraph",
+              "text": "Ask them to return any borrowed lab coat or equipment. If they borrowed nothing, they need not come back at the end."
+            },
+            {
+              "type": "paragraph",
+              "text": "Disseminators may go in groups or alone, walking, biking or on a mutant vehicle (an art car), in any way that is safe for them and fun for everyone. They avoid places where they would intrude, such as the Temple, performances or classes. Otherwise anywhere they are welcome: walk-in camping, the Esplanade, the plazas."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.18"
+        },
+        {
+          "id": 7400039,
+          "slug": "outreach-lead-recap-popups-and-data-dissemination-7400039",
+          "title": "Recap: PopUps and Data Dissemination",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Spotter up front, headcount, Bottom Door closed, stairs raised.",
+                "\"Ready to Roll\" only when everyone is seated and nothing trails.",
+                "Disseminators get tools and stay clear of the Temple and performances."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.16-18"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7400040,
+          "slug": "outreach-lead-check-yourself-popups-and-data-dissemination-7400040",
+          "title": "Check yourself: PopUps and Data Dissemination",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.16-18",
+          "questions": [
+            {
+              "id": 7401012,
+              "text": "Everyone is on the DataBeast but two Hosts are still standing on the top deck taking photos. The driver is ready. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7410045,
+                  "text": "Ask the spotter to watch the two instead of the road"
+                },
+                {
+                  "id": 7410046,
+                  "text": "Radio \"Ready to Roll\" now so the PopUp starts on time, and ask them to sit down once you are moving"
+                },
+                {
+                  "id": 7410047,
+                  "text": "Let the driver go slowly while they finish"
+                },
+                {
+                  "id": 7410048,
+                  "text": "Wait until everyone is seated and the driver has confirmed, then radio \"Ready to Roll\""
+                }
+              ],
+              "after": 7400036
+            },
+            {
+              "id": 7401013,
+              "text": "You reach your PopUp location and find something unexpected is going on that would get in the way. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7410049,
+                  "text": "Wait there until it finishes, however long it takes"
+                },
+                {
+                  "id": 7410050,
+                  "text": "Set up anyway and ask them to move"
+                },
+                {
+                  "id": 7410051,
+                  "text": "Return to the Lab and end the shift"
+                },
+                {
+                  "id": 7410052,
+                  "text": "Continue to your secondary location"
+                }
+              ],
+              "after": 7400036
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7400041,
+      "slug": "outreach-lead-feedback-and-people-7400041",
+      "title": "Feedback and people",
+      "position": 6,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Give feedback that is kind and clear.",
+            "Settle problems, and record what leadership needs to know.",
+            "Handle staff from other departments."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Outreach Shift Lead Guide, p.4-7 Representing BRC Census; p.25-26",
+      "lessons": [
+        {
+          "id": 7400042,
+          "slug": "outreach-lead-feedback-that-lands-7400042",
+          "title": "Feedback that lands",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Volunteers should feel appreciated, even while you help them correct something. \"You're doing it wrong!\" lacks empathy. \"Do you think you might possibly have made a teeny tiny mistake?\" loses the message. Be kind and clear:"
+            },
+            {
+              "type": "quote",
+              "text": "\"It got hectic for a little while there, didn't it? I just saw that you set a tablet on the table and walked away, leaving it unattended. Please be certain to keep the tablet in your hand, or stand next to a participant who is using it to send a question or reminder to themself.\""
+            },
+            {
+              "type": "paragraph",
+              "text": "Once you think you were understood, go back to your own work: close watching makes people anxious. Circle back within a few minutes. If you have raised the same thing twice, stay close and observe to find the cause, and consider a break in case of fatigue or dehydration."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.4"
+        },
+        {
+          "id": 7400043,
+          "slug": "outreach-lead-giving-feedback-safe-t-7400043",
+          "title": "Giving feedback: SAFE-T",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "As a shift lead you will give feedback to volunteers, and you may need to calm or resolve a conflict between Census volunteers (other leads included), participants or members of other departments. The Census guides borrow two tools from the Burning Man Rangers training, Conflict Resolution and De-escalation, on Hive (Burning Man's online community site). That course is recommended for all shift leads."
+            },
+            {
+              "type": "paragraph",
+              "text": "Check your feedback against SAFE-T before you give it:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "S, Specific: is it clear what the feedback is about? Vague criticism, or even praise, leaves a person unsure how, if, or even what needed changing.",
+                "A, Actionable: is it something the person can actually change? Think about what actions are possible before you speak.",
+                "F, Factual: is it objectively true? Never rely on assumption or hearsay. If you are not sure of the facts, pause.",
+                "E, Empathetic: is it given with the best of intentions? Your aim is to help the person improve. Consider how you would like to hear it.",
+                "T, Timely: soon enough that it is still relevant, but not so soon that the person is not ready to take it in."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.25 Appendix D"
+        },
+        {
+          "id": 7400044,
+          "slug": "outreach-lead-when-feedback-does-not-settle-it-7400044",
+          "title": "When feedback does not settle it",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "If a volunteer feels strongly about your feedback, politely ask them to wait for a pause in visitors, and judge whether they keep working until then or take a break. Shade, water and an attentive ear often do it."
+            },
+            {
+              "type": "paragraph",
+              "text": "The binder can settle procedure questions, but \"I can prove you are wrong, look at page 6\" lands very differently from \"Let's look at the guidelines and see how to proceed.\""
+            },
+            {
+              "type": "paragraph",
+              "text": "Between two volunteers, give them space and, without disrupting the Lab or PopUp, listen to each alone. If tempers rise:"
+            },
+            {
+              "type": "quote",
+              "text": "\"It's my job as Shift Lead to keep this shift running smoothly and to ensure that everyone is following correct procedures. I'm sorry, but we need to put this conversation on hold for the moment. I think we'll need to talk to Census Leadership later about this situation.\""
+            },
+            {
+              "type": "paragraph",
+              "text": "Give them other work meanwhile. Someone who is belligerent, cannot calm down or refuses proper procedure may be told to end their shift early."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.4-5"
+        },
+        {
+          "id": 7400045,
+          "slug": "outreach-lead-handling-conflict-flame-7400045",
+          "title": "Handling conflict: FLAME",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Step into a conflict only if it is necessary, safe, and you have some initial understanding of what is going on. Then FLAME gives you a path: Find out, Listen, Analyze, Mediate, Explain."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Find out. First, do nothing: watch before jumping to conclusions. Be aware of scene safety, your body language, your mindset and your assumptions.",
+                "Listen actively. Do not just wait for your turn to talk. Hear as many sides as you can, and take notes if that helps.",
+                "Analyze. Look around you, weigh what you have learned, and confer with others if needed.",
+                "Mediate. Let the people involved decide the resolution if possible. Point out where there is room to move. Guide rather than direct.",
+                "Explain the outcome to the people directly involved, even if they reached it themselves. Keep personal information private if possible."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "The order is flexible. You will often go back from Mediate to Listen, or from Analyze to Find out. Tense situations rarely follow a neat pattern, and each step brings everyone closer to understanding what happened."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.25-26 Appendix D"
+        },
+        {
+          "id": 7400046,
+          "slug": "outreach-lead-notes-and-who-to-tell-7400046",
+          "title": "Notes and who to tell",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Leadership relies on leads to know who stands out. A quick roster note is often enough: \"this person was awesome\", or \"needed several reminders about checking ID's before serving alcoholic beverages\". For more, write it down as soon as you are clear, while it is fresh. A made-up example:"
+            },
+            {
+              "type": "quote",
+              "text": "\"Sam Sample left the Lab twice without telling me, first for water and then to greet a friend. Both times I asked them to tell me before leaving.\""
+            },
+            {
+              "type": "paragraph",
+              "text": "Any concern about whether someone should work another outreach shift goes to Census Management or a Volunteer Coordinator as soon as your shift ends. For an immediate risk, radio for \"a face-to-face\" with a member of Census leadership."
+            },
+            {
+              "type": "paragraph",
+              "text": "For sensitive details you do not want others to see in the tablet app, send the Census Manager an email from the tablet with the shift type, time, date and people involved. It is not read until after the event, but it is a record."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.5-7"
+        },
+        {
+          "id": 7400047,
+          "slug": "outreach-lead-other-departments-7400047",
+          "title": "Other departments",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "We often meet other Burning Man staff, and occasionally law enforcement or vendors. Someone in uniform or with a staff ID asking ordinary questions can be treated like any visitor."
+            },
+            {
+              "type": "paragraph",
+              "text": "With complex questions, or if you are unsure why they are interested, ask them into the Lab, have them wait in the lounge, and find someone: check the living area or radio the Outreach Coordinator or a Census Manager. Be polite and attentive, yet alert and cautious."
+            },
+            {
+              "type": "paragraph",
+              "text": "Note unusual interactions, good and bad: time, place or radio channel, and names if known. Someone looking for Census leadership can check the Who's Who display in the lounge, which has photos and where to find people."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.6 Interacting with Other Departments"
+        },
+        {
+          "id": 7400048,
+          "slug": "outreach-lead-recap-feedback-and-people-7400048",
+          "title": "Recap: Feedback and people",
+          "position": 7,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Name what you saw and what to do; circle back.",
+                "Pause, listen one at a time; send someone home if they will not follow procedure.",
+                "Note it, escalate real concerns, be polite and cautious with other departments."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.4-7 Representing BRC Census; p.25-26"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7400049,
+          "slug": "outreach-lead-check-yourself-feedback-and-people-7400049",
+          "title": "Check yourself: Feedback and people",
+          "position": 8,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.4-7 Representing BRC Census; p.25-26",
+          "questions": [
+            {
+              "id": 7401014,
+              "text": "A Host keeps refusing to check IDs before serving, and is getting angry. What may you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7410053,
+                  "text": "Argue it through at the bar until they agree"
+                },
+                {
+                  "id": 7410054,
+                  "text": "Tell them to end their shift early"
+                },
+                {
+                  "id": 7410055,
+                  "text": "Let them carry on serving and check the IDs yourself from across the room"
+                },
+                {
+                  "id": 7410056,
+                  "text": "Ask the visitors to check each other's IDs"
+                }
+              ],
+              "after": 7400044
+            },
+            {
+              "id": 7401015,
+              "text": "A uniformed staff member starts asking detailed questions about which camps we have data on, and you are unsure why. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7410057,
+                  "text": "Tell them to leave the Lab"
+                },
+                {
+                  "id": 7410058,
+                  "text": "Give them a tablet to look through"
+                },
+                {
+                  "id": 7410059,
+                  "text": "Answer everything you can right there, since Burning Man staff are entitled to know what Census holds"
+                },
+                {
+                  "id": 7410060,
+                  "text": "Invite them to wait in the Lab lounge while you get the Outreach Coordinator or a Census Manager"
+                }
+              ],
+              "after": 7400047
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7400050,
+      "slug": "outreach-lead-weather-and-emergencies-7400050",
+      "title": "Weather and emergencies",
+      "position": 7,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Decide whether to keep hosting, shelter or head back.",
+            "Make an emergency call."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Outreach Shift Lead Guide, p.20-21 Appendices A and B",
+      "lessons": [
+        {
+          "id": 7400051,
+          "slug": "outreach-lead-weather-7400051",
+          "title": "Weather",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A little rain on the playa can trigger \"shelter in place\", when driving is not permitted. You will hear it on your radio, and you may be stuck for hours until the playa dries. Have a plan."
+            },
+            {
+              "type": "paragraph",
+              "text": "Census Managers should have very up-to-date weather information. If weather comes up at the start or middle of a shift, you can keep hosting or shelter in place, depending on how severe it is. If Burning Man issues a shelter in place, follow the instructions and have your volunteers do the same."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Out on a PopUp"
+            },
+            {
+              "type": "paragraph",
+              "text": "Rain can come before hail or lightning, neither safe to be out in with the vehicle, and the drive back may be long with little shelter. If you have concerns when the shift is due to end, do not take chances."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.20 Appendix A: In Case of Weather"
+        },
+        {
+          "id": 7400052,
+          "slug": "outreach-lead-if-you-cannot-get-back-safely-7400052",
+          "title": "If you cannot get back safely",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "If you are not 100% confident you can return to Census Lab safely:"
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Shelter in place at a nearby structure or camp until conditions clear.",
+                "Radio Census Lab to tell leadership your shift may not return on time.",
+                "For urgent help or time-sensitive questions, call the Outreach Coordinator or Census Manager on the Census channel. Otherwise wait until everyone is in shelter.",
+                "With advance warning of dangerous conditions, cancel the shift and return to the Lab if you can."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.20 Appendix A"
+        },
+        {
+          "id": 7400053,
+          "slug": "outreach-lead-emergencies-brc911-7400053",
+          "title": "Emergencies: BRC911",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "BRC911 is the radio channel for any emergency that needs outside help. BRC means Black Rock City. It is channel 1 on every zone."
+            },
+            {
+              "type": "paragraph",
+              "text": "If you can, keep two radio holders close together: one monitors your home Census channel, the other uses BRC911. Skip this if the emergency needs an immediate channel change."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Switch to BRC911 and wait for radio silence.",
+                "Say \"break break, emergency traffic\" with a very brief description of the emergency and where it is.",
+                "Once you have contact, be ready to give your name, your call sign (skip it if you do not have one), your department (Census), your location and the nature of the emergency.",
+                "Stay on BRC911 until the Rangers, Emergency Services or other teams arrive to help."
+              ],
+              "key": "call"
+            },
+            {
+              "type": "paragraph",
+              "text": "Give your location with landmarks that will be easy to spot. For Outreach, the home-channel call can also go to the Outreach Coordinator."
+            },
+            {
+              "type": "paragraph",
+              "text": "Then use your home channel to tell the Census Manager and/or Census Lab. That has to wait until you are clear of the incident and free to switch back, or another shift lead can make the call on their radio."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.21 Appendix B: In Case of Emergency"
+        },
+        {
+          "id": 7400054,
+          "slug": "outreach-lead-recap-weather-and-emergencies-7400054",
+          "title": "Recap: Weather and emergencies",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Heed shelter in place; do not gamble on the drive back.",
+                "Not 100% sure? Shelter nearby and radio the Lab.",
+                "BRC911, \"break break, emergency traffic\", location and landmarks."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.20-21 Appendices A and B"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7400055,
+          "slug": "outreach-lead-check-yourself-weather-and-emergencies-7400055",
+          "title": "Check yourself: Weather and emergencies",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.20-21 Appendices A and B",
+          "questions": [
+            {
+              "id": 7401016,
+              "text": "Your PopUp is due to end, clouds are building far from the Lab, and you are not fully sure you can get back. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7410061,
+                  "text": "Shelter at a nearby structure or camp and radio Census Lab"
+                },
+                {
+                  "id": 7410062,
+                  "text": "Have everyone walk back and leave the DataBeast"
+                },
+                {
+                  "id": 7410063,
+                  "text": "Head back at once on the DataBeast to beat the weather"
+                },
+                {
+                  "id": 7410064,
+                  "text": "Keep hosting until a shelter in place is announced"
+                }
+              ],
+              "branching": true,
+              "after": 7400052
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7400056,
+      "slug": "outreach-lead-closing-the-shift-7400056",
+      "title": "Closing the shift",
+      "position": 8,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Leave the space clean and bring everyone and everything back.",
+            "Review your Hosts and return the equipment."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Outreach Shift Lead Guide, p.18-19 Closing the Shift",
+      "lessons": [
+        {
+          "id": 7400057,
+          "slug": "outreach-lead-wind-down-7400057",
+          "title": "Wind down",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Tell your Hosts when the shift is about to end.",
+                "Make sure the space is organized and drinks and supplies are put away for later shifts.",
+                "Make sure everyone has done a MOOP sweep (MOOP is matter out of place), so we leave no trace.",
+                "PopUp Hosts load onto the DataBeast. Be sure all volunteers are aboard before leaving, and return supplies to the Lab.",
+                "Hosts return loaner lab coats to the rack and empty their pockets of extra stickers and pencils.",
+                "Thank the volunteers again."
+              ],
+              "key": "steps"
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.18 steps 1-3"
+        },
+        {
+          "id": 7400058,
+          "slug": "outreach-lead-review-your-volunteers-7400058",
+          "title": "Review your volunteers",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Once the volunteers have left, or before your shift ends, review each Outreach Host on the Census Tablet. Enter notes about how each person did: the notes are what make the review process better."
+            },
+            {
+              "type": "paragraph",
+              "text": "The ratings are:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Consider for leadership",
+                "Exceeds expectations",
+                "Meets expectations (the default)",
+                "Needs coaching",
+                "Not a good fit (details are in the Tablet Manual)"
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "When you think you are done, look back over the list. If you marked everyone with the same rating, take the time to pick out a few standout volunteers and say more about them in the Notes field."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.19 step 5"
+        },
+        {
+          "id": 7400059,
+          "slug": "outreach-lead-hand-back-and-head-out-7400059",
+          "title": "Hand back and head out",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Return the radio to the charging station and note the time on the Radio Plan and Sign-Out Sheet.",
+                "Return the tablets to the chargers.",
+                "Return the Outreach Shift Lead Binder to the Data Entry Office.",
+                "Hosts from the Lab walk or bike to Commissary (5:30 between E and G) for dinner together. There is no Census transportation."
+              ],
+              "key": "steps"
+            },
+            {
+              "type": "paragraph",
+              "text": "Questions before you come to the playa can go to censusvolunteercoordinators@burningman.org."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.18-19 steps 4, 6, 7"
+        },
+        {
+          "id": 7400060,
+          "slug": "outreach-lead-recap-closing-the-shift-7400060",
+          "title": "Recap: Closing the shift",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Organize, MOOP sweep, everyone and every supply back.",
+                "Review each Host with notes, not one rating for all.",
+                "Radio, tablets, binder."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.18-19 Closing the Shift"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7400061,
+          "slug": "outreach-lead-check-yourself-closing-the-shift-7400061",
+          "title": "Check yourself: Closing the shift",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Outreach Shift Lead Guide, p.18-19 Closing the Shift",
+          "questions": [
+            {
+              "id": 7401017,
+              "text": "Your Lab shift has ended. A Host asks when the Census ride to Commissary leaves. What do you say?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7410065,
+                  "text": "Wait at the Lab and someone will collect them"
+                },
+                {
+                  "id": 7410066,
+                  "text": "The Outreach Coordinator drives a shuttle"
+                },
+                {
+                  "id": 7410067,
+                  "text": "The DataBeast takes Lab Hosts over at 5:30"
+                },
+                {
+                  "id": 7410068,
+                  "text": "There is none: go together by bike or on foot"
+                }
+              ],
+              "after": 7400059
+            },
+            {
+              "id": 7401018,
+              "text": "You reach the review screen and are about to leave every Host at \"Meets expectations\". What does the guide ask?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7410069,
+                  "text": "Nothing: the default is the right rating for everyone when the shift went smoothly"
+                },
+                {
+                  "id": 7410070,
+                  "text": "Mark everyone \"Exceeds expectations\" to thank them"
+                },
+                {
+                  "id": 7410071,
+                  "text": "Leave reviews for the Outreach Coordinator to fill in"
+                },
+                {
+                  "id": 7410072,
+                  "text": "Pick out a few standout volunteers and say more about them in Notes"
+                }
+              ],
+              "after": 7400058
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "sections": 8,
+    "lessons": 44,
+    "quizzes": 8,
+    "questions": 18
+  }
+}
