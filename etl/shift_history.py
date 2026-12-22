@@ -47,6 +47,8 @@ from pathlib import Path
 import pymysql
 from dotenv import load_dotenv
 
+from erased import anonymise, erased_ids
+
 HERE = Path(__file__).resolve().parent
 load_dotenv(HERE / "secrets" / "etl.env")
 
@@ -541,6 +543,7 @@ def build(args) -> None:
         log.info("DRY RUN: nothing written")
         return
     out = connect(args.out_db)
+    anonymise(signups.values(), erased_ids(out))  # #209
     write(out, signups, stats, set(by_year) | {s["burn_year"] for s in stats})
     out.close()
     log.info("wrote %d history rows, %d stats rows to %s", len(signups), len(stats), args.out_db)

@@ -41,6 +41,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 load_dotenv(HERE / "secrets" / "etl.env")
 
+from erased import erased_ids  # noqa: E402
 from shiftboard_client import (  # noqa: E402
     CENSUS_TEAM_GROUP,
     INTAKE_GROUP,
@@ -206,7 +207,10 @@ def main() -> int:
 
     db = get_db()
     try:
+        gone = erased_ids(db)  # #209
         for sb_id, p in pairs.items():
+            if int(sb_id) in gone:
+                continue
             email = p["email"]
             try:
                 upsert_sb_pinfo(db, sb_id, email, args.dry_run, counts)
