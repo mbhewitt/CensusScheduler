@@ -2,6 +2,7 @@
 
 import { useContext } from "react";
 
+import { MostNeeded } from "@/app/shifts/MostNeeded";
 import { Schedule } from "@/app/volunteers/[shiftboardId]/schedule/Schedule";
 import { SessionContext } from "@/state/session/context";
 
@@ -17,5 +18,5 @@ export const ShiftsAgenda = () => {
     },
   } = useContext(SessionContext);
 
-  return <Schedule shiftboardId={shiftboardId} />;
+  return <Schedule shiftboardId={shiftboardId} top={<MostNeeded />} />;
 };
