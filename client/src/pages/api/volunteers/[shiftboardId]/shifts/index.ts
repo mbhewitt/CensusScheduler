@@ -5,6 +5,7 @@ import type { IResVolunteerShiftItem } from "@/components/types/volunteers";
 import { pool } from "lib/database";
 import { withAuth } from "@/lib/withAuth";
 import { isOwnerOrAdmin } from "@/lib/authz";
+import { reviewAuthors } from "@/lib/authorship";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { can } from "@/lib/permissions";
 import {
@@ -84,6 +85,11 @@ const volunteerShifts = async (
         ORDER BY date, st.start_time_text`,
         [shiftboardId]
       );
+      // #766
+      const authors = await reviewAuthors(
+        seesReviews ? [Number(shiftboardId)] : [],
+        dbVolunteerShiftList.map((r) => Number(r.time_position_id))
+      );
       const resVolunteerShiftList = dbVolunteerShiftList.map(
         ({
           canceled,
@@ -125,6 +131,9 @@ const volunteerShifts = async (
               isCheckedIn: Boolean(checked_in),
               notes: seesReviews ? (notes ?? "") : "",
               rating: seesReviews ? rating : null,
+              written:
+                authors.get(`${Number(shiftboardId)}:${time_position_id}`) ??
+                null,
             },
           };
 

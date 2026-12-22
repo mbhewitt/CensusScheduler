@@ -8,6 +8,7 @@ import type {
 import { pool } from "lib/database";
 import { withAuth } from "@/lib/withAuth";
 import { isAdmin, isOwnerOrAdmin } from "@/lib/authz";
+import { volunteerNoteAuthor } from "@/lib/authorship";
 import { actor } from "@/lib/actor";
 
 const volunteers = async (
@@ -68,16 +69,19 @@ const volunteers = async (
           message: "Volunteer not found",
         });
       }
+      // #852: admin notes stay with admins
+      const seesNotes = await isAdmin(session.shiftboardId);
       const resVolunteerItem: IResVolunteerAccount = {
         email: dbVolunteerFirst.email ?? "",
         isDiscordLinked: Boolean(dbVolunteerFirst.discord_user_id),
         emailBouncedAt: dbVolunteerFirst.email_bounced_at ?? null,
         isCreated: Boolean(dbVolunteerFirst.create_volunteer),
         location: dbVolunteerFirst.location ?? "",
-        // #852: admin notes stay with admins
-        notes: (await isAdmin(session.shiftboardId))
-          ? (dbVolunteerFirst.notes ?? "")
-          : "",
+        notes: seesNotes ? (dbVolunteerFirst.notes ?? "") : "",
+        notesWritten:
+          seesNotes && dbVolunteerFirst.notes
+            ? await volunteerNoteAuthor(Number(shiftboardId))
+            : null,
         playaName: dbVolunteerFirst.playa_name ?? "",
         shiftboardId: dbVolunteerFirst.shiftboard_id ?? 0,
         roleList: resRoleList,

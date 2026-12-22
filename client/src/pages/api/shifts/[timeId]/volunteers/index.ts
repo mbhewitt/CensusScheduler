@@ -29,6 +29,7 @@ import {
 import { extractActingAsToken } from "@/lib/actingAs";
 import { actorStore, requestActor } from "@/lib/actor";
 import { isAdmin } from "@/lib/authz";
+import { reviewAuthors } from "@/lib/authorship";
 import { hiddenFilterSql, hiddenFromSql } from "@/lib/exclusions";
 import { isProvisionedDevice } from "@/lib/device";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
@@ -237,7 +238,7 @@ const shiftVolunteers = async (
         ? await pool.query<RowDataPacket[]>(
             `SELECT vs.shiftboard_id, DATE_FORMAT(st.start_time, '%Y-%m-%d') AS date,
                COALESCE(NULLIF(stp.position_alias, ''), pt.position) AS position,
-               vs.rating, vs.notes
+               vs.rating, vs.notes, vs.time_position_id
              FROM op_volunteer_shifts AS vs
              JOIN op_shift_time_position AS stp
                ON stp.time_position_id = vs.time_position_id
@@ -253,6 +254,15 @@ const shiftVolunteers = async (
             [resShiftPositionFirst.shift_name_id, Number(timeId), pastFor]
           )
         : [[]];
+      // #766: authors of what this viewer may read, this shift and past ones
+      const authors = await reviewAuthors(
+        pastFor,
+        [...dbShiftVolunteerList, ...pastRows].map((r) =>
+          Number(r.time_position_id)
+        )
+      );
+      const writtenFor = (id: unknown, timePositionId: unknown) =>
+        authors.get(`${Number(id)}:${Number(timePositionId)}`) ?? null;
       const resShiftVolunteerList = dbShiftVolunteerList
         // #848: nobody else's roster on a position hidden from this viewer
         .filter(
@@ -297,6 +307,7 @@ const shiftVolunteers = async (
                   notes: r.notes ?? "",
                   position: r.position,
                   rating: r.rating,
+                  written: writtenFor(r.shiftboard_id, r.time_position_id),
                 })),
               playaName: playa_name,
               positionName: position,
@@ -306,6 +317,7 @@ const shiftVolunteers = async (
               shiftboardId: shiftboard_id,
               timePositionId: time_position_id,
               worldName: world_name,
+              written: writtenFor(shiftboard_id, time_position_id),
             };
             return resShiftVolunteerItem;
           }

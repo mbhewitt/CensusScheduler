@@ -222,6 +222,7 @@ export const ShiftVolunteers = ({
                 shiftboardId,
                 timePositionId,
                 worldName,
+                written: null,
               });
 
               mutateShiftVolunteersItem(dataMutate);
@@ -1187,6 +1188,15 @@ export const ShiftVolunteers = ({
           }
           shift={{ ...dialogCurrent.shift, timeId: timeIdParam }}
           volunteer={dialogCurrent.volunteer}
+          written={
+            dataShiftVolunteersItem.volunteerList.find(
+              (volunteerItem) =>
+                volunteerItem.shiftboardId ===
+                  dialogCurrent.volunteer.shiftboardId &&
+                volunteerItem.timePositionId ===
+                  dialogCurrent.shift.timePositionId
+            )?.written ?? null
+          }
         />
       </Container>
     </>
