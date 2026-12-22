@@ -184,7 +184,7 @@ export const helpChecklistPage: IHelpPage = {
         },
         {
           name: "Early Entry",
-          text: 'Appears only if the arrival date you picked is before the gates open. Choose "I would like Census to provide early entry" if you want to earn a Setup Access Pass through Census shifts, or "I already have early entry through another department" if another group is taking care of it. The second choice removes the Census early-entry item from your checklist and means Census will not issue you a pass. You can switch back at any time.',
+          text: 'Appears only if the arrival date you picked is before the gates open. Choose "I would like Census to provide early entry" if you want to earn a Setup Access Pass through Census shifts, or "I already have early entry another way" if a theme camp, art project, department or other group is taking care of it. The second choice removes the Census early-entry item from your checklist and means Census will not issue you a pass. You can switch back at any time.',
         },
         {
           name: "Tell us about where you will be camping",
@@ -233,7 +233,7 @@ export const helpChecklistPage: IHelpPage = {
       heading:
         "Sign up for pre-event shifts to earn a Census SAP for early entry",
       intro:
-        "Appears only if your arrival date is before the gates open, you are not Census Staff, and you have not said that another department is providing your early entry. It checks off once your signed-up shifts add up to at least 12 Census Shift Points and you have a shift on each required day. The Setup Access Pass itself also needs your signed Behavioral Standards and any required training.",
+        "Appears only if your arrival date is before the gates open, you are not Census Staff, and you have not said that you already have early entry another way. It checks off once your signed-up shifts add up to at least 12 Census Shift Points and you have a shift on each required day. The Setup Access Pass itself also needs your signed Behavioral Standards and any required training.",
       items: [
         {
           name: "Sign up for at least 12 Census Shift Points",
