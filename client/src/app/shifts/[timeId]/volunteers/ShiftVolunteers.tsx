@@ -16,6 +16,7 @@ import {
   Button,
   Card,
   CardContent,
+  CircularProgress,
   Container,
   Divider,
   Grid,
@@ -44,6 +45,7 @@ import { ShiftVolunteersDialogRemove } from "@/app/shifts/[timeId]/volunteers/Sh
 import { ShiftVolunteersDialogReview } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogReview";
 import { BreadcrumbsNav } from "@/components/general/BreadcrumbsNav";
 import { DataTable } from "@/components/general/DataTable";
+import { ErrorAlert } from "@/components/general/ErrorAlert";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { MoreMenu } from "@/components/general/MoreMenu";
@@ -303,8 +305,11 @@ export const ShiftVolunteers = ({
 
   // logic
   // ------------------------------------------------------------
-  if (errorShiftVolunteersItem) return <ErrorPage />;
-  if (!dataShiftVolunteersItem) return <Loading />;
+  // the panel sits inside the schedule's <main>: no page banner or second main
+  if (errorShiftVolunteersItem) return isPanel ? <ErrorAlert /> : <ErrorPage />;
+  if (!dataShiftVolunteersItem) {
+    return isPanel ? <CircularProgress color="secondary" /> : <Loading />;
+  }
 
   const isAuthenticated = checkIsAuthenticated(
     accountType,
