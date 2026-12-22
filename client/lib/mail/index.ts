@@ -1,6 +1,9 @@
 import { pool } from "../database";
 
-import { enqueueEmail as enqueueEmailRaw } from "./queue";
+import {
+  enqueueEmail as enqueueEmailRaw,
+  isDoNotContact as isDoNotContactRaw,
+} from "./queue";
 import { createMysqlStore } from "./store";
 import { selectTransport } from "./transport";
 import type { EnqueueArgs, MailConfig } from "./types";
@@ -47,6 +50,9 @@ export async function enqueueEmail(
 ): Promise<{ id: number; skipped?: boolean }> {
   return enqueueEmailRaw(pool, config(), args);
 }
+
+export const isDoNotContact = (address: string) =>
+  isDoNotContactRaw(pool, address);
 
 // Idempotent: instrumentation.ts calls this on cold start. Safe to call
 // repeatedly — extra calls no-op.

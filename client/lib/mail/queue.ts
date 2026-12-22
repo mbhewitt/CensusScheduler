@@ -69,6 +69,15 @@ async function withoutDoNotContact(
   return list.filter((a) => !blocked.has(addrOf(a))).join(", ");
 }
 
+// Would the queue drop this address? For callers that must not act (lock a
+// pass) on an email that will never be sent.
+export async function isDoNotContact(
+  pool: Pool,
+  address: string
+): Promise<boolean> {
+  return (await withoutDoNotContact(pool, address, undefined)) === "";
+}
+
 function appendUnsubscribeFooter(
   bodyText: string,
   bodyHtml: string | undefined,
