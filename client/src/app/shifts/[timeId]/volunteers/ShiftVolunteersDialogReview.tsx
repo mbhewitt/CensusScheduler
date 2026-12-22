@@ -23,7 +23,8 @@ import useSWRMutation from "swr/mutation";
 
 import { DialogContainer } from "@/components/general/DialogContainer";
 import { SnackbarText } from "@/components/general/SnackbarText";
-import type { IReqReviewValues } from "@/components/types";
+import { WrittenBy } from "@/components/general/WrittenBy";
+import type { IAuthored, IReqReviewValues } from "@/components/types";
 import type { IResShiftVolunteerRowItem } from "@/components/types/shifts";
 import { legendList, UPDATE_REVIEW_REQ, UPDATE_TYPE_REVIEW } from "@/constants";
 import { fetcherTrigger } from "@/utils/fetcher";
@@ -48,6 +49,7 @@ interface IShiftVolunteersDialogReviewProps {
     shiftboardId: number;
     worldName: string;
   };
+  written: IAuthored | null;
 }
 
 const socket = io();
@@ -61,6 +63,7 @@ export const ShiftVolunteersDialogReview = ({
   pastReviews,
   shift: { positionName, timeId, timePositionId },
   volunteer: { notes, playaName, rating, shiftboardId, worldName },
+  written,
 }: IShiftVolunteersDialogReviewProps) => {
   // fetching, mutation, and revalidation
   // ------------------------------------------------------------
@@ -171,10 +174,12 @@ export const ShiftVolunteersDialogReview = ({
               {pastReview.date}, {pastReview.position}:{" "}
               {pastReview.rating ? legendList[5 - pastReview.rating] : "—"}
               {pastReview.notes && ` — ${pastReview.notes}`}
+              <WrittenBy written={pastReview.written} />
             </Typography>
           ))}
         </DialogContentText>
       )}
+      {(Boolean(rating) || Boolean(notes)) && <WrittenBy written={written} />}
       <form autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
         <Grid container spacing={2}>
           <Grid size={6}>

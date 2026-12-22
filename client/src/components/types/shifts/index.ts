@@ -1,3 +1,4 @@
+import type { IAuthored } from "@/components/types";
 // shifts
 // ------------------------------------------------------------
 export interface IResShiftRowItem {
@@ -74,6 +75,7 @@ export interface IResShiftVolunteerRowItem {
     notes: string;
     position: string;
     rating: null | number;
+    written: IAuthored | null;
   }[];
   playaName: string;
   positionName: string;
@@ -81,10 +83,18 @@ export interface IResShiftVolunteerRowItem {
   shiftboardId: number;
   timePositionId: number;
   worldName: string;
+  // #766: who wrote the current rating/notes, if the viewer may see them
+  written: IAuthored | null;
 }
 export interface IResShiftVolunteerInformation {
   // #940: what the viewer may do to other people on this shift, now
-  can: { add: boolean; cancel: boolean; checkIn: boolean; remove: boolean };
+  can: {
+    add: boolean;
+    cancel: boolean;
+    checkIn: boolean;
+    remove: boolean;
+    viewNotes: boolean;
+  };
   positionList: IResShiftPositionCountItem[];
   shift: {
     canceled: boolean;

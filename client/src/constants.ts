@@ -19,6 +19,9 @@ export const CONTACT_RECIPIENT_LABELS = Object.keys(CONTACT_RECIPIENTS).sort();
 // webhook + get a "Tablet app feedback ID". Must match a CONTACT_RECIPIENTS key.
 export const CONTACT_APP_FEEDBACK_LABEL = "App Help/Feedback";
 
+// longest shift note / note about a person (#744, #765)
+export const NOTE_MAX = 2000;
+
 // review dialog - radio options
 export const legendList = [
   "Consider for leadership",

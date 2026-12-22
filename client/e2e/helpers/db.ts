@@ -307,6 +307,8 @@ export async function cleanupAllTestData(): Promise<void> {
   await db.execute("DELETE FROM op_game_progress WHERE shiftboard_id >= ?", [
     base,
   ]);
+  // #744 notes on test shifts
+  await db.execute("DELETE FROM op_notes WHERE shift_times_id >= ?", [base]);
   // #760 lead round
   await db.execute("DELETE FROM op_lead_prefs WHERE shiftboard_id >= ?", [
     base,

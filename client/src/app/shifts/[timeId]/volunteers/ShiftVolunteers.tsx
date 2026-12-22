@@ -38,6 +38,7 @@ import useSWR, { KeyedMutator } from "swr";
 import useSWRMutation from "swr/mutation";
 
 import { FormattedText } from "@/components/general/FormattedText";
+import { ShiftNotes } from "@/app/shifts/[timeId]/volunteers/ShiftNotes";
 import { ShiftVolunteersDialogAdd } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogAdd";
 import { ShiftVolunteersDialogEdit } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogEdit";
 import { ShiftVolunteersDialogRemove } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogRemove";
@@ -222,6 +223,7 @@ export const ShiftVolunteers = ({
                 shiftboardId,
                 timePositionId,
                 worldName,
+                written: null,
               });
 
               mutateShiftVolunteersItem(dataMutate);
@@ -918,6 +920,7 @@ export const ShiftVolunteers = ({
               </Card>
             );
           })()}
+          {can.viewNotes && <ShiftNotes timeId={Number(timeIdParam)} />}
         </Box>
         <Box component="section">
           <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
@@ -1187,6 +1190,15 @@ export const ShiftVolunteers = ({
           }
           shift={{ ...dialogCurrent.shift, timeId: timeIdParam }}
           volunteer={dialogCurrent.volunteer}
+          written={
+            dataShiftVolunteersItem.volunteerList.find(
+              (volunteerItem) =>
+                volunteerItem.shiftboardId ===
+                  dialogCurrent.volunteer.shiftboardId &&
+                volunteerItem.timePositionId ===
+                  dialogCurrent.shift.timePositionId
+            )?.written ?? null
+          }
         />
       </Container>
     </>

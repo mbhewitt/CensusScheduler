@@ -24,6 +24,7 @@ import {
   ReceiptLong as ReceiptLongIcon,
   School as SchoolIcon,
   Settings as SettingsIcon,
+  StickyNote2 as StickyNote2Icon,
   TabletAndroid as TabletAndroidIcon,
   VerifiedUser as VerifiedUserIcon,
   ViewList as ViewListIcon,
@@ -139,6 +140,12 @@ export const pageListAdmin = [
     icon: <KeyboardIcon />,
     label: "Data entry",
     path: "/data-entry",
+  },
+  {
+    // every shift's notes, reviewed after the fact (#744)
+    icon: <StickyNote2Icon />,
+    label: "Shift notes",
+    path: "/shift-notes",
   },
   {
     icon: <SettingsIcon />,
