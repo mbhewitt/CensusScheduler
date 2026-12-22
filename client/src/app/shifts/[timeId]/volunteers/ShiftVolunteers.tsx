@@ -1148,6 +1148,19 @@ export const ShiftVolunteers = ({
               optionListCustom={optionListCustomVolunteers}
             />
           )}
+          {/* #229: the same people's earlier reviews on this shift type */}
+          {hasReviewColumn && (
+            <Button
+              component={Link}
+              href={`/reviews?timeId=${timeIdParam}`}
+              size="large"
+              startIcon={<ChatIcon />}
+              sx={{ mt: 2 }}
+              variant="outlined"
+            >
+              Past reviews of this crew
+            </Button>
+          )}
         </Box>
 
         {/* add dialog */}

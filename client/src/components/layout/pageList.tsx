@@ -21,6 +21,7 @@ import {
   Print as PrintIcon,
   QrCode2 as QrCode2Icon,
   QuestionAnswer as QuestionAnswerIcon,
+  RateReview as RateReviewIcon,
   ReceiptLong as ReceiptLongIcon,
   School as SchoolIcon,
   Settings as SettingsIcon,
@@ -79,6 +80,12 @@ export const pageListAdmin = [
     icon: <Groups3Icon />,
     label: "Volunteers",
     path: "/volunteers",
+  },
+  {
+    // every signup with its review (#229)
+    icon: <RateReviewIcon />,
+    label: "Reviews",
+    path: "/reviews",
   },
   {
     // yearly forms: preview, answers; editors also edit (#844)

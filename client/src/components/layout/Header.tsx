@@ -185,6 +185,10 @@ export const Header = () => {
               ...pageListAdmin.filter(({ path }) => path === "/drafts"),
             ]
           : []),
+        // #229: coordinators and Managers read every review
+        ...(permissions?.has("reviews:view") && !isAdmin
+          ? pageListAdmin.filter(({ path }) => path === "/reviews")
+          : []),
         // #940 R1/R9: a form's results roles reach its answers in Results
         ...(permissions?.has("form_results") && !isAdmin
           ? pageListAdmin.filter(({ path }) => path === "/results")
