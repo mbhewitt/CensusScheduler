@@ -519,11 +519,18 @@ export const ShiftVolunteers = ({
     }
   };
   const isOver = checkInType === SHIFT_PAST;
+  const hasOpenSlot = dataShiftVolunteersItem.positionList.some(
+    (positionItem) => positionItem.slotsTotal > positionItem.slotsFilled
+  );
   const noSignUpReasons =
     !isAuthenticated || blockers.length === 0
       ? [
           {
-            text: isOver ? "This shift is over." : "This shift is full.",
+            text: isOver
+              ? "This shift is over."
+              : hasOpenSlot
+                ? "Sign-up for this shift is closed."
+                : "This shift is full.",
             action: otherShifts,
           },
         ]
@@ -955,7 +962,8 @@ export const ShiftVolunteers = ({
                   {can.add ? "Add volunteer" : "Sign up for this shift"}
                 </Button>
               ) : !isHydrated || isSignedUp ? null : !isAuthenticated &&
-                !isOver ? (
+                !isOver &&
+                hasOpenSlot ? (
                 <Button
                   component={Link}
                   href={signInHref}

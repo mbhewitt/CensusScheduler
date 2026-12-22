@@ -192,30 +192,24 @@ export const ShiftVolunteersDialogAdd = ({
   const dialogTitle = isSelfSignUp
     ? "Sign up for this shift"
     : "Add volunteer";
+  // You're filled in when it can only be you, or when you aren't on a shift
+  // that is running (a walk-up, #972); someone adding others starts empty
+  const isSelfFilled =
+    isAuthenticated &&
+    (!addsOthers ||
+      (checkInType === SHIFT_DURING &&
+        !volunteerList.some((item) => item.shiftboardId === shiftboardId)));
   useEffect(() => {
-    if (isSelfSignUp && isDialogOpen) {
-      reset({
-        timeIdTraining: "",
-        timePositionIdShift: "",
-        timePositionIdTraining: "",
-        volunteer: { label: `${playaName} "${worldName}"`, shiftboardId },
-      });
-    } else if (isDialogOpen) {
-      reset({
-        timeIdTraining: "",
-        timePositionIdShift: "",
-        timePositionIdTraining: "",
-        volunteer: null,
-      });
-    }
-  }, [
-    isDialogOpen,
-    isSelfSignUp,
-    playaName,
-    reset,
-    shiftboardId,
-    worldName,
-  ]);
+    if (!isDialogOpen) return;
+    reset({
+      timeIdTraining: "",
+      timePositionIdShift: "",
+      timePositionIdTraining: "",
+      volunteer: isSelfFilled
+        ? { label: `${playaName} "${worldName}"`, shiftboardId }
+        : null,
+    });
+  }, [isDialogOpen, isSelfFilled, playaName, reset, shiftboardId, worldName]);
 
   // Signup rules live on the server (C-863 A2): ask preflight what POST would
   // say for this volunteer + position, and show it. Orange on selection;

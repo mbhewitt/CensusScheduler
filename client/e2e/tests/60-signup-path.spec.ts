@@ -81,6 +81,25 @@ test.describe.serial("Sign-up path", () => {
     }
   });
 
+  test("a walk-up on a running shift isn't asked their own name", async ({
+    page,
+  }) => {
+    await signInAs(page, volunteer);
+    await page.goto(detail(CURRENT_SHIFT));
+    await page
+      .getByRole("button", { name: /Add volunteer|Sign up for this shift/ })
+      .click();
+    const dialog = page.getByRole("dialog");
+    await expect(
+      dialog.getByRole("combobox", { name: "Position" })
+    ).toBeVisible();
+    // either no name field (self only) or one already holding theirs
+    const nameField = dialog.getByRole("combobox", { name: "Volunteer" });
+    if (await nameField.count()) {
+      await expect(nameField).toHaveValue(/E2E Newcomer/);
+    }
+  });
+
   test("full and role-gated shifts say why, with a way on", async ({
     page,
   }) => {
