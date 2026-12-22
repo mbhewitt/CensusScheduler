@@ -783,6 +783,18 @@ export const ShiftVolunteers = ({
               </>
             )}
           </Box>
+          {/* #633: the Shifts page, narrowed to this shift type */}
+          <Button
+            component={Link}
+            href={`/shifts?type=${encodeURIComponent(
+              dataShiftVolunteersItem.shift.typeName
+            )}`}
+            size="small"
+            sx={{ display: "flex", mb: 2, width: "fit-content" }}
+            variant="outlined"
+          >
+            More {dataShiftVolunteersItem.shift.typeName} shifts
+          </Button>
           {!isShiftCanceled && (
             // Add-this-shift is the primary action and sits on top (Chipper
             // 2026-08-07): the signup button was buried down by the Volunteers
