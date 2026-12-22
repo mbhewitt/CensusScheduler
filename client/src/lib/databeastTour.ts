@@ -89,11 +89,11 @@ export const TOUR: TourItem[] = [
     topic: "What the DataBeast is for",
     ask: "You signed up for a Gate sampling shift. What is the DataBeast's part in it?",
     choices: [
+      { text: "It picks up whoever is running late from their camp" },
       {
         text: "It takes the whole team out to Gate Road and back, together",
         ok: true,
       },
-      { text: "It picks up whoever is running late from their camp" },
       { text: "It carries the forms while volunteers make their own way" },
     ],
     why: "Census transport takes Random Samplers and Traffic Tamers to and from Gate Road as one team. It also takes Lab Hosts to pop-ups and art tours. Don't get yourself there separately.",
@@ -128,9 +128,9 @@ export const TOUR: TourItem[] = [
     topic: "Headcount",
     ask: "Everyone has climbed aboard at Census Lab. What do the Shift Leads do before it pulls away?",
     choices: [
-      { text: "A headcount, so no one is left behind", ok: true },
       { text: "Hand out the completed forms" },
       { text: "Let the last arrivals catch up on the road" },
+      { text: "A headcount, so no one is left behind", ok: true },
     ],
     why: "Shift Leads count everyone, driver included, after boarding and again before leaving each stop.",
     cite: `${GATE}: Beginning Your Shift, Visiting the Commissary`,
@@ -156,8 +156,8 @@ export const TOUR: TourItem[] = [
     topic: "Getting off early",
     ask: "On the way back the DataBeast passes near your camp, and you are allowed to get off. When do you move?",
     choices: [
-      { text: "After it has stopped completely and the ladder is down", ok: true },
       { text: "As soon as it slows to walking pace" },
+      { text: "After it has stopped completely and the ladder is down", ok: true },
       { text: "When it is nearly stopped and you can reach the ground" },
     ],
     why: "A complete stop and a lowered ladder come first, every time.",
@@ -170,9 +170,9 @@ export const TOUR: TourItem[] = [
     topic: "Detours",
     ask: "On a sampling run, someone asks the driver to swing past a camp for a forgotten item. What happens?",
     choices: [
-      { text: "The Shift Leads decide, and detours are best avoided", ok: true },
       { text: "The driver goes if it is more or less on the way" },
       { text: "The team votes on it" },
+      { text: "The Shift Leads decide, and detours are best avoided", ok: true },
     ],
     why: "Drivers avoid being talked into detours to drop off or pick up people or things: they take longer than they sound. The Shift Leads make the call.",
     cite: `${DRIVER}: Driving Routes`,
