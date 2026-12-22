@@ -80,6 +80,19 @@ for (const m of ["gate", "airport"] as GameModule[]) {
   });
 }
 
+test("airport: someone to ignore who holds a card gets a Skip form", () => {
+  let seed = 5;
+  const r = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const s = newState(r);
+  let t = nextTurn("airport", s, r);
+  while (t.scenario !== "a.ignore.skip") t = nextTurn("airport", s, r);
+  assert.equal(t.move, "pass");
+  assert.equal(t.forms, 1);
+  assert.deepEqual(t.want, ["Skip"]);
+  // the card is used up, so the next card is one interval on
+  assert.equal(endTurn("airport", s, t, true).card, s.card + s.interval);
+});
+
 test("gate: ignored vehicles aren't clicked; the count stays true", () => {
   const s = { ...newState(), clicker: 4, interval: 3 };
   for (let i = 0; i < 60; i++) {
