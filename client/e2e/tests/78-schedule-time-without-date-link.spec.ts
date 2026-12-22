@@ -64,5 +64,12 @@ test.describe("Schedule: a shift time with no date link", () => {
       page.getByText(dayjs(day).format("MMM DD"), { exact: true }).first()
     ).toBeVisible({ timeout: 20_000 });
     await expect(page.getByText("Invalid Date")).toHaveCount(0);
+
+    // the shift's own page heads itself with the same date
+    await page.goto(`/shifts/${FUTURE_SHIFT.shiftTimesId}/volunteers`);
+    await expect(
+      page.getByRole("heading", { name: dayjs(day).format("MMM DD") })
+    ).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("Invalid Date")).toHaveCount(0);
   });
 });
