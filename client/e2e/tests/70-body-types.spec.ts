@@ -1,11 +1,16 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
+import { buildDeviceCookieValue, DEVICE_COOKIE_NAME } from "../helpers/device";
 import { buildSessionCookieHeader } from "../helpers/session";
 
 // #852: a body field of the wrong type is answered 400, before any query.
 // The pages' own requests are covered by their specs.
 
-const headers = { cookie: buildSessionCookieHeader(1) };
+// a data-entry laptop as well, which keying a form needs
+const laptop = buildDeviceCookieValue("e2e-types", undefined, "data-entry");
+const headers = {
+  cookie: `${buildSessionCookieHeader(1)}; ${DEVICE_COOKIE_NAME}=${laptop}`,
+};
 type Method = "DELETE" | "PATCH" | "POST";
 
 const refused = async (
@@ -55,8 +60,8 @@ test.describe("request body field types", () => {
       ],
       ["POST", "/api/roles/1000012/volunteers", { shiftboardId: object }],
       ["DELETE", "/api/roles/1000012/volunteers", { shiftboardId: list }],
-      ["PATCH", "/api/roles/1000012/display", { checked: object }],
-      ["PATCH", "/api/roles/1000012/discord", { checked: "1" }],
+      ["PATCH", "/api/roles/9000999/display", { checked: object }],
+      ["PATCH", "/api/roles/9000999/discord", { checked: "1" }],
     ]);
   });
 
