@@ -106,8 +106,9 @@ const Folder = ({
         <Box>
           <Typography sx={{ wordBreak: "break-word" }}>{name}</Typography>
           <Typography color="text.secondary" variant="body2">
-            {folder.total} pictures: {folder.proposed} to check,{" "}
-            {folder.confirmed} confirmed, {folder.skipped} skipped
+            {folder.total} {folder.total === 1 ? "picture" : "pictures"}:{" "}
+            {folder.proposed} to check, {folder.confirmed} confirmed,{" "}
+            {folder.skipped} skipped
           </Typography>
         </Box>
       </AccordionSummary>
