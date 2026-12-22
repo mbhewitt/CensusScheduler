@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
+import { isOptionalInt, isOptionalText } from "@/lib/setupRules";
 
 interface DateChoiceBody {
   shiftboardId?: number;
@@ -22,7 +23,19 @@ const dateChoice = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   const body: DateChoiceBody =
-    typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body ?? {});
+    typeof req.body === "string"
+      ? JSON.parse(req.body || "{}")
+      : (req.body ?? {});
+
+  if (
+    !isOptionalInt(body.shiftboardId) ||
+    !isOptionalText(body.email) ||
+    !isOptionalText(body.date)
+  ) {
+    return res
+      .status(400)
+      .json({ statusCode: 400, message: "Bad request body" });
+  }
 
   const date = body.date ?? null;
   if (date !== null && !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
@@ -35,12 +48,12 @@ const dateChoice = async (req: NextApiRequest, res: NextApiResponse) => {
   if (body.shiftboardId != null && !body.email) {
     [result] = await pool.execute<ResultSetHeader>(
       `UPDATE op_volunteers SET changed_by = ${actor()}, sap_date_override=? WHERE shiftboard_id=?`,
-      [date, body.shiftboardId],
+      [date, body.shiftboardId]
     );
   } else if (body.email && body.shiftboardId == null) {
     [result] = await pool.execute<ResultSetHeader>(
       `UPDATE op_sap_offbook SET changed_by = ${actor()}, sap_date_override=? WHERE email=?`,
-      [date, body.email.toLowerCase()],
+      [date, body.email.toLowerCase()]
     );
   } else {
     return res.status(400).json({
@@ -50,7 +63,9 @@ const dateChoice = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   if (result.affectedRows === 0) {
-    return res.status(404).json({ statusCode: 404, message: "Person not found" });
+    return res
+      .status(404)
+      .json({ statusCode: 404, message: "Person not found" });
   }
   return res.status(200).json({ statusCode: 200, date });
 };

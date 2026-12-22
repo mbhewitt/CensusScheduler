@@ -156,7 +156,14 @@ const history = async (
       typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body;
     const m = meta[body?.table];
     const key = body?.key ?? {};
-    if (!m || typeof body.at !== "string" || m.pk.some((c) => !(c in key))) {
+    // key values are the row's ids, numbers or text
+    if (
+      !m ||
+      typeof body.table !== "string" ||
+      typeof body.at !== "string" ||
+      typeof key !== "object" ||
+      m.pk.some((c) => !["number", "string"].includes(typeof key[c]))
+    ) {
       return res.status(400).json({ statusCode: 400, message: "Bad revert" });
     }
     const T = q(body.table);

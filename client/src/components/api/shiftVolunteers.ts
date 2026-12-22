@@ -16,6 +16,7 @@ import {
 } from "@/components/api/assignmentNotify";
 import { actor, actorDevice } from "@/lib/actor";
 import { emailText } from "@/lib/emailTemplates";
+import { isInt } from "@/lib/setupRules";
 
 // #313 — when a volunteer (self) or admin removes someone from a
 // position with `critical=1`, notify the VC list so they can move on
@@ -131,10 +132,20 @@ export const shiftVolunteerUpdate = async (
   // /api/volunteers/[shiftboardId]/shifts only checks the URL's id, not the
   // body's shiftboardId being written.
   const {
+    isCheckedIn,
     shiftboardId: subject,
     timePositionId,
     updateType,
   } = JSON.parse(req.body);
+  if (
+    !isInt(subject) ||
+    !isInt(timePositionId) ||
+    (updateType === UPDATE_TYPE_CHECK_IN && typeof isCheckedIn !== "boolean")
+  ) {
+    return res
+      .status(400)
+      .json({ statusCode: 400, message: "Bad request body" });
+  }
   const permission =
     updateType === UPDATE_TYPE_REVIEW
       ? "reviews:write"
@@ -229,6 +240,11 @@ export const shiftVolunteerRemove = async (
   session: { shiftboardId: number }
 ) => {
   const { shiftboardId, timePositionId } = JSON.parse(req.body);
+  if (!isInt(shiftboardId) || !isInt(timePositionId)) {
+    return res
+      .status(400)
+      .json({ statusCode: 400, message: "Bad request body" });
+  }
 
   // Grants decide (#940): yourself until a day after the shift ends (the
   // self_drop window: skew between the server clock and playa-local times

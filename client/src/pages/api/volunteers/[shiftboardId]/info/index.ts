@@ -20,6 +20,7 @@ import {
 } from "lib/sapStatus";
 import { autoTargetDay } from "lib/sap";
 import { actor } from "@/lib/actor";
+import { isOptionalInt, isOptionalText } from "@/lib/setupRules";
 
 // Role IDs for VIP-specific roles
 const ROLE_BURNER_PROFILE_UPDATED_ID = 2000010;
@@ -414,6 +415,17 @@ const volunteerInfo = async (
       const { arrivalDateId, location }: IReqVolunteerInfoUpdate = JSON.parse(
         req.body
       );
+
+      // #852: location as the account route takes it
+      if (
+        !isOptionalInt(arrivalDateId) ||
+        !isOptionalText(location) ||
+        String(location ?? "").length > 255
+      ) {
+        return res
+          .status(400)
+          .json({ statusCode: 400, message: "Bad request body" });
+      }
 
       // #852, the page's rule: one of the arrival days (or none)
       if (arrivalDateId != null) {

@@ -9,7 +9,7 @@ import { actor } from "@/lib/actor";
 import { toDescriptionHtml } from "@/lib/content";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { generateId } from "@/utils/generateId";
-import { isName } from "@/lib/setupRules";
+import { isName, isOptionalInt, isOptionalText } from "@/lib/setupRules";
 import { pool } from "lib/database";
 
 const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -60,6 +60,21 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
         return res
           .status(400)
           .json({ statusCode: 400, message: "A name is required." });
+      }
+      if (
+        !isOptionalText(details) ||
+        ![critical, lead].every((v) => v == null || typeof v === "boolean") ||
+        ![
+          endTimeOffset,
+          startTimeOffset,
+          prerequisiteId,
+          roleId,
+          hiddenRoleId,
+        ].every(isOptionalInt)
+      ) {
+        return res
+          .status(400)
+          .json({ statusCode: 400, message: "Bad request body" });
       }
       const positionIdNew = await generateId(
         `SELECT position_type_id

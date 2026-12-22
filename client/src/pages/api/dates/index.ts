@@ -7,6 +7,7 @@ import { withWriteGuard } from "@/lib/withWriteGuard";
 import { isName } from "@/lib/setupRules";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
+import { isDate } from "@/lib/shiftTimes";
 
 const calendar = async (req: NextApiRequest, res: NextApiResponse) => {
   switch (req.method) {
@@ -42,7 +43,7 @@ const calendar = async (req: NextApiRequest, res: NextApiResponse) => {
       // create date
       const { date, name } = JSON.parse(req.body);
       // #852: the form's required fields
-      if (!isName(name) || !date) {
+      if (!isName(name) || !isDate(date)) {
         return res
           .status(400)
           .json({ statusCode: 400, message: "A name and date are required." });

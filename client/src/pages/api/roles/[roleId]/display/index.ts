@@ -21,6 +21,11 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
     case "PATCH": {
       // update role display
       const { checked }: IReqRoleDisplayItem = JSON.parse(req.body);
+      if (typeof checked !== "boolean") {
+        return res
+          .status(400)
+          .json({ statusCode: 400, message: "Bad request body" });
+      }
 
       await pool.query<RowDataPacket[]>(
         `UPDATE op_roles
