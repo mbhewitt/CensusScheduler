@@ -70,6 +70,9 @@ function makeStore(opts: {
   return {
     async claimNextDue(kind = "any") {
       calls.claimed.push(kind);
+      // like the real store, a capped kind does not get a row
+      const isTest = !!row?.category.includes("test");
+      if (kind !== "any" && (kind === "test") !== isTest) return null;
       const r = row;
       row = null;
       return r;
@@ -139,11 +142,7 @@ test("tickOnce: transient failure requeues", async () => {
 
 test("tickOnce: permanent failure marks dead", async () => {
   const store = makeStore({ row: makeRow() });
-  const t = makeTransport({
-    ok: false,
-    permanent: true,
-    error: "550 user unknown",
-  });
+  const t = makeTransport({ ok: false, permanent: true, error: "550 user unknown" });
   await tickOnce(store, baseConfig, t);
   assert.equal(store.calls.sent.length, 0);
   assert.deepEqual(store.calls.dead, [[1, "550 user unknown"]]);
@@ -161,7 +160,7 @@ test("tickOnce: per-minute cap skips work", async () => {
 
 test("tickOnce: per-day cap skips work even when minute cap is fine", async () => {
   const store = makeStore({
-    row: makeRow(),
+    row: makeRow({ category: "assignment" }),
     sentInLastMinute: 0,
     sentInLastDay: 100,
   });
