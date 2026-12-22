@@ -10,7 +10,11 @@ import {
 } from "@mui/material";
 import NextLink from "next/link";
 
-import { minutesLeft, type TrainingPage } from "@/lib/trainingPages";
+import {
+  isOptional,
+  minutesLeft,
+  type TrainingPage,
+} from "@/lib/trainingPages";
 
 type Row = Pick<TrainingPage, "id" | "minutes" | "title">;
 
@@ -26,13 +30,14 @@ export const ProgressMap = ({
   done: Set<number>;
   pages: Row[];
 }) => {
-  const count = pages.filter((p) => done.has(p.id)).length;
-  const next = pages.find((p) => !done.has(p.id));
+  const counted = pages.filter((p) => !isOptional(p));
+  const count = counted.filter((p) => done.has(p.id)).length;
+  const next = counted.find((p) => !done.has(p.id));
   const summary = completed
     ? "You've completed this course. Every page is open."
     : next
-      ? `${count} of ${pages.length} pages done${minutesLeft(pages, done)}`
-      : `All ${pages.length} pages done.`;
+      ? `${count} of ${counted.length} pages done${minutesLeft(pages, done)}`
+      : `All ${counted.length} pages done.`;
 
   return (
     <Card sx={{ mb: 2 }}>
@@ -47,7 +52,7 @@ export const ProgressMap = ({
               aria-label="Course progress"
               aria-valuetext={summary}
               sx={{ borderRadius: 1, height: 10 }}
-              value={(count / pages.length) * 100}
+              value={(count / counted.length) * 100}
               variant="determinate"
             />
           </Box>

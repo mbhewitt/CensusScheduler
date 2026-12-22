@@ -33,3 +33,12 @@ test("every course comes to a believable length", () => {
     assert.ok(total > 3 && total < 90, `${slug}: ${total} minutes`);
   }
 });
+
+test("a practice quiz is not time left", () => {
+  const pages = [
+    { id: 1, minutes: 2 },
+    { id: 2, minutes: 5, optional: true },
+  ];
+  assert.equal(minutesLeft(pages, new Set()), " · about 2 min left");
+  assert.equal(minutesLeft(pages, new Set([1])), null);
+});

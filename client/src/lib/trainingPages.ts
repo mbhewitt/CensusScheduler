@@ -28,12 +28,16 @@ export const pageMinutes = (blocks: IBlock[], questions = 0) => {
   return words / 200 + questions / 2;
 };
 
+// practice quizzes (#1143) are not something "left" to do
+export const isOptional = (page: object) =>
+  "optional" in page && !!page.optional;
+
 // " · about N min left", or null once everything is done
 export const minutesLeft = (
   pages: Pick<TrainingPage, "id" | "minutes">[],
   done: Set<number>
 ) => {
-  const left = pages.filter((p) => !done.has(p.id));
+  const left = pages.filter((p) => !done.has(p.id) && !isOptional(p));
   if (!left.length) return null;
   const minutes = Math.ceil(left.reduce((sum, p) => sum + p.minutes, 0));
   return ` · about ${Math.max(1, minutes)} min left`;
