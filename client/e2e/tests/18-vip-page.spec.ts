@@ -351,8 +351,8 @@ test.describe("VIP Page", () => {
       timeout: 5_000,
     });
 
-    // Now remove it
-    await page.getByText("Core Crew").first().click();
+    // Now remove it: the held role is a button (the snackbar says its name too)
+    await page.getByRole("button", { name: /Core Crew.*remove/ }).click();
 
     await expect(page.getByText(/has been removed/i)).toBeVisible({
       timeout: 5_000,
