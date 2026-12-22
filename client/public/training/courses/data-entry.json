@@ -454,7 +454,8 @@
         {
           "type": "image",
           "src": "/training/assets/c448cde0-Training_completion_button.png",
-          "alt": ""
+          "alt": "",
+          "href": "/training/confirmation/TMBSW"
         }
       ],
       "updatedAt": "2026-07-20T22:30:05Z",

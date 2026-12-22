@@ -112,16 +112,22 @@ Every **node** (overview, section, lesson, quiz) has the same base shape:
 
 ### Blocks
 
-`blocks` is an ordered array — render it top to bottom. Six types:
+`blocks` is an ordered array — render it top to bottom.
 
 ```jsonc
 { "type": "heading",   "level": 4, "text": "What to Wear" }
 { "type": "paragraph", "text": "...", "links": [ { "text": "...", "href": "...", "kind": "external" } ] }
 { "type": "list",      "ordered": false, "items": ["...", "..."] }
-{ "type": "image",     "src": "/training/assets/....png", "alt": "" }
+{ "type": "image",     "src": "/training/assets/....png", "alt": "" }  // optional "href"
+{ "type": "audio",     "src": "/training/assets/....mp3", "title": "..." }
+{ "type": "video",     "url": "https://www.youtube.com/watch?v=...", "title": "...", "poster": "/training/assets/....jpg" }
 { "type": "quote",     "text": "..." }
 { "type": "table",     "rows": [["cell", "cell"], ["cell", "cell"]] }
 ```
+
+A `list` may also carry `links`, and `indent` (one entry per item, `1` = sub-item
+of the item above). A `video` is only ever a link: nothing loads from YouTube
+until asked, and it will not play without internet.
 
 `links[].kind` is one of:
 
@@ -144,7 +150,8 @@ styled-unavailable rather than dead links — see the reference component.
 
 ### Quizzes
 
-Quiz nodes add a `questions` array. Every question has exactly one correct
+Quiz nodes add a `questions` array. A question with an `image` also has
+`imageAlt`, which describes the picture without giving away the answer. Every question has exactly one correct
 choice, and all 64 have an answer flagged.
 
 ```jsonc

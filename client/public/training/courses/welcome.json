@@ -587,9 +587,10 @@
               "text": "In the 30-second video below, Census volunteer Autumn explains the goal of BRC Census and why it is important."
             },
             {
-              "type": "image",
-              "src": "/training/assets/d913c984-index_census.png",
-              "alt": ""
+              "type": "video",
+              "url": "https://www.youtube.com/watch?v=YMSBmKyU58k",
+              "poster": "/training/assets/d913c984-index_census.png",
+              "title": "How Census data are used"
             }
           ],
           "updatedAt": "2026-07-16T15:59:14Z"
@@ -904,7 +905,7 @@
             },
             {
               "type": "paragraph",
-              "text": "How Burning Man Changed A 50-Year-Old Texas Institution byMallika Rao. The Huffington Post, October 1, 2013.",
+              "text": "How Burning Man Changed A 50-Year-Old Texas Institution by Mallika Rao. The Huffington Post, October 1, 2013.",
               "links": [
                 {
                   "text": "How Burning Man Changed A 50-Year-Old Texas Institution",
@@ -1014,6 +1015,38 @@
                 "MidBurn Transparency Report Archive (Israel) – Census Reports can be found within some years’ Transparency Reports",
                 "To the Moon Census Results (Tennessee, USA)",
                 "YOUtopia Dada Scientists 2017 Report (California, USA)"
+              ],
+              "links": [
+                {
+                  "text": "Apogaea Census Results Archive",
+                  "href": "https://apogaea.com/history/#census",
+                  "kind": "external"
+                },
+                {
+                  "text": "Burning Seed Census 2015",
+                  "href": "http://burningseed.com/connect-3/2015-burning-seed-census/",
+                  "kind": "external"
+                },
+                {
+                  "text": "Freezer Burn Census 2017",
+                  "href": "http://www.natalia.ca/freezer-burn-by-the-numbers-2017/",
+                  "kind": "external"
+                },
+                {
+                  "text": "KiwiBurn Census Results Archive",
+                  "href": "http://www.kiwiburn.com/participate/volunteer/kiwiburn-census/",
+                  "kind": "external"
+                },
+                {
+                  "text": "MidBurn Transparency Report Archive",
+                  "href": "https://midburn.org/en/en-community/en-past-events/",
+                  "kind": "external"
+                },
+                {
+                  "text": "YOUtopia Dada Scientists 2017 Report",
+                  "href": "http://www.sdcap.org/youtopia-2017-afterburn-report/2017-dada-scientists/",
+                  "kind": "external"
+                }
               ]
             }
           ],
@@ -1341,7 +1374,8 @@
         {
           "type": "image",
           "src": "/training/assets/569840d7-6d4fa35875b4b9c8.png",
-          "alt": ""
+          "alt": "",
+          "href": "/training/confirmation/WELCM"
         }
       ],
       "updatedAt": "2026-08-10T16:46:59Z",
