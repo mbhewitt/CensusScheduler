@@ -105,6 +105,7 @@ export const SCENARIOS: Record<GameModule, Record<string, string>> = {
     "a.ignore.vendor": "Vendor",
     "a.ignore.le": "Law enforcement",
     "a.ignore.crew": "Airport / box office crew",
+    "a.ignore.skip": "Ignored passenger with a card",
     "a.notselected": "No card, wants a form",
     "a.q.camp": '"How do I find my camp?"',
   },
@@ -1131,6 +1132,49 @@ const airportTurn = (r: Rand, s: GameState): Turn => {
       move: "pass",
       want: ["Skip"],
     };
+  // the course (Form Entries: Airport): someone to ignore who still reaches
+  // your desk with a card isn't sampled, and that card gets a Skip form
+  if (id === "a.ignore.skip") {
+    const said = pick(r, [
+      "I already got in once this week, I was only out on a supply run.",
+      "I'm a vendor, just dropping off a delivery.",
+      "I'm the pilot, I'm flying straight back out.",
+    ]);
+    return {
+      ...base,
+      arrival: [
+        { by: -1, text: `Card #${card}, right this way!` },
+        { by: 0, text: `Hi! They handed me this card. ${said}` },
+      ],
+      beats: [
+        key(
+          beat(
+            r,
+            [{ by: 0, text: "So do I fill something out?" }],
+            [
+              ok(
+                "No need, you're not part of our sample. Thanks, and enjoy your day!"
+              ),
+              no(
+                "Yes, you got a card, so you count.",
+                "Returnees, vendors and pilots who aren't entering aren't sampled, card or not.",
+                "Oh… okay?"
+              ),
+              no(
+                "No idea. Try asking someone else.",
+                "You can answer this one: stay polite and send them on their way.",
+                "Uh, thanks."
+              ),
+            ]
+          )
+        ),
+      ],
+      forms: 1,
+      move: "pass",
+      outro: [{ by: 0, text: "Great, have a good one!" }],
+      want: ["Skip"],
+    };
+  }
   if (id === "a.notselected" || id === "a.q.camp") {
     const [q, opts] =
       id === "a.q.camp"
@@ -1236,6 +1280,8 @@ export const nextTurn = (m: GameModule, s: GameState, r: Rand = Math.random) =>
 export const moveWhy = (m: GameModule, s: GameState, t: Turn): string => {
   const why: Record<string, string> = {
     "a.ignore.crew": "Airport and box office crew aren't sampled.",
+    "a.ignore.skip":
+      "They aren't sampled even with a card: no survey, and the card gets a Skip form.",
     "a.ignore.le":
       "Law enforcement isn't sampled. Be polite; your Shift Lead can explain what we do.",
     "a.ignore.pilot": "Pilots who aren't entering Burning Man aren't sampled.",

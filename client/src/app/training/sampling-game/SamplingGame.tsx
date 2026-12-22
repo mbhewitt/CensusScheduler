@@ -369,7 +369,7 @@ export const SamplingGame = () => {
       setSpot("past");
       note(
         false,
-        "It didn't stop! It's still clicked, and a vehicle that drives through is a Vehicle Veto: one form."
+        "It didn't stop! It's still clicked, and it gets one Vehicle Veto form. The driver made that choice, which could bias the sample. (A Skip is our choice, not based on who is inside.)"
       );
       return later(DRIVE_MS, () => openForms(t, t.want));
     }
