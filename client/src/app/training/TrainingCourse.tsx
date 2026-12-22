@@ -32,6 +32,7 @@ import NextLink from "next/link";
 import { useContext, useState } from "react";
 import useSWR from "swr";
 
+import { PracticeGames } from "@/app/training/PracticeGames";
 import { EditableContent } from "@/components/content/EditableContent";
 import { Hero } from "@/components/layout/Hero";
 import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
@@ -578,6 +579,8 @@ export const TrainingCourse = ({
           </Accordion>
         ))}
       </Box>
+
+      <PracticeGames course={course.slug} />
 
       {confirmationCode && (
         <Box component="section" sx={{ mb: 4 }}>

@@ -124,13 +124,13 @@ export const SHIFTS: Record<string, string> = {
 
 type Rand = () => number;
 const pick = <T>(r: Rand, xs: T[]): T => xs[Math.floor(r() * xs.length)];
-const shuffle = <T>(r: Rand, xs: T[]): T[] =>
+export const shuffle = <T>(r: Rand, xs: T[]): T[] =>
   xs
     .map((x) => [r(), x] as const)
     .sort((a, b) => a[0] - b[0])
     .map(([, x]) => x);
-const ok = (text: string): Option => ({ ok: true, text });
-const no = (text: string, why: string, react: string): Option => ({
+export const ok = (text: string): Option => ({ ok: true, text });
+export const no = (text: string, why: string, react: string): Option => ({
   ok: false,
   react,
   text,
