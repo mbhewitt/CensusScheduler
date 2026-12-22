@@ -6,6 +6,13 @@ import { hiddenFromSql } from "@/lib/exclusions";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
+// #470 wording for "Requires the … role"; other roles use their display name (#500)
+const REQUIRES_WORDING: Record<string, string> = {
+  CensusLabCamp: "Census Lab camper",
+  CounterCultureCamp: "Counter Culture camper",
+  CensusTicket: "Census ticket holder",
+};
+
 // Read-only. For the requesting volunteer, returns which upcoming shifts they
 // are NOT eligible to take because every position on the shift requires a role
 // they don't hold — plus the required role name(s) so the UI can explain why.
@@ -36,6 +43,7 @@ const shiftEligibility = async (
         `SELECT
           st.shift_times_id AS timeId,
           r.role AS roleName,
+          r.display_name AS displayName,
           ${hiddenFromSql("?")} AS hidden,
           (CASE
              WHEN pt.role_id IS NULL OR pt.role_id = 0 THEN 1
@@ -78,7 +86,9 @@ const shiftEligibility = async (
         } else if (row.takeable) {
           entry.takeable = true;
         } else if (row.roleName) {
-          entry.roles.add(row.roleName);
+          entry.roles.add(
+            REQUIRES_WORDING[row.roleName] ?? row.displayName ?? row.roleName
+          );
         }
         byShift.set(row.timeId, entry);
       }

@@ -4,6 +4,13 @@
 export const isName = (v: unknown, max = 255): v is string =>
   typeof v === "string" && v.trim() !== "" && v.length <= max;
 
+// an optional free-text field: absent, or a string that fits its column
+export const isOptionalText = (
+  v: unknown,
+  max: number
+): v is string | undefined =>
+  v === undefined || (typeof v === "string" && v.length <= max);
+
 // The shift type form: a name, a category, and per time: end after start,
 // 1–1000 slots and 0–100 CSP per position. null = fine.
 export const shiftTypeProblem = (body: {

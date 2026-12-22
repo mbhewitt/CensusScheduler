@@ -8,7 +8,9 @@ export interface IReqRoleBehavioralStandardsItem {
 // details
 // ------------------------------------------------------------
 export interface IReqRoleItem {
+  displayName?: string;
   name: string;
+  notes?: string;
 }
 
 // display
@@ -22,8 +24,10 @@ export interface IReqRoleDisplayItem {
 export interface IResRoleRowItem {
   discord: boolean;
   display: boolean;
+  displayName: string; // "" = show the name (#500)
   id: number;
   name: string;
+  notes?: string; // #472: only sent to admins
 }
 
 // volunteers

@@ -59,6 +59,7 @@ export interface IResVolunteerInfo {
     }[];
   };
   roleThresholds: {
+    displayName: string; // #500: the role's display name, or its name
     role: string;
     requiredCsp: number;
     currentCsp: number;

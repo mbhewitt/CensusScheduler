@@ -77,21 +77,6 @@ import { SessionContext } from "@/state/session/context";
 import { checkIsAdmin } from "@/utils/checkIsRoleExist";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
-// human-readable display names for internal role identifiers
-const ROLE_DISPLAY_NAMES: Record<string, string> = {
-  CounterCultureCamp: "Camping with Counter Culture",
-  CensusLabCamp: "Camping with Census Lab",
-  CensusTicket: "Census Ticket",
-  BurnerProfileUpdated: "Burner Profile Updated",
-  OtherSAP: "Other SAP",
-  TrainingCensusBasicsComplete: "Training: Census Basics",
-  TrainingRandomSamplingComplete: "Training: Random Sampling",
-  TrainingOutReachComplete: "Training: OutReach",
-  TrainingDataEntryWizComplete: "Training: Data Entry Wiz",
-  TrainingDataBeastDriverComplete: "Training: Data Beast Driver",
-  TrainingWelcomeComplete: "Training: Welcome",
-};
-
 // format ISO date string to readable format like "Aug 17"
 // Use UTC to avoid timezone offset shifting the displayed day
 const formatDateDisplay = (isoDate: string): string => {
@@ -886,7 +871,7 @@ export const VolunteerInfo = ({
   // Staff short-circuit: the CSP gauge is replaced by the no-CSP copy,
   // regardless of actual currentCsp/requiredCsp.
   for (const rt of roleThresholds) {
-    const displayRole = ROLE_DISPLAY_NAMES[rt.role] ?? rt.role;
+    const displayRole = rt.displayName;
     const withSteward = rt.role === "CensusLabCamp";
     const pct = Math.min(
       100,
@@ -1614,7 +1599,11 @@ export const VolunteerInfo = ({
                                   }}
                                   onClick={() => {
                                     if (!isProtected) {
-                                      handleRoleToggle(r.id, r.name, true);
+                                      handleRoleToggle(
+                                        r.id,
+                                        r.displayName || r.name,
+                                        true
+                                      );
                                     }
                                   }}
                                 >
@@ -1622,7 +1611,7 @@ export const VolunteerInfo = ({
                                     <VerifiedUserIcon color="secondary" />
                                   </ListItemIcon>
                                   <ListItemText>
-                                    {ROLE_DISPLAY_NAMES[r.name] ?? r.name}
+                                    {r.displayName || r.name}
                                   </ListItemText>
                                   {isProtected && (
                                     <Typography
@@ -1655,7 +1644,11 @@ export const VolunteerInfo = ({
                                     },
                                   }}
                                   onClick={() =>
-                                    handleRoleToggle(r.id, r.name, false)
+                                    handleRoleToggle(
+                                      r.id,
+                                      r.displayName || r.name,
+                                      false
+                                    )
                                   }
                                 >
                                   <ListItemIcon sx={{ minWidth: 36 }}>
@@ -1663,7 +1656,7 @@ export const VolunteerInfo = ({
                                   </ListItemIcon>
                                   <ListItemText>
                                     <Typography color="text.secondary">
-                                      {ROLE_DISPLAY_NAMES[r.name] ?? r.name}
+                                      {r.displayName || r.name}
                                     </Typography>
                                   </ListItemText>
                                 </ListItem>

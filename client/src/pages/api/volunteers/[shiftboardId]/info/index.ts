@@ -100,7 +100,7 @@ const volunteerInfo = async (
 
       // 4. fetch volunteer roles
       const [dbRoleList] = await pool.query<RowDataPacket[]>(
-        `SELECT r.role, r.role_id, r.census_shift_points
+        `SELECT r.role, r.display_name, r.role_id, r.census_shift_points
         FROM op_volunteer_roles vr
         JOIN op_roles r ON vr.role_id=r.role_id AND r.delete_role=false
         WHERE vr.shiftboard_id=?
@@ -252,6 +252,7 @@ const volunteerInfo = async (
         .filter((r) => r.census_shift_points !== null)
         .map((r) => ({
           role: r.role,
+          displayName: r.display_name || r.role,
           requiredCsp: r.census_shift_points,
           currentCsp: totalCsp,
           fulfilled: totalCsp >= r.census_shift_points,

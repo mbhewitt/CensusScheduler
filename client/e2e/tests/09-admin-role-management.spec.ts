@@ -86,7 +86,11 @@ test.describe("Admin Role Management", () => {
       page.getByRole("heading", { name: "Create role" })
     ).toBeVisible();
 
-    await page.getByRole("dialog").getByLabel("Name").fill("E2E Test Role");
+    // exact: the dialog also has a "Display name" field
+    await page
+      .getByRole("dialog")
+      .getByRole("textbox", { exact: true, name: "Name" })
+      .fill("E2E Test Role");
 
     await page
       .getByRole("dialog")

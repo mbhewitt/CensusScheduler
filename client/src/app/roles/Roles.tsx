@@ -49,6 +49,13 @@ enum DialogList {
   Delete,
   Update,
 }
+const NEW_ROLE: IResRoleRowItem = {
+  discord: false,
+  display: true,
+  displayName: "",
+  id: 0,
+  name: "",
+};
 interface IRoleDisplay {
   checked: boolean;
   field?: "discord" | "display";
@@ -59,15 +66,10 @@ interface IRoleDisplay {
 export const Roles = () => {
   // state
   // ------------------------------------------------------------
-  const [dialogCurrent, setDialogCurrent] = useState({
-    dialogItem: 0,
-    role: {
-      discord: false,
-      display: true,
-      id: 0,
-      name: "",
-    },
-  });
+  const [dialogCurrent, setDialogCurrent] = useState<{
+    dialogItem: number;
+    role: IResRoleRowItem;
+  }>({ dialogItem: 0, role: NEW_ROLE });
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   // fetching, mutation, and revalidation
@@ -153,6 +155,33 @@ export const Roles = () => {
       },
     },
     {
+      name: "Display name",
+      options: {
+        sortThirdClickReset: true,
+      },
+    },
+    {
+      name: "Notes",
+      options: {
+        // a long note must not stretch the row; the dialog shows it all
+        customBodyRender: (value: string) => (
+          <Box
+            sx={{
+              display: "-webkit-box",
+              minWidth: 160,
+              overflow: "hidden",
+              WebkitBoxOrient: "vertical",
+              WebkitLineClamp: 3,
+            }}
+            title={value}
+          >
+            {value}
+          </Box>
+        ),
+        sort: false,
+      },
+    },
+    {
       name: "Display",
       options: {
         setCellHeaderProps: setCellHeaderPropsCenter,
@@ -177,7 +206,21 @@ export const Roles = () => {
       },
     },
   ];
-  const dataTable = data.map(({ discord, display, id, name }) => {
+  const dataTable = data.map((role) => {
+    const { discord, display, displayName, id, name, notes = "" } = role;
+    const updateItem = (
+      <MenuItem
+        onClick={() => {
+          setDialogCurrent({ dialogItem: DialogList.Update, role });
+          setIsDialogOpen(true);
+        }}
+      >
+        <ListItemIcon>
+          <EditIcon />
+        </ListItemIcon>
+        <ListItemText>Update role</ListItemText>
+      </MenuItem>
+    );
     // #414: any role, built-in or not, can be mirrored to Discord
     const discordSwitch = (
       <Switch
@@ -196,11 +239,12 @@ export const Roles = () => {
         }
       />
     );
-    // if role ID is super admin, admin, or behavioral standards
-    // then disable actions
+    // a built-in role can't be hidden or deleted
     if (PROTECTED_ROLE_IDS.includes(id)) {
       return [
         name,
+        displayName,
+        notes,
         <Switch disabled checked={display} key={`${id}-role`} />,
         discordSwitch,
         <MoreMenu
@@ -216,6 +260,7 @@ export const Roles = () => {
                   <ListItemText>View volunteers</ListItemText>
                 </MenuItem>
               </Link>
+              {updateItem}
             </MenuList>
           }
         />,
@@ -225,6 +270,8 @@ export const Roles = () => {
     // else display normal row
     return [
       name,
+      displayName,
+      notes,
       <Switch
         checked={display}
         slotProps={{
@@ -253,26 +300,10 @@ export const Roles = () => {
                 <ListItemText>View volunteers</ListItemText>
               </MenuItem>
             </Link>
+            {updateItem}
             <MenuItem
               onClick={() => {
-                setDialogCurrent({
-                  dialogItem: DialogList.Update,
-                  role: { discord, display, id, name },
-                });
-                setIsDialogOpen(true);
-              }}
-            >
-              <ListItemIcon>
-                <EditIcon />
-              </ListItemIcon>
-              <ListItemText>Update role</ListItemText>
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                setDialogCurrent({
-                  dialogItem: DialogList.Delete,
-                  role: { discord, display, id, name },
-                });
+                setDialogCurrent({ dialogItem: DialogList.Delete, role });
                 setIsDialogOpen(true);
               }}
             >
@@ -313,12 +344,7 @@ export const Roles = () => {
               onClick={() => {
                 setDialogCurrent({
                   dialogItem: DialogList.Create,
-                  role: {
-                    discord: false,
-                    display: true,
-                    id: 0,
-                    name: "",
-                  },
+                  role: NEW_ROLE,
                 });
                 setIsDialogOpen(true);
               }}
