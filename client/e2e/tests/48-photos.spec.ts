@@ -39,6 +39,16 @@ const upload = async (page: Page, names: string[]) => {
     );
 };
 
+// signInAs uses the tablet passcode form; uploads are refused on tablets, so
+// drop the tablet cookie afterwards: the volunteer's own phone or computer
+const signInOnOwnDevice = async (
+  page: Page,
+  v: Parameters<typeof signInAs>[1]
+) => {
+  await signInAs(page, v);
+  await page.context().clearCookies({ name: "census-device" });
+};
+
 test.describe.serial("Photos", () => {
   test.beforeAll(async () => {
     await cleanupAllTestData();
@@ -56,7 +66,7 @@ test.describe.serial("Photos", () => {
   test("upload needs consent; duplicates are skipped; edit and delete", async ({
     page,
   }) => {
-    await signInAs(page, SHIFT_VOLUNTEER);
+    await signInOnOwnDevice(page, SHIFT_VOLUNTEER);
     await page.goto("/photos");
     const choose = page.getByText("Choose photos");
     await expect(choose).toBeVisible();
@@ -114,7 +124,7 @@ test.describe.serial("Photos", () => {
     await curator.close();
 
     const page = await browser.newPage();
-    await signInAs(page, SHIFT_VOLUNTEER);
+    await signInOnOwnDevice(page, SHIFT_VOLUNTEER);
     await page.goto("/photos");
     await page
       .getByRole("img", { name: /Photo \d+/ })
@@ -137,5 +147,21 @@ test.describe.serial("Photos", () => {
       (await (await page.request.get("/api/photos?view=shared")).json()).length
     ).toBe(1);
     await page.close();
+  });
+
+  test("a Census tablet cannot upload", async ({ page }) => {
+    await signInAs(page, SHIFT_VOLUNTEER);
+    const res = await page.request.post("/api/photos", {
+      multipart: {
+        consent: "yes",
+        file: {
+          buffer: await jpeg("#0a0"),
+          mimeType: "image/jpeg",
+          name: "tablet.jpg",
+        },
+      },
+    });
+    expect(res.status()).toBe(403);
+    expect((await res.json()).message).toContain("Census tablet");
   });
 });
