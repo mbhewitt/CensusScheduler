@@ -6,6 +6,7 @@ import { buildSessionCookie } from "@/lib/session";
 import { hasRole } from "@/lib/authz";
 import { ROLE_NO_LOGIN_ID } from "@/constants";
 import { generatePasscode } from "@/utils/generatePasscode";
+import { safeReturnTo } from "@/utils/safeReturnTo";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
 import { grantJoinRoles } from "@/lib/roleJoinRules";
@@ -527,7 +528,7 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
 
     // encode account data for client-side session hydration
     const accountData = encodeURIComponent(JSON.stringify(account));
-    const redirectPath = returnTo && returnTo.startsWith("/") ? returnTo : `/volunteers/${shiftboardId}/info`;
+    const redirectPath = safeReturnTo(returnTo, shiftboardId);
 
     return res.redirect(
       `/auth/complete?data=${accountData}&returnTo=${encodeURIComponent(redirectPath)}`
