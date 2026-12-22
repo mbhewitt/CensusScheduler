@@ -16,8 +16,8 @@ import {
 // legacy /account URL server-redirects there (see 21-account-redirects-to-info).
 // In-app playa-name editing was removed with that move — name changes go to the
 // external Burner Profile — so the old "update playa name" test is gone. Camping
-// location is still editable inline (auto-saves on blur), so that test remains,
-// retargeted to the current info-page UI.
+// location is edited from the checklist's plans item, which opens My profile
+// (#815); the field still auto-saves on blur.
 
 const volunteer = makeTestVolunteer({
   shiftboardId: IDS.updateVolunteer,
@@ -57,8 +57,9 @@ test.describe("Volunteer Account Update", () => {
   test("should update location field", async ({ page }) => {
     await signInAs(page, volunteer);
 
-    // Camping location is an inline field on the info page (no label; targeted
-    // by its placeholder). It auto-saves on blur — no submit button.
+    // Home is read-only; the plans button opens My profile in edit mode. The
+    // field has no label (targeted by its placeholder) and saves on blur.
+    await page.getByRole("button", { name: "Add my plans" }).click();
     const locationField = page.getByPlaceholder(/camp at/i);
     await expect(locationField).toBeVisible({ timeout: 10_000 });
     await locationField.fill("New Camp at 7:00 & G");

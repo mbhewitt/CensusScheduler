@@ -1471,7 +1471,10 @@ export const VolunteerInfo = ({
       {/* stays on screen while scrolling, so you always know whose page this
           is (#815) */}
       {isAdminViewingOther && (
-        <Box sx={{ position: "sticky", top: 64, zIndex: "appBar" }}>
+        <Box
+          // right under the app bar, which is shorter on phones
+          sx={{ position: "sticky", top: { xs: 56, sm: 64 }, zIndex: "appBar" }}
+        >
           <Alert
             severity="warning"
             sx={{ border: 1, borderColor: "warning.main", borderRadius: 0 }}
