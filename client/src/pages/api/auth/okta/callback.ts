@@ -2,7 +2,7 @@ import { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { generateNewUserShiftboardId } from "@/lib/newUserId";
-import { buildSessionCookie } from "@/lib/session";
+import { buildOktaSessionCookies } from "@/lib/session";
 import { hasRole } from "@/lib/authz";
 import { ROLE_NO_LOGIN_ID } from "@/constants";
 import { generatePasscode } from "@/utils/generatePasscode";
@@ -509,8 +509,11 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
     // middleware (and API guards) recognize this user as authenticated.
     // Installed-PWA logins get a long-lived session ("stay signed in until I
     // log out"). Passcode sign-in never reaches this path, so shared tablets
-    // keep their short session.
-    res.setHeader("Set-Cookie", buildSessionCookie(shiftboardId, isPwa));
+    // keep their short session. A plain web login slides (#467).
+    res.setHeader(
+      "Set-Cookie",
+      buildOktaSessionCookies(shiftboardId, isPwa, req.cookies)
+    );
 
     // encode account data for client-side session hydration
     const accountData = encodeURIComponent(JSON.stringify(account));
