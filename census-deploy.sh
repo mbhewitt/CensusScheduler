@@ -1,11 +1,15 @@
 #!/usr/bin/bash
 #
 # Census Scheduler auto-deploy script
-# Polls CensusScheduler (deploy/test-bundle branch) and OnPlayaData (main) for updates.
-# On change: rebuilds Docker, refreshes DB (max once/day).
+# Polls CensusScheduler and OnPlayaData (both main) for updates.
+# On change: rebuilds Docker, refreshes DB from the OnPlayaData dump (max once/day).
+#
+# KEEP_DB=1 (the census-ops-test droplet): never reload the DB from the dump;
+# keep its own data and apply new migrations/*.sql after each rebuild instead.
 #
 # Usage: Run via cron or systemd timer.
 #   */15 * * * * /home/mew/Census/CensusScheduler/census-deploy.sh >> /home/mew/Census/CensusScheduler/deploy.log 2>&1
+#   */15 * * * * KEEP_DB=1 /root/Census/CensusScheduler/census-deploy.sh >> /root/Census/CensusScheduler/deploy.log 2>&1
 
 set -euo pipefail
 
@@ -15,6 +19,8 @@ ONPLAYA_DIR="$(dirname "$SCRIPT_DIR")/OnPlayaData"
 LOCKFILE="/tmp/census-deploy.lock"
 DB_REFRESH_MARKER="/tmp/census-db-last-refresh"
 DB_PASSWORD_FILE="$CENSUS_DIR/.env"
+KEEP_DB="${KEEP_DB:-0}"
+MIGRATIONS_DONE="$(dirname "$SCRIPT_DIR")/census-migrations-applied"
 LOG_PREFIX="[census-deploy]"
 LOCK_MAX_AGE_SECONDS=1800  # Kill stuck deploys after 30 minutes
 
@@ -65,10 +71,9 @@ get_db_password() {
 YEAR=$(date -d "3 month" +%Y)
 
 # Pull a repo and return 0 if there were new commits.
-# Optional second arg = branch to track (default "main").
 pull_repo() {
     local repo_dir="$1"
-    local branch="${2:-main}"
+    local branch=main
     local repo_name="$(basename "$repo_dir")"
 
     if [ ! -d "$repo_dir/.git" ]; then
@@ -82,18 +87,6 @@ pull_repo() {
     LOCAL=$(git rev-parse HEAD)
     REMOTE=$(git rev-parse "origin/$branch")
 
-    # If tracking a non-main branch, warn when origin/main has commits the
-    # tracked branch doesn't — heads-up that a manual merge is needed to keep
-    # the deploy current with main.
-    if [ "$branch" != "main" ]; then
-        git fetch origin main 2>/dev/null || true
-        local main_ahead
-        main_ahead=$(git rev-list --count "$REMOTE..origin/main" 2>/dev/null || echo 0)
-        if [ "$main_ahead" -gt 0 ]; then
-            log "$repo_name: NOTE — origin/main has $main_ahead commit(s) not in $branch. Manual merge required to pick them up."
-        fi
-    fi
-
     if [ "$LOCAL" = "$REMOTE" ]; then
         log "$repo_name: up to date on $branch ($LOCAL)"
         return 1
@@ -101,7 +94,7 @@ pull_repo() {
 
     log "$repo_name: new commits on $branch ($LOCAL -> $REMOTE)"
     git checkout "$branch" 2>/dev/null
-    git pull origin "$branch"
+    git pull --ff-only origin "$branch"
     return 0
 }
 
@@ -141,7 +134,7 @@ refresh_database() {
     local db_pass
     db_pass=$(get_db_password)
     local retries=0
-    while ! sudo docker exec "$db_container" mysqladmin ping -uroot -p"$db_pass" --silent 2>/dev/null; do
+    while ! sudo docker exec "$db_container" mariadb-admin ping -uroot -p"$db_pass" --silent 2>/dev/null; do
         retries=$((retries + 1))
         if [ "$retries" -ge 30 ]; then
             log "DB refresh: MySQL not ready after 30 attempts. Skipping."
@@ -151,16 +144,49 @@ refresh_database() {
         sleep 2
     done
 
-    # Load the SQL file - this wipes and reloads the op_* tables
-    sudo docker exec -i "$db_container" mysql -uroot -p"$db_pass" census < "$sql_file"
+    # On-playa DB is MariaDB 11 (matches prod) — the dump loads natively, no
+    # collation translation needed. Still drop op_email_queue data (real-email
+    # PII) on the test server before importing.
+    awk '/^INSERT INTO `op_email_queue` VALUES/{skip=1} skip{if(/;[[:space:]]*$/)skip=0; next} {print}' "$sql_file" \
+      | sudo docker exec -i "$db_container" mariadb -uroot -p"$db_pass" census
 
 
     # Blank PII - test server should not contain real names, emails, phones
     log "DB refresh: blanking PII..."
-    sudo docker exec -i "$db_container" mysql -uroot -p"$db_pass" census < "$CENSUS_DIR/blank_pii.sql"
+    sudo docker exec -i "$db_container" mariadb -uroot -p"$db_pass" census < "$CENSUS_DIR/blank_pii.sql"
     log "DB refresh: PII blanked."
     date +%Y-%m-%d > "$DB_REFRESH_MARKER"
     log "DB refresh: complete."
+}
+
+# KEEP_DB: apply migrations/*.sql not applied yet, in name order. Applied names
+# are listed in $MIGRATIONS_DONE; stop at a failure (later ones build on it).
+apply_migrations() {
+    local db_pass
+    db_pass=$(get_db_password)
+    local retries=0
+    until sudo docker exec census-database mariadb-admin ping -uroot -p"$db_pass" --silent 2>/dev/null; do
+        retries=$((retries + 1))
+        if [ "$retries" -ge 30 ]; then
+            log "Migrations: database not ready. Skipping."
+            return 1
+        fi
+        sleep 2
+    done
+    touch "$MIGRATIONS_DONE"
+    local f name
+    for f in "$CENSUS_DIR"/migrations/*.sql; do
+        name=$(basename "$f")
+        grep -qxF "$name" "$MIGRATIONS_DONE" && continue
+        log "Migrations: applying $name"
+        # ALTERs on system-versioned tables need KEEP (since migration 024)
+        if ! { echo "SET SESSION system_versioning_alter_history=KEEP;"; cat "$f"; } \
+            | sudo docker exec -i census-database mariadb -uroot -p"$db_pass" census; then
+            log "Migrations: $name FAILED. Stopping."
+            return 1
+        fi
+        echo "$name" >> "$MIGRATIONS_DONE"
+    done
 }
 
 # Ensure DB password exists (generated once, persists with the volume)
@@ -177,13 +203,12 @@ rebuild_docker() {
     log "Docker: rebuilding and restarting..."
     cd "$CENSUS_DIR"
 
-    # Prune old build cache to prevent disk bloat on this small droplet
-    sudo docker buildx prune -af 2>/dev/null || true
-    sudo docker system prune -f
-
-    # Build new images while old containers are still serving traffic
-    if ! timeout --kill-after=30 600 sudo docker compose --file docker-compose.yaml build; then
+    # Build new images while old containers are still serving traffic.
+    # 25 min: the droplet's yarn install alone takes ~10 (stays under the lock).
+    if ! timeout --kill-after=30 1500 sudo docker compose --file docker-compose.yaml build; then
         log "Docker: BUILD FAILED or timed out. Old containers left running."
+        # back to the pre-pull commit so the next run retries the build
+        git reset -q --hard ORIG_HEAD
         return 1
     fi
 
@@ -193,16 +218,33 @@ rebuild_docker() {
     sudo docker compose --file docker-compose.yaml down
     timeout --kill-after=10 120 sudo docker compose --file docker-compose.yaml up -d
 
+    # Prune AFTER a good build, keeping a week of cache: pruning first threw
+    # away the cached yarn install layer, so every build started from scratch.
+    sudo docker image prune -af >/dev/null
+    sudo docker builder prune -af --filter until=168h >/dev/null
+
     log "Docker: rebuild complete."
 }
 
 # --- Main ---
 log "=== Starting deploy check ==="
 
+if [ "$KEEP_DB" = 1 ]; then
+    if pull_repo "$CENSUS_DIR"; then
+        log "Code changes detected. Rebuilding Docker..."
+        rebuild_docker
+        apply_migrations
+    else
+        log "No changes detected."
+    fi
+    log "=== Deploy check complete ==="
+    exit 0
+fi
+
 SCHEDULER_UPDATED=false
 ONPLAYA_UPDATED=false
 
-if pull_repo "$CENSUS_DIR" "deploy/test-bundle"; then
+if pull_repo "$CENSUS_DIR"; then
     SCHEDULER_UPDATED=true
 fi
 

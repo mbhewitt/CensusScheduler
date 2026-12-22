@@ -2,21 +2,29 @@ import { RowDataPacket } from "mysql2";
 import { NextApiRequest, NextApiResponse } from "next";
 
 import type { IReqRoleDisplayItem } from "@/components/types/roles";
+import { withWriteGuard } from "@/lib/withWriteGuard";
+import { PROTECTED_ROLE_IDS } from "@/constants";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 const roles = async (req: NextApiRequest, res: NextApiResponse) => {
   const { roleId } = req.query;
+  if (req.method !== "GET" && PROTECTED_ROLE_IDS.includes(Number(roleId))) {
+    return res
+      .status(403)
+      .json({ statusCode: 403, message: "Built-in roles can't be changed" });
+  }
 
   switch (req.method) {
     // patch
     // ------------------------------------------------------------
     case "PATCH": {
       // update role display
-      const { checked }: IReqRoleDisplayItem = req.body;
+      const { checked }: IReqRoleDisplayItem = JSON.parse(req.body);
 
       await pool.query<RowDataPacket[]>(
         `UPDATE op_roles
-        SET display=?
+        SET changed_by = ${actor()}, display=?
         WHERE role_id=?`,
         [checked, roleId]
       );
@@ -39,4 +47,4 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 };
 
-export default roles;
+export default withWriteGuard(roles, "superadmin", { draft: true });

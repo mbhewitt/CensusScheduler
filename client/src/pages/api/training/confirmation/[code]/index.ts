@@ -7,6 +7,10 @@ import type {
 } from "@/components/types/confirm";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
+import { TRAINING_CODE_TO_SLUG } from "@/lib/training";
+import { getCourse } from "@/lib/trainingContent";
+import { courseQuizzes } from "@/lib/trainingQuiz";
 
 // /api/training/confirmation/[code]
 // GET reads training + shifts that require it.
@@ -16,6 +20,22 @@ import { pool } from "lib/database";
 // Auth: wrapped in withAuth so the shiftboardId comes from the
 // HMAC-verified session cookie, not a caller-supplied param. The spec's
 // "client-side only" note predates the hotfix #288 withAuth infrastructure.
+
+// titles of the course's quizzes this volunteer hasn't passed yet
+const quizzesLeftFor = async (code: string, shiftboardId: number) => {
+  const slug = TRAINING_CODE_TO_SLUG[code];
+  const course = slug ? await getCourse(slug) : null;
+  if (!course) return [];
+  const [passed] = await pool.query<RowDataPacket[]>(
+    `SELECT quiz_id FROM op_training_quiz_pass
+    WHERE shiftboard_id = ? AND course = ?`,
+    [shiftboardId, slug]
+  );
+  const done = new Set(passed.map((r) => r.quiz_id));
+  return courseQuizzes(course)
+    .filter((q) => !done.has(q.id))
+    .map((q) => q.title);
+};
 
 const trainingConfirmation = async (
   req: NextApiRequest,
@@ -132,6 +152,10 @@ const trainingConfirmation = async (
           playaName: dbVolunteer.playa_name ?? "",
         },
         alreadyConfirmed,
+        course: TRAINING_CODE_TO_SLUG[code] ?? null,
+        quizzesLeft: alreadyConfirmed
+          ? []
+          : await quizzesLeftFor(code, session.shiftboardId),
         availableShifts,
       };
 
@@ -151,6 +175,16 @@ const trainingConfirmation = async (
         return res.status(404).json({ statusCode: 404, message: "Not found" });
       }
 
+      // #817: as in Hive, every quiz in the course must be passed first
+      const quizzesLeft = await quizzesLeftFor(code, session.shiftboardId);
+      if (quizzesLeft.length) {
+        return res.status(409).json({
+          statusCode: 409,
+          message: `Pass the course's quizzes first: ${quizzesLeft.join(", ")}.`,
+          quizzesLeft,
+        });
+      }
+
       // SELECT-then-branch (matches existing pattern in roles/[id]/volunteers).
       const [dbExistingList] = await pool.query<RowDataPacket[]>(
         `SELECT role_id
@@ -163,7 +197,7 @@ const trainingConfirmation = async (
       if (dbExistingList.length > 0) {
         await pool.query(
           `UPDATE op_volunteer_roles
-          SET add_role = true, remove_role = false
+          SET changed_by = ${actor()}, add_role = true, remove_role = false
           WHERE role_id = ? AND shiftboard_id = ?`,
           [dbTraining.role_id, session.shiftboardId]
         );
@@ -172,8 +206,8 @@ const trainingConfirmation = async (
 
       await pool.query(
         `INSERT INTO op_volunteer_roles
-          (shiftboard_id, role_id, add_role, remove_role)
-        VALUES (?, ?, true, false)`,
+          (changed_by, shiftboard_id, role_id, add_role, remove_role)
+        VALUES (${actor()}, ?, ?, true, false)`,
         [session.shiftboardId, dbTraining.role_id]
       );
       return res.status(201).json({ statusCode: 201, message: "Created" });

@@ -7,12 +7,13 @@ import {
   cleanupAllTestData,
 } from "../helpers/db";
 import {
-  IDS,
   ADMIN_VOLUNTEER,
+  IDS,
   ROLE_ADMIN_ID,
-  ROLE_SUPER_ADMIN_ID,
   ROLE_BEHAVIORAL_STANDARDS_ID,
+  ROLE_SUPER_ADMIN_ID,
   makeTestVolunteer,
+  publishDrafts,
   signInAs,
   signInAsBuiltinAdmin,
 } from "../fixtures/test-data";
@@ -73,9 +74,11 @@ test.describe("Admin Role Management", () => {
     await page.goto("/roles");
 
     // Wait for page to fully load
-    await expect(page.getByRole("button", { name: "Create role" })).toBeVisible({
-      timeout: 10_000,
-    });
+    await expect(page.getByRole("button", { name: "Create role" })).toBeVisible(
+      {
+        timeout: 10_000,
+      }
+    );
 
     await page.getByRole("button", { name: "Create role" }).click();
 
@@ -83,21 +86,24 @@ test.describe("Admin Role Management", () => {
       page.getByRole("heading", { name: "Create role" })
     ).toBeVisible();
 
-    await page
-      .getByRole("dialog")
-      .getByLabel("Name")
-      .fill("E2E Test Role");
+    await page.getByRole("dialog").getByLabel("Name").fill("E2E Test Role");
 
     await page
       .getByRole("dialog")
       .getByRole("button", { name: "Create role" })
       .click();
 
-    await expect(
-      page.getByText(/has been created/i)
-    ).toBeVisible({ timeout: 5_000 });
+    await expect(page.getByText(/saved as a draft/i)).toBeVisible({
+      timeout: 5_000,
+    });
+    await publishDrafts(page);
+    await page.reload();
 
-    await expect(page.getByText("E2E Test Role")).toBeVisible();
+    // Scope to a table cell: the plain getByText also matches the success
+    // snackbar's <strong>E2E Test Role</strong>, which trips strict mode.
+    await expect(
+      page.locator("td").filter({ hasText: "E2E Test Role" }).first()
+    ).toBeVisible({ timeout: 5_000 });
   });
 
   test("admin should toggle role display", async ({ page }) => {
@@ -105,20 +111,24 @@ test.describe("Admin Role Management", () => {
 
     await page.goto("/roles");
 
-    const row = page
-      .getByRole("row")
-      .filter({ hasText: "E2E Test Role" });
+    const row = page.getByRole("row").filter({ hasText: "E2E Test Role" });
     await expect(row.first()).toBeVisible({ timeout: 10_000 });
 
     // Role display toggle uses MUI Switch (role="switch")
-    const toggle = row.getByRole("switch");
-    if (await toggle.isVisible()) {
-      await toggle.click();
-
-      await expect(
-        page.getByText(/updated/i)
-      ).toBeVisible({ timeout: 5_000 });
-    }
+    const switchEl = row.getByRole("switch", { name: / display$/ });
+    const wasOn = await switchEl.isChecked();
+    await switchEl.click();
+    await expect(page.getByText(/saved as a draft/i)).toBeVisible({
+      timeout: 5_000,
+    });
+    await publishDrafts(page);
+    await page.reload();
+    await expect(
+      page
+        .getByRole("row")
+        .filter({ hasText: "E2E Test Role" })
+        .getByRole("switch", { name: / display$/ })
+    ).toBeChecked({ checked: !wasOn });
   });
 
   test("non-admin should not access roles page", async ({ page }) => {
@@ -126,6 +136,11 @@ test.describe("Admin Role Management", () => {
 
     await page.goto("/roles");
 
-    await expect(page).not.toHaveURL(/\/roles$/);
+    // A logged-in non-admin keeps the URL but AuthGate renders a
+    // permission-denied fallback instead of the roles table.
+    await expect(
+      page.getByText(/have permission to view this page/i)
+    ).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator("table")).toHaveCount(0);
   });
 });

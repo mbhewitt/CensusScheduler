@@ -1,10 +1,12 @@
 import dayjs from "dayjs";
 import type { Page } from "@playwright/test";
 import type { TestVolunteer, TestShiftSetup } from "../helpers/db";
+import { provisionTabletDevice } from "../helpers/device";
 
 // ── Role IDs (must match app constants) ─────────────────────
 export const ROLE_SUPER_ADMIN_ID = 1;
-export const ROLE_ADMIN_ID = 2;
+// #940 R3: role 1 (once SuperAdmin) is the only admin role; 2 is retired
+export const ROLE_ADMIN_ID = 1;
 export const ROLE_CORE_CREW_ID = 13184;
 export const ROLE_BEHAVIORAL_STANDARDS_ID = 1000012;
 
@@ -51,6 +53,9 @@ export const IDS = {
   // Suite 14: behavioral standards
   behavioralVolunteer: BASE + 50,
 
+  // Suite 26: avatar nav
+  navVolunteer: BASE + 70,
+
   // Suite 18: VIP page
   vipVolunteer: BASE + 60,
   vipShiftCategory: BASE + 300,
@@ -70,9 +75,7 @@ export function makeTestVolunteer(
     worldName: `Test World ${overrides.shiftboardId}`,
     email: `e2e-${overrides.shiftboardId}@test.local`,
     passcode: "1234",
-    phone: "555-0100",
     location: "Test Camp",
-    emergencyContact: "Test Contact 555-0199",
     ...overrides,
   };
 }
@@ -176,6 +179,9 @@ export async function signInAs(
   page: Page,
   volunteer: TestVolunteer
 ): Promise<void> {
+  // The passcode form only renders on a provisioned tablet — plant the
+  // trusted-device cookie before the page loads so the form is present.
+  await provisionTabletDevice(page.context());
   await page.goto("/sign-in");
 
   await fillVolunteerAutocomplete(page, volunteer.playaName);
@@ -187,13 +193,16 @@ export async function signInAs(
   await page.getByRole("button", { name: "Sign in" }).click();
 
   // Wait for navigation away from sign-in
-  await page.waitForURL(/\/volunteers\/\d+\/account/, { timeout: 10_000 });
+  await page.waitForURL(/\/volunteers\/\d+\/(info|account)/, {
+    timeout: 10_000,
+  });
 }
 
 /**
  * Sign in as admin (uses the built-in Admin account from schema seed).
  */
 export async function signInAsBuiltinAdmin(page: Page): Promise<void> {
+  await provisionTabletDevice(page.context());
   await page.goto("/sign-in");
 
   await fillVolunteerAutocomplete(page, "Admin");
@@ -201,16 +210,34 @@ export async function signInAsBuiltinAdmin(page: Page): Promise<void> {
   await page.locator('input[name="passcode"]').fill("123456");
 
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL(/\/volunteers\/\d+\/account/, { timeout: 10_000 });
+  await page.waitForURL(/\/volunteers\/\d+\/(info|account)/, {
+    timeout: 10_000,
+  });
+}
+
+/**
+ * #907: setup edits in the UI save as drafts. Publish every pending one as
+ * the signed-in user, the way the Drafts page does (the suite's requests
+ * carry the publish header, see playwright.config).
+ */
+export async function publishDrafts(page: Page): Promise<void> {
+  const drafts = await (await page.request.get("/api/drafts")).json();
+  for (const d of drafts) {
+    const res = await page.request.fetch(d.path, {
+      data: d.after === null ? undefined : JSON.stringify(d.after),
+      method: d.method,
+    });
+    if (!res.ok()) {
+      throw new Error(`publish ${d.method} ${d.path}: ${res.status()}`);
+    }
+    await page.request.delete(`/api/drafts?id=${d.id}`);
+  }
 }
 
 /**
  * Open the navigation drawer and click a link.
  */
-export async function navigateTo(
-  page: Page,
-  linkName: string
-): Promise<void> {
+export async function navigateTo(page: Page, linkName: string): Promise<void> {
   // Open the drawer by clicking the menu icon
   const menuButton = page.locator('[aria-label="menu"]');
   if (await menuButton.isVisible()) {

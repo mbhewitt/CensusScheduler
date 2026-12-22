@@ -22,17 +22,18 @@ import isBetween from "dayjs/plugin/isBetween";
 import { useSnackbar } from "notistack";
 import { useContext, useEffect } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
-import { io } from "socket.io-client";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 
 import { DialogContainer } from "@/components/general/DialogContainer";
 import { ErrorAlert } from "@/components/general/ErrorAlert";
+import { FormattedText } from "@/components/general/FormattedText";
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import type { IVolunteerOption, TCheckInTypes } from "@/components/types";
 import type {
   IReqShiftVolunteerItem,
+  IResShiftAddPreflight,
   IResShiftPositionCountItem,
   IResShiftRowItem,
   IResShiftVolunteerInformation,
@@ -42,19 +43,13 @@ import type {
   IResVolunteerDefaultItem,
   IResVolunteerShiftItem,
 } from "@/components/types/volunteers";
-import {
-  ADD_SHIFT_VOLUNTEER_REQ,
-  SHIFT_DURING,
-  SHIFT_FUTURE,
-  SHIFT_PAST,
-} from "@/constants";
+import { SHIFT_DURING, SHIFT_FUTURE, SHIFT_PAST } from "@/constants";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { checkIsAdmin, checkIsAuthenticated } from "@/utils/checkIsRoleExist";
 import { ensure } from "@/utils/ensure";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
-import { getCheckInType } from "@/utils/getCheckInType";
 
 interface IFormValues {
   timeIdTraining: number | "";
@@ -67,10 +62,12 @@ interface IShiftVolunteersDialogAddProps {
   handleDialogClose: () => void;
   isDialogOpen: boolean;
   shiftVolunteersItem: {
+    can: { add: boolean };
     positionList: IResShiftPositionCountItem[];
     shift: {
       date: string;
       dateName: string;
+      details: string;
       endTime: string;
       startTime: string;
       typeName: string;
@@ -80,7 +77,6 @@ interface IShiftVolunteersDialogAddProps {
   };
 }
 
-const socket = io();
 const defaultValues: IFormValues = {
   timeIdTraining: "",
   timePositionIdShift: "",
@@ -92,8 +88,9 @@ export const ShiftVolunteersDialogAdd = ({
   handleDialogClose,
   isDialogOpen,
   shiftVolunteersItem: {
+    can: { add: addsOthers },
     positionList,
-    shift: { date, dateName, endTime, startTime, typeName },
+    shift: { date, dateName, details, endTime, startTime, typeName },
     timeId: timeIdShift,
     volunteerList,
   },
@@ -128,6 +125,7 @@ export const ShiftVolunteersDialogAdd = ({
 
   const volunteerWatch = watch("volunteer");
   const timeIdTrainingWatch = watch("timeIdTraining");
+  const timePositionIdShiftWatch = watch("timePositionIdShift");
   const {
     data: dataVolunteerList,
     error: errorVolunteerList,
@@ -213,56 +211,39 @@ export const ShiftVolunteersDialogAdd = ({
     worldName,
   ]);
 
+  // Signup rules live on the server (C-863 A2): ask preflight what POST would
+  // say for this volunteer + position, and show it. Orange on selection;
+  // the POST itself enforces the blockers (red on submit).
   useEffect(() => {
-    if (dataVolunteerShiftList) {
-      const isVolunteerSlotAvailable = volunteerList.every((volunteer) => {
-        return volunteer.shiftboardId !== Number(shiftboardId);
-      });
-      const isVolunteerShiftAvailable = dataVolunteerShiftList.every(
-        (volunteerShiftItem) => {
-          return !dayjs(startTime).isBetween(
-            dayjs(volunteerShiftItem.shift.startTime),
-            dayjs(volunteerShiftItem.shift.endTime),
-            null,
-            "[]"
-          );
-        }
-      );
-
-      // if slot is available and shift causes time conflict
-      // then display warning notification
-      if (isVolunteerSlotAvailable && !isVolunteerShiftAvailable) {
-        enqueueSnackbar(
-          <SnackbarText>
-            Adding{" "}
-            <strong>{`${formatDateName(date, dateName)}, ${formatTime(
-              startTime,
-              endTime
-            )}, ${typeName}`}</strong>{" "}
-            shift will cause a time conflict for{" "}
-            <strong>
-              {volunteerSelected?.playaName} &quot;
-              {volunteerSelected?.worldName}
-              &quot;
-            </strong>
-          </SnackbarText>,
-          {
+    const volunteerId = volunteerWatch?.shiftboardId;
+    if (!volunteerId || !timePositionIdShiftWatch) return;
+    let isCurrent = true;
+    fetch(`/api/shifts/${timeIdShift}/volunteers/preflight`, {
+      method: "POST",
+      body: JSON.stringify({
+        shiftboardId: volunteerId,
+        timePositionId: timePositionIdShiftWatch,
+      }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: IResShiftAddPreflight | null) => {
+        if (!isCurrent || !data) return;
+        [
+          ...data.blockers.map(({ message }) => message),
+          ...data.warnings,
+        ].forEach((message) =>
+          enqueueSnackbar(<SnackbarText>{message}</SnackbarText>, {
             variant: "warning",
-          }
+          })
         );
-      }
-    }
-  }, [
-    dataVolunteerShiftList,
-    dateName,
-    endTime,
-    enqueueSnackbar,
-    shiftboardId,
-    typeName,
-    startTime,
-    volunteerList,
-    volunteerSelected,
-  ]);
+      })
+      .catch(() => {
+        /* advisory only; POST re-checks */
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, [enqueueSnackbar, timeIdShift, timePositionIdShiftWatch, volunteerWatch]);
 
   // logic
   // ------------------------------------------------------------
@@ -295,7 +276,6 @@ export const ShiftVolunteersDialogAdd = ({
   }
 
   const isAdmin = checkIsAdmin(accountType, roleList);
-  const timePositionIdShiftWatch = watch("timePositionIdShift");
   const prerequisiteIdWatch = positionList.find(
     (shiftPositionItem) =>
       shiftPositionItem.timePositionId === timePositionIdShiftWatch
@@ -305,6 +285,15 @@ export const ShiftVolunteersDialogAdd = ({
   // evaluate check-in type and available shifts and positions
   let volunteerListDisplay: IVolunteerOption[] = [];
   let positionListDisplay: React.JSX.Element[] = [];
+  // Order the position dropdown (Mew 2026-08-20): most open slots first, then
+  // most total slots, then position (alias) A→Z.
+  const positionListByOpen = [...positionList].sort((a, b) => {
+    const openDiff =
+      b.slotsTotal - b.slotsFilled - (a.slotsTotal - a.slotsFilled);
+    if (openDiff !== 0) return openDiff;
+    if (b.slotsTotal !== a.slotsTotal) return b.slotsTotal - a.slotsTotal;
+    return a.positionName.localeCompare(b.positionName);
+  });
   const trainingListFiltered = dataTrainingList.filter(
     ({ category: { id: categoryId }, startTime: startTimeTraining }) =>
       // include trainings that match the prerequisite ID
@@ -332,15 +321,12 @@ export const ShiftVolunteersDialogAdd = ({
   );
   let trainingListDisplay: React.JSX.Element[] = [];
   let trainingPositionListDisplay: React.JSX.Element[] = [];
-  let noShowShift: string;
 
   switch (checkInType) {
     case SHIFT_FUTURE: {
-      // evaluate check-in value
-      noShowShift = "X";
-
       // display volunteer list
-      if (isAdmin) {
+      // #940: leads on their shift, VCs and Admins add other people
+      if (addsOthers) {
         volunteerListDisplay = dataVolunteerList.map(
           ({ playaName, shiftboardId, worldName }) => ({
             label: `${playaName} "${worldName}"`,
@@ -357,7 +343,7 @@ export const ShiftVolunteersDialogAdd = ({
       }
 
       // display position list
-      positionListDisplay = positionList.map(
+      positionListDisplay = positionListByOpen.map(
         ({
           positionName,
           roleRequiredId,
@@ -453,9 +439,6 @@ export const ShiftVolunteersDialogAdd = ({
     }
     case SHIFT_DURING:
     case SHIFT_PAST: {
-      // evaluate check-in value
-      noShowShift = "";
-
       // display volunteer list
       volunteerListDisplay = dataVolunteerList.map(
         ({ playaName, shiftboardId, worldName }) => ({
@@ -465,7 +448,7 @@ export const ShiftVolunteersDialogAdd = ({
       );
 
       // display position list
-      positionListDisplay = positionList.map(
+      positionListDisplay = positionListByOpen.map(
         ({ positionName, slotsFilled, slotsTotal, timePositionId }) => (
           <MenuItem key={`${timePositionId}-position`} value={timePositionId}>
             {positionName}: {slotsFilled} / {slotsTotal}
@@ -550,79 +533,34 @@ export const ShiftVolunteersDialogAdd = ({
           ({ timePositionId: timePositionIdTraining }) =>
             timePositionIdTraining === formValues.timePositionIdTraining
         );
-      let noShowTraining: string | undefined;
-
-      // evaluate the check-in type and value for training
-      if (trainingAdd) {
-        const checkInTypeTraining = getCheckInType({
-          dateTime: dayjs(dateTimeValue),
-          endTime: dayjs(trainingAdd.endTime),
-          startTime: dayjs(trainingAdd.startTime),
-        });
-
-        switch (checkInTypeTraining) {
-          case SHIFT_FUTURE:
-            noShowTraining = "X";
-            break;
-          case SHIFT_DURING:
-          case SHIFT_PAST: {
-            noShowTraining = "";
-            break;
-          }
-          default: {
-            throw new Error(`Unknown check-in type: ${checkInTypeTraining}`);
-          }
-        }
-      }
-
       // add position
       const body: IReqShiftVolunteerItem = {
         id: ensure(timeIdShift),
-        noShow: noShowShift,
         shiftboardId: ensure(formValues.volunteer?.shiftboardId),
         timePositionId: formValues.timePositionIdShift,
       };
 
-      // update database
-      await trigger({
+      // update database (the server emits the live-refresh event)
+      const resAdd: { warnings?: string[] } = await trigger({
         body,
         method: "POST",
       });
-      // emit event
-      socket.emit(ADD_SHIFT_VOLUNTEER_REQ, {
-        noShow: noShowShift,
-        playaName: volunteerAdd.playaName,
-        positionName: shiftPositionAdd.positionName,
-        shiftboardId: formValues.volunteer?.shiftboardId,
-        timeId: timeIdShift,
-        timePositionId: formValues.timePositionIdShift,
-        worldName: volunteerAdd.worldName,
-      });
+      const warningList = [...(resAdd?.warnings ?? [])];
 
       // add training
       if (trainingAdd) {
         const body: IReqShiftVolunteerItem = {
           id: ensure(timeIdShift),
-          noShow: noShowShift,
           shiftboardId: ensure(formValues.volunteer?.shiftboardId),
           timePositionId: formValues.timePositionIdTraining,
         };
 
         // update database
-        await trigger({
+        const resTraining: { warnings?: string[] } = await trigger({
           body,
           method: "POST",
         });
-        // emit event
-        socket.emit(ADD_SHIFT_VOLUNTEER_REQ, {
-          noShow: noShowTraining,
-          playaName: volunteerAdd.playaName,
-          positionName: trainingPositionAdd?.positionName,
-          shiftboardId: formValues.volunteer?.shiftboardId,
-          timeId: formValues.timeIdTraining,
-          timePositionId: formValues.timePositionIdTraining,
-          worldName: volunteerAdd.worldName,
-        });
+        warningList.push(...(resTraining?.warnings ?? []));
       }
 
       enqueueSnackbar(
@@ -635,6 +573,11 @@ export const ShiftVolunteersDialogAdd = ({
         {
           variant: "success",
         }
+      );
+      warningList.forEach((message) =>
+        enqueueSnackbar(<SnackbarText>{message}</SnackbarText>, {
+          variant: "warning",
+        })
       );
       handleDialogClose();
     } catch (error) {
@@ -957,16 +900,26 @@ export const ShiftVolunteersDialogAdd = ({
           {/* training */}
           {trainingDisplay}
 
-          {/* position details */}
-          {timePositionIdShiftWatch && (
-            <Grid size={12}>
-              <Typography gutterBottom>Position Details:</Typography>
-              {positionList.find(
+          {/* position details — when a position has no description of its own,
+              fall back to the shift description so the sign-up pop-up never
+              shows a blank/"Not available." field (per Chipper 2026-06-15) */}
+          {timePositionIdShiftWatch &&
+            (() => {
+              const positionDetails = positionList.find(
                 (shiftPositionItem) =>
                   shiftPositionItem.timePositionId === timePositionIdShiftWatch
-              )?.positionDetails ?? "Not available."}
-            </Grid>
-          )}
+              )?.positionDetails;
+              const detailsText =
+                positionDetails && positionDetails.trim()
+                  ? positionDetails
+                  : details || "Not available.";
+              return (
+                <Grid size={12}>
+                  <Typography gutterBottom>Position Details:</Typography>
+                  <FormattedText text={detailsText} />
+                </Grid>
+              );
+            })()}
         </Grid>
         <DialogActions>
           <Button
@@ -990,7 +943,7 @@ export const ShiftVolunteersDialogAdd = ({
             type="submit"
             variant="contained"
           >
-            Add volunteer
+            {addsOthers ? "Add volunteer" : "Add this shift"}
           </Button>
         </DialogActions>
       </form>

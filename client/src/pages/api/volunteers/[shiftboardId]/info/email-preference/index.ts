@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import type { IReqToggleEmailUnsubscribed } from "@/components/types/volunteer-info";
 import { pool } from "lib/database";
 import { withAuth } from "@/lib/withAuth";
+import { actor } from "@/lib/actor";
 
 // Toggles the EmailUnsubscribed role on op_volunteer_roles. Mirrors the
 // other-sap endpoint pattern: SELECT-then-branch into UPDATE or INSERT.
@@ -47,7 +48,7 @@ const emailPreference = async (
       if (dbVolunteerRoleFirst) {
         await pool.query(
           `UPDATE op_volunteer_roles
-          SET add_role=?, remove_role=?
+          SET changed_by = ${actor()}, add_role=?, remove_role=?
           WHERE role_id=?
           AND shiftboard_id=?`,
           [addRole, removeRole, ROLE_EMAIL_UNSUBSCRIBED_ID, shiftboardId]
@@ -55,12 +56,12 @@ const emailPreference = async (
       } else {
         await pool.query(
           `INSERT INTO op_volunteer_roles (
-            add_role,
+            changed_by, add_role,
             remove_role,
             role_id,
             shiftboard_id
           )
-          VALUES (?, ?, ?, ?)`,
+          VALUES (${actor()}, ?, ?, ?, ?)`,
           [addRole, removeRole, ROLE_EMAIL_UNSUBSCRIBED_ID, shiftboardId]
         );
       }

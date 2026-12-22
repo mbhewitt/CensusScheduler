@@ -1,10 +1,14 @@
 import { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
+import { generateNewUserShiftboardId } from "@/lib/newUserId";
 import { buildSessionCookie } from "@/lib/session";
-import { generateId } from "@/utils/generateId";
+import { hasRole } from "@/lib/authz";
+import { ROLE_NO_LOGIN_ID } from "@/constants";
 import { generatePasscode } from "@/utils/generatePasscode";
+import { safeReturnTo } from "@/utils/safeReturnTo";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 interface OktaTokenResponse {
   access_token: string;
@@ -24,6 +28,11 @@ interface OktaUserInfo {
   nickname?: string;
   // BM custom claim returned by the standard `profile` scope
   playaname?: string;
+  // Burner Profile GUID (UUID) -- BM custom claim, also in the id_token
+  bpguid?: string;
+  // BM custom duplicates of given_name / family_name
+  firstName?: string;
+  lastName?: string;
 }
 
 // fetch with retries that ride through transient outages without the user
@@ -146,16 +155,15 @@ async function buildAccountResponse(shiftboardId: number) {
   const [dbVolunteerList] = await pool.query<RowDataPacket[]>(
     `SELECT
       email,
-      emergency_contact,
       create_volunteer,
       location,
       notes,
-      phone,
       playa_name,
       shiftboard_id,
       world_name
     FROM op_volunteers
-    WHERE shiftboard_id=?`,
+    WHERE shiftboard_id=?
+    AND delete_volunteer=false`,
     [shiftboardId]
   );
   const volunteer = dbVolunteerList[0];
@@ -165,6 +173,7 @@ async function buildAccountResponse(shiftboardId: number) {
     `SELECT r.role, r.role_id
     FROM op_volunteer_roles AS vr
     JOIN op_roles AS r ON vr.role_id=r.role_id AND vr.remove_role=false
+      AND r.delete_role=false
     WHERE vr.shiftboard_id=?`,
     [shiftboardId]
   );
@@ -175,11 +184,9 @@ async function buildAccountResponse(shiftboardId: number) {
 
   return {
     email: volunteer.email,
-    emergencyContact: volunteer.emergency_contact ?? "",
     isCreated: volunteer.create_volunteer,
     location: volunteer.location ?? "",
     notes: volunteer.notes ?? "",
-    phone: volunteer.phone ?? "",
     playaName: volunteer.playa_name,
     roleList,
     shiftboardId: volunteer.shiftboard_id,
@@ -221,10 +228,12 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
 
   let storedState: string;
   let codeVerifier: string;
+  let isPwa = false;
   try {
     const parsed = JSON.parse(decodeURIComponent(oauthCookie));
     storedState = parsed.state;
     codeVerifier = parsed.codeVerifier;
+    isPwa = parsed.pwa === true;
   } catch (err) {
     // Log the raw cookie value (truncated) so we can diagnose the
     // intermittent "[object Object]" SyntaxError seen in prod.
@@ -260,10 +269,14 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
     const userInfo = await fetchUserInfo(tokens.access_token);
     const oktaId = userInfo.sub;
     const email = userInfo.email;
+    // Default when Okta hasn't set an explicit playa name: the volunteer's
+    // FIRST name. Do NOT fall back to preferred_username — in Okta/OIDC that's
+    // the login identifier and is almost always the email, which is how emails
+    // were leaking in as playa names.
     const playaName =
       userInfo.playaname ||
-      userInfo.preferred_username ||
       userInfo.given_name ||
+      userInfo.nickname ||
       "";
     const worldName = userInfo.name || `${userInfo.given_name || ""} ${userInfo.family_name || ""}`.trim() || email;
 
@@ -285,9 +298,10 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
       // sync profile data from Okta
       await pool.query(
         `UPDATE op_volunteers
-        SET playa_name=?, world_name=?, email=?
+        SET changed_by = ${actor()}, playa_name=?, world_name=?,
+            email_bounced_at=IF(email <=> ?, email_bounced_at, NULL), email=?
         WHERE shiftboard_id=?`,
-        [playaName, worldName, email, shiftboardId]
+        [playaName, worldName, email, email, shiftboardId]
       );
     }
 
@@ -303,7 +317,7 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
         // link okta_id and sync profile
         await pool.query(
           `UPDATE op_volunteers
-          SET okta_id=?, playa_name=?, world_name=?
+          SET changed_by = ${actor()}, okta_id=?, playa_name=?, world_name=?
           WHERE shiftboard_id=?`,
           [oktaId, playaName, worldName, shiftboardId]
         );
@@ -342,20 +356,24 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
             shiftboardId = canonicalId;
             await pool.query(
               `UPDATE op_volunteers
-              SET okta_id=?, playa_name=?, world_name=?, email=?
+              SET changed_by = ${actor()}, okta_id=?, playa_name=?, world_name=?,
+                  email_bounced_at=IF(email <=> ?, email_bounced_at, NULL), email=?
               WHERE shiftboard_id=?`,
-              [oktaId, playaName, worldName, email, shiftboardId]
+              [oktaId, playaName, worldName, email, email, shiftboardId]
             );
           } else {
             // Canonical id known from Shiftboard history but no row exists
             // here yet -- create one using the canonical id (NOT a random
             // generateId) so we stay consistent with the rest of the
-            // Census ecosystem.
+            // Census ecosystem. Treat them like any other new volunteer
+            // (auto-generate a passcode) -- we just already know their
+            // shiftboard_id. Per Mew 2026-06-10.
+            const passcode = generatePasscode();
             await pool.query<RowDataPacket[]>(
               `INSERT INTO op_volunteers (
-                shiftboard_id, playa_name, world_name, email, okta_id, create_volunteer
-              ) VALUES (?, ?, ?, ?, ?, true)`,
-              [canonicalId, playaName, worldName, email, oktaId]
+                changed_by, shiftboard_id, playa_name, world_name, email, okta_id, passcode, create_volunteer
+              ) VALUES (${actor()}, ?, ?, ?, ?, ?, ?, true)`,
+              [canonicalId, playaName, worldName, email, oktaId, passcode]
             );
             shiftboardId = canonicalId;
           }
@@ -372,11 +390,8 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
 
     // 4. create new volunteer with a generated id
     if (!shiftboardId) {
-      const newId = generateId(`
-        SELECT shiftboard_id
-        FROM op_volunteers
-        WHERE shiftboard_id=?
-      `);
+      // 10M+ range: never a real Shiftboard id (#226).
+      const newId = await generateNewUserShiftboardId();
       // Auto-generate a 4-digit passcode so the volunteer can sign in
       // on-playa via the tablet PIN UI without an admin having to set
       // one for them. The volunteer can see and update it from /info.
@@ -384,11 +399,104 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
 
       await pool.query<RowDataPacket[]>(
         `INSERT INTO op_volunteers (
-          shiftboard_id, playa_name, world_name, email, okta_id, passcode, create_volunteer
-        ) VALUES (?, ?, ?, ?, ?, ?, true)`,
+          changed_by, shiftboard_id, playa_name, world_name, email, okta_id, passcode, create_volunteer
+        ) VALUES (${actor()}, ?, ?, ?, ?, ?, ?, true)`,
         [newId, playaName, worldName, email, oktaId, passcode]
       );
       shiftboardId = newId;
+    }
+
+    // Burner Profile GUID + separate first/last name: one write here covers
+    // every branch above. COALESCE keeps what we have when Okta omits a claim.
+    // Wrapped so a box without the columns (migrations 019/020) never blocks a login.
+    try {
+      await pool.query(
+        `UPDATE op_volunteers
+        SET changed_by = ${actor()}, bpguid=COALESCE(?, bpguid), first_name=COALESCE(?, first_name), last_name=COALESCE(?, last_name)
+        WHERE shiftboard_id=?`,
+        [
+          userInfo.bpguid || null,
+          (userInfo.given_name || userInfo.firstName || "").trim() || null,
+          (userInfo.family_name || userInfo.lastName || "").trim() || null,
+          shiftboardId,
+        ]
+      );
+    } catch (bpErr) {
+      console.warn("bpguid/name save skipped:", bpErr instanceof Error ? bpErr.message : bpErr);
+    }
+
+    // Roles-on-login: grant any camp/staff roles the roster (migration 007)
+    // lists for this email that the volunteer doesn't already hold. ADDITIVE
+    // only — never removes a role. This is how camp-roster folks who've never
+    // logged into the app get their role the moment they first sign in (they
+    // can't have op_volunteer_roles rows before their account exists, FK). Same
+    // spirit as the sampler-role recommendation in census-python, but keyed to
+    // a manual roster instead of shift history. Wrapped so a roster miss or a
+    // deployment without the table never blocks login.
+    try {
+      const [rosterRows] = await pool.query<RowDataPacket[]>(
+        "SELECT role_id FROM op_role_grant_roster WHERE LOWER(email)=LOWER(?)",
+        [email]
+      );
+      for (const { role_id } of rosterRows) {
+        // per-row: one bad roster row (e.g. a role_id missing from op_roles)
+        // only skips itself, not the user's remaining roles (#454)
+        try {
+          await pool.query(
+            `INSERT INTO op_volunteer_roles (changed_by, shiftboard_id, role_id, add_role, remove_role)
+             VALUES (${actor()}, ?, ?, true, false)
+             ON DUPLICATE KEY UPDATE changed_by=VALUES(changed_by), add_role=true, remove_role=false`,
+            [shiftboardId, role_id]
+          );
+        } catch (rowErr) {
+          console.warn(
+            "roster role grant skipped for role",
+            role_id,
+            rowErr instanceof Error ? rowErr.message : rowErr
+          );
+        }
+      }
+    } catch (rosterErr) {
+      console.warn(
+        "roster role grant skipped:",
+        rosterErr instanceof Error ? rosterErr.message : rosterErr
+      );
+    }
+
+    // Off-book SAP linking: if a super-admin pre-managed SAPs for this email
+    // before the person had an account, claim that off-book entry now and move
+    // any SAPs assigned by email onto this shiftboard_id. Additive + wrapped so
+    // a miss or a deployment without the table never blocks login.
+    try {
+      const [offbookRows] = await pool.query<RowDataPacket[]>(
+        "SELECT email FROM op_sap_offbook WHERE LOWER(email)=LOWER(?) AND linked_shiftboard_id IS NULL",
+        [email]
+      );
+      if (offbookRows.length > 0) {
+        // Move the SAPs BEFORE flipping the link flag: if this fails, the flag
+        // stays null and the whole block retries on the next login (rather than
+        // stranding email-assigned SAPs behind an already-set flag).
+        await pool.query(
+          `UPDATE op_saps
+              SET changed_by = ${actor()}, shiftboard_id=?, assigned_email=NULL
+            WHERE LOWER(assigned_email)=LOWER(?) AND shiftboard_id IS NULL`,
+          [shiftboardId, email]
+        );
+        await pool.query(
+          `UPDATE op_sap_offbook SET changed_by = ${actor()}, linked_shiftboard_id=? WHERE LOWER(email)=LOWER(?)`,
+          [shiftboardId, email]
+        );
+      }
+    } catch (offbookErr) {
+      console.warn(
+        "off-book SAP link skipped:",
+        offbookErr instanceof Error ? offbookErr.message : offbookErr
+      );
+    }
+
+    // #848: excluded from logging in
+    if (await hasRole(shiftboardId, ROLE_NO_LOGIN_ID)) {
+      return res.redirect("/sign-in?error=please_contact_Census");
     }
 
     // build the account response (same shape as passcode sign-in)
@@ -399,11 +507,14 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
 
     // hotfix 2026-05-06: set the server-side session cookie so the
     // middleware (and API guards) recognize this user as authenticated.
-    res.setHeader("Set-Cookie", buildSessionCookie(shiftboardId));
+    // Installed-PWA logins get a long-lived session ("stay signed in until I
+    // log out"). Passcode sign-in never reaches this path, so shared tablets
+    // keep their short session.
+    res.setHeader("Set-Cookie", buildSessionCookie(shiftboardId, isPwa));
 
     // encode account data for client-side session hydration
     const accountData = encodeURIComponent(JSON.stringify(account));
-    const redirectPath = returnTo && returnTo.startsWith("/") ? returnTo : `/volunteers/${shiftboardId}/info`;
+    const redirectPath = safeReturnTo(returnTo, shiftboardId);
 
     return res.redirect(
       `/auth/complete?data=${accountData}&returnTo=${encodeURIComponent(redirectPath)}`

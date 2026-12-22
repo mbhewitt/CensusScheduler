@@ -8,6 +8,9 @@ export interface EnqueueArgs {
   bodyText: string;
   bodyHtml?: string;
   ics?: { filename: string; content: Buffer };
+  // A generic file attachment (e.g. a SAP PDF). Unlike `ics`, this rides along
+  // as a normal attachment rather than an inline calendar part.
+  attachment?: { filename: string; content: Buffer };
   category: string;
   // When set, enqueueEmail checks op_volunteer_roles for the
   // EmailUnsubscribed role and skips the send if found. Also enables the
@@ -27,6 +30,7 @@ export interface EmailRow {
   bodyText: string;
   bodyHtml: string | null;
   ics: { filename: string; content: Buffer } | null;
+  attachment: { filename: string; content: Buffer } | null;
   category: string;
   attempts: number;
   state: EmailState;
@@ -54,6 +58,8 @@ export interface QueueStore {
     reason: string
   ): Promise<void>;
   markDead(id: number, reason: string): Promise<void>;
+  // True if `to` is the address of a volunteer flagged email_bounced_at (#785).
+  isBounced(to: string): Promise<boolean>;
   recentSentCount(withinSeconds: number): Promise<number>;
 }
 
@@ -62,6 +68,12 @@ export interface MailConfig {
   defaultReplyTo: string;
   smtpHost: string;
   smtpPort: number;
+  // Authenticated submission to a real provider (e.g. Gmail on 465 for the
+  // on-playa build, where there is no local Exim/SES relay). When smtpUser is
+  // null the transport stays an unauthenticated localhost-relay hop.
+  smtpSecure: boolean;
+  smtpUser: string | null;
+  smtpPass: string | null;
   dryRun: boolean;
   // When set: SMTP envelope + To header are rewritten to this single
   // address; Cc is dropped; the body is prepended with a banner showing

@@ -41,7 +41,7 @@ import type {
   IReqShiftTypeItem,
   IResShiftTypeDefaults,
 } from "@/components/types/shifts/types";
-import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 export const ShiftTypesCreate = () => {
   // fetching, mutation, and revalidation
@@ -147,6 +147,10 @@ export const ShiftTypesCreate = () => {
       // update database
       await trigger({
         body,
+        draft: {
+          before: null,
+          label: `New shift type "${formValues.information.name}"`,
+        },
         method: "POST",
       });
 
@@ -155,7 +159,7 @@ export const ShiftTypesCreate = () => {
           <strong>
             <strong>{formValues.information.name}</strong>
           </strong>{" "}
-          type has been created
+          type {DRAFT_SAVED}
         </SnackbarText>,
         {
           variant: "success",
@@ -218,7 +222,9 @@ export const ShiftTypesCreate = () => {
           </BreadcrumbsNav>
         </Box>
         <Box component="section">
-          <form autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
+          {/* noValidate so react-hook-form surfaces required-field errors
+              instead of native HTML5 validation silently blocking submit (#533) */}
+          <form autoComplete="off" noValidate onSubmit={handleSubmit(onSubmit)}>
             <ShiftTypesForm
               clearErrors={clearErrors}
               control={control}

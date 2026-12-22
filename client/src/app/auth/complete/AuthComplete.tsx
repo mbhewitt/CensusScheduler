@@ -8,6 +8,7 @@ import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { SESSION_SIGN_IN } from "@/constants";
 import { SessionContext } from "@/state/session/context";
+import { safeReturnTo } from "@/utils/safeReturnTo";
 
 export const AuthComplete = () => {
   // context
@@ -55,11 +56,12 @@ export const AuthComplete = () => {
         }
       );
 
-      const redirectPath =
-        returnTo && returnTo.startsWith("/")
-          ? returnTo
-          : `/volunteers/${account.shiftboardId}/info`;
-      router.replace(redirectPath);
+      // Guard against landing on another volunteer's page (see safeReturnTo).
+      const target = safeReturnTo(returnTo, account.shiftboardId);
+      // API routes (e.g. the Dust connect hop) need a real browser
+      // navigation; the client router can't render them.
+      if (target.startsWith("/api/")) window.location.replace(target);
+      else router.replace(target);
     } catch {
       router.replace("/sign-in?error=invalid_data");
     }

@@ -15,6 +15,7 @@ import {
 } from "@mui/material";
 import { Control, Controller, FieldErrors } from "react-hook-form";
 
+import { DescriptionField } from "@/components/content/DescriptionField";
 import type { IResShiftPositionDefaults } from "@/components/types/shifts/positions";
 import { COLOR_BURNING_MAN_BROWN } from "@/constants";
 import { ensure } from "@/utils/ensure";
@@ -30,6 +31,7 @@ export interface IFormValues {
     name: string;
   };
   role: { name: string };
+  hiddenRole: { name: string };
   startTimeOffset: number;
 }
 interface IShiftPositionsFormProps {
@@ -37,6 +39,7 @@ interface IShiftPositionsFormProps {
   control: Control<IFormValues, any>;
   dataDefaults: IResShiftPositionDefaults;
   errors: FieldErrors<IFormValues>;
+  historyId?: number; // set when updating: enables the details History
   positionName: string;
 }
 
@@ -61,7 +64,15 @@ export const findList = (
       ).id
     : null;
 
-  return [prerequisiteIdFound, roleIdFound];
+  const hiddenRoleIdFound = formValues.hiddenRole.name
+    ? ensure(
+        dataDefaults.roleList.find(({ name }: { name: string }) => {
+          return name === formValues.hiddenRole.name;
+        })
+      ).id
+    : null;
+
+  return [prerequisiteIdFound, roleIdFound, hiddenRoleIdFound];
 };
 
 export const defaultValues: IFormValues = {
@@ -75,12 +86,14 @@ export const defaultValues: IFormValues = {
     name: "",
   },
   role: { name: "" },
+  hiddenRole: { name: "" },
   startTimeOffset: 0,
 };
 export const ShiftPositionsForm = ({
   control,
   dataDefaults,
   errors,
+  historyId,
   positionName,
 }: IShiftPositionsFormProps) => {
   // render
@@ -197,6 +210,31 @@ export const ShiftPositionsForm = ({
               <Grid size={6}>
                 <Controller
                   control={control}
+                  name="hiddenRole.name"
+                  render={({ field }) => (
+                    <FormControl fullWidth variant="standard">
+                      <InputLabel id="hiddenRole">Hidden from role</InputLabel>
+                      <Select
+                        {...field}
+                        label="Hidden from role"
+                        labelId="hiddenRole"
+                      >
+                        <MenuItem key={0} value="">
+                          <em>None</em>
+                        </MenuItem>
+                        {dataDefaults.roleList.map(({ id, name }) => (
+                          <MenuItem key={id} value={name}>
+                            {name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  )}
+                />
+              </Grid>
+              <Grid size={6}>
+                <Controller
+                  control={control}
                   name="prerequisite.name"
                   render={({ field }) => (
                     <FormControl fullWidth variant="standard">
@@ -253,12 +291,15 @@ export const ShiftPositionsForm = ({
                   control={control}
                   name="details"
                   render={({ field }) => (
-                    <TextField
-                      {...field}
-                      fullWidth
+                    <DescriptionField
+                      history={
+                        historyId
+                          ? { id: historyId, kind: "position" }
+                          : undefined
+                      }
                       label="Details"
-                      multiline
-                      variant="standard"
+                      onChange={field.onChange}
+                      value={field.value}
                     />
                   )}
                 />

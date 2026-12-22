@@ -116,7 +116,7 @@ export const RoleVolunteers = ({ roleId }: IRoleVolunteersProps) => {
       },
     },
     {
-      name: "World name",
+      name: "Default world name",
       options: {
         sortThirdClickReset: true,
       },

@@ -4,6 +4,7 @@ import {
   closePool,
   cleanupAllTestData,
 } from "../helpers/db";
+import { provisionTabletDevice } from "../helpers/device";
 import { IDS, makeTestVolunteer } from "../fixtures/test-data";
 
 const volunteer = makeTestVolunteer({
@@ -25,6 +26,11 @@ test.describe("Sign In", () => {
     await closePool();
   });
 
+  // The passcode/volunteer form only renders on a provisioned tablet.
+  test.beforeEach(async ({ context }) => {
+    await provisionTabletDevice(context);
+  });
+
   test("should sign in with valid credentials", async ({ page }) => {
     await page.goto("/sign-in");
 
@@ -43,7 +49,7 @@ test.describe("Sign In", () => {
     await page.getByRole("button", { name: "Sign in" }).click();
 
     // Should redirect to account page
-    await page.waitForURL(/\/volunteers\/\d+\/account/, { timeout: 10_000 });
+    await page.waitForURL(/\/volunteers\/\d+\/(info|account)/, { timeout: 10_000 });
 
     // Verify volunteer info is displayed
     await expect(page.getByText("E2E SignInUser")).toBeVisible();

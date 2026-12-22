@@ -30,6 +30,10 @@ export interface IResVolunteerInfo {
     datename: string;
     date: string;
   } | null;
+  // true when arrival was auto-set from the volunteer's first SAP-eligible
+  // shift (rather than chosen by them) — drives a "we set this, adjust if
+  // you're arriving earlier" warning header.
+  arrivalAutoSet: boolean;
   sapStatus: {
     bypass: boolean;
     bypassReason: "sap_issued" | "staff" | "other_sap" | "post_opening" | null;
@@ -39,6 +43,12 @@ export interface IResVolunteerInfo {
       datename: string;
       date: string;
     } | null;
+    // Date (YYYY-MM-DD) a SAP has been earned or assigned FOR — the assigned
+    // SAP's date if one exists (admin override), else the auto date when
+    // requirements are met, else null (earned-SAP box stays hidden).
+    earnedSapDate: string | null;
+    // datename for earnedSapDate (e.g. "PreTue"), shown alongside the date.
+    earnedSapDatename: string | null;
     totalCsp: number;
     requiredCsp: number;
     cspFulfilled: boolean;
@@ -58,6 +68,8 @@ export interface IResVolunteerInfo {
     trainingId: number;
     trainingName: string;
     url: string;
+    /** op_trainings.code — maps to the offline course bundle on-playa. */
+    code: string;
     completed: boolean;
   }[];
   roles: string[];
@@ -76,6 +88,9 @@ export interface IResVolunteerInfo {
     csp: number;
   }[];
   burnerProfileUpdated: boolean;
+  welcomeComplete: boolean;
   behavioralStandardsSigned: boolean;
   emailUnsubscribed: boolean;
+  // whether a passcode is set (never the passcode itself)
+  hasPasscode: boolean;
 }

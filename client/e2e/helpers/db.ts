@@ -21,6 +21,11 @@ export function getPool(): mysql.Pool {
       connectionLimit: 5,
       database: process.env.TEST_MYSQL_DATABASE ?? "census",
       host: process.env.TEST_MYSQL_HOST ?? "127.0.0.1",
+      // Optional — defaults to 3306 when unset (CI). Local e2e can target a
+      // MariaDB container on another port.
+      ...(process.env.TEST_MYSQL_PORT
+        ? { port: Number(process.env.TEST_MYSQL_PORT) }
+        : {}),
       password:
         process.env.TEST_MYSQL_PASSWORD ??
         "8WlkGLQSxHzndVE92EeLwKBaNllw000N3zBDWnapGk8=",
@@ -44,43 +49,35 @@ export interface TestVolunteer {
   playaName: string;
   worldName: string;
   email: string;
-  phone?: string;
   passcode: string;
   location?: string;
-  emergencyContact?: string;
 }
 
 export async function insertVolunteer(v: TestVolunteer): Promise<void> {
   const db = getPool();
   await db.execute(
     `INSERT INTO op_volunteers
-       (shiftboard_id, playa_name, world_name, email, phone, passcode, location, emergency_contact, create_volunteer)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)`,
+       (shiftboard_id, playa_name, world_name, email, passcode, location, create_volunteer)
+     VALUES (?, ?, ?, ?, ?, ?, 1)`,
     [
       v.shiftboardId,
       v.playaName,
       v.worldName,
       v.email,
-      v.phone ?? "",
       v.passcode,
       v.location ?? "",
-      v.emergencyContact ?? "",
     ]
   );
 }
 
-export async function deleteVolunteer(
-  shiftboardId: number
-): Promise<void> {
+export async function deleteVolunteer(shiftboardId: number): Promise<void> {
   const db = getPool();
-  await db.execute(
-    "DELETE FROM op_volunteer_roles WHERE shiftboard_id = ?",
-    [shiftboardId]
-  );
-  await db.execute(
-    "DELETE FROM op_volunteer_shifts WHERE shiftboard_id = ?",
-    [shiftboardId]
-  );
+  await db.execute("DELETE FROM op_volunteer_roles WHERE shiftboard_id = ?", [
+    shiftboardId,
+  ]);
+  await db.execute("DELETE FROM op_volunteer_shifts WHERE shiftboard_id = ?", [
+    shiftboardId,
+  ]);
   await db.execute("DELETE FROM op_volunteers WHERE shiftboard_id = ?", [
     shiftboardId,
   ]);
@@ -137,10 +134,9 @@ export async function insertRole(
 
 export async function deleteRole(roleId: number): Promise<void> {
   const db = getPool();
-  await db.execute(
-    "DELETE FROM op_volunteer_roles WHERE role_id = ?",
-    [roleId]
-  );
+  await db.execute("DELETE FROM op_volunteer_roles WHERE role_id = ?", [
+    roleId,
+  ]);
   await db.execute("DELETE FROM op_roles WHERE role_id = ?", [roleId]);
 }
 
@@ -168,6 +164,7 @@ export interface TestShiftSetup {
   positionName: string;
   timePositionId: number;
   slots: number;
+  offPlaya?: boolean;
 }
 
 export async function insertFullShift(s: TestShiftSetup): Promise<void> {
@@ -193,8 +190,8 @@ export async function insertFullShift(s: TestShiftSetup): Promise<void> {
   await db.execute(
     `INSERT IGNORE INTO op_shift_name
        (shift_name_id, shift_name, shift_category_id, off_playa, delete_shift, create_shift)
-     VALUES (?, ?, ?, 0, 0, 1)`,
-    [s.shiftNameId, s.shiftName, s.categoryId]
+     VALUES (?, ?, ?, ?, 0, 1)`,
+    [s.shiftNameId, s.shiftName, s.categoryId, s.offPlaya ? 1 : 0]
   );
 
   // Shift time (remove_shift_time must be false)
@@ -224,18 +221,15 @@ export async function deleteFullShift(s: TestShiftSetup): Promise<void> {
     "DELETE FROM op_shift_time_position WHERE time_position_id = ?",
     [s.timePositionId]
   );
-  await db.execute(
-    "DELETE FROM op_shift_times WHERE shift_times_id = ?",
-    [s.shiftTimesId]
-  );
-  await db.execute(
-    "DELETE FROM op_shift_name WHERE shift_name_id = ?",
-    [s.shiftNameId]
-  );
-  await db.execute(
-    "DELETE FROM op_position_type WHERE position_type_id = ?",
-    [s.positionTypeId]
-  );
+  await db.execute("DELETE FROM op_shift_times WHERE shift_times_id = ?", [
+    s.shiftTimesId,
+  ]);
+  await db.execute("DELETE FROM op_shift_name WHERE shift_name_id = ?", [
+    s.shiftNameId,
+  ]);
+  await db.execute("DELETE FROM op_position_type WHERE position_type_id = ?", [
+    s.positionTypeId,
+  ]);
   await db.execute(
     "DELETE FROM op_shift_category WHERE shift_category_id = ?",
     [s.categoryId]
@@ -245,14 +239,14 @@ export async function deleteFullShift(s: TestShiftSetup): Promise<void> {
 export async function insertVolunteerShift(
   shiftboardId: number,
   timePositionId: number,
-  noshow: string = "X"
+  checkedIn = 0
 ): Promise<void> {
   const db = getPool();
   await db.execute(
     `INSERT IGNORE INTO op_volunteer_shifts
-       (shiftboard_id, time_position_id, noshow, add_shift)
+       (shiftboard_id, time_position_id, checked_in, add_shift)
      VALUES (?, ?, ?, 1)`,
-    [shiftboardId, timePositionId, noshow]
+    [shiftboardId, timePositionId, checkedIn]
   );
 }
 
@@ -274,6 +268,26 @@ export async function deleteTestMessages(name: string): Promise<void> {
   await db.execute("DELETE FROM op_messages WHERE name = ?", [name]);
 }
 
+// ── Email queue (offline-link, #643) ────────────────────────
+
+export async function countQueuedOfflineLinks(to: string): Promise<number> {
+  const db = getPool();
+  const [rows] = await db.query(
+    "SELECT COUNT(*) AS n FROM op_email_queue WHERE category = 'offline-link' AND `to` = ?",
+    [to]
+  );
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return Number((rows as any[])[0]?.n ?? 0);
+}
+
+export async function deleteOfflineLinkEmails(to: string): Promise<void> {
+  const db = getPool();
+  await db.execute(
+    "DELETE FROM op_email_queue WHERE category = 'offline-link' AND `to` = ?",
+    [to]
+  );
+}
+
 // ── Generic cleanup by high IDs ─────────────────────────────
 
 export async function cleanupAllTestData(): Promise<void> {
@@ -281,18 +295,31 @@ export async function cleanupAllTestData(): Promise<void> {
   const base = TEST_ID_BASE;
 
   // Order matters due to foreign keys
+  await db.execute("DELETE FROM op_volunteer_shifts WHERE shiftboard_id >= ?", [
+    base,
+  ]);
+  await db.execute("DELETE FROM op_volunteer_roles WHERE shiftboard_id >= ?", [
+    base,
+  ]);
+  await db.execute("DELETE FROM op_volunteer_roles WHERE role_id >= ?", [base]);
+  // #907: drafts carry no test ids; the e2e DB has no real ones
+  await db.execute("DELETE FROM op_drafts");
+  await db.execute("DELETE FROM op_game_progress WHERE shiftboard_id >= ?", [
+    base,
+  ]);
+  // #760 lead round
+  await db.execute("DELETE FROM op_lead_prefs WHERE shiftboard_id >= ?", [
+    base,
+  ]);
+  await db.execute("DELETE FROM op_lead_assignments WHERE shiftboard_id >= ?", [
+    base,
+  ]);
+  // #762 photos (the files are under the e2e PHOTOS_DIR, a temp dir)
   await db.execute(
-    "DELETE FROM op_volunteer_shifts WHERE shiftboard_id >= ?",
+    "DELETE FROM op_photo_thumbs WHERE photo_id IN (SELECT id FROM op_photos WHERE shiftboard_id >= ?)",
     [base]
   );
-  await db.execute(
-    "DELETE FROM op_volunteer_roles WHERE shiftboard_id >= ?",
-    [base]
-  );
-  await db.execute(
-    "DELETE FROM op_volunteer_roles WHERE role_id >= ?",
-    [base]
-  );
+  await db.execute("DELETE FROM op_photos WHERE shiftboard_id >= ?", [base]);
   await db.execute("DELETE FROM op_volunteers WHERE shiftboard_id >= ?", [
     base,
   ]);
@@ -300,21 +327,36 @@ export async function cleanupAllTestData(): Promise<void> {
     "DELETE FROM op_shift_time_position WHERE time_position_id >= ?",
     [base]
   );
-  await db.execute(
-    "DELETE FROM op_shift_times WHERE shift_times_id >= ?",
-    [base]
-  );
-  await db.execute(
-    "DELETE FROM op_shift_name WHERE shift_name_id >= ?",
-    [base]
-  );
-  await db.execute(
-    "DELETE FROM op_position_type WHERE position_type_id >= ?",
-    [base]
-  );
+  await db.execute("DELETE FROM op_shift_times WHERE shift_times_id >= ?", [
+    base,
+  ]);
+  await db.execute("DELETE FROM op_shift_name WHERE shift_name_id >= ?", [
+    base,
+  ]);
+  await db.execute("DELETE FROM op_position_type WHERE position_type_id >= ?", [
+    base,
+  ]);
   await db.execute(
     "DELETE FROM op_shift_category WHERE shift_category_id >= ?",
     [base]
+  );
+  // Shift metadata created through the admin UI (e.g. spec 10's "create
+  // category") gets a DB-assigned ID *below* TEST_ID_BASE, so the id-based
+  // deletes above miss it. op_shift_category/op_position_type/op_shift_name have
+  // UNIQUE name columns, so a leftover 'E2E %' row silently makes a later
+  // INSERT IGNORE skip (dup-name) and FK-cascades the whole shift fixture away —
+  // breaking a downstream spec (e.g. 14 seeing an empty CURRENT_SHIFT). Delete
+  // by the test-name prefix too, children before parents.
+  await db.execute(
+    "DELETE stp FROM op_shift_time_position stp JOIN op_shift_times st ON st.shift_times_id = stp.shift_times_id JOIN op_shift_name sn ON sn.shift_name_id = st.shift_name_id WHERE sn.shift_name LIKE 'E2E %'"
+  );
+  await db.execute(
+    "DELETE st FROM op_shift_times st JOIN op_shift_name sn ON sn.shift_name_id = st.shift_name_id WHERE sn.shift_name LIKE 'E2E %'"
+  );
+  await db.execute("DELETE FROM op_shift_name WHERE shift_name LIKE 'E2E %'");
+  await db.execute("DELETE FROM op_position_type WHERE position LIKE 'E2E %'");
+  await db.execute(
+    "DELETE FROM op_shift_category WHERE shift_category LIKE 'E2E %'"
   );
   await db.execute("DELETE FROM op_roles WHERE role_id >= ?", [base]);
   // Clean up roles created through the UI (have DB-assigned IDs, not test IDs)
@@ -323,7 +365,5 @@ export async function cleanupAllTestData(): Promise<void> {
     []
   );
   await db.execute("DELETE FROM op_roles WHERE role LIKE 'E2E %'", []);
-  await db.execute("DELETE FROM op_messages WHERE name LIKE ?", [
-    "E2E Test%",
-  ]);
+  await db.execute("DELETE FROM op_messages WHERE name LIKE ?", ["E2E Test%"]);
 }

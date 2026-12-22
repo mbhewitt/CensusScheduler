@@ -3,7 +3,10 @@ import { NextApiRequest, NextApiResponse } from "next";
 
 import type { IResDateRowItem } from "@/components/types/dates";
 import { generateId } from "@/utils/generateId";
+import { withWriteGuard } from "@/lib/withWriteGuard";
+import { isName } from "@/lib/setupRules";
 import { pool } from "lib/database";
+import { actor } from "@/lib/actor";
 
 const calendar = async (req: NextApiRequest, res: NextApiResponse) => {
   switch (req.method) {
@@ -38,7 +41,13 @@ const calendar = async (req: NextApiRequest, res: NextApiResponse) => {
     case "POST": {
       // create date
       const { date, name } = JSON.parse(req.body);
-      const dateIdNew = generateId(
+      // #852: the form's required fields
+      if (!isName(name) || !date) {
+        return res
+          .status(400)
+          .json({ statusCode: 400, message: "A name and date are required." });
+      }
+      const dateIdNew = await generateId(
         `SELECT date_id
         FROM op_dates
         WHERE date_id=?`
@@ -46,13 +55,13 @@ const calendar = async (req: NextApiRequest, res: NextApiResponse) => {
 
       await pool.query(
         `INSERT INTO op_dates (
-          create_date,
+          changed_by, create_date,
           delete_date,
           date_id,
           date,
           datename
         )
-        VALUES (true, false, ?, ?, ?)`,
+        VALUES (${actor()}, true, false, ?, ?, ?)`,
         [dateIdNew, date, name]
       );
 
@@ -74,4 +83,5 @@ const calendar = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 };
 
-export default calendar;
+// Super admin only, like the setup pages' AuthGate (#535, #687).
+export default withWriteGuard(calendar, "superadmin");

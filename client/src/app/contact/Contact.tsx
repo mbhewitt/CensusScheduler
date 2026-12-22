@@ -7,11 +7,9 @@ import {
   Card,
   CardActions,
   CardContent,
-  Checkbox,
   CircularProgress,
   Container,
   FormControl,
-  FormControlLabel,
   Grid,
   InputLabel,
   MenuItem,
@@ -28,6 +26,7 @@ import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
 import type { IReqContact } from "@/components/types/contact";
 import { CONTACT_RECIPIENT_LABELS } from "@/constants";
+import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import { SessionContext } from "@/state/session/context";
 import { fetcherTrigger } from "@/utils/fetcher";
 
@@ -67,7 +66,7 @@ export const Contact = () => {
   // ------------------------------------------------------------
   const {
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
     handleSubmit,
     reset,
   } = useForm({
@@ -75,6 +74,7 @@ export const Contact = () => {
     mode: "onBlur",
   });
   const { enqueueSnackbar } = useSnackbar();
+  useUnsavedChangesWarning(isDirty);
 
   // side effects
   // ------------------------------------------------------------
@@ -215,24 +215,6 @@ export const Contact = () => {
                             ))}
                           </Select>
                         </FormControl>
-                      )}
-                    />
-                  </Grid>
-                  <Grid size={6}>
-                    <Controller
-                      control={control}
-                      name="isReplyWanted"
-                      render={({ field: { value, ...field } }) => (
-                        <FormControlLabel
-                          control={
-                            <Checkbox
-                              {...field}
-                              checked={value}
-                              color="secondary"
-                            />
-                          }
-                          label="Reply wanted after Burning Man"
-                        />
                       )}
                     />
                   </Grid>

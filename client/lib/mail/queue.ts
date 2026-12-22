@@ -9,6 +9,8 @@ import type { EmailRow, EnqueueArgs, MailConfig } from "./types";
 // ROLE_EMAIL_UNSUBSCRIBED_ID in client/src/constants.ts and the seed in
 // migrations/003_email_unsubscribed_role.sql.
 const ROLE_EMAIL_UNSUBSCRIBED_ID = 2000020;
+// ROLE_DO_NOT_CONTACT_ID (#848, migration 031)
+const ROLE_DO_NOT_CONTACT_ID = 2000043;
 
 const APP_BASE_URL =
   process.env.APP_BASE_URL ?? "https://volunteers.census.burningman.org";
@@ -36,6 +38,37 @@ async function isUnsubscribed(
   return rows.length > 0;
 }
 
+const addrOf = (a: string) =>
+  (/<([^>]+)>/.exec(a)?.[1] ?? a).trim().toLowerCase();
+
+// #848: DoNotContact drops a person from EVERY email, whether the caller
+// passed recipientShiftboardId or only addresses. Returns the address list
+// with them removed ("" if nobody is left).
+async function withoutDoNotContact(
+  pool: Pool,
+  addrs: string | null,
+  shiftboardId: number | undefined
+): Promise<string | null> {
+  if (!addrs) return addrs;
+  const list = addrs
+    .split(",")
+    .map((a) => a.trim())
+    .filter(Boolean);
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `SELECT LOWER(TRIM(v.email)) AS email, v.shiftboard_id
+       FROM op_volunteers v
+       JOIN op_volunteer_roles vr
+         ON vr.shiftboard_id = v.shiftboard_id
+        AND vr.role_id = ?
+        AND vr.remove_role = false
+      WHERE LOWER(TRIM(v.email)) IN (?) OR v.shiftboard_id = ?`,
+    [ROLE_DO_NOT_CONTACT_ID, list.map(addrOf), shiftboardId ?? 0]
+  );
+  if (rows.some((r) => r.shiftboard_id === shiftboardId)) return "";
+  const blocked = new Set(rows.map((r) => r.email));
+  return list.filter((a) => !blocked.has(addrOf(a))).join(", ");
+}
+
 function appendUnsubscribeFooter(
   bodyText: string,
   bodyHtml: string | undefined,
@@ -54,8 +87,14 @@ export async function enqueueEmail(
   config: MailConfig,
   args: EnqueueArgs
 ): Promise<{ id: number; skipped?: boolean }> {
-  const to = joinAddrs(args.to);
-  if (!to) throw new Error("enqueueEmail: `to` is required");
+  if (!joinAddrs(args.to)) throw new Error("enqueueEmail: `to` is required");
+  const to = await withoutDoNotContact(
+    pool,
+    joinAddrs(args.to),
+    args.recipientShiftboardId ?? undefined
+  );
+  if (!to) return { id: 0, skipped: true };
+  const cc = await withoutDoNotContact(pool, joinAddrs(args.cc), undefined);
 
   let bodyText = args.bodyText;
   let bodyHtml = args.bodyHtml;
@@ -75,11 +114,11 @@ export async function enqueueEmail(
   const [result] = await pool.execute<ResultSetHeader>(
     `INSERT INTO op_email_queue
       (\`to\`, cc, reply_to, \`from\`, subject, body_text, body_html,
-       ics_attachment, ics_filename, category)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       ics_attachment, ics_filename, attachment, attachment_filename, category)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       to,
-      joinAddrs(args.cc),
+      cc || null,
       args.replyTo ?? config.defaultReplyTo,
       config.from,
       args.subject,
@@ -87,6 +126,8 @@ export async function enqueueEmail(
       bodyHtml ?? null,
       args.ics?.content ?? null,
       args.ics?.filename ?? null,
+      args.attachment?.content ?? null,
+      args.attachment?.filename ?? null,
       args.category,
     ]
   );
@@ -104,6 +145,8 @@ interface QueueRowPacket extends RowDataPacket {
   body_html: string | null;
   ics_attachment: Buffer | null;
   ics_filename: string | null;
+  attachment: Buffer | null;
+  attachment_filename: string | null;
   category: string;
   attempts: number;
   state: EmailRow["state"];
@@ -122,7 +165,8 @@ export async function claimNextDue(pool: Pool): Promise<EmailRow | null> {
     await conn.beginTransaction();
     const [rows] = await conn.execute<QueueRowPacket[]>(
       `SELECT id, \`to\`, cc, reply_to, \`from\`, subject, body_text, body_html,
-              ics_attachment, ics_filename, category, attempts, state
+              ics_attachment, ics_filename, attachment, attachment_filename,
+              category, attempts, state
          FROM op_email_queue
         WHERE state = 'queued' AND next_attempt_at <= NOW()
         ORDER BY next_attempt_at ASC, id ASC
@@ -150,6 +194,10 @@ export async function claimNextDue(pool: Pool): Promise<EmailRow | null> {
       ics:
         r.ics_attachment && r.ics_filename
           ? { filename: r.ics_filename, content: r.ics_attachment }
+          : null,
+      attachment:
+        r.attachment && r.attachment_filename
+          ? { filename: r.attachment_filename, content: r.attachment }
           : null,
       category: r.category,
       attempts: r.attempts,
@@ -201,6 +249,28 @@ export async function markDead(
       WHERE id=?`,
     [reason, id]
   );
+}
+
+// True if `to` is the address of a volunteer whose email is flagged as
+// bouncing (op_volunteers.email_bounced_at, #785). Fails open: a DB error
+// (e.g. a box where migration 017 hasn't run) must not strand the claimed row.
+// ponytail: exact single-address match only; a multi-recipient `to` is never
+// blocked. Strip the bad address out of the list if that ever matters.
+export async function isBounced(pool: Pool, to: string): Promise<boolean> {
+  try {
+    const [rows] = await pool.execute<RowDataPacket[]>(
+      `SELECT 1
+         FROM op_volunteers
+        WHERE email_bounced_at IS NOT NULL
+          AND LOWER(email) = LOWER(?)
+        LIMIT 1`,
+      [to.trim()]
+    );
+    return rows.length > 0;
+  } catch (err) {
+    console.error("[mail:queue] isBounced check failed, sending anyway:", err);
+    return false;
+  }
 }
 
 interface CountPacket extends RowDataPacket {

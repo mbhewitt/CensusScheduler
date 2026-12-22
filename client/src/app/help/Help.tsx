@@ -1,30 +1,301 @@
 "use client";
 
-import { Menu as MenuIcon } from "@mui/icons-material";
+import { ExpandMore as ExpandMoreIcon } from "@mui/icons-material";
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Box,
   Card,
   CardContent,
   Container,
-  IconButton,
   List,
   ListItem,
   ListItemText,
-  Stack,
   Typography,
 } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
-import Image from "next/image";
+
+import NextLink from "next/link";
+import { Fragment, type ReactNode, useContext } from "react";
 
 import { Hero } from "@/components/layout/Hero";
+import { SessionContext } from "@/state/session/context";
+
+// Rebuilt from the 2026 Tablet Quick-Reference cheat sheet (per Chipper,
+// 2026-08-29). Every mention of an in-app page (Account, Training, Shifts,
+// Contact, Sign in, Reports, Volunteers, Home) is auto-linked on EVERY
+// occurrence — not just the first — via linkify() below.
+
+// Page terms → destination, longest-first so multi-word terms win. `acct`
+// resolves at render time (the signed-in volunteer's own info page, else the
+// sign-in page). `off_playa` external links aren't used here — the cheat sheet
+// is entirely in-app navigation.
+const linkTerms = (acct: string): { term: string; href: string }[] => [
+  { term: "Account page", href: acct },
+  { term: "Shifts page", href: "/shifts" },
+  { term: "Contact page", href: "/contact" },
+  { term: "Reports page", href: "/reports" },
+  { term: "Volunteers page", href: "/volunteers" },
+  { term: "Home page", href: "/" },
+  { term: "Sign in", href: "/sign-in" },
+  { term: "Sign-in", href: "/sign-in" },
+  { term: "Trainings", href: "/training" },
+  { term: "Training", href: "/training" },
+  { term: "Account", href: acct },
+  { term: "Shifts", href: "/shifts" },
+  { term: "Contact", href: "/contact" },
+  { term: "Reports", href: "/reports" },
+  { term: "Volunteers", href: "/volunteers" },
+];
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Wrap EVERY occurrence of a known page term in an in-app link, preserving the
+// original casing of the matched text. Word-boundary + case-insensitive so
+// "account", "Account", and "Account page" all link, but "accounts" inside a
+// larger word won't false-match awkwardly.
+const linkify = (text: string, acct: string): ReactNode => {
+  const terms = linkTerms(acct);
+  const re = new RegExp(
+    `\\b(${terms.map((t) => escapeRe(t.term)).join("|")})\\b`,
+    "gi"
+  );
+  const out: ReactNode[] = [];
+  let last = 0;
+  let m: RegExpExecArray | null;
+  let key = 0;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    const matched = m[0];
+    const found = terms.find((t) => t.term.toLowerCase() === matched.toLowerCase());
+    out.push(
+      <NextLink key={key++} href={found ? found.href : "#"}>
+        {matched}
+      </NextLink>
+    );
+    last = m.index + matched.length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+};
+
+interface Bullet {
+  label?: string;
+  text: string;
+}
+interface HelpSection {
+  title: string;
+  intro?: string;
+  bullets: Bullet[];
+}
+
+const SECTIONS: HelpSection[] = [
+  {
+    title: "Census Wi-Fi",
+    bullets: [
+      {
+        label: "Wi-Fi, not internet",
+        text: "The pink tablets connect to the Census Lab's local Wi-Fi so CensusScheduler can reach the on-playa server. This does not provide internet access.",
+      },
+      {
+        label: "Ignore internet warnings",
+        text: "Android or Chrome may say No internet, Connected without internet, or Offline. If CensusScheduler opens and pages update, the connection is working normally — do not switch networks just because the tablet says there is no internet.",
+      },
+      {
+        label: "Troubleshooting network problems",
+        text: "If the app will not load, be sure Wi-Fi is turned on and the tablet is connected to the Census Tablets network. If it still does not open or update, ask a Lab Host, Census Shift Lead, or Census tech for help.",
+      },
+    ],
+  },
+  {
+    title: "Census Training",
+    bullets: [
+      {
+        text: "Training is now available offline directly through the app on the pink tablets — no internet or Hive connection needed. Be sure you are signed in to receive credit for completing the Training.",
+      },
+      {
+        label: "Finding your Training",
+        text: "Sign in, open your Account page, and expand any incomplete Training checklist item. Your Account page shows the courses that apply to you. You can also browse all courses on the Training page.",
+      },
+    ],
+  },
+  {
+    title: "Your account",
+    bullets: [
+      {
+        label: "New volunteers",
+        text: "You can create a Census volunteer account directly from the app. Open the main menu (☰) at the top-left, select Sign in, then click New account.",
+      },
+      {
+        label: "Locating your passcode",
+        text: "Find your unique four-digit passcode printed on the corner of the sticker on the back of your physical Census name badge. This code is assigned specifically to your account.",
+      },
+      {
+        label: "Signing in",
+        text: "Open the main menu (☰), select Sign in, choose the Volunteer field, search by typing the first few letters of your name, select your name, enter your passcode, and tap Sign in.",
+      },
+      {
+        label: "Declining browser prompts",
+        text: "Never allow Google Chrome to save your passcode — pink tablets are shared. Always decline or dismiss any auto-save prompts from Chrome.",
+      },
+      {
+        label: "Behavioral Standards Agreement",
+        text: "All volunteers are asked to sign this agreement prior to their first shift. If unsigned, a red hand appears on your name badge. On signing in, you'll automatically be directed to review and sign.",
+      },
+    ],
+  },
+  {
+    title: "Managing your schedule",
+    bullets: [
+      {
+        label: "Viewing my shifts",
+        text: "Go to your Account page and scroll to the Shifts section for a full list of your assigned dates, times, roles, and check-in statuses.",
+      },
+      {
+        label: "Checking in to your shift",
+        text: "Toggle the pink Check in switch in your Account shifts list. This on-playa feature only becomes active when your shift is currently in progress. Gray indicates unchecked; pink confirms checked in.",
+      },
+      {
+        label: "Self-signing up (Add shift)",
+        text: "Tap Add shift on your Account page. Browse or filter the Shifts schedule (open shifts show their Filled count in bold pink). Select a shift row, choose an available position, and tap Add this shift.",
+      },
+      {
+        label: "Removing yourself",
+        text: "Tap the more-options menu (•••) next to the shift, select Remove shift, and confirm. If the position is marked critical, you must acknowledge a warning. This immediately notifies the Volunteer Coordinators.",
+      },
+      {
+        label: "Same shift, different position",
+        text: "The app does not change positions in place. To switch positions within a shift, remove yourself from the shift, then add the new position.",
+      },
+    ],
+  },
+  {
+    title: "Leaving safely",
+    bullets: [
+      {
+        text: "Tablet kiosks are shared by many volunteers, so protecting private data is a team responsibility.",
+      },
+      {
+        label: "Always sign out",
+        text: "To keep your personal details confidential, always click Sign out in the main menu when you finish. Leaving an active session lets other tablet users see your information.",
+      },
+      {
+        label: "Automatic timeout",
+        text: "The app automatically logs you out if left completely idle for five minutes.",
+      },
+      {
+        label: "Returning tablets",
+        text: "Other than stationary kiosk setups, always return portable tablets directly to a Lab Host or Shift Lead.",
+      },
+    ],
+  },
+  {
+    title: "Shift Lead & Lab Host — tablet custody and care",
+    intro:
+      "For designated helpers only: Shift Leads, Lab Hosts, and leadership volunteers.",
+    bullets: [
+      {
+        label: "Physical security",
+        text: "Tablets are vital assets donated by volunteers. Never leave a tablet unattended — keep them in your hands or in secure storage in the Data Entry Office.",
+      },
+      {
+        label: "Custody and charging",
+        text: "Retrieve tablets from the desk on the right inside the Data Entry Office. Verify they are on and check their charge before your shift. Return them to the charging station immediately afterward.",
+      },
+    ],
+  },
+  {
+    title: "Shift Lead & Lab Host — managing shifts and rosters",
+    bullets: [
+      {
+        label: "Roster operations",
+        text: "The Shifts page is the one documented route for all roster actions. Open the main menu, select Shifts, and select the correct shift row.",
+      },
+      {
+        label: "Checking in a volunteer",
+        text: "Find the volunteer's name on the roster and toggle their Check in switch on the right. Once checked in, the switch turns from light gray to pink and a green confirmation banner appears.",
+      },
+      {
+        label: "Check-in window",
+        text: "Shift Leads can check volunteers in starting one hour before and up to two hours after the scheduled shift.",
+      },
+      {
+        label: "Adding a volunteer",
+        text: "On the Shift Detail page, select Add volunteer, search for their name, select their position, and click Add volunteer to confirm.",
+      },
+      {
+        label: "Removing a volunteer",
+        text: "Open the actions menu (•••) next to their name and select Remove volunteer. If the position is critical, acknowledge the warning to proceed.",
+      },
+      {
+        label: "Overriding restrictions",
+        text: "Leads can override schedule overlaps or position limits. The app notifies you of time conflicts with an orange banner.",
+      },
+    ],
+  },
+  {
+    title: "Shift Lead & Lab Host — conducting shift reviews",
+    bullets: [
+      {
+        label: "Reviewing performance",
+        text: "Enter reviews at the end of every shift. In the roster, click the gray chat bubble with a pencil icon in the Admin Review column next to the volunteer's name.",
+      },
+      {
+        label: "Ratings and notes",
+        text: "The default rating is Meets expectations. For standout volunteers, add specific praise. If someone is marked Not a good fit (e.g., disruptive behavior), provide constructive notes.",
+      },
+      {
+        label: "Sensitive information",
+        text: "Do not type highly sensitive details into the tablet database. Write a brief note such as 'See Cinnamon regarding specifics' to keep records secure.",
+      },
+      {
+        label: "Visual status",
+        text: "The review icon turns pink once notes and ratings are successfully saved.",
+      },
+    ],
+  },
+  {
+    title: "Shift Lead & Lab Host — volunteer account assistance",
+    bullets: [
+      {
+        label: "Account lookup",
+        text: "The Volunteers page is the one documented route for account help. Use the magnifying-glass icon to search by preferred playa name or default world name.",
+      },
+      {
+        label: "Resetting a passcode",
+        text: "Helpers can reset passcodes but can never view existing ones. If a volunteer is locked out, search their name, open their record, scroll to Security > Passcode, and tap Update passcode. Hand the tablet to the volunteer to enter and confirm a new four-digit passcode, then tap Update passcode.",
+      },
+      {
+        label: "Admin notes",
+        text: "Scroll to Admin > Notes to record general, non-shift on-playa changes (e.g., travel delays) and click Update notes.",
+      },
+    ],
+  },
+  {
+    title: "Emergency fallback and support",
+    bullets: [
+      {
+        label: "The Master Binder",
+        text: "If the app or local network is down, retrieve the hard-copy shift schedules in the Census Master Binder in the Data Entry Office. Volunteers can locate their names and check in manually.",
+      },
+      {
+        label: "Who's who",
+        text: "For technical problems or tablet help, find one of our tablet experts: Captain Mew, Prizmo, Chipper, Rescue, Cinnamon, Woodie, or SimCard. You can also reach the Census tech team from the Contact page.",
+      },
+    ],
+  },
+];
 
 export const Help = () => {
-  // other hooks
-  // ------------------------------------------------------------
-  const theme = useTheme();
+  const {
+    sessionState: {
+      user: { shiftboardId },
+    },
+  } = useContext(SessionContext);
+  // "Account" links to the signed-in volunteer's own page; when signed out we
+  // send them to Sign in (from which they reach their account).
+  const acct = shiftboardId ? `/volunteers/${shiftboardId}/info` : "/sign-in";
 
-  // render
-  // ------------------------------------------------------------
   return (
     <>
       <Hero
@@ -35,302 +306,53 @@ export const Help = () => {
         text="Help"
       />
       <Container component="main">
-        <Box component="section">
+        <Box component="section" sx={{ mb: 3 }}>
           <Card>
             <CardContent>
               <Typography>
-                Below are instructions on how to perform three of the most
-                common operations available on the tablet.
+                Welcome to Black Rock City Census! These are quick-reference steps
+                for using the offline pink tablets at the Lab and navigating the
+                Census app. Whether you&apos;re a visitor browsing{" "}
+                {linkify("Reports", acct)} or a volunteer managing your{" "}
+                {linkify("Shifts", acct)}, tap any section below to open it.
               </Typography>
             </CardContent>
           </Card>
         </Box>
-        <Box component="section">
-          <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
-            Sign a volunteer in for a shift
-          </Typography>
-          <Card>
-            <CardContent>
-              <Typography>To sign in a volunteer:</Typography>
-              <List disablePadding sx={{ listStyle: "decimal", pl: 4 }}>
-                <ListItem disablePadding sx={{ display: "list-item" }}>
-                  <ListItemText primary="Open the menu by clicking the hamburger icon in the top left-hand corner of the screen." />
-                  <IconButton
-                    disabled
-                    sx={{
-                      "&:disabled": {
-                        backgroundColor: theme.palette.primary.main,
-                      },
-                    }}
-                  >
-                    <MenuIcon
-                      sx={{
-                        color: theme.palette.common.white,
-                      }}
-                    />
-                  </IconButton>
-                </ListItem>
-                <ListItem disablePadding sx={{ display: "list-item" }}>
-                  <ListItemText primary='Select "Shifts" from the menu options.' />
-                </ListItem>
-                <ListItem disablePadding sx={{ display: "list-item" }}>
-                  <ListItemText primary='Find the appropriate shift in the list and click on it to access the "Shift Volunteers" page.' />
-                  <ListItemText primary="Note: Shifts are sorted by date and time, by default." />
-                </ListItem>
-                <ListItem disablePadding sx={{ display: "list-item" }}>
-                  <ListItemText primary="Find the volunteer's name in the list and click on the toggle-switch to the right to check them in. A green notification will display at the bottom of the screen and the toggle switch will change from light gray to pink, indicating the volunteer is now checked in." />
-                  <ListItemText primary="Note: Names are sorted alphabetically, by default. You can also click the magnifying glass icon above the list on the right to type in the volunteer's default or playa name, if preferred instead of scrolling." />
-                </ListItem>
-              </List>
-              <Stack
-                alignItems="center"
-                sx={{
-                  mb: 2,
-                }}
-              >
-                <Box
-                  sx={{
-                    height: theme.spacing(60),
-                    mb: 2,
-                    position: "relative",
-                    width: 1,
-                  }}
-                >
-                  <Image
-                    alt="snapshot of shift volunteers page"
-                    fill
-                    src="/help/check-in-1.jpg"
-                    style={{
-                      objectFit: "contain",
-                    }}
-                  />
-                </Box>
-                <Typography variant="caption">
-                  Cali Green is not yet checked in.
-                </Typography>
-              </Stack>
-              <Stack
-                alignItems="center"
-                sx={{
-                  mb: 2,
-                }}
-              >
-                <Box
-                  sx={{
-                    height: theme.spacing(60),
-                    mb: 2,
-                    position: "relative",
-                    width: 1,
-                  }}
-                >
-                  <Image
-                    alt="snapshot of shift volunteers page"
-                    fill
-                    src="/help/check-in-2.jpg"
-                    style={{
-                      objectFit: "contain",
-                    }}
-                  />
-                </Box>
-                <Typography variant="caption">
-                  Cali Green is now checked in. The gray toggle is now pink and
-                  a green notification displays at the bottom of the screen.
-                </Typography>
-              </Stack>
-              <Typography>
-                If you accidentally check in the wrong volunteer, you can simply
-                click the toggle switch again, changing it back from pink to
-                gray. A notification will indicate that the volunteer is no
-                longer marked as checked in.
-              </Typography>
-            </CardContent>
-          </Card>
-        </Box>
-        <Box component="section">
-          <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
-            Create an account for a new volunteer
-          </Typography>
-          <Card>
-            <CardContent>
-              <Typography>
-                There will be extra name badges for new volunteers. These will
-                be kept with the other volunteer badges in the Data Entry Office
-                (If you cannot find the badges, locate a shift lead/member of
-                Census leadership - please see the Who&apos;s Who in the lounge
-                if you don&apos;t know who to look for).
-              </Typography>
-              <Typography>
-                New volunteer name badges are automatically assigned a passcode,
-                which will be located on the badge itself. This will become the
-                new volunteer&apos;s ongoing passcode, so it is important they
-                do not lose their badge.
-              </Typography>
-              <Typography>
-                The provided name on the new volunteer name badge will be used
-                to initially sign-up the volunteer. In this example, the name
-                provided was &quot;Red Quad.&quot; In order to add this account,
-                press the hamburger pop-out menu in the top left-hand corner of
-                the screen (looks like three horizontal lines), select
-                &quot;Sign In&quot; and locate the name on the badge in the
-                drop-down &quot;Name&quot; menu (as seen below). Use the
-                passcode on the name badge to sign the volunteer in.
-              </Typography>
-              <Stack
-                alignItems="center"
-                sx={{
-                  mb: 2,
-                }}
-              >
-                <Box
-                  sx={{
-                    height: theme.spacing(30),
-                    mb: 2,
-                    position: "relative",
-                    width: 1,
-                  }}
-                >
-                  <Image
-                    alt="snapshot of sign in page"
-                    fill
-                    src="/help/create-account-1.jpg"
-                    style={{
-                      objectFit: "contain",
-                    }}
-                  />
-                </Box>
-              </Stack>
-              <Typography>
-                After entering the passcode, you should see the screen below.
-              </Typography>
-              <Stack
-                alignItems="center"
-                sx={{
-                  mb: 2,
-                }}
-              >
-                <Box
-                  sx={{
-                    height: theme.spacing(30),
-                    position: "relative",
-                    width: 1,
-                  }}
-                >
-                  <Image
-                    alt="snapshot of volunteer account page"
-                    fill
-                    src="/help/create-account-2.jpg"
-                    style={{
-                      objectFit: "contain",
-                    }}
-                  />
-                </Box>
-              </Stack>
-              <Typography>
-                Either the lab host or volunteer can fill out the requested
-                information, followed by pressing the &quot;update&quot; button.
-                After this process is complete, the volunteer will be located in
-                our system, and can be added to the shift of their choice
-                (pending open availability).
-              </Typography>
-            </CardContent>
-          </Card>
-        </Box>
-        <Box component="section">
-          <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
-            Send a message
-          </Typography>
-          <Card>
-            <CardContent>
-              <Typography>
-                If a BRC participant would like an email reminder to fill out
-                their Census form, asks a question you do not know the answer
-                to, would like to provide anonymous feedback, or would like to
-                contact a specific volunteer coordinator or Census lead, you can
-                select the hamburger pop-out menu in the top left-hand corner of
-                the screen (looks like three horizontal lines) and select
-                &quot;Contact.&quot; From there, the participant can select the
-                option that fits their needs. &quot;Send me a reminder&quot;
-                will be the first available option at the top of the drop-down
-                menu, in addition to the specific names of possible individuals
-                they might be trying to contact (see example below).
-              </Typography>
-              <Box
-                sx={{
-                  height: theme.spacing(30),
-                  position: "relative",
-                  width: 1,
-                }}
-              >
-                <Image
-                  alt="snapshot of contact page"
-                  fill
-                  src="/help/send-message-1.jpg"
-                  style={{
-                    objectFit: "contain",
-                  }}
-                />
-              </Box>
-              <Stack direction="row" gap={2}>
-                <Box sx={{ flex: 1 }}>
-                  <Typography paragraph>
-                    Ask the participant to{" "}
-                    <strong>double check their email address</strong>, as every
-                    year many email addresses are entered incorrectly.
-                    Unanswered questions will be addressed post-event via an
-                    email reply.{" "}
-                    <strong>
-                      Make sure to use the checkbox feature to select
-                      &quot;reply wanted after Burning Man&quot; as seen above!
-                    </strong>
+
+        <Box component="section" sx={{ mb: 4 }}>
+          {SECTIONS.map((section) => (
+            <Accordion key={section.title} disableGutters>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Typography sx={{ fontWeight: 700 }}>{section.title}</Typography>
+              </AccordionSummary>
+              <AccordionDetails>
+                {section.intro && (
+                  <Typography color="text.secondary" sx={{ mb: 1 }}>
+                    {linkify(section.intro, acct)}
                   </Typography>
-                  <Typography paragraph>
-                    If for some reason the interface isn&apos;t working, there
-                    will be an “Unanswered Questions” book at the Census Lab for
-                    participants to write down their contact information and
-                    question. In this case, please ask them to write clearly!
-                  </Typography>
-                  <Typography>
-                    If you still have questions about using the tablet, please
-                    consult the Census Lab Tablet Guide. Access a digital copy
-                    of the tablet guide in the file folder on this tablet. A
-                    printed copy is also available in the Census Lab binder,
-                    which is located in the Data Entry Office. You can also ask
-                    a shift lead or volunteer coordinator to help or look for
-                    one of the volunteers shown on the &quot;Who&apos;s Who
-                    board&quot;, which can be found in the Census Lounge area.
-                  </Typography>
-                </Box>
-                <Stack
-                  alignItems="center"
-                  sx={{
-                    flex: 1,
-                  }}
-                >
-                  <Box
-                    sx={{
-                      height: theme.spacing(60),
-                      mb: 2,
-                      position: "relative",
-                      width: 1,
-                    }}
-                  >
-                    <Image
-                      alt="snapshot of to drop-down options in contact page"
-                      fill
-                      src="/help/send-message-2.jpg"
-                      style={{
-                        objectFit: "contain",
-                      }}
-                    />
-                  </Box>
-                  <Typography variant="caption">
-                    Drop-down menu when searching for a specific role lead or
-                    core volunteer.
-                  </Typography>
-                </Stack>
-              </Stack>
-            </CardContent>
-          </Card>
+                )}
+                <List disablePadding sx={{ listStyle: "disc", pl: 4 }}>
+                  {section.bullets.map((b, i) => (
+                    <ListItem
+                      key={i}
+                      disablePadding
+                      sx={{ display: "list-item", mb: 0.5 }}
+                    >
+                      <ListItemText
+                        primary={
+                          <Fragment>
+                            {b.label && <strong>{b.label}: </strong>}
+                            {linkify(b.text, acct)}
+                          </Fragment>
+                        }
+                      />
+                    </ListItem>
+                  ))}
+                </List>
+              </AccordionDetails>
+            </Accordion>
+          ))}
         </Box>
       </Container>
     </>

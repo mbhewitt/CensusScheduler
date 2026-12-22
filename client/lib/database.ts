@@ -78,6 +78,12 @@ const basePool = mysql
     keepAliveInitialDelay: 10_000,
     maxIdle: 5,
     password: process.env.MYSQL_PASSWORD,
+    // A request value must reach SQL as a value: an object parameter is sent
+    // as a string, never expanded into `key` = value SQL. Do not remove.
+    stringifyObjects: true,
+    // Optional — defaults to 3306 when unset (prod/CI). Lets local e2e point at
+    // a MariaDB container on a non-default port.
+    ...(process.env.MYSQL_PORT ? { port: Number(process.env.MYSQL_PORT) } : {}),
     user: process.env.MYSQL_USER,
     ...sslOption,
   })
@@ -148,6 +154,7 @@ export function createFreshConnection() {
     dateStrings: true,
     host: process.env.MYSQL_HOST,
     password: process.env.MYSQL_PASSWORD,
+    stringifyObjects: true, // same rule as the pool above
     user: process.env.MYSQL_USER,
     ...sslOption,
   });

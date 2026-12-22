@@ -5,7 +5,11 @@ import type {
   IReqShiftPositionItem,
   IResShiftPositionRowItem,
 } from "@/components/types/shifts/positions";
+import { actor } from "@/lib/actor";
+import { toDescriptionHtml } from "@/lib/content";
+import { withWriteGuard } from "@/lib/withWriteGuard";
 import { generateId } from "@/utils/generateId";
+import { isName } from "@/lib/setupRules";
 import { pool } from "lib/database";
 
 const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -48,9 +52,16 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
         name: positionName,
         prerequisite: { id: prerequisiteId },
         role: { id: roleId },
+        hiddenRole: { id: hiddenRoleId } = { id: 0 },
         startTimeOffset,
       }: IReqShiftPositionItem = JSON.parse(req.body);
-      const positionIdNew = generateId(
+      // #852: the form's required fields
+      if (!isName(positionName)) {
+        return res
+          .status(400)
+          .json({ statusCode: 400, message: "A name is required." });
+      }
+      const positionIdNew = await generateId(
         `SELECT position_type_id
         FROM op_position_type
         WHERE position_type_id=?`
@@ -58,16 +69,17 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
 
       await pool.query(
         // must use backticks for "lead" keyword
-        "INSERT INTO op_position_type (create_position, critical, end_time_offset, `lead`, position_details, position_type_id, position, prerequisite_id, role_id, start_time_offset) VALUES (true, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        `INSERT INTO op_position_type (changed_by, create_position, critical, end_time_offset, \`lead\`, position_details, position_type_id, position, prerequisite_id, role_id, hidden_role_id, start_time_offset) VALUES (${actor()}, true, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           critical,
           endTimeOffset,
           lead,
-          details,
+          toDescriptionHtml(details),
           positionIdNew,
           positionName,
           prerequisiteId,
           roleId,
+          hiddenRoleId || null,
           startTimeOffset,
         ]
       );
@@ -90,4 +102,8 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 };
 
-export default shiftPositions;
+// Super admin only, like the setup pages' AuthGate (#535, #687).
+export default withWriteGuard(shiftPositions, "superadmin", {
+  draft: true,
+  permission: "shift_setup:update",
+});

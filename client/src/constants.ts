@@ -1,6 +1,4 @@
 // account page form
-export const HELPER_TEXT_EMERGENCY_CONTACT =
-  "How to reach your emergency contact on or off playa";
 export const HELPER_TEXT_LOCATION =
   "How to find you on playa and any other relevant info";
 
@@ -12,15 +10,19 @@ export const HELPER_TEXT_LOCATION =
 export const CONTACT_RECIPIENTS: Record<string, string> = {
   "Volunteer Coordinator": "censusvolunteercoordinators@burningman.org",
   "Census Manager": "ann.norton@burningman.org, random@burningman.org",
-  Data: "aaron.shev@burningman.org",
-  Technology: "mu@burningman.org, chipper@burningman.org, rqreyes@gmail.com",
+  "Data Nerds": "aaron.shev@burningman.org",
+  "App Help/Feedback":
+    "mu@burningman.org, chipper@burningman.org, rqreyes@gmail.com",
 };
 export const CONTACT_RECIPIENT_LABELS = Object.keys(CONTACT_RECIPIENTS).sort();
+// The contact category whose submissions also post to the #app-feedback Discord
+// webhook + get a "Tablet app feedback ID". Must match a CONTACT_RECIPIENTS key.
+export const CONTACT_APP_FEEDBACK_LABEL = "App Help/Feedback";
 
 // review dialog - radio options
 export const legendList = [
   "Consider for leadership",
-  "Exceeds expections",
+  "Exceeds expectations",
   "Meets expectations",
   "Needs coaching",
   "Not a good fit",
@@ -71,6 +73,14 @@ export const SESSION_STATE_STORAGE = "sessionStateStorage";
 export const CHECK_IN_BEFORE_HOURS = 1;
 export const CHECK_OUT_AFTER_HOURS = 2;
 
+// No-login (walk-up) check-in window on a provisioned tablet: a shift can be
+// checked into with no session from this many minutes before the shift START to
+// this many minutes after the shift START. Enforced server-side in
+// /api/shifts/[timeId]/volunteers; mirrored in the UI. (Per Mew 2026-08-26 —
+// intentionally start-relative, unlike the broader authed SHIFT_DURING window.)
+export const CHECK_IN_WINDOW_BEFORE_MIN = 30;
+export const CHECK_IN_WINDOW_AFTER_MIN = 30;
+
 // check-in types
 export const SHIFT_FUTURE = "shiftFuture";
 export const SHIFT_DURING = "shiftDuring";
@@ -92,6 +102,16 @@ export const ROLE_ADMIN_ID = 2;
 export const ROLE_BEHAVIORAL_STANDARDS_ID = 1000012;
 export const ROLE_CORE_CREW_ID = 13184;
 export const ROLE_EMAIL_UNSUBSCRIBED_ID = 2000020;
+// exclusions (#848, migration 031)
+export const ROLE_NO_LOGIN_ID = 2000040;
+export const ROLE_NO_CAMPING_ID = 2000041;
+export const ROLE_NO_TICKET_HELP_ID = 2000042;
+export const ROLE_DO_NOT_CONTACT_ID = 2000043;
+export const ROLE_FORM_EDITOR_ID = 2000044; // #844: edits forms alongside SuperAdmin
+export const ROLE_CONTENT_EDITOR_ID = 2000047; // #795: edits + publishes copy alongside SuperAdmin
+export const ROLE_LEAD_INVITE_ID = 2000050; // #760: asked for lead-shift preferences
+export const ROLE_CENSUS_DRIVER_ID = 36983; // standing role (Mew 11/30)
+export const ROLE_PUMPKIN_USER_ID = 2000030;
 export const ROLE_SUPER_ADMIN_ID = 1;
 
 // sockets
@@ -107,3 +127,34 @@ export const TOGGLE_CHECK_IN_REQ = "toggleCheckInReq";
 export const TOGGLE_CHECK_IN_RES = "toggleCheckInRes";
 export const UPDATE_REVIEW_REQ = "updateReviewReq";
 export const UPDATE_REVIEW_RES = "updateReviewRes";
+
+// valid arrival datenames in display order (the info page and its API, #852)
+export const ARRIVAL_DATENAMES = [
+  "EarlyThur",
+  "EarlyFri",
+  "EarlyMan",
+  "PreSun",
+  "PreMon",
+  "PreTue",
+  "PreWed",
+  "PreThur",
+  "PreFri",
+  "PreSat",
+  "OpenSun",
+  "Mon",
+  "Tue",
+  "Wed",
+  "Thur",
+  "Fri",
+  "BurnSat",
+  "TempleSun",
+];
+
+// #852: built-in roles the Roles page won't rename, hide or delete, and
+// neither will its API
+export const PROTECTED_ROLE_IDS: readonly number[] = [
+  ROLE_SUPER_ADMIN_ID,
+  ROLE_ADMIN_ID,
+  ROLE_CORE_CREW_ID,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
+];

@@ -1,4 +1,5 @@
 import path from "path";
+
 import { defineConfig, devices } from "@playwright/test";
 
 const clientDir = path.resolve(__dirname, "..");
@@ -16,6 +17,10 @@ export default defineConfig({
   },
   use: {
     baseURL: "http://localhost:3000",
+    // #907: setup routes take writes only as the publish of a draft. Specs
+    // test those routes directly, so every request is sent as a publish;
+    // 46-drafts makes its own contexts without it.
+    extraHTTPHeaders: { "x-census-publish": "1" },
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     video: "retain-on-failure",
@@ -27,20 +32,23 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npx next dev",
+    // Use a production build, not `next dev`. Dev compiles each route on its
+    // first request, and under full-suite load those cold-compiles routinely
+    // blow the per-action timeouts (a route's first test flakes while a later
+    // one on the same route passes). `next build && next start` serves
+    // pre-compiled routes so timing is stable across the whole suite.
+    command: "npx next build && npx next start",
     cwd: clientDir,
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
+    timeout: 300_000,
     // Defaults let the Okta sign-in regression tests run without external
     // setup. Real deployments override these via .env.production. Tests
     // never hit a real Okta tenant — they only assert that /api/auth/okta
     // builds the correct 302 against whatever issuer is configured.
     env: {
-      NEXT_PUBLIC_OKTA_ENABLED:
-        process.env.NEXT_PUBLIC_OKTA_ENABLED ?? "true",
-      NEXT_PUBLIC_PIN_ENABLED:
-        process.env.NEXT_PUBLIC_PIN_ENABLED ?? "true",
+      NEXT_PUBLIC_OKTA_ENABLED: process.env.NEXT_PUBLIC_OKTA_ENABLED ?? "true",
+      NEXT_PUBLIC_PIN_ENABLED: process.env.NEXT_PUBLIC_PIN_ENABLED ?? "true",
       OKTA_CLIENT_ID: process.env.OKTA_CLIENT_ID ?? "test-client-id",
       OKTA_ISSUER:
         process.env.OKTA_ISSUER ??
@@ -53,6 +61,14 @@ export default defineConfig({
       // which signs a cookie with this same value.
       SESSION_SECRET:
         process.env.SESSION_SECRET ?? "e2e-test-session-secret-not-for-prod",
+      // Bearer for the machine routes under /api/cron (#875 spec 36)
+      CRON_SECRET: process.env.CRON_SECRET ?? "e2e-cron-secret-not-for-prod",
+      // #734: survey answers are sealed with this (32 bytes, base64)
+      ENTRY_DATA_KEY:
+        process.env.ENTRY_DATA_KEY ??
+        "ZTJlLWVudHJ5LWtleS1ub3QtZm9yLXByb2QtMDAwMDA=",
+      // #762: uploaded photos go to local disk when Drive isn't configured
+      PHOTOS_DIR: process.env.PHOTOS_DIR ?? "/tmp/census-e2e-photos/",
     },
   },
 });

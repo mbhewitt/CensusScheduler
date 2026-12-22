@@ -14,8 +14,10 @@ import {
   Card,
   CardActions,
   CardContent,
+  Checkbox,
   CircularProgress,
   Container,
+  FormControlLabel,
   Grid,
   List,
   ListItem,
@@ -44,10 +46,8 @@ import type {
   IResVolunteerAccount,
   IResVolunteerRoleItem,
 } from "@/components/types/volunteers";
-import {
-  HELPER_TEXT_EMERGENCY_CONTACT,
-  HELPER_TEXT_LOCATION,
-} from "@/constants";
+import { HELPER_TEXT_LOCATION } from "@/constants";
+import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { checkIsAdmin } from "@/utils/checkIsRoleExist";
@@ -58,20 +58,18 @@ interface IAccountProps {
 }
 interface IFormValues {
   email: string;
-  emergencyContact: string;
+  emailBounced: boolean;
   location: string;
   notes: string;
-  phone: string;
   playaName: string;
   worldName: string;
 }
 
 const defaultValues: IFormValues = {
   email: "",
-  emergencyContact: "",
+  emailBounced: false,
   location: "",
   notes: "",
-  phone: "",
   playaName: "",
   worldName: "",
 };
@@ -107,31 +105,29 @@ export const Account = ({ shiftboardId }: IAccountProps) => {
 
   // other hooks
   // ------------------------------------------------------------
-  const { control, handleSubmit, reset } = useForm({
+  const {
+    control,
+    formState: { isDirty },
+    handleSubmit,
+    reset,
+  } = useForm({
     defaultValues,
   });
   const { enqueueSnackbar } = useSnackbar();
+  useUnsavedChangesWarning(isDirty);
 
   // side effects
   // ------------------------------------------------------------
   useEffect(() => {
     if (data) {
-      const {
-        email,
-        emergencyContact,
-        location,
-        notes,
-        phone,
-        playaName,
-        worldName,
-      } = data;
+      const { email, emailBouncedAt, location, notes, playaName, worldName } =
+        data;
 
       reset({
         email,
-        emergencyContact,
+        emailBounced: Boolean(emailBouncedAt),
         location,
         notes,
-        phone,
         playaName,
         worldName,
       });
@@ -153,6 +149,8 @@ export const Account = ({ shiftboardId }: IAccountProps) => {
       const body: IReqVolunteerAccount = formValues;
 
       await trigger({ body, method: "PATCH" });
+      // saved: make these values the new baseline so the unsaved warning clears
+      reset(formValues);
 
       enqueueSnackbar(
         <SnackbarText>
@@ -228,7 +226,7 @@ export const Account = ({ shiftboardId }: IAccountProps) => {
             <Card>
               <CardContent>
                 <Typography>
-                  World name, email, and phone number fields are displayed for
+                  Default world name and email fields are displayed for
                   reference only. You can update your playa name below for this
                   Census season, but it won&apos;t affect your Burner profile or
                   carry over to future seasons.
@@ -308,22 +306,18 @@ export const Account = ({ shiftboardId }: IAccountProps) => {
                         />
                       )}
                     />
-                  </Grid>
-                  <Grid size={6}>
-                    <Controller
-                      control={control}
-                      name="phone"
-                      render={({ field }) => (
-                        <TextField
-                          {...field}
-                          disabled={!isCreated}
-                          fullWidth
-                          label="Phone"
-                          type="phone"
-                          variant="standard"
-                        />
-                      )}
-                    />
+                    {isAdmin && (
+                      <Controller
+                        control={control}
+                        name="emailBounced"
+                        render={({ field: { value, ...field } }) => (
+                          <FormControlLabel
+                            control={<Checkbox {...field} checked={value} />}
+                            label="Email bounced (stop sending)"
+                          />
+                        )}
+                      />
+                    )}
                   </Grid>
                   <Grid size={6}>
                     <Controller
@@ -335,21 +329,6 @@ export const Account = ({ shiftboardId }: IAccountProps) => {
                           fullWidth
                           helperText={HELPER_TEXT_LOCATION}
                           label="Location"
-                          variant="standard"
-                        />
-                      )}
-                    />
-                  </Grid>
-                  <Grid size={6}>
-                    <Controller
-                      control={control}
-                      name="emergencyContact"
-                      render={({ field }) => (
-                        <TextField
-                          {...field}
-                          fullWidth
-                          helperText={HELPER_TEXT_EMERGENCY_CONTACT}
-                          label="Emergency contact"
                           variant="standard"
                         />
                       )}

@@ -1,15 +1,18 @@
 import { test, expect } from "@playwright/test";
 import {
   insertVolunteer,
+  insertFullShift,
   assignRole,
   closePool,
   cleanupAllTestData,
 } from "../helpers/db";
 import {
-  IDS,
   ADMIN_VOLUNTEER,
+  FUTURE_SHIFT,
+  IDS,
   ROLE_ADMIN_ID,
   ROLE_SUPER_ADMIN_ID,
+  publishDrafts,
   signInAsBuiltinAdmin,
 } from "../fixtures/test-data";
 
@@ -19,6 +22,10 @@ test.describe("Admin Shift Categories", () => {
     await insertVolunteer(ADMIN_VOLUNTEER);
     await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_ADMIN_ID);
     await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_SUPER_ADMIN_ID);
+    // Seed a shift so the list has a category to display AND the create
+    // dialog's Department <Select> has an existing department to choose
+    // (the field now picks from existing departments, not free text).
+    await insertFullShift(FUTURE_SHIFT);
   });
 
   test.afterAll(async () => {
@@ -59,10 +66,13 @@ test.describe("Admin Shift Categories", () => {
       .getByLabel("Name")
       .fill("E2E Test Category");
 
-    // Department is an MUI Select (combobox) - click to open and select first option
+    // Department is an MUI Select (combobox) - click to open and select first
+    // option. The field is a standardized required Select, so its accessible
+    // name carries the required asterisk ("Department *"); match with a regex
+    // like the sibling shift-type specs do.
     const departmentSelect = page
       .getByRole("dialog")
-      .getByRole("combobox", { name: "Department" });
+      .getByRole("combobox", { name: /Department/ });
     await departmentSelect.click();
     await page.getByRole("option").first().click();
 
@@ -72,10 +82,15 @@ test.describe("Admin Shift Categories", () => {
       .getByRole("button", { name: /create shift category/i })
       .click();
 
-    // Verify success
+    // saved as a draft; published, it's in the list
+    await expect(page.getByText(/saved as a draft/i)).toBeVisible({
+      timeout: 5_000,
+    });
+    await publishDrafts(page);
+    await page.reload();
     await expect(
-      page.getByText(/has been created/i)
-    ).toBeVisible({ timeout: 5_000 });
+      page.locator("td").filter({ hasText: "E2E Test Category" }).first()
+    ).toBeVisible({ timeout: 10_000 });
   });
 
   test("should display existing categories", async ({ page }) => {

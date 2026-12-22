@@ -10,7 +10,9 @@ COPY yarn.lock /client
 
 # `yarn cache clean` after install drops ~2.2 GB of downloaded tarballs
 # that would otherwise live forever in this layer.
-RUN yarn install --frozen-lockfile && yarn cache clean
+# Long network timeout: the small test droplet times out fetching big
+# tarballs (@mui/icons-material) at yarn's 30s default.
+RUN yarn install --frozen-lockfile --network-timeout 600000 && yarn cache clean
 
 COPY . /client
 

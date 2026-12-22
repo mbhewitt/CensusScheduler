@@ -2,6 +2,7 @@
 
 import {
   Chat as ChatIcon,
+  Edit as EditIcon,
   Groups3 as Groups3Icon,
   ManageAccounts as ManageAccountsIcon,
   MoreHoriz as MoreHorizIcon,
@@ -26,6 +27,7 @@ import {
   Stack,
   Switch,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
 import dayjs from "dayjs";
 import Link from "next/link";
@@ -35,7 +37,9 @@ import { io } from "socket.io-client";
 import useSWR, { KeyedMutator } from "swr";
 import useSWRMutation from "swr/mutation";
 
+import { FormattedText } from "@/components/general/FormattedText";
 import { ShiftVolunteersDialogAdd } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogAdd";
+import { ShiftVolunteersDialogEdit } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogEdit";
 import { ShiftVolunteersDialogRemove } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogRemove";
 import { ShiftVolunteersDialogReview } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogReview";
 import { BreadcrumbsNav } from "@/components/general/BreadcrumbsNav";
@@ -43,9 +47,11 @@ import { DataTable } from "@/components/general/DataTable";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { MoreMenu } from "@/components/general/MoreMenu";
+import { ShareButton } from "@/components/general/ShareButton";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
 import type { IReqSwitchValues, ISwitchValues } from "@/components/types";
+import { DraftBanner } from "@/components/drafts/DraftBanner";
 import type {
   IResShiftPositionCountItem,
   IResShiftVolunteerInformation,
@@ -62,12 +68,19 @@ import {
   UPDATE_REVIEW_RES,
   UPDATE_TYPE_CHECK_IN,
 } from "@/constants";
+import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
+import { useNow } from "@/hooks/useNow";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
-import { checkIsAdmin, checkIsAuthenticated } from "@/utils/checkIsRoleExist";
+import {
+  checkIsAdmin,
+  checkIsAuthenticated,
+  checkIsSuperAdmin,
+} from "@/utils/checkIsRoleExist";
+import { confirmUncheckIn } from "@/utils/confirmUncheckIn";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
-import { getCheckInType } from "@/utils/getCheckInType";
+import { getCheckInType, isCheckInWindowOpen } from "@/utils/getCheckInType";
 import {
   setCellHeaderPropsCenter,
   setCellPropsCenter,
@@ -84,6 +97,7 @@ interface IShiftVolunteersProps {
 interface IDialogCurrentState {
   dialogItem: number;
   shift: {
+    critical: boolean;
     positionName: string;
     timePositionId: number;
   };
@@ -96,6 +110,10 @@ interface IDialogCurrentState {
   };
 }
 
+const BS_UNSIGNED_TEXT = "Has not signed Behavioral Standards";
+// #848: signed up before an exclusion role hid this shift from them
+const EXCLUDED_TEXT = "(excluded)";
+
 const socket = io();
 export const ShiftVolunteers = ({
   timeId: timeIdParam,
@@ -103,23 +121,31 @@ export const ShiftVolunteers = ({
   // context
   // ------------------------------------------------------------
   const {
-    developerModeState: {
-      accountType,
-      dateTime: { value: dateTimeValue },
-    },
+    developerModeState: { accountType },
   } = useContext(DeveloperModeContext);
+  // Live, ticking "now" (respects the dev-mode clock override). Reading the
+  // frozen developer-mode dateTime directly left the check-in window stuck at
+  // page-load time, so boxes never appeared until a reload (Chipper 2026-09-08).
+  const now = useNow();
   const {
     sessionState: {
       settings: { isAuthenticated: isAuthenticatedSession },
-      user: { roleList },
+      user: { roleList, shiftboardId },
     },
   } = useContext(SessionContext);
+  // On-playa (walk-up) mode lets non-admins check people in / add during a
+  // shift; off-playa those are admin-only. A provisioned tablet counts as
+  // on-playa (matches the server gate isOnPlayaRequest). undefined→false while
+  // the device check resolves, so the walk-up affordances just appear a beat
+  // later on a tablet rather than flashing wrong.
+  const isOnPlaya = useIsOnPlaya() === true;
 
   // state
   // ------------------------------------------------------------
   const [dialogCurrent, setDialogCurrent] = useState<IDialogCurrentState>({
     dialogItem: 0,
     shift: {
+      critical: false,
       positionName: "",
       timePositionId: 0,
     },
@@ -132,6 +158,7 @@ export const ShiftVolunteers = ({
     },
   });
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
 
   // fetching, mutation, and revalidation
   // ------------------------------------------------------------
@@ -153,6 +180,8 @@ export const ShiftVolunteers = ({
   // other hooks
   // ------------------------------------------------------------
   const { enqueueSnackbar } = useSnackbar();
+  // match the same 600px breakpoint the shared DataTable switches at
+  const isMobile = useMediaQuery("(max-width:600px)");
 
   // side effects
   // ------------------------------------------------------------
@@ -165,6 +194,7 @@ export const ShiftVolunteers = ({
         socket.on(
           ADD_SHIFT_VOLUNTEER_RES,
           ({
+            bsSigned,
             isCheckedIn,
             notes,
             playaName,
@@ -177,8 +207,15 @@ export const ShiftVolunteers = ({
             if (dataShiftVolunteersItem) {
               const dataMutate = structuredClone(dataShiftVolunteersItem);
               dataMutate.volunteerList.push({
+                bsSigned,
+                canReview: false,
+                // socket payload has no critical flag; mutate() revalidates
+                // right after, which fills in the real value
+                critical: false,
                 isCheckedIn,
+                isExcluded: false,
                 notes,
+                pastReviews: [],
                 playaName,
                 positionName,
                 rating,
@@ -207,39 +244,17 @@ export const ShiftVolunteers = ({
                   volunteerItem.shiftboardId === shiftboardId
               );
               if (shiftVolunteerItemUpdate) {
-                shiftVolunteerItemUpdate.isCheckedIn = checked ? "" : "Yes";
+                shiftVolunteerItemUpdate.isCheckedIn = checked;
               }
 
               mutateShiftVolunteersItem(dataMutate);
             }
           }
         );
-        socket.on(
-          UPDATE_REVIEW_RES,
-          ({
-            notes,
-            rating,
-            shiftboardId,
-          }: {
-            notes: string;
-            rating: number;
-            shiftboardId: number;
-          }) => {
-            if (dataShiftVolunteersItem) {
-              const dataMutate = structuredClone(dataShiftVolunteersItem);
-              const shiftVolunteerItemUpdate = dataMutate.volunteerList.find(
-                (volunteerItem: IResShiftVolunteerRowItem) =>
-                  volunteerItem.shiftboardId === shiftboardId
-              );
-              if (shiftVolunteerItemUpdate) {
-                shiftVolunteerItemUpdate.notes = notes;
-                shiftVolunteerItemUpdate.rating = rating;
-              }
-
-              mutateShiftVolunteersItem(dataMutate);
-            }
-          }
-        );
+        // #940: carries no review; refetch what this viewer may see
+        socket.on(UPDATE_REVIEW_RES, () => {
+          mutateShiftVolunteersItem();
+        });
         socket.on(REMOVE_SHIFT_VOLUNTEER_RES, ({ shiftboardId }) => {
           if (dataShiftVolunteersItem) {
             const dataMutate = structuredClone(dataShiftVolunteersItem);
@@ -280,11 +295,20 @@ export const ShiftVolunteers = ({
     isAuthenticatedSession
   );
   const isAdmin = checkIsAdmin(accountType, roleList);
+  // #940: the server says what this viewer may do to others on this shift
+  const can = dataShiftVolunteersItem.can;
+  const hasReviewColumn = dataShiftVolunteersItem.volunteerList.some(
+    (volunteerItem) => volunteerItem.canReview
+  );
+  const isSuperAdmin = checkIsSuperAdmin(accountType, roleList);
 
   const handleCheckInToggle = async ({
     shift: { positionName, timePositionId },
     volunteer: { isCheckedIn, playaName, shiftboardId, worldName },
   }: ISwitchValues) => {
+    if (!confirmUncheckIn(isCheckedIn, playaName, worldName, positionName)) {
+      return;
+    }
     const body: IReqSwitchValues = {
       isCheckedIn,
       shiftboardId,
@@ -334,19 +358,30 @@ export const ShiftVolunteers = ({
 
   // evaluate the check-in type and available features
   const checkInType = getCheckInType({
-    dateTime: dayjs(dateTimeValue),
+    dateTime: now,
     endTime: dayjs(dataShiftVolunteersItem.shift.endTime),
     startTime: dayjs(dataShiftVolunteersItem.shift.startTime),
   });
   const isShiftCanceled = Boolean(dataShiftVolunteersItem.shift.canceled);
+  // Whether the current viewer is already on this shift. Drives the share
+  // message wording and hides the non-admin "Add this shift" self-signup
+  // button (you can't add a shift you're already on).
+  const isSignedUp =
+    shiftboardId > 0 &&
+    dataShiftVolunteersItem.volunteerList.some(
+      (volunteerItem) => volunteerItem.shiftboardId === shiftboardId
+    );
   let isVolunteerAddAvailable = false;
   let isCheckInAvailable = false;
 
   switch (checkInType) {
     case SHIFT_FUTURE: {
+      // Admins add other volunteers; a non-admin self-signs-up, but only if
+      // they're not already on the shift and a slot is open.
       isVolunteerAddAvailable =
-        isAdmin ||
+        can.add ||
         (isAuthenticated &&
+          !isSignedUp &&
           dataShiftVolunteersItem.positionList.some(
             (positionItem: IResShiftPositionCountItem) =>
               positionItem.slotsTotal - positionItem.slotsFilled > 0
@@ -354,13 +389,16 @@ export const ShiftVolunteers = ({
       break;
     }
     case SHIFT_DURING: {
-      isVolunteerAddAvailable = true;
-      isCheckInAvailable = true;
+      // On-playa: whoever is running the shift can check people in and a
+      // non-admin can still self-add unless already on it. Off-playa both are
+      // admin-only (enforced server-side in the API route too).
+      isVolunteerAddAvailable = can.add || (isOnPlaya && !isSignedUp);
+      isCheckInAvailable = can.checkIn;
       break;
     }
     case SHIFT_PAST: {
-      isVolunteerAddAvailable = isAdmin;
-      isCheckInAvailable = isAdmin;
+      isVolunteerAddAvailable = can.add;
+      isCheckInAvailable = can.checkIn;
       break;
     }
     default: {
@@ -373,10 +411,37 @@ export const ShiftVolunteers = ({
   // row-level remove buttons) are intentionally still available so
   // already-assigned volunteers can drop themselves, which fires
   // the cancellation .ics if they hadn't already gotten one.
+  //
+  // Check-in is NOT blocked here (Mew 2026-10-02: a canceled shift earns CSP
+  // for ticket purposes only if the volunteer is marked as having shown up).
+  // A shift can be canceled after people have already travelled to it, and the
+  // lead still needs to record who turned up before sending them home —
+  // otherwise that credit can never be awarded. The server already permits it:
+  // the PATCH check-in path never consults st.canceled, only the POST add path
+  // does (api/shifts/[timeId]/volunteers/index.ts: "Block adds on canceled
+  // shifts"). Walk-up NO-login check-in stays blocked below.
   if (isShiftCanceled) {
     isVolunteerAddAvailable = false;
-    isCheckInAvailable = false;
   }
+  // Walk-up, NO-login check-in on a provisioned tablet: allowed only inside the
+  // ±30-min-of-start window (the server enforces the same window). Authed users
+  // keep the broader availability set above. Per Mew 2026-08-26 (option B).
+  if (
+    isOnPlaya &&
+    !isAuthenticated &&
+    !isShiftCanceled &&
+    isCheckInWindowOpen(dayjs(dataShiftVolunteersItem.shift.startTime), now)
+  ) {
+    isCheckInAvailable = true;
+  }
+  // Non-admins may remove THEMSELVES from a future/during shift — mirrors the
+  // account page (past shifts stay admin-only). Canceled shifts intentionally
+  // still allow self-removal (see the comment above). Admins keep the full
+  // remove-anyone menu.
+  const isSelfRemoveAvailable = (rowShiftboardId: number): boolean =>
+    isAuthenticated &&
+    rowShiftboardId === shiftboardId &&
+    checkInType !== SHIFT_PAST;
 
   // prepare datatable positions
   const columnListPositions = [
@@ -412,10 +477,9 @@ export const ShiftVolunteers = ({
     filter: false,
     pagination: false,
     search: false,
-    sortOrder: {
-      direction: "asc" as const,
-      name: "Name",
-    },
+    // No default sortOrder: the API already returns positions in priority
+    // order (lead first, then non-lead critical, then the rest alphabetically).
+    // Column headers stay clickable for ad-hoc re-sorting.
   };
 
   // prepare datatable volunteers
@@ -425,7 +489,7 @@ export const ShiftVolunteers = ({
       options: { filter: false, sortThirdClickReset: true },
     },
     {
-      name: "World name",
+      name: "Default world name",
       options: { filter: false, sortThirdClickReset: true },
     },
     { name: "Position", options: { sortThirdClickReset: true } },
@@ -441,32 +505,48 @@ export const ShiftVolunteers = ({
     },
   ];
   if (isAdmin) {
-    columnListVolunteers.push(
-      {
-        name: "Admin review",
-        options: {
-          filter: false,
-          searchable: false,
-          setCellHeaderProps: setCellHeaderPropsCenter,
-          setCellProps: setCellPropsCenter,
-          sort: false,
-        },
+    columnListVolunteers.push({
+      name: "Behavioral Standards",
+      options: { filter: false, sortThirdClickReset: true },
+    });
+  }
+  if (hasReviewColumn) {
+    columnListVolunteers.push({
+      name: "Review",
+      options: {
+        filter: false,
+        searchable: false,
+        setCellHeaderProps: setCellHeaderPropsCenter,
+        setCellProps: setCellPropsCenter,
+        sort: false,
       },
-      {
-        name: "Admin actions",
-        options: {
-          filter: false,
-          searchable: false,
-          setCellHeaderProps: setCellHeaderPropsCenter,
-          setCellProps: setCellPropsCenter,
-          sort: false,
-        },
-      }
-    );
+    });
+  }
+  // Actions column: admins always get it (remove anyone); a non-admin gets it
+  // only when their own removable row is on the roster. Row arrays below must
+  // stay in lockstep with the pushed columns — MUIDataTable maps cells to
+  // columns by index and silently drops extras.
+  const hasActionsColumn =
+    can.remove || (isSignedUp && isSelfRemoveAvailable(shiftboardId));
+  if (hasActionsColumn) {
+    columnListVolunteers.push({
+      name: can.remove ? "Roster actions" : "Actions",
+      options: {
+        filter: false,
+        searchable: false,
+        setCellHeaderProps: setCellHeaderPropsCenter,
+        setCellProps: setCellPropsCenter,
+        sort: false,
+      },
+    });
   }
   const dataTableVolunteers = dataShiftVolunteersItem.volunteerList.map(
     ({
+      bsSigned,
+      canReview,
+      critical,
       isCheckedIn,
+      isExcluded,
       notes,
       playaName,
       positionName,
@@ -475,108 +555,135 @@ export const ShiftVolunteers = ({
       timePositionId,
       worldName,
     }: IResShiftVolunteerRowItem) => {
-      return [
+      // MUIDataTable maps cells to columns by index (extras are silently
+      // dropped), so this array must mirror the columnListVolunteers pushes:
+      // review cell only when admin, actions cell only when the column exists.
+      const row: React.ReactNode[] = [
         playaName,
         worldName,
-        positionName,
-        <Switch
-          checked={isCheckedIn === ""}
-          disabled={!isCheckInAvailable}
-          onChange={(event) =>
-            handleCheckInToggle({
-              shift: {
-                positionName,
-                timePositionId,
-              },
-              volunteer: {
-                isCheckedIn: event.target.checked,
-                playaName,
-                shiftboardId,
-                worldName,
-              },
-            })
-          }
-          key={`${shiftboardId}-shift-volunteer`}
-        />,
-        // if volunteer is admin
-        // then display volunteer shift review and volunteer menu
-        isAdmin && (
-          <IconButton
-            onClick={() => {
-              setDialogCurrent({
-                dialogItem: DialogList.Review,
+        isExcluded ? `${positionName} ${EXCLUDED_TEXT}` : positionName,
+        // Check-in only appears once the shift's check-in window is open
+        // (getCheckInType !== SHIFT_FUTURE); before that it's meaningless.
+        isCheckInAvailable ? (
+          <Switch
+            checked={isCheckedIn}
+            onChange={(event) =>
+              handleCheckInToggle({
                 shift: {
                   positionName,
                   timePositionId,
                 },
                 volunteer: {
-                  notes,
+                  isCheckedIn: event.target.checked,
                   playaName,
-                  rating,
                   shiftboardId,
                   worldName,
                 },
-              });
-              setIsDialogOpen(true);
-            }}
-          >
-            {rating ? (
-              <ChatIcon color="primary" />
-            ) : (
-              <ChatIcon color="disabled" />
-            )}
-          </IconButton>
-        ),
-        isAdmin && (
-          <MoreMenu
-            Icon={<MoreHorizIcon />}
-            key={`${shiftboardId}-menu`}
-            MenuList={
-              <MenuList>
-                <Link href={`/volunteers/${shiftboardId}/info`}>
-                  <MenuItem>
-                    <ListItemIcon>
-                      <ManageAccountsIcon />
-                    </ListItemIcon>
-                    <ListItemText>View account</ListItemText>
-                  </MenuItem>
-                </Link>
-                <MenuItem
-                  onClick={() => {
-                    setDialogCurrent({
-                      dialogItem: DialogList.Remove,
-                      shift: {
-                        positionName,
-                        timePositionId,
-                      },
-                      volunteer: {
-                        notes: "",
-                        playaName,
-                        rating: null,
-                        shiftboardId,
-                        worldName,
-                      },
-                    });
-                    setIsDialogOpen(true);
-                  }}
-                >
-                  <ListItemIcon>
-                    <PersonRemoveIcon />
-                  </ListItemIcon>
-                  <ListItemText>Remove volunteer</ListItemText>
-                </MenuItem>
-              </MenuList>
+              })
             }
+            key={`${shiftboardId}-shift-volunteer`}
           />
+        ) : (
+          ""
         ),
       ];
+      if (isAdmin) row.push(bsSigned ? "" : BS_UNSIGNED_TEXT);
+      if (hasReviewColumn) {
+        // Reviews are available to admins/leads AT ANY TIME — especially AFTER
+        // the shift, which is exactly when the lead nudge email asks for them.
+        // NOT tied to isCheckInAvailable / the check-in clock: a stale or frozen
+        // clock (#739) must never hide the review control, and reviewing has no
+        // walk-up window the way check-in does. See #749.
+        row.push(
+          canReview && (
+            <IconButton
+              aria-label="Review"
+              onClick={() => {
+                setDialogCurrent({
+                  dialogItem: DialogList.Review,
+                  shift: {
+                    critical,
+                    positionName,
+                    timePositionId,
+                  },
+                  volunteer: {
+                    notes,
+                    playaName,
+                    rating,
+                    shiftboardId,
+                    worldName,
+                  },
+                });
+                setIsDialogOpen(true);
+              }}
+            >
+              {rating ? (
+                <ChatIcon color="primary" />
+              ) : (
+                <ChatIcon color="disabled" />
+              )}
+            </IconButton>
+          )
+        );
+      }
+      if (hasActionsColumn) {
+        row.push(
+          (can.remove || isSelfRemoveAvailable(shiftboardId)) && (
+            <MoreMenu
+              Icon={<MoreHorizIcon />}
+              key={`${shiftboardId}-menu`}
+              MenuList={
+                <MenuList>
+                  {isAdmin && (
+                    <Link href={`/volunteers/${shiftboardId}/info`}>
+                      <MenuItem>
+                        <ListItemIcon>
+                          <ManageAccountsIcon />
+                        </ListItemIcon>
+                        <ListItemText>View account</ListItemText>
+                      </MenuItem>
+                    </Link>
+                  )}
+                  <MenuItem
+                    onClick={() => {
+                      setDialogCurrent({
+                        dialogItem: DialogList.Remove,
+                        shift: {
+                          critical,
+                          positionName,
+                          timePositionId,
+                        },
+                        volunteer: {
+                          notes: "",
+                          playaName,
+                          rating: null,
+                          shiftboardId,
+                          worldName,
+                        },
+                      });
+                      setIsDialogOpen(true);
+                    }}
+                  >
+                    <ListItemIcon>
+                      <PersonRemoveIcon />
+                    </ListItemIcon>
+                    <ListItemText>
+                      {can.remove ? "Remove volunteer" : "Remove shift"}
+                    </ListItemText>
+                  </MenuItem>
+                </MenuList>
+              }
+            />
+          )
+        );
+      }
+      return row;
     }
   );
   const optionListCustomVolunteers = {
-    sortOrder: {
-      direction: "asc" as const,
-      name: "Playa name",
-    },
+    // No default sortOrder: the API already returns the roster in priority
+    // order (lead positions first, then non-lead critical, then the rest by
+    // playa name). Column headers stay clickable for ad-hoc re-sorting.
   };
 
   // render
@@ -588,33 +695,38 @@ export const ShiftVolunteers = ({
           backgroundImage: "url(/banners/databeast-volunteers-waving.jpg)",
           backgroundSize: "cover",
         }}
-        text="Shift volunteers"
+        text="Shift Detail"
       />
       <Container component="main">
-        <Box component="section">
-          <BreadcrumbsNav>
-            <Link href="/shifts">
+        <DraftBanner
+          prefix={`/api/shifts/types/${dataShiftVolunteersItem.shift.typeId}/times/${timeIdParam}`}
+        />
+        {isAdmin && (
+          <Box component="section">
+            <BreadcrumbsNav>
+              <Link href="/shifts">
+                <Typography
+                  sx={{
+                    alignItems: "center",
+                    display: "flex",
+                  }}
+                >
+                  <WorkHistoryIcon sx={{ mr: 0.5 }} />
+                  Shifts
+                </Typography>
+              </Link>
               <Typography
                 sx={{
                   alignItems: "center",
                   display: "flex",
                 }}
               >
-                <WorkHistoryIcon sx={{ mr: 0.5 }} />
-                Shifts
+                <Groups3Icon sx={{ mr: 0.5 }} />
+                Shift Detail
               </Typography>
-            </Link>
-            <Typography
-              sx={{
-                alignItems: "center",
-                display: "flex",
-              }}
-            >
-              <Groups3Icon sx={{ mr: 0.5 }} />
-              Shift volunteers
-            </Typography>
-          </BreadcrumbsNav>
-        </Box>
+            </BreadcrumbsNav>
+          </Box>
+        )}
         <Box component="section">
           {isShiftCanceled && (
             <Alert
@@ -623,7 +735,7 @@ export const ShiftVolunteers = ({
             >
               CANCELED — this shift has been canceled. New assignments are
               disabled. Volunteers already on the shift can still remove
-              themselves.
+              themselves, and leads can still check in anyone who turned up.
             </Alert>
           )}
           <Box>
@@ -650,7 +762,119 @@ export const ShiftVolunteers = ({
               <br />
               {dataShiftVolunteersItem.shift.typeName}
             </Typography>
+            {isSuperAdmin && (
+              <>
+                <Button
+                  onClick={() => setIsEditOpen(true)}
+                  size="small"
+                  startIcon={<EditIcon />}
+                  sx={{ mb: 2 }}
+                  variant="outlined"
+                >
+                  Edit this shift
+                </Button>
+                <ShiftVolunteersDialogEdit
+                  data={dataShiftVolunteersItem}
+                  handleDialogClose={() => setIsEditOpen(false)}
+                  handleSaved={() => mutateShiftVolunteersItem()}
+                  isDialogOpen={isEditOpen}
+                  timeId={Number(timeIdParam)}
+                />
+              </>
+            )}
           </Box>
+          {!isShiftCanceled && (
+            // Add-this-shift is the primary action and sits on top (Chipper
+            // 2026-08-07): the signup button was buried down by the Volunteers
+            // table, so on mobile the only prominent button volunteers saw was
+            // Share and they couldn't find how to add themselves. Add is the big
+            // filled button; Share sits underneath as a quiet text button (with
+            // the standard Material share icon) so it reads as the lesser action.
+            <Stack
+              direction="column"
+              spacing={0.5}
+              useFlexGap
+              alignItems="flex-start"
+              sx={{ mb: 2 }}
+            >
+              <Button
+                disabled={!isVolunteerAddAvailable}
+                onClick={() => {
+                  setDialogCurrent({
+                    dialogItem: DialogList.Add,
+                    shift: {
+                      critical: false,
+                      positionName: "",
+                      timePositionId: 0,
+                    },
+                    volunteer: {
+                      notes: "",
+                      playaName: "",
+                      rating: null,
+                      shiftboardId: 0,
+                      worldName: "",
+                    },
+                  });
+                  setIsDialogOpen(true);
+                }}
+                size="large"
+                startIcon={<PersonAddAlt1Icon />}
+                type="button"
+                variant="contained"
+              >
+                {can.add ? "Add volunteer" : "Add this shift"}
+              </Button>
+              <ShareButton
+                title="Black Rock City Census shift"
+                text={
+                  isSignedUp
+                    ? "I just signed up for this Black Rock City Census shift on playa. Come join me!"
+                    : "Check out this Black Rock City Census shift on playa!"
+                }
+                path={`/shifts/${timeIdParam}/volunteers`}
+                label="Share this shift"
+                variant="text"
+                color="inherit"
+                size="small"
+              />
+            </Stack>
+          )}
+          {can.cancel && (
+            // #940 R7: whoever may cancel this shift (on playa its leads,
+            // VCs, Managers) does it here, right away
+            <Button
+              color={isShiftCanceled ? "primary" : "error"}
+              onClick={async () => {
+                if (
+                  !window.confirm(
+                    isShiftCanceled
+                      ? "Restore this shift? Everyone on it is emailed."
+                      : "Cancel this shift? Everyone on it is emailed."
+                  )
+                ) {
+                  return;
+                }
+                try {
+                  await fetcherTrigger(`/api/shifts/${timeIdParam}/cancel`, {
+                    arg: {
+                      body: { canceled: !isShiftCanceled },
+                      method: "PATCH",
+                    },
+                  });
+                  mutateShiftVolunteersItem();
+                } catch (error) {
+                  if (error instanceof Error) {
+                    enqueueSnackbar(error.message, { variant: "error" });
+                  }
+                }
+              }}
+              size="small"
+              sx={{ mb: 2 }}
+              variant="outlined"
+            >
+              {isShiftCanceled ? "Restore shift" : "Cancel shift"}
+            </Button>
+          )}
           {/*
            * Suppress any row whose right-column value is empty so we
            * don't render a lonely "Meal" or "Notes" label with nothing
@@ -679,12 +903,14 @@ export const ShiftVolunteers = ({
                             <Divider sx={{ my: 2 }} />
                           </Grid>
                         )}
-                        <Grid size={2}>
+                        <Grid size={{ xs: 12, sm: 2 }}>
                           <Typography component="h3" variant="h6">
                             {row.label}
                           </Typography>
                         </Grid>
-                        <Grid size={10}>{row.value}</Grid>
+                        <Grid size={{ xs: 12, sm: 10 }}>
+                          <FormattedText text={String(row.value)} />
+                        </Grid>
                       </Fragment>
                     ))}
                   </Grid>
@@ -697,53 +923,230 @@ export const ShiftVolunteers = ({
           <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
             Positions
           </Typography>
-          <DataTable
-            columnList={columnListPositions}
-            dataTable={dataTablePositions}
-            optionListCustom={optionListCustomPositions}
-          />
+          {isMobile ? (
+            <Stack spacing={1}>
+              {dataShiftVolunteersItem.positionList.map(
+                ({
+                  csp,
+                  positionName,
+                  slotsFilled,
+                  slotsTotal,
+                }: IResShiftPositionCountItem) => (
+                  <Box
+                    key={`${positionName}-position-card`}
+                    sx={{
+                      bgcolor: "background.paper",
+                      border: 1,
+                      borderColor: "divider",
+                      borderRadius: 1,
+                      px: 2,
+                      py: 1,
+                    }}
+                  >
+                    {/* line 1: position name (bold) */}
+                    <Typography sx={{ fontWeight: 700 }}>
+                      {positionName}
+                    </Typography>
+                    {/* line 2: filled / total + CSP (secondary, no labels) */}
+                    <Typography
+                      variant="body2"
+                      sx={{ color: "text.secondary" }}
+                    >
+                      {slotsFilled} / {slotsTotal} · CSP {csp}
+                    </Typography>
+                  </Box>
+                )
+              )}
+            </Stack>
+          ) : (
+            <DataTable
+              columnList={columnListPositions}
+              dataTable={dataTablePositions}
+              optionListCustom={optionListCustomPositions}
+            />
+          )}
         </Box>
         <Box component="section">
-          <Stack
-            alignItems="flex-end"
-            direction="row"
-            justifyContent="space-between"
-            sx={{ mb: 2 }}
-          >
-            <Typography component="h2" variant="h4">
-              Volunteers
-            </Typography>
-            <Button
-              disabled={!isVolunteerAddAvailable}
-              onClick={() => {
-                setDialogCurrent({
-                  dialogItem: DialogList.Add,
-                  shift: {
-                    positionName: "",
-                    timePositionId: 0,
-                  },
-                  volunteer: {
-                    notes: "",
-                    playaName: "",
-                    rating: null,
-                    shiftboardId: 0,
-                    worldName: "",
-                  },
-                });
-                setIsDialogOpen(true);
-              }}
-              startIcon={<PersonAddAlt1Icon />}
-              type="button"
-              variant="contained"
-            >
-              Add volunteer
-            </Button>
-          </Stack>
-          <DataTable
-            columnList={columnListVolunteers}
-            dataTable={dataTableVolunteers}
-            optionListCustom={optionListCustomVolunteers}
-          />
+          {/* Add-volunteer button moved to the top of the page (next to the
+              shift details) so it's the first thing seen; see the Stack above. */}
+          <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
+            Volunteers
+          </Typography>
+          {isMobile ? (
+            <Stack spacing={1}>
+              {dataShiftVolunteersItem.volunteerList.map(
+                ({
+                  bsSigned,
+                  canReview,
+                  critical,
+                  isCheckedIn,
+                  isExcluded,
+                  notes,
+                  playaName,
+                  positionName,
+                  rating,
+                  shiftboardId,
+                  timePositionId,
+                  worldName,
+                }: IResShiftVolunteerRowItem) => (
+                  <Box
+                    key={`${shiftboardId}-shift-volunteer-card`}
+                    sx={{
+                      bgcolor: "background.paper",
+                      border: 1,
+                      borderColor: "divider",
+                      borderRadius: 1,
+                      px: 2,
+                      py: 1,
+                    }}
+                  >
+                    {/* line 1: playa name (bold) + world name (secondary) */}
+                    <Typography sx={{ fontWeight: 700 }}>
+                      {playaName}
+                      {worldName && worldName !== playaName && (
+                        <Typography
+                          component="span"
+                          variant="caption"
+                          sx={{ color: "text.secondary", ml: 1 }}
+                        >
+                          &quot;{worldName}&quot;
+                        </Typography>
+                      )}
+                    </Typography>
+                    {isAdmin && !bsSigned && (
+                      <Typography color="warning.main" variant="caption">
+                        {BS_UNSIGNED_TEXT}
+                      </Typography>
+                    )}
+                    {/* line 2: position (secondary) + inline controls */}
+                    <Stack
+                      alignItems="center"
+                      direction="row"
+                      justifyContent="space-between"
+                    >
+                      <Typography
+                        variant="body2"
+                        sx={{ color: "text.secondary" }}
+                      >
+                        {positionName}
+                        {isExcluded && ` ${EXCLUDED_TEXT}`}
+                      </Typography>
+                      <Stack alignItems="center" direction="row">
+                        {isCheckInAvailable && (
+                          <Switch
+                            checked={isCheckedIn}
+                            onChange={(event) =>
+                              handleCheckInToggle({
+                                shift: {
+                                  positionName,
+                                  timePositionId,
+                                },
+                                volunteer: {
+                                  isCheckedIn: event.target.checked,
+                                  playaName,
+                                  shiftboardId,
+                                  worldName,
+                                },
+                              })
+                            }
+                          />
+                        )}
+                        {/* Reviews available any time (see #749) — not gated on
+                            the check-in clock, so tablets can review after a
+                            shift / when the clock is stale. */}
+                        {canReview && (
+                          <IconButton
+                            aria-label="Review"
+                            onClick={() => {
+                              setDialogCurrent({
+                                dialogItem: DialogList.Review,
+                                shift: {
+                                  critical,
+                                  positionName,
+                                  timePositionId,
+                                },
+                                volunteer: {
+                                  notes,
+                                  playaName,
+                                  rating,
+                                  shiftboardId,
+                                  worldName,
+                                },
+                              });
+                              setIsDialogOpen(true);
+                            }}
+                          >
+                            {rating ? (
+                              <ChatIcon color="primary" />
+                            ) : (
+                              <ChatIcon color="disabled" />
+                            )}
+                          </IconButton>
+                        )}
+                        {(can.remove ||
+                          isSelfRemoveAvailable(shiftboardId)) && (
+                          <MoreMenu
+                            Icon={<MoreHorizIcon />}
+                            MenuList={
+                              <MenuList>
+                                {isAdmin && (
+                                  <Link
+                                    href={`/volunteers/${shiftboardId}/info`}
+                                  >
+                                    <MenuItem>
+                                      <ListItemIcon>
+                                        <ManageAccountsIcon />
+                                      </ListItemIcon>
+                                      <ListItemText>View account</ListItemText>
+                                    </MenuItem>
+                                  </Link>
+                                )}
+                                <MenuItem
+                                  onClick={() => {
+                                    setDialogCurrent({
+                                      dialogItem: DialogList.Remove,
+                                      shift: {
+                                        critical,
+                                        positionName,
+                                        timePositionId,
+                                      },
+                                      volunteer: {
+                                        notes: "",
+                                        playaName,
+                                        rating: null,
+                                        shiftboardId,
+                                        worldName,
+                                      },
+                                    });
+                                    setIsDialogOpen(true);
+                                  }}
+                                >
+                                  <ListItemIcon>
+                                    <PersonRemoveIcon />
+                                  </ListItemIcon>
+                                  <ListItemText>
+                                    {can.remove
+                                      ? "Remove volunteer"
+                                      : "Remove shift"}
+                                  </ListItemText>
+                                </MenuItem>
+                              </MenuList>
+                            }
+                          />
+                        )}
+                      </Stack>
+                    </Stack>
+                  </Box>
+                )
+              )}
+            </Stack>
+          ) : (
+            <DataTable
+              columnList={columnListVolunteers}
+              dataTable={dataTableVolunteers}
+              optionListCustom={optionListCustomVolunteers}
+            />
+          )}
         </Box>
 
         {/* add dialog */}
@@ -774,6 +1177,13 @@ export const ShiftVolunteers = ({
           handleDialogClose={() => setIsDialogOpen(false)}
           isDialogOpen={
             dialogCurrent.dialogItem === DialogList.Review && isDialogOpen
+          }
+          pastReviews={
+            dataShiftVolunteersItem.volunteerList.find(
+              (volunteerItem) =>
+                volunteerItem.shiftboardId ===
+                dialogCurrent.volunteer.shiftboardId
+            )?.pastReviews ?? []
           }
           shift={{ ...dialogCurrent.shift, timeId: timeIdParam }}
           volunteer={dialogCurrent.volunteer}

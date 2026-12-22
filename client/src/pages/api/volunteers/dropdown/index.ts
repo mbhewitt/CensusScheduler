@@ -6,6 +6,8 @@ import type {
   IResVolunteerRoleItem,
 } from "@/components/types/volunteers";
 import { ROLE_CORE_CREW_ID } from "@/constants";
+import { isProvisionedDevice } from "@/lib/device";
+import { readSessionFromRequest } from "@/lib/session";
 import { pool } from "lib/database";
 
 const volunteers = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -13,6 +15,15 @@ const volunteers = async (req: NextApiRequest, res: NextApiResponse) => {
     // get
     // ------------------------------------------------------------
     case "GET": {
+      // Signed out, only a provisioned device (the passcode sign-in
+      // autocomplete) gets the list; the same check /api/sign-in makes.
+      const session = await readSessionFromRequest(req);
+      if (!session && !isProvisionedDevice(req.cookies)) {
+        return res
+          .status(401)
+          .json({ statusCode: 401, message: "Authentication required" });
+      }
+
       const { filter } = req.query;
       let dbVolunteerList: RowDataPacket[] = [];
 
@@ -29,9 +40,11 @@ const volunteers = async (req: NextApiRequest, res: NextApiResponse) => {
             FROM op_volunteers AS v
             JOIN op_volunteer_roles AS vr
             ON vr.shiftboard_id=v.shiftboard_id
+            AND vr.remove_role=false
             JOIN op_roles AS r
             ON r.role_id=vr.role_id
             AND r.role_id=?
+            WHERE v.delete_volunteer=false
             ORDER BY playa_name COLLATE utf8mb4_general_ci`,
             [ROLE_CORE_CREW_ID]
           );
@@ -47,10 +60,13 @@ const volunteers = async (req: NextApiRequest, res: NextApiResponse) => {
               v.shiftboard_id,
               v.world_name
             FROM op_volunteers AS v
-            LEFT JOIN op_volunteer_roles AS vr
+            LEFT JOIN (op_volunteer_roles AS vr
+              JOIN op_roles AS r
+              ON r.role_id=vr.role_id
+              AND r.delete_role=false)
             ON vr.shiftboard_id=v.shiftboard_id
-            LEFT JOIN op_roles AS r
-            ON r.role_id=vr.role_id
+            AND vr.remove_role=false
+            WHERE v.delete_volunteer=false
             ORDER BY playa_name COLLATE utf8mb4_general_ci`
           );
           break;
@@ -101,6 +117,13 @@ const volunteers = async (req: NextApiRequest, res: NextApiResponse) => {
         }
       );
 
+      // #852: signed out (the sign-in page, on-playa walk-ups) gets names
+      // only; roles are for signed-in screens
+      if (!session) {
+        return res
+          .status(200)
+          .json(resVolunteerList.map((v) => ({ ...v, roleList: [] })));
+      }
       return res.status(200).json(resVolunteerList);
     }
 
