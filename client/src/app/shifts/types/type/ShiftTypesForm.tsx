@@ -54,6 +54,7 @@ import {
 import { ShiftTypesPositionDialogAdd } from "@/app/shifts/types/type/ShiftTypesPositionDialogAdd";
 import { ShiftTypesTimeDialogAdd } from "@/app/shifts/types/type/ShiftTypesTimeDialogAdd";
 import { ShiftTypesTimeDialogUpdate } from "@/app/shifts/types/type/ShiftTypesTimeDialogUpdate";
+import { ShiftTypesTimesCompact } from "@/app/shifts/types/type/ShiftTypesTimesCompact";
 import { DescriptionField } from "@/components/content/DescriptionField";
 import { FormattedText } from "@/components/general/FormattedText";
 import { SnackbarText } from "@/components/general/SnackbarText";
@@ -77,6 +78,7 @@ enum DialogList {
 
 interface IShiftTypesFormProps {
   clearErrors: UseFormClearErrors<IFormValues>;
+  compact?: boolean; // UX-42 preview: one row per time
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   control: Control<IFormValues, any>;
   dataDefaults: IResShiftTypeDefaults;
@@ -205,6 +207,7 @@ export const defaultValues: IFormValues = {
 };
 export const ShiftTypesForm = ({
   clearErrors,
+  compact,
   control,
   dataDefaults,
   errors,
@@ -829,7 +832,31 @@ export const ShiftTypesForm = ({
             Add time
           </Button>
         </Stack>
-        {timeFields.map((timeItem, timeIndex) => {
+        {compact && (
+          <ShiftTypesTimesCompact
+            dateNameMap={dateNameMap}
+            onEdit={(timeItem) => {
+              setDialogCurrent({
+                dialogItem: DialogList.TimeUpdate,
+                positionItem: defaultValues.positionAdd,
+                timeItem,
+              });
+              setIsDialogOpen(true);
+            }}
+            onRemove={(timeItem, timeIndex) =>
+              handleTimeRemove(
+                timeIndex,
+                `${formatDateName(timeItem.date)}, ${formatTime(
+                  timeItem.startTime,
+                  timeItem.endTime
+                )}`,
+                timeItem.timeId
+              )
+            }
+            times={timeFields}
+          />
+        )}
+        {(compact ? [] : timeFields).map((timeItem, timeIndex) => {
           return (
             <Box key={timeItem.id} sx={{ mb: 3 }}>
               <Typography component="h3" variant="h6">
