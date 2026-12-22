@@ -287,16 +287,22 @@ export const Header = () => {
             >
               <Box
                 sx={{
-                  height: { xs: 16, sm: 28 },
+                  height: { xs: 20, sm: 28, md: 40 },
                   position: "relative",
-                  width: { xs: 1, sm: 290 },
+                  width: { xs: 1, sm: 290, md: 410 },
                 }}
               >
                 <Image alt="" fill priority src="/general/logo-header.svg" />
               </Box>
               <Typography
                 component="span"
-                sx={{ fontWeight: 700, letterSpacing: 2, lineHeight: 1.2 }}
+                // the theme paints all Typography brown, invisible up here
+                sx={{
+                  color: "inherit",
+                  fontWeight: 700,
+                  letterSpacing: 2,
+                  lineHeight: 1.2,
+                }}
               >
                 CENSUS
               </Typography>

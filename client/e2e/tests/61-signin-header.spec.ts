@@ -15,9 +15,14 @@ test.describe("Sign-in page and way home", () => {
       page.getByRole("heading", { level: 1, name: "Black Rock City Census" })
     ).toBeVisible();
     await expect(page.getByRole("heading", { name: "New here?" })).toBeVisible();
-    await expect(
-      page.getByRole("link", { name: "create a Burner Profile" })
-    ).toHaveAttribute("href", "https://profiles.burningman.org/signup");
+    // this is the offline build, so the outside link opens the address instead
+    await page
+      .getByRole("button", { name: "create a Burner Profile" })
+      .click();
+    await expect(page.getByRole("dialog")).toContainText(
+      "https://profiles.burningman.org/signup"
+    );
+    await page.keyboard.press("Escape");
     // same Burner Profile sign-in as the button above it, returnTo kept
     await expect(
       page.getByRole("link", { exact: true, name: "Join" })
@@ -64,6 +69,11 @@ test.describe("Sign-in page and way home", () => {
     await expect(page).toHaveURL(/localhost:\d+\/$/);
 
     await page.goto("/contact");
+    // white on the dark bar: the theme's default text colour would hide it
+    await expect(page.getByRole("banner").getByText("CENSUS")).toHaveCSS(
+      "color",
+      "rgb(255, 255, 255)"
+    );
     await page.getByRole("link", { name: "Census home" }).click();
     await expect(page).toHaveURL(/localhost:\d+\/$/);
   });
