@@ -187,6 +187,39 @@ test.describe("Yearly forms (#844)", () => {
     );
   });
 
+  test("an editor adds the ready-made meerkat vote (#922)", async ({
+    page,
+    request,
+  }) => {
+    const made = await request.post("/api/forms", {
+      data: JSON.stringify({
+        slug: SLUG,
+        title: "E2E Meerkat Form",
+        year: 2096,
+      }),
+      headers: as(editor.shiftboardId),
+    });
+    const { formId } = await made.json();
+
+    await signInAs(page, editor);
+    await page.goto(`/forms/${formId}/edit`);
+    const questions = page.getByRole("textbox", { name: /^Question \d+$/ });
+    await expect(
+      page.getByRole("button", { name: "Add a question" })
+    ).toBeVisible();
+    const before = await questions.count();
+    await page
+      .getByRole("combobox", { name: "Add a ready-made question" })
+      .click();
+    await page.getByRole("option", { name: "Meerkat name: vote" }).click();
+    await expect(questions).toHaveCount(before + 1);
+    await expect(questions.last()).toHaveValue("Name our meerkat");
+    // the shortlist is the editor's to type
+    await expect(
+      page.getByRole("textbox", { name: "Choices" }).last()
+    ).toHaveValue("");
+  });
+
   test("volunteer fills it in from the checklist", async ({
     page,
     request,
