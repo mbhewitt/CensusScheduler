@@ -41,6 +41,7 @@ import type {
   IResSapPool,
   ISapPerson,
 } from "@/components/types/sap";
+import { useLoadError } from "@/hooks/useLoadError";
 import { fetcherGet } from "@/utils/fetcher";
 
 const PEOPLE_URL = "/api/saps/people";
@@ -114,7 +115,8 @@ export const Saps = () => {
     return () => clearInterval(id);
   }, [mutate, uploading]);
 
-  if (peopleError) return <ErrorPage />;
+  const nothingToShow = useLoadError([peopleError, peopleData]);
+  if (nothingToShow) return <ErrorPage />;
   if (!peopleData) return <Loading />;
 
   const { availableDates, people, burnYear } = peopleData;

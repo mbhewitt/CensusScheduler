@@ -20,6 +20,7 @@ import { ErrorAlert } from "@/components/general/ErrorAlert";
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import type { IResShiftTypeTimePositionItem } from "@/components/types/shifts/types";
+import { useLoadError } from "@/hooks/useLoadError";
 import { fetcherGet } from "@/utils/fetcher";
 
 interface ITimeItem {
@@ -67,7 +68,8 @@ export const ShiftTypesTimeDialogRemove = ({
 
   // logic
   // ------------------------------------------------------------
-  if (error)
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow)
     return (
       <DialogContainer
         handleDialogClose={handleDialogClose}

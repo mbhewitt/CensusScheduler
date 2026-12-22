@@ -38,6 +38,7 @@ import type {
   IResRoleRowItem,
 } from "@/components/types/roles";
 import { PROTECTED_ROLE_IDS } from "@/constants";
+import { useLoadError } from "@/hooks/useLoadError";
 import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import {
   setCellHeaderPropsCenter,
@@ -87,7 +88,8 @@ export const Roles = () => {
 
   // logic
   // ------------------------------------------------------------
-  if (error) return <ErrorPage />;
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow) return <ErrorPage />;
   if (!data) return <Loading />;
 
   const handleDisplayToggle = async ({

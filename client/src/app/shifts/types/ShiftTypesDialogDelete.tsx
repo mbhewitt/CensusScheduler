@@ -25,6 +25,7 @@ import type {
   IResShiftTypeCurrent,
   IResShiftTypeRowItem,
 } from "@/components/types/shifts/types";
+import { useLoadError } from "@/hooks/useLoadError";
 import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
 
@@ -60,7 +61,8 @@ export const ShiftTypesDialogDelete = ({
 
   // logic
   // ------------------------------------------------------------
-  if (error)
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow)
     return (
       <DialogContainer
         handleDialogClose={handleDialogClose}

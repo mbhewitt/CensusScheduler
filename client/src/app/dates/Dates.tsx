@@ -31,6 +31,7 @@ import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { MoreMenu } from "@/components/general/MoreMenu";
 import type { IResDateRowItem } from "@/components/types/dates";
+import { useLoadError } from "@/hooks/useLoadError";
 import { fetcherGet } from "@/utils/fetcher";
 import {
   setCellHeaderPropsCenter,
@@ -69,7 +70,8 @@ export const Dates = () => {
 
   // logic
   // ------------------------------------------------------------
-  if (error) return <ErrorPage />;
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow) return <ErrorPage />;
   if (!data) return <Loading />;
 
   // prepare datatable

@@ -24,6 +24,7 @@ import type {
   IResRoleRowItem,
   IResRoleVolunteerItem,
 } from "@/components/types/roles";
+import { useLoadError } from "@/hooks/useLoadError";
 import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 interface IRolesDialogDeleteProps {
@@ -58,7 +59,8 @@ export const RolesDialogDelete = ({
 
   // logic
   // ------------------------------------------------------------
-  if (error)
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow)
     return (
       <DialogContainer
         handleDialogClose={handleDialogClose}

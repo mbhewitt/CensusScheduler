@@ -24,6 +24,7 @@ import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
+import { useLoadError } from "@/hooks/useLoadError";
 import type { IForm } from "@/lib/forms";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
@@ -51,7 +52,8 @@ export const Forms = () => {
     year: String(new Date().getFullYear() + 1),
   });
 
-  if (error) return <ErrorPage />;
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow) return <ErrorPage />;
   if (!data) return <Loading />;
 
   const create = async () => {

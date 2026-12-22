@@ -25,6 +25,7 @@ import type {
   IResShiftCategoryItem,
   IResShiftCategoryTypeItem,
 } from "@/components/types/shifts/categories";
+import { useLoadError } from "@/hooks/useLoadError";
 import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 interface IShiftCategoriesDialogDeleteProps {
@@ -59,7 +60,8 @@ export const ShiftCategoriesDialogDelete = ({
 
   // logic
   // ------------------------------------------------------------
-  if (error)
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow)
     return (
       <DialogContainer
         handleDialogClose={handleDialogClose}

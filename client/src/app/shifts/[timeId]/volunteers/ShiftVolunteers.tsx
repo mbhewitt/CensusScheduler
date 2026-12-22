@@ -69,6 +69,7 @@ import {
   UPDATE_TYPE_CHECK_IN,
 } from "@/constants";
 import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
+import { useLoadError } from "@/hooks/useLoadError";
 import { useNow } from "@/hooks/useNow";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
@@ -288,9 +289,10 @@ export const ShiftVolunteers = ({
   // logic
   // ------------------------------------------------------------
   // #982: a failed refresh (no connection) keeps the roster that already loaded
-  if (errorShiftVolunteersItem && !dataShiftVolunteersItem) {
-    return <ErrorPage />;
-  }
+  const nothingToShow = useLoadError(
+    [errorShiftVolunteersItem, dataShiftVolunteersItem]
+  );
+  if (nothingToShow) return <ErrorPage />;
   if (!dataShiftVolunteersItem) return <Loading />;
 
   const isAuthenticated = checkIsAuthenticated(
@@ -733,11 +735,6 @@ export const ShiftVolunteers = ({
           </Box>
         )}
         <Box component="section">
-          {errorShiftVolunteersItem && (
-            <Alert severity="warning" sx={{ mb: 2 }}>
-              Could not refresh. This is the last roster that loaded.
-            </Alert>
-          )}
           {isShiftCanceled && (
             <Alert
               severity="error"

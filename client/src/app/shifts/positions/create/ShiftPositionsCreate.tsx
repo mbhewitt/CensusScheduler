@@ -35,6 +35,7 @@ import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
 import type { IReqShiftPositionItem } from "@/components/types/shifts/positions";
 import type { IResShiftPositionDefaults } from "@/components/types/shifts/positions";
+import { useLoadError } from "@/hooks/useLoadError";
 import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 export const ShiftPositionsCreate = () => {
@@ -68,7 +69,8 @@ export const ShiftPositionsCreate = () => {
 
   // logic
   // ------------------------------------------------------------
-  if (errorDefaults) return <ErrorPage />;
+  const nothingToShow = useLoadError([errorDefaults, dataDefaults]);
+  if (nothingToShow) return <ErrorPage />;
   if (!dataDefaults) return <Loading />;
 
   // form submission

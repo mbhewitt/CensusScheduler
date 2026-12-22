@@ -37,6 +37,7 @@ import {
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
+import { useLoadError } from "@/hooks/useLoadError";
 import {
   choicesOf,
   type FormAnswers,
@@ -258,7 +259,8 @@ export const FormFill = ({ formId }: { formId: number }) => {
     if (data?.answers) setAnswers(data.answers);
   }, [data?.answers]);
 
-  if (error) return <ErrorPage />;
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow) return <ErrorPage />;
   if (!data) return <Loading />;
   const { form } = data;
 

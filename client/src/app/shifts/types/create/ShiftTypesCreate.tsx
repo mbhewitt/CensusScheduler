@@ -41,6 +41,7 @@ import type {
   IReqShiftTypeItem,
   IResShiftTypeDefaults,
 } from "@/components/types/shifts/types";
+import { useLoadError } from "@/hooks/useLoadError";
 import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 export const ShiftTypesCreate = () => {
@@ -105,7 +106,8 @@ export const ShiftTypesCreate = () => {
 
   // logic
   // ------------------------------------------------------------
-  if (errorDefaults) return <ErrorPage />;
+  const nothingToShow = useLoadError([errorDefaults, dataDefaults]);
+  if (nothingToShow) return <ErrorPage />;
   if (!dataDefaults) return <Loading />;
 
   const handlePositionRemove = (index: number, name: string) => {

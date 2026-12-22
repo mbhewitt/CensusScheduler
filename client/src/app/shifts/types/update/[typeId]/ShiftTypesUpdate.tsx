@@ -47,6 +47,7 @@ import {
   IResShiftTypeDefaults,
   IResShiftTypeTimeItem,
 } from "@/components/types/shifts/types";
+import { useLoadError } from "@/hooks/useLoadError";
 import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import { formatDateDB, formatDateTime } from "@/utils/formatDateTime";
 
@@ -177,7 +178,11 @@ export const ShiftTypesUpdate = ({ typeId }: IShiftTypesUpdateProps) => {
 
   // logic
   // ------------------------------------------------------------
-  if (errorDefaults || errorCurrent) return <ErrorPage />;
+  const nothingToShow = useLoadError(
+    [errorDefaults, dataDefaults],
+    [errorCurrent, dataCurrent]
+  );
+  if (nothingToShow) return <ErrorPage />;
   if (!dataDefaults || !dataCurrent) return <Loading />;
 
   const handlePositionExistRemove = (index: number, positionId: number) => {

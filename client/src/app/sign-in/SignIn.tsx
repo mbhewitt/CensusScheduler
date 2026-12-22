@@ -33,6 +33,7 @@ import type { IReqSignIn } from "@/components/types/sign-in";
 import type { IResVolunteerDefaultItem } from "@/components/types/volunteers";
 import { SESSION_SIGN_IN } from "@/constants";
 import { useDeviceProvisioned } from "@/hooks/useDeviceProvisioned";
+import { useLoadError } from "@/hooks/useLoadError";
 import { SessionContext } from "@/state/session/context";
 import { ensure } from "@/utils/ensure";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
@@ -124,7 +125,8 @@ export const SignIn = () => {
 
   // logic
   // ------------------------------------------------------------
-  if (error) return <ErrorPage />;
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow) return <ErrorPage />;
   // Wait for the device check too, so we render the right auth options once
   // (no Okta button flashing in before it's hidden on a provisioned tablet).
   if (isProvisionedTablet === undefined || (showPasscode && !data)) {

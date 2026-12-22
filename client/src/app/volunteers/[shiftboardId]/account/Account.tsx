@@ -47,6 +47,7 @@ import type {
   IResVolunteerRoleItem,
 } from "@/components/types/volunteers";
 import { HELPER_TEXT_LOCATION } from "@/constants";
+import { useLoadError } from "@/hooks/useLoadError";
 import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
@@ -136,7 +137,8 @@ export const Account = ({ shiftboardId }: IAccountProps) => {
 
   // logic
   // ------------------------------------------------------------
-  if (error) return <ErrorPage />;
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow) return <ErrorPage />;
   if (!data) return <Loading />;
 
   const { isCreated, playaName, roleList: roleListData, worldName } = data;

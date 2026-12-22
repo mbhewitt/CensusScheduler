@@ -25,6 +25,7 @@ import type {
   IResShiftPositionRowItem,
   IResShiftPositionTypeItem,
 } from "@/components/types/shifts/positions";
+import { useLoadError } from "@/hooks/useLoadError";
 import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 interface IShiftPositionsDialogDeleteProps {
@@ -59,7 +60,8 @@ export const ShiftPositionsDialogDelete = ({
 
   // logic
   // ------------------------------------------------------------
-  if (error)
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow)
     return (
       <DialogContainer
         handleDialogClose={handleDialogClose}
