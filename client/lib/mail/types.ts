@@ -36,6 +36,9 @@ export interface EmailRow {
   state: EmailState;
 }
 
+// #601: a test send is one whose category contains "test"
+export type SendKind = "any" | "real" | "test";
+
 export interface SendResult {
   ok: boolean;
   permanent?: boolean;
@@ -50,7 +53,7 @@ export interface Transport {
 // the real MySQL queue (production) or an in-memory implementation (tests),
 // without the worker holding a reference to a `Pool`.
 export interface QueueStore {
-  claimNextDue(): Promise<EmailRow | null>;
+  claimNextDue(kind?: SendKind): Promise<EmailRow | null>;
   markSent(id: number): Promise<void>;
   markTransientFailure(
     id: number,
@@ -60,7 +63,7 @@ export interface QueueStore {
   markDead(id: number, reason: string): Promise<void>;
   // True if `to` is the address of a volunteer flagged email_bounced_at (#785).
   isBounced(to: string): Promise<boolean>;
-  recentSentCount(withinSeconds: number): Promise<number>;
+  recentSentCount(withinSeconds: number, kind?: SendKind): Promise<number>;
 }
 
 export interface MailConfig {
@@ -85,5 +88,6 @@ export interface MailConfig {
   workerDisabled: boolean;
   ratePerMinute: number;
   ratePerDay: number;
+  ratePerDayTest: number; // #601: test sends have their own, smaller cap
   workerTickMs: number;
 }

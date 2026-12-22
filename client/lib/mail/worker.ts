@@ -23,10 +23,18 @@ export async function tickOnce(
   const sentLastMinute = await store.recentSentCount(60);
   if (sentLastMinute >= config.ratePerMinute) return false;
 
-  const sentLast24h = await store.recentSentCount(24 * 3600);
-  if (sentLast24h >= config.ratePerDay) return false;
+  // #601: real and test mail each have a daily cap; a full one leaves the
+  // other flowing
+  const day = 24 * 3600;
+  const realFull =
+    (await store.recentSentCount(day, "real")) >= config.ratePerDay;
+  const testFull =
+    (await store.recentSentCount(day, "test")) >= config.ratePerDayTest;
+  if (realFull && testFull) return false;
 
-  const row = await store.claimNextDue();
+  const row = await store.claimNextDue(
+    realFull ? "test" : testFull ? "real" : "any"
+  );
   if (!row) return false;
 
   // #785: never send to an address an admin has flagged as bouncing. The

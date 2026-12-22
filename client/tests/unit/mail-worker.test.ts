@@ -23,6 +23,7 @@ const baseConfig: MailConfig = {
   workerDisabled: false,
   ratePerMinute: 1,
   ratePerDay: 100,
+  ratePerDayTest: 5,
   workerTickMs: 30_000,
 };
 
@@ -49,18 +50,29 @@ function makeStore(opts: {
   row?: EmailRow | null;
   sentInLastMinute?: number;
   sentInLastDay?: number;
+  testsSentInLastDay?: number;
   bounced?: boolean;
 }): QueueStore & {
-  calls: { sent: number[]; dead: Array<[number, string]>; failed: Array<[number, number, string]> };
+  calls: {
+    claimed: string[];
+    sent: number[];
+    dead: Array<[number, string]>;
+    failed: Array<[number, number, string]>;
+  };
 } {
   const calls = {
+    claimed: [] as string[],
     sent: [] as number[],
     dead: [] as Array<[number, string]>,
     failed: [] as Array<[number, number, string]>,
   };
   let row = opts.row ?? null;
   return {
-    async claimNextDue() {
+    async claimNextDue(kind = "any") {
+      calls.claimed.push(kind);
+      // like the real store, a capped kind does not get a row
+      const isTest = !!row?.category.includes("test");
+      if (kind !== "any" && (kind === "test") !== isTest) return null;
       const r = row;
       row = null;
       return r;
@@ -77,8 +89,11 @@ function makeStore(opts: {
     async isBounced() {
       return opts.bounced ?? false;
     },
-    async recentSentCount(within) {
-      return within <= 60 ? (opts.sentInLastMinute ?? 0) : (opts.sentInLastDay ?? 0);
+    async recentSentCount(within, kind) {
+      if (within <= 60) return opts.sentInLastMinute ?? 0;
+      return kind === "test"
+        ? (opts.testsSentInLastDay ?? 0)
+        : (opts.sentInLastDay ?? 0);
     },
     calls,
   };
@@ -145,7 +160,7 @@ test("tickOnce: per-minute cap skips work", async () => {
 
 test("tickOnce: per-day cap skips work even when minute cap is fine", async () => {
   const store = makeStore({
-    row: makeRow(),
+    row: makeRow({ category: "assignment" }),
     sentInLastMinute: 0,
     sentInLastDay: 100,
   });
@@ -173,3 +188,20 @@ test("tickOnce: missing error string uses fallback reason", async () => {
   await tickOnce(store2, baseConfig, t2);
   assert.equal(store2.calls.dead[0][1], "unknown permanent error");
 });
+
+// #601: the two daily caps
+for (const [name, sent, tests, claimed] of [
+  ["both under their cap: any row", 0, 0, ["any"]],
+  ["real cap full: test rows still go", 100, 0, ["test"]],
+  ["test cap full: real rows still go", 0, 5, ["real"]],
+  ["both caps full: nothing is claimed", 100, 5, []],
+] as const) {
+  test(name, async () => {
+    const store = makeStore({
+      sentInLastDay: sent,
+      testsSentInLastDay: tests,
+    });
+    await tickOnce(store, baseConfig, makeTransport({ ok: true }));
+    assert.deepEqual(store.calls.claimed, claimed);
+  });
+}
