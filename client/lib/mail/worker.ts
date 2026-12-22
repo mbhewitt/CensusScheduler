@@ -5,7 +5,8 @@ import type { MailConfig, QueueStore, Transport } from "./types";
 // in-process setInterval.
 //
 // Behavior:
-//   - Rate-limit check first; if exceeded, no-op.
+//   - Requeue rows stuck in `sending` (#602).
+//   - Rate-limit check; if exceeded, no-op.
 //   - Atomically claim the oldest due row (transitions to `sending`).
 //   - Recipient flagged as bouncing (#785): mark dead, don't send.
 //   - Hand to transport.
@@ -20,6 +21,12 @@ export async function tickOnce(
   config: MailConfig,
   transport: Transport
 ): Promise<boolean> {
+  // #602: every tick, the first one after boot included
+  const requeued = await store.reclaimStuck(config.stuckSendingMinutes);
+  if (requeued) {
+    console.warn(`[mail:worker] requeued ${requeued} row(s) stuck in sending`);
+  }
+
   const sentLastMinute = await store.recentSentCount(60);
   if (sentLastMinute >= config.ratePerMinute) return false;
 
