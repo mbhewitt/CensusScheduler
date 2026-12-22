@@ -207,7 +207,7 @@ export const SignIn = () => {
         <Card
           sx={{
             margin: "auto",
-            width: theme.spacing(50),
+            maxWidth: theme.spacing(50),
           }}
         >
           {oauthError && (
