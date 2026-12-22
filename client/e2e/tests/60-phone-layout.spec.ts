@@ -101,6 +101,12 @@ test("admin: contact fields stack and wide tables scroll in their own box (UX-32
   const email = (await page.getByRole("textbox", { name: "Email" }).boundingBox())!;
   expect(email.y).toBeGreaterThan(name.y + name.height);
 
+  // a button beside other content is not squeezed to a letter wide
+  await page.goto("/doodle");
+  const clear = page.getByRole("button", { name: "Clear" });
+  await expect(clear).toBeVisible();
+  expect((await clear.boundingBox())!.height).toBeLessThan(80);
+
   for (const url of ["/logs", "/content-calendar"]) {
     await page.goto(url);
     await expect(page.locator(".MuiTableContainer-root").first()).toBeVisible();
