@@ -1,5 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 
+import {
+  isHeldForBehavioralStandards,
+  UNSIGNED_MESSAGE,
+} from "@/lib/behavioralStandards";
 import { readSessionFromRequest } from "@/lib/session";
 import { getCourse } from "@/lib/trainingContent";
 import { courseQuizzes, gradeQuiz } from "@/lib/trainingQuiz";
@@ -26,6 +30,13 @@ const quiz = async (req: NextApiRequest, res: NextApiResponse) => {
   }
   const graded = gradeQuiz(slug, found, body.answers);
   const session = await readSessionFromRequest(req);
+  // #647: this route reads the session itself, so withAuth's check is here too
+  if (
+    session &&
+    (await isHeldForBehavioralStandards(req, session.shiftboardId))
+  ) {
+    return res.status(403).json({ statusCode: 403, message: UNSIGNED_MESSAGE });
+  }
   if (graded.passed && session) {
     await pool.query(
       `INSERT IGNORE INTO op_training_quiz_pass (shiftboard_id, course, quiz_id)

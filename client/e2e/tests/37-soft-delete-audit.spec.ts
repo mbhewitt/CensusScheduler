@@ -70,6 +70,7 @@ test.describe("soft deletes (#876)", () => {
     );
     for (const v of [ADMIN_VOLUNTEER, gone, exAdmin]) await insertVolunteer(v);
     await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_SUPER_ADMIN_ID);
+    await assignRole(exAdmin.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
     await assignRole(
       ADMIN_VOLUNTEER.shiftboardId,
       ROLE_BEHAVIORAL_STANDARDS_ID

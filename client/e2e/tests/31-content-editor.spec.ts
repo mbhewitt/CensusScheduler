@@ -39,6 +39,7 @@ test.describe("editable content (#795)", () => {
     await cleanupAllTestData();
     await clearContent();
     await insertVolunteer(volunteer);
+    await assignRole(volunteer.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
     await insertVolunteer(ADMIN_VOLUNTEER);
     await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_SUPER_ADMIN_ID);
     await assignRole(

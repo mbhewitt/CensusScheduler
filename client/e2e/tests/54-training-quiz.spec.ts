@@ -3,7 +3,10 @@ import path from "node:path";
 
 import { expect, test } from "@playwright/test";
 
-import { makeTestVolunteer } from "../fixtures/test-data";
+import {
+  makeTestVolunteer,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
+} from "../fixtures/test-data";
 import {
   assignRole,
   cleanupAllTestData,
@@ -55,6 +58,8 @@ test.describe.serial("Training quizzes (#817)", () => {
     await cleanupAllTestData();
     const db = getPool();
     for (const v of [learner, coordinator]) await insertVolunteer(v);
+    await assignRole(learner.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
+    await assignRole(coordinator.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
     await assignRole(coordinator.shiftboardId, ROLE_VOLUNTEER_COORDINATOR_ID);
     await db.execute(
       `INSERT IGNORE INTO op_roles (role_id, role, display, create_role, delete_role, role_src)

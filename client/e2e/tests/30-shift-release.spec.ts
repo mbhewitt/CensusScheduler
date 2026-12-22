@@ -6,9 +6,14 @@ import {
   getPool,
   insertFullShift,
   insertVolunteer,
+  assignRole,
 } from "../helpers/db";
 import { buildSessionCookieHeader } from "../helpers/session";
-import { FUTURE_SHIFT, makeTestVolunteer } from "../fixtures/test-data";
+import {
+  FUTURE_SHIFT,
+  makeTestVolunteer,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
+} from "../fixtures/test-data";
 
 // #869: shifts on/after a release row's embargo_from are hidden from
 // non-admins and refused for sign-up until release_at; admins see them
@@ -54,6 +59,7 @@ test.describe("shift release embargo (#869)", () => {
     await insertFullShift(FUTURE_SHIFT);
     await insertFullShift(MEETING);
     await insertVolunteer(volunteer);
+    await assignRole(volunteer.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
   });
 
   test.afterAll(async () => {

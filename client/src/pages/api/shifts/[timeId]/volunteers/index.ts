@@ -34,6 +34,10 @@ import { isProvisionedDevice } from "@/lib/device";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { canEach } from "@/lib/permissions";
 import { readSessionFromRequest } from "@/lib/session";
+import {
+  isHeldForBehavioralStandards,
+  UNSIGNED_MESSAGE,
+} from "@/lib/behavioralStandards";
 import { pool } from "lib/database";
 
 // On-playa (walk-up) mode lets whoever is running the shift check people in and
@@ -553,6 +557,12 @@ const GUEST_SESSION = { shiftboardId: -1 };
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   const session = await readSessionFromRequest(req);
   if (session) {
+    // #647: this route reads the session itself, so withAuth's check is here too
+    if (await isHeldForBehavioralStandards(req, session.shiftboardId)) {
+      return res
+        .status(403)
+        .json({ statusCode: 403, message: UNSIGNED_MESSAGE });
+    }
     // stamps changed_by on this request's writes (#620); guest tablets: NULL
     return actorStore.run(requestActor(req, session.shiftboardId), () =>
       shiftVolunteers(req, res, session)
