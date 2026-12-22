@@ -77,7 +77,7 @@ import {
   checkIsAuthenticated,
   checkIsSuperAdmin,
 } from "@/utils/checkIsRoleExist";
-import { confirmUncheckIn } from "@/utils/confirmUncheckIn";
+import { checkInNotSaved, confirmUncheckIn } from "@/utils/confirmUncheckIn";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
 import { getCheckInType, isCheckInWindowOpen } from "@/utils/getCheckInType";
@@ -287,7 +287,10 @@ export const ShiftVolunteers = ({
 
   // logic
   // ------------------------------------------------------------
-  if (errorShiftVolunteersItem) return <ErrorPage />;
+  // #982: a failed refresh (no connection) keeps the roster that already loaded
+  if (errorShiftVolunteersItem && !dataShiftVolunteersItem) {
+    return <ErrorPage />;
+  }
   if (!dataShiftVolunteersItem) return <Loading />;
 
   const isAuthenticated = checkIsAuthenticated(
@@ -343,7 +346,9 @@ export const ShiftVolunteers = ({
       if (error instanceof Error) {
         enqueueSnackbar(
           <SnackbarText>
-            <strong>{error.message}</strong>
+            <strong>
+              {checkInNotSaved(error, isCheckedIn, playaName, worldName)}
+            </strong>
           </SnackbarText>,
           {
             persist: true,
@@ -728,6 +733,11 @@ export const ShiftVolunteers = ({
           </Box>
         )}
         <Box component="section">
+          {errorShiftVolunteersItem && (
+            <Alert severity="warning" sx={{ mb: 2 }}>
+              Could not refresh. This is the last roster that loaded.
+            </Alert>
+          )}
           {isShiftCanceled && (
             <Alert
               severity="error"

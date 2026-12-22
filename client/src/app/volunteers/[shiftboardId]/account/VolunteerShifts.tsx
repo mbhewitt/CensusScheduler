@@ -53,7 +53,7 @@ import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { checkIsAdmin } from "@/utils/checkIsRoleExist";
-import { confirmUncheckIn } from "@/utils/confirmUncheckIn";
+import { checkInNotSaved, confirmUncheckIn } from "@/utils/confirmUncheckIn";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
 import { getCheckInType } from "@/utils/getCheckInType";
@@ -228,7 +228,8 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
 
   // logic
   // ------------------------------------------------------------
-  if (error)
+  // #982: a failed refresh keeps the list that already loaded
+  if (error && !data)
     return (
       <>
         <Typography component="h2" sx={{ mb: 1 }} variant="h4">
@@ -292,7 +293,9 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
       if (error instanceof Error) {
         enqueueSnackbar(
           <SnackbarText>
-            <strong>{error.message}</strong>
+            <strong>
+              {checkInNotSaved(error, isCheckedIn, playaName, worldName)}
+            </strong>
           </SnackbarText>,
           {
             persist: true,

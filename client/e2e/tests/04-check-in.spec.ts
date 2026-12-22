@@ -108,6 +108,44 @@ test.describe("Check-In", () => {
     });
   });
 
+  // #982: with no connection the roster became an error page, and the tap was
+  // lost without saying so
+  for (const [where, path] of [
+    ["roster", `/shifts/${CURRENT_SHIFT.shiftTimesId}/volunteers`],
+    ["account page", `/volunteers/${SHIFT_VOLUNTEER.shiftboardId}/info`],
+  ]) {
+    test(`a check-in with no connection says it did not save (${where})`, async ({
+      context,
+      page,
+    }) => {
+      await getPool().execute(
+        `UPDATE op_volunteer_shifts SET checked_in=0 WHERE shiftboard_id=?`,
+        [SHIFT_VOLUNTEER.shiftboardId]
+      );
+      await signInAsBuiltinAdmin(page);
+      await page.goto(path);
+      // only the running shift's switch is enabled
+      const checkInSwitch = page
+        .getByRole("row")
+        .getByRole("switch", { disabled: false });
+      await expect(checkInSwitch).toBeEnabled({ timeout: 15_000 });
+
+      await context.setOffline(true);
+      await checkInSwitch.click();
+      await expect(page.getByText(/Not saved \(no connection\)/)).toBeVisible();
+      if (where === "roster") {
+        // the refresh after the tap has failed too; the roster stays
+        await expect(page.getByText(/Could not refresh/)).toBeVisible();
+      }
+      await expect(checkInSwitch).not.toBeChecked();
+
+      await context.setOffline(false);
+      await checkInSwitch.click();
+      await expect(page.getByText(/has checked in/i)).toBeVisible();
+      await expect(checkInSwitch).toBeChecked();
+    });
+  }
+
   // #840 (Mew 3.7): a "check in by default" shift type starts new signups
   // checked in, even on a future shift.
   test("check-in-by-default shift type pre-checks new signups", async ({
