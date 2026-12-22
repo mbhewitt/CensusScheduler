@@ -36,7 +36,10 @@ import { VolunteerShiftsDialogRemove } from "@/app/volunteers/[shiftboardId]/acc
 import { ErrorAlert } from "@/components/general/ErrorAlert";
 import { Loading } from "@/components/general/Loading";
 import { Hero } from "@/components/layout/Hero";
-import type { IResShiftRowItem } from "@/components/types/shifts";
+import type {
+  IResShiftRowItem,
+  IResShiftVolunteerRowItem,
+} from "@/components/types/shifts";
 import type { IResVolunteerShiftItem } from "@/components/types/volunteers";
 import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
 import { fetcherGet } from "@/utils/fetcher";
@@ -102,14 +105,24 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
   const {
     data: dataMine,
     error: errorMine,
-  }: { data: IResVolunteerShiftItem[]; error: Error | undefined } = useSWR(
+    mutate: mutateMine,
+  }: {
+    data: IResVolunteerShiftItem[];
+    error: Error | undefined;
+    mutate: () => void;
+  } = useSWR(
     isSignedIn ? `/api/volunteers/${shiftboardId}/shifts` : null,
     fetcherGet
   );
   const {
     data: dataOpen,
     error: errorOpen,
-  }: { data: IResShiftRowItem[]; error: Error | undefined } = useSWR(
+    mutate: mutateOpen,
+  }: {
+    data: IResShiftRowItem[];
+    error: Error | undefined;
+    mutate: () => void;
+  } = useSWR(
     // off-playa meetings list on the web app so people can sign up (#768,
     // Mew 2026-11-28 "a"); tablets keep the playa-only list. null while the
     // device check is in flight.
@@ -120,6 +133,29 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
         : "/api/shifts?filter=all",
     fetcherGet
   );
+  // #482: the docked panel changes signups without leaving the page, so refetch
+  // the list when the picked shift's roster does (same key the panel reads)
+  const {
+    data: dataPicked,
+  }: { data?: { volunteerList: IResShiftVolunteerRowItem[] } } = useSWR(
+    isSplit && selectedTimeId
+      ? `/api/shifts/${selectedTimeId}/volunteers`
+      : null,
+    fetcherGet
+  );
+  const roster = dataPicked?.volunteerList
+    .map((v) => `${v.timePositionId}:${v.shiftboardId}`)
+    .join();
+  const rosterSeen = useRef({ roster: "", timeId: 0 });
+  useEffect(() => {
+    if (roster === undefined) return;
+    const seen = rosterSeen.current;
+    rosterSeen.current = { roster, timeId: selectedTimeId };
+    if (seen.timeId === selectedTimeId && seen.roster !== roster) {
+      mutateMine();
+      mutateOpen();
+    }
+  }, [roster, selectedTimeId, mutateMine, mutateOpen]);
   // timeId -> required role name(s) for shifts this volunteer can't take.
   // Non-blocking: if it hasn't loaded (or errors) we just don't gray anything.
   const { data: dataElig }: { data: Record<number, string[]> } = useSWR(
