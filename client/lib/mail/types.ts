@@ -58,6 +58,8 @@ export interface QueueStore {
     reason: string
   ): Promise<void>;
   markDead(id: number, reason: string): Promise<void>;
+  // #602: requeue rows left in `sending` by a process that died mid-send
+  reclaimStuck(olderThanMinutes: number): Promise<number>;
   // True if `to` is the address of a volunteer flagged email_bounced_at (#785).
   isBounced(to: string): Promise<boolean>;
   recentSentCount(withinSeconds: number): Promise<number>;
@@ -74,6 +76,7 @@ export interface MailConfig {
   smtpSecure: boolean;
   smtpUser: string | null;
   smtpPass: string | null;
+  stuckSendingMinutes: number; // #602
   dryRun: boolean;
   // When set: SMTP envelope + To header are rewritten to this single
   // address; Cc is dropped; the body is prepended with a banner showing

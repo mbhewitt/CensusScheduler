@@ -18,6 +18,7 @@ function readConfig(): MailConfig {
     smtpSecure: process.env.SMTP_SECURE === "1",
     smtpUser: process.env.SMTP_USER?.trim() || null,
     smtpPass: process.env.SMTP_PASS || null,
+    stuckSendingMinutes: parseIntEnv("MAIL_STUCK_SENDING_MINUTES", 10),
     dryRun: process.env.MAIL_DRY_RUN === "1",
     overrideTo: process.env.MAIL_OVERRIDE_TO?.trim() || null,
     workerDisabled: process.env.MAIL_WORKER_DISABLED === "1",

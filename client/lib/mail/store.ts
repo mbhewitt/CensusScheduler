@@ -7,6 +7,7 @@ import {
   markSent,
   markTransientFailure,
   recentSentCount,
+  reclaimStuck,
 } from "./queue";
 import type { QueueStore } from "./types";
 
@@ -20,6 +21,7 @@ export function createMysqlStore(pool: Pool): QueueStore {
     markTransientFailure: (id, attempts, reason) =>
       markTransientFailure(pool, id, attempts, reason),
     markDead: (id, reason) => markDead(pool, id, reason),
+    reclaimStuck: (minutes) => reclaimStuck(pool, minutes),
     isBounced: (to) => isBounced(pool, to),
     recentSentCount: (s) => recentSentCount(pool, s),
   };

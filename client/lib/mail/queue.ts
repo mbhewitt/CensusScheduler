@@ -178,9 +178,13 @@ export async function claimNextDue(pool: Pool): Promise<EmailRow | null> {
       return null;
     }
     const r = rows[0];
-    await conn.execute(`UPDATE op_email_queue SET state='sending' WHERE id=?`, [
-      r.id,
-    ]);
+    // while a row is `sending`, next_attempt_at is when it was claimed (#602)
+    await conn.execute(
+      `UPDATE op_email_queue
+          SET state='sending', next_attempt_at=NOW()
+        WHERE id=?`,
+      [r.id]
+    );
     await conn.commit();
     return {
       id: r.id,
@@ -209,6 +213,25 @@ export async function claimNextDue(pool: Pool): Promise<EmailRow | null> {
   } finally {
     conn.release();
   }
+}
+
+// #602: a row is `sending` only while the send is in flight. One claimed longer
+// ago than the timeout was orphaned (the app died mid-send): queue it again.
+export async function reclaimStuck(
+  pool: Pool,
+  olderThanMinutes: number
+): Promise<number> {
+  const [result] = await pool.execute<ResultSetHeader>(
+    `UPDATE op_email_queue
+        SET state='queued',
+            attempts=attempts+1,
+            next_attempt_at=NOW(),
+            last_error='requeued: stuck in sending'
+      WHERE state='sending'
+        AND next_attempt_at < DATE_SUB(NOW(), INTERVAL ? MINUTE)`,
+    [olderThanMinutes]
+  );
+  return result.affectedRows;
 }
 
 export async function markSent(pool: Pool, id: number): Promise<void> {

@@ -18,6 +18,7 @@ const baseConfig: MailConfig = {
   smtpSecure: false,
   smtpUser: null,
   smtpPass: null,
+  stuckSendingMinutes: 10,
   dryRun: false,
   overrideTo: null,
   workerDisabled: false,
@@ -51,9 +52,15 @@ function makeStore(opts: {
   sentInLastDay?: number;
   bounced?: boolean;
 }): QueueStore & {
-  calls: { sent: number[]; dead: Array<[number, string]>; failed: Array<[number, number, string]> };
+  calls: {
+    reclaimed: number[];
+    sent: number[];
+    dead: Array<[number, string]>;
+    failed: Array<[number, number, string]>;
+  };
 } {
   const calls = {
+    reclaimed: [] as number[],
     sent: [] as number[],
     dead: [] as Array<[number, string]>,
     failed: [] as Array<[number, number, string]>,
@@ -73,6 +80,10 @@ function makeStore(opts: {
     },
     async markDead(id, reason) {
       calls.dead.push([id, reason]);
+    },
+    async reclaimStuck(minutes) {
+      calls.reclaimed.push(minutes);
+      return 0;
     },
     async isBounced() {
       return opts.bounced ?? false;
@@ -172,4 +183,10 @@ test("tickOnce: missing error string uses fallback reason", async () => {
   const t2 = makeTransport({ ok: false, permanent: true });
   await tickOnce(store2, baseConfig, t2);
   assert.equal(store2.calls.dead[0][1], "unknown permanent error");
+});
+
+test("stuck rows are swept even when the rate limit stops sending", async () => {
+  const store = makeStore({ sentInLastDay: 100 });
+  await tickOnce(store, baseConfig, makeTransport({ ok: true }));
+  assert.deepEqual(store.calls.reclaimed, [10]);
 });
