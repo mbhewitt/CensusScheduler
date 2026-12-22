@@ -50,25 +50,32 @@ export const Help = () => {
   const [only, setOnly] = useState<null | string>(null);
   const isOnPlaya = useIsOnPlaya();
 
-  const show = useCallback((id: string) => {
+  const reveal = useCallback((id: string) => {
     if (!id) return;
     setOpen((ids) => (ids.includes(id) ? ids : [...ids, id]));
-    window.history.replaceState(null, "", helpHref(id));
     requestAnimationFrame(() =>
       document.getElementById(id)?.scrollIntoView({ block: "start" })
     );
   }, []);
-  const onLink = useHelpLinks({ read: show });
+  // a followed link also goes in the address, so Back returns to it
+  const onLink = useHelpLinks({
+    read: (id) => {
+      window.history.replaceState(null, "", helpHref(id));
+      reveal(id);
+    },
+  });
 
-  // arriving on /help#topic.id opens that topic
+  // arriving on /help#topic.id opens that topic. This must not write the
+  // address: it runs again after a sign-out, and would cancel the move to
+  // sign-in.
   const hasData = Boolean(data);
   useEffect(() => {
     if (!hasData) return;
-    const fromHash = () => show(window.location.hash.slice(1));
+    const fromHash = () => reveal(window.location.hash.slice(1));
     fromHash();
     window.addEventListener("hashchange", fromHash);
     return () => window.removeEventListener("hashchange", fromHash);
-  }, [hasData, show]);
+  }, [hasData, reveal]);
 
   // print, from the button or the browser's menu, with everything opened out
   useEffect(() => {
