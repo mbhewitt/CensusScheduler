@@ -27,6 +27,7 @@ export interface IShiftAddBlocker {
     | "admin-only"
     | "canceled"
     | "excluded"
+    | "already-added"
     | "role-required"
     | "full"
     | "time-conflict"
@@ -257,6 +258,7 @@ export async function checkShiftAdd(
   // The volunteer's other active signups (not this slot, not canceled).
   const [otherShiftList] = await db.query<RowDataPacket[]>(
     `SELECT
+       stp.shift_times_id,
        stp.position_type_id,
        stp.sap_points,
        st.start_time,
@@ -367,6 +369,19 @@ export async function checkShiftAdd(
     result.warnings.unshift(...findings.map(({ message }) => message));
   } else {
     result.blockers.push(...findings);
+  }
+  // #852: one spot per shift, admins too (the add dialog's "has been added
+  // already"). The same slot again is a re-add and stays allowed.
+  if (
+    otherShiftList.some((s) => s.shift_times_id === position.shift_times_id)
+  ) {
+    result.blockers.push({
+      code: "already-added",
+      message:
+        shiftboardId === actorShiftboardId
+          ? "You’re already signed up for this shift."
+          : "This volunteer has been added to this shift already.",
+    });
   }
   return result;
 }

@@ -49,7 +49,10 @@ const publishHandler = async (
       });
       const why = check.notFound
         ? `unknown ${check.notFound}`
-        : check.blockers[0]?.message;
+        : // the scheduler may double someone up on purpose (Q5); only the
+          // roster's add refuses a second spot (#852)
+          check.blockers.find(({ code }) => code !== "already-added")
+            ?.message;
       if (why) {
         // the draft stays, so the scheduler sees it
         await conn.rollback();

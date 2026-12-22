@@ -402,7 +402,11 @@ const shiftVolunteers = async (
             });
           }
           const [blocker] = check.blockers;
-          const statusCode = blocker.code === "canceled" ? 409 : 403;
+          const statusCode = ["canceled", "already-added"].includes(
+            blocker.code
+          )
+            ? 409
+            : 403;
           return res.status(statusCode).json({
             statusCode,
             message: blocker.message,
