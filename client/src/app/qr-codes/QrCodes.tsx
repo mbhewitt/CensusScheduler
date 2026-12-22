@@ -122,7 +122,12 @@ export const QrCodes = () => {
             Create QR codes for calendar events, links, WiFi, and plain text. Designate one for the
             home page or the downloadable slot.
           </Typography>
-          <Button variant="contained" startIcon={<AddIcon />} onClick={openCreate}>
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={openCreate}
+            sx={{ flexShrink: 0, ml: 2 }}
+          >
             New QR code
           </Button>
         </Stack>

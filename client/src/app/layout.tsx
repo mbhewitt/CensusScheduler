@@ -81,9 +81,9 @@ const theme = createTheme({
             span: { color: COLOR_CENSUS_PINK, textDecoration: "underline" },
           },
           // reports end
-          // UX-60: long addresses and links wrap instead of being cut off
-          overflowWrap: "anywhere",
-          "td, th": { overflowWrap: "normal" },
+          // UX-60: long addresses and links wrap instead of being cut off.
+          // Not "anywhere": that also lets buttons shrink to one letter wide.
+          overflowWrap: "break-word",
         }),
       },
     },
