@@ -67,7 +67,7 @@ const shiftVolunteers = async (
       // admins can flip the canceled state back via Update Time.
       const [dbShiftPositionList] = await pool.query<RowDataPacket[]>(
         `SELECT
-          d.date,
+          COALESCE(d.date, DATE(st.start_time)) AS date,
           d.datename,
           pt.position_details,
           COALESCE(NULLIF(stp.position_alias, ''), pt.position) AS position,

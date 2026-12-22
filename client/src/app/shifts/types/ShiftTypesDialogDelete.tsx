@@ -13,6 +13,7 @@ import {
   ListItemText,
   Typography,
 } from "@mui/material";
+import Link from "next/link";
 import { useSnackbar } from "notistack";
 import useSWR, { useSWRConfig } from "swr";
 import useSWRMutation from "swr/mutation";
@@ -129,7 +130,7 @@ export const ShiftTypesDialogDelete = ({
           <DialogContentText sx={{ mb: 2 }}>
             <Typography component="span">
               To delete <strong>{name}</strong>, the following must be removed
-              from this type:
+              from <Link href={`/shifts/types/update/${id}`}>this type</Link>:
             </Typography>
           </DialogContentText>
           {data.positionList.length > 0 && (
@@ -162,16 +163,17 @@ export const ShiftTypesDialogDelete = ({
               <List
                 sx={{ display: "inline-block", pl: 2, listStyleType: "disc" }}
               >
-                {data.timeList.map(({ endTime, timeId, startTime }) => {
+                {data.timeList.map(({ date, endTime, timeId, startTime }) => {
                   return (
                     <ListItem
                       disablePadding
                       key={timeId}
                       sx={{ display: "list-item", pl: 0 }}
                     >
-                      <ListItemText>{`${formatDateName(
-                        startTime
-                      )}, ${formatTime(startTime, endTime)}`}</ListItemText>
+                      <ListItemText>
+                        {date && `${formatDateName(date)}, `}
+                        {formatTime(startTime, endTime)}
+                      </ListItemText>
                     </ListItem>
                   );
                 })}

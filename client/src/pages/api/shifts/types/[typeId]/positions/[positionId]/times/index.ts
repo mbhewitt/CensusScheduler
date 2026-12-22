@@ -19,7 +19,7 @@ const shiftTypePositionTimes = async (
       // get all active times for position
       const [dbTimeList] = await pool.query<RowDataPacket[]>(
         `SELECT DISTINCT
-          d.date,
+          COALESCE(d.date, DATE(st.start_time)) AS date,
           d.datename,
           st.end_time_text,
           st.shift_times_id,

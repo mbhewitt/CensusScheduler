@@ -402,7 +402,7 @@ export const ShiftTypesForm = ({
       <SnackbarText>
         <strong>{formatDateName(timeItem.date)}</strong> at{" "}
         <strong>
-          {`${dayjs(timeItem.startTime).format("HH:mm")}-${dayjs(timeItem.endTime).format("HH:mm")}`}
+          {formatTime(timeItem.startTime, timeItem.endTime)}
         </strong>{" "}
         time has been updated
       </SnackbarText>,
