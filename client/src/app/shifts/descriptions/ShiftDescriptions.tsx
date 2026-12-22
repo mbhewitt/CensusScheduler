@@ -139,9 +139,10 @@ export const ShiftDescriptions = () => {
       <Container component="main">
         <Typography sx={{ mb: 2 }}>
           Check one shift type at a time. Choose it, then paste its section of
-          the official shift descriptions into the reference box. Nothing you
-          paste is saved. To change a description, open the shift type or the
-          position.
+          the official shift descriptions into the reference box. Struck-through
+          words are only in the reference; highlighted words are only in the
+          app. Nothing you paste is saved. To change a description, open the
+          shift type or the position.
         </Typography>
         <TextField
           fullWidth
