@@ -1,6 +1,6 @@
 import { Emails } from "@/app/emails/Emails";
 import { AuthGate } from "@/components/general/AuthGate";
-import { ACCOUNT_TYPE_AUTHENTICATED } from "@/constants";
+import { ACCOUNT_TYPE_CONTENT_EDITOR } from "@/constants";
 
 export const metadata = {
   title: "Census | Emails",
@@ -8,10 +8,9 @@ export const metadata = {
 const EmailsPage = () => {
   // render
   // ------------------------------------------------------------
-  // the text isn't private; only SuperAdmins + ContentEditors get Edit, and
-  // the API enforces it (#795)
+  // SuperAdmins + ContentEditors, the same people the save route takes (#795)
   return (
-    <AuthGate accountTypeToCheck={ACCOUNT_TYPE_AUTHENTICATED}>
+    <AuthGate accountTypeToCheck={ACCOUNT_TYPE_CONTENT_EDITOR}>
       <Emails />
     </AuthGate>
   );
