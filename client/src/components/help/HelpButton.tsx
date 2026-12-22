@@ -3,7 +3,6 @@ import {
   HelpOutline as HelpOutlineIcon,
 } from "@mui/icons-material";
 import {
-  Box,
   Dialog,
   DialogContent,
   DialogTitle,
@@ -13,39 +12,25 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 
-import { EditableContent } from "@/components/content/EditableContent";
-import type { IHelpPage, IHelpSection } from "@/components/help/helpContent";
+import type { IHelpPage } from "@/components/help/helpContent";
+import { HelpSections } from "@/components/help/HelpSections";
 
 interface IHelpButtonProps {
   help: IHelpPage;
+  // the button's accessible name, when "Help: <title>" would repeat the page's
+  label?: string;
   sx?: SxProps<Theme>;
 }
 
-const esc = (t: string) =>
-  t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const slugify = (t: string) =>
-  t
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 40);
-// The built-in help text as HTML: the starting point for the editor (#795).
-const sectionHtml = ({ heading, intro, items }: IHelpSection) =>
-  `<h3>${esc(heading)}</h3>${intro ? `<p>${esc(intro)}</p>` : ""}${items
-    .map(
-      ({ name, text }) => `<p><strong>${esc(name)}</strong>: ${esc(text)}</p>`
-    )
-    .join("")}`;
-
 // "?" in a page's or pop-up's top-right corner: opens a pop-up naming and
 // explaining every section, field, link and button on it (Chipper, #814).
-export const HelpButton = ({ help, sx }: IHelpButtonProps) => {
+export const HelpButton = ({ help, label, sx }: IHelpButtonProps) => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <>
       <IconButton
-        aria-label={`Help: ${help.title}`}
+        aria-label={label ?? `Help: ${help.title}`}
         onClick={() => setIsOpen(true)}
         sx={sx}
       >
@@ -67,14 +52,7 @@ export const HelpButton = ({ help, sx }: IHelpButtonProps) => {
           <CloseIcon />
         </IconButton>
         <DialogContent dividers>
-          {help.sections.map((section) => (
-            <Box component="section" key={section.heading} sx={{ mb: 3 }}>
-              <EditableContent
-                fallbackHtml={sectionHtml(section)}
-                slug={`help.${slugify(help.title)}.${slugify(section.heading)}`}
-              />
-            </Box>
-          ))}
+          <HelpSections help={help} />
         </DialogContent>
       </Dialog>
     </>
