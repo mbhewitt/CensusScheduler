@@ -35,6 +35,7 @@ export interface IFormValues {
   hiddenRole: { name: string };
   startTimeOffset: number;
   grantRoleIds: number[];
+  enrollPositionId: number | "";
 }
 interface IShiftPositionsFormProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -90,6 +91,7 @@ export const defaultValues: IFormValues = {
   role: { name: "" },
   hiddenRole: { name: "" },
   grantRoleIds: [],
+  enrollPositionId: "",
   startTimeOffset: 0,
 };
 export const ShiftPositionsForm = ({
@@ -260,6 +262,40 @@ export const ShiftPositionsForm = ({
                         Signing up gives these roles, and they stay if the
                         person comes off the shift. Only an Admin can change
                         this.
+                      </FormHelperText>
+                    </FormControl>
+                  )}
+                />
+              </Grid>
+              <Grid size={12}>
+                <Controller
+                  control={control}
+                  name="enrollPositionId"
+                  render={({ field }) => (
+                    <FormControl fullWidth variant="standard">
+                      <InputLabel id="enrollPosition">
+                        Also enroll in
+                      </InputLabel>
+                      <Select
+                        {...field}
+                        label="Also enroll in"
+                        labelId="enrollPosition"
+                      >
+                        <MenuItem key={0} value="">
+                          <em>None</em>
+                        </MenuItem>
+                        {dataDefaults.enrollList
+                          .filter(({ name }) => name !== positionName)
+                          .map(({ id, name }) => (
+                            <MenuItem key={id} value={id}>
+                              {name}
+                            </MenuItem>
+                          ))}
+                      </Select>
+                      <FormHelperText>
+                        For a lead position: whoever holds it is signed up for
+                        this training position, and taken off when they hold no
+                        lead position that links to it.
                       </FormHelperText>
                     </FormControl>
                   )}

@@ -96,6 +96,7 @@ export const ShiftPositionsCreate = () => {
         },
         startTimeOffset: formValues.startTimeOffset,
         grantRoleIds: formValues.grantRoleIds,
+        enrollPositionId: formValues.enrollPositionId || null,
       };
 
       // update database

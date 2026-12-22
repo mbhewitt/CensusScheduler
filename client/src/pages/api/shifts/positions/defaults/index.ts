@@ -87,7 +87,21 @@ const shiftPositionDefaults = async (
         [PROTECTED_ROLE_IDS]
       );
 
+      // #807: positions another one can sign people into
+      const [dbEnrollList] = await pool.query<RowDataPacket[]>(
+        `SELECT
+          position,
+          position_type_id
+        FROM op_position_type
+        WHERE delete_position=false
+        ORDER BY position COLLATE utf8mb4_general_ci`
+      );
+
       return res.status(200).json({
+        enrollList: dbEnrollList.map(({ position, position_type_id }) => ({
+          id: position_type_id,
+          name: position,
+        })),
         grantRoleList: dbGrantRoleList.map(({ role, role_id }) => ({
           id: role_id,
           name: role,

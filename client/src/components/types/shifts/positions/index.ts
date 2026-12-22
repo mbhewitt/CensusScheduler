@@ -19,6 +19,8 @@ export interface IReqShiftPositionItem {
   startTimeOffset: number;
   // #807: given on sign-up or assignment
   grantRoleIds?: number[];
+  // #807: trainee position signed up alongside this one; null = none
+  enrollPositionId?: number | null;
 }
 export interface IResShiftPositionItem {
   critical: boolean;
@@ -37,11 +39,13 @@ export interface IResShiftPositionItem {
   };
   startTimeOffset: number;
   grantRoleIds: number[];
+  enrollPositionId: number | null;
 }
 
 // detaults
 // ------------------------------------------------------------
 export interface IResShiftPositionDefaults {
+  enrollList: IResShiftPositionRowItem[];
   grantRoleList: IResShiftPositionRoleItem[];
   positionList: IResShiftPositionRowItem[];
   prerequisiteList: IResShiftPositionPrerequisiteItem[];

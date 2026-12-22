@@ -6,6 +6,7 @@ import { notifyRoundAssignments } from "@/components/api/assignmentNotify";
 import { checkShiftAdd, insertSignup } from "@/components/api/shiftAddRules";
 import { isAdmin } from "@/lib/authz";
 import { sendFormInvites } from "@/lib/formInvites";
+import { enrollTrainee } from "@/lib/traineeEnroll";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
@@ -84,6 +85,19 @@ const publishHandler = async (
 
   const warnings: string[] = [];
   for (const [shiftboardId, ids] of added) {
+    // #807: and each position's lead training
+    const emailed = [...ids];
+    for (const id of ids) {
+      try {
+        const training = await enrollTrainee(shiftboardId, id);
+        if (training === "none") {
+          warnings.push(`${shiftboardId}: no lead training left to add`);
+        } else if (training) emailed.push(training);
+      } catch (err) {
+        console.error(`[lead-round] training ${shiftboardId}:`, err);
+        warnings.push(`${shiftboardId}: lead training not added`);
+      }
+    }
     try {
       await autoSetArrival(pool, shiftboardId);
     } catch (err) {
@@ -91,7 +105,7 @@ const publishHandler = async (
       warnings.push(`${shiftboardId}: arrival date not set`);
     }
     try {
-      await notifyRoundAssignments(pool, shiftboardId, ids);
+      await notifyRoundAssignments(pool, shiftboardId, emailed);
     } catch (err) {
       console.error(`[lead-round] email ${shiftboardId}:`, err);
       warnings.push(`${shiftboardId}: email not queued`);

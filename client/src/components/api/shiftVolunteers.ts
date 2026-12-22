@@ -15,6 +15,8 @@ import {
   type RemovalCause,
 } from "@/components/api/assignmentNotify";
 import { actor, actorDevice } from "@/lib/actor";
+import { isAdmin } from "@/lib/authz";
+import { excuseTraining, unenrollTrainee } from "@/lib/traineeEnroll";
 import { emailText } from "@/lib/emailTemplates";
 
 // #313 — when a volunteer (self) or admin removes someone from a
@@ -264,6 +266,37 @@ export const shiftVolunteerRemove = async (
   const viaPumpkin = Boolean(extractActingAsToken(req.headers.authorization));
   // C-863 A4: failures are reported in warnings[] instead of plain success.
   const warnings: string[] = [];
+
+  // #807: someone taken off a training stays off it; someone off their last
+  // lead position comes off that training.
+  try {
+    if (
+      Number(shiftboardId) !== session.shiftboardId ||
+      (await isAdmin(session.shiftboardId))
+    ) {
+      await excuseTraining(Number(shiftboardId), Number(timePositionId));
+    }
+    for (const training of await unenrollTrainee(
+      Number(shiftboardId),
+      Number(timePositionId)
+    )) {
+      await notifyRemoval(
+        pool,
+        shiftboardId,
+        training,
+        Number(shiftboardId) === session.shiftboardId
+          ? { kind: "self" }
+          : { kind: "by-other", actorShiftboardId: session.shiftboardId },
+        viaPumpkin
+      );
+    }
+  } catch (err) {
+    console.error(
+      `[trainee] training sync failed for shiftboard_id=${shiftboardId} time_position_id=${timePositionId}:`,
+      err
+    );
+    warnings.push("Removed, but the lead training could not be updated.");
+  }
 
   // Best-effort notifications. Wrapped so an enqueue failure doesn't
   // bubble up and 500 the remove request — the DB write is the

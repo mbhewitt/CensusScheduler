@@ -102,3 +102,37 @@ export async function grantPositionRoles(
   }
   return roles.length > 0;
 }
+
+// Why the "also enroll in" link must be refused, or null. Linking to a position
+// that gives roles hands out access, so that takes Admin too.
+export async function enrollProblem(
+  actorShiftboardId: number,
+  positionId: number | null,
+  enrollId: unknown
+): Promise<{ statusCode: number; message: string } | null> {
+  if (enrollId === undefined || enrollId === null) return null;
+  const bad = { statusCode: 400, message: "Unknown training position." };
+  if (!Number.isInteger(enrollId) || enrollId === positionId) return bad;
+  const [[target]] = await pool.query<RowDataPacket[]>(
+    `SELECT pt.position_type_id,
+       EXISTS (SELECT 1 FROM op_position_grant_roles AS g
+         WHERE g.position_type_id = pt.position_type_id) AS gives_roles,
+       (SELECT enroll_position_id FROM op_position_type
+         WHERE position_type_id = ?) AS current
+     FROM op_position_type AS pt
+     WHERE pt.position_type_id = ? AND NOT pt.delete_position`,
+    [positionId ?? 0, enrollId]
+  );
+  if (!target) return bad;
+  if (
+    target.gives_roles &&
+    Number(target.current) !== enrollId &&
+    !(await isSuperAdmin(actorShiftboardId))
+  ) {
+    return {
+      statusCode: 403,
+      message: "Only an Admin can link to a position that gives roles.",
+    };
+  }
+  return null;
+}
