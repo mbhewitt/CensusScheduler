@@ -59,7 +59,11 @@ const ITEMS: IGetInvolvedItem[] = [
 
 export const GetInvolved = () => {
   return (
-    <Card sx={{ position: { md: "sticky" }, top: { md: 16 } }}>
+    <Card
+      id="get-involved"
+      // below the fixed header when jumped to (#478)
+      sx={{ position: { md: "sticky" }, scrollMarginTop: 80, top: { md: 16 } }}
+    >
       <CardContent>
         <Typography
           component="h2"

@@ -1404,6 +1404,19 @@ export const VolunteerInfo = ({
             the get-involved sidebar, so the sidebar starts at the checklist */}
         <Grid container spacing={3}>
           <Grid size={{ xs: 12, md: 8 }}>
+            {/* #478: on a phone the sidebar is below everything; point to it.
+                Not a #hash link: that adds a "back" step. */}
+            <Button
+              onClick={() =>
+                document
+                  .getElementById("get-involved")
+                  ?.scrollIntoView({ behavior: "smooth" })
+              }
+              sx={{ display: { md: "none" }, mb: 2 }}
+              variant="outlined"
+            >
+              Get more involved with Census
+            </Button>
             {/* checklist */}
             <Card sx={{ mb: 3 }}>
               <CardContent>
