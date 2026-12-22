@@ -63,6 +63,8 @@ export default defineConfig({
         process.env.SESSION_SECRET ?? "e2e-test-session-secret-not-for-prod",
       // Bearer for the machine routes under /api/cron (#875 spec 36)
       CRON_SECRET: process.env.CRON_SECRET ?? "e2e-cron-secret-not-for-prod",
+      // test mail is only ever queued: nothing is handed to a mail server
+      MAIL_WORKER_DISABLED: process.env.MAIL_WORKER_DISABLED ?? "1",
       // #734: survey answers are sealed with this (32 bytes, base64)
       ENTRY_DATA_KEY:
         process.env.ENTRY_DATA_KEY ??
