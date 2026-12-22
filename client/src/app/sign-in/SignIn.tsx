@@ -224,13 +224,15 @@ export const SignIn = () => {
             </CardContent>
           )}
           {showOkta && (
-            <CardContent>
+            <CardContent sx={{ pt: 4 }}>
+              {/* #277: outlined and set off from the banner, so it reads as a button */}
               <Button
+                color="secondary"
                 fullWidth
                 href={oktaHref}
                 size="large"
                 startIcon={<LoginIcon />}
-                variant="contained"
+                variant="outlined"
               >
                 Sign in to Census
               </Button>
