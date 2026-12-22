@@ -1,16 +1,11 @@
-// Server-only: reads from the filesystem. Import this from server components
-// and route handlers, never from a "use client" module.
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-
+// Server-only: reads the database and the filesystem. Import this from server
+// components and route handlers, never from a "use client" module.
 import type { Course, CourseIndexEntry } from "@/components/types/training";
 import { isValidCourseSlug } from "@/lib/training";
+import { readDoc } from "@/lib/trainingStore";
 
-// The exported courses live in public/ so the browser can also fetch the
-// images and PDFs by URL. Server-side we read them straight off disk: no
-// self-fetch, which means this works during `next build` prerendering and
-// needs no network at all.
-const TRAINING_DIR = path.join(process.cwd(), "public", "training");
+// Courses come from the store (#978), else the files in public/training. No
+// self-fetch and no internet, so this works on playa.
 
 // The Hive export left HTML entities (&amp;, &nbsp;, …) in the text, which React
 // renders as LITERAL characters ("you &amp; me" instead of "you & me"). Decode
@@ -24,7 +19,9 @@ const decodeEntities = (s: string): string =>
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/(&#0*39;|&apos;)/g, "'")
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) =>
+      String.fromCodePoint(parseInt(h, 16))
+    )
     .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
     .replace(/&amp;/g, "&");
 
@@ -40,14 +37,11 @@ const decodeDeep = (v: any): any => {
   return v;
 };
 
-const readJson = async <T>(...segments: string[]): Promise<T | null> => {
+const readJson = async <T>(rel: string): Promise<T | null> => {
   try {
-    const parsed = JSON.parse(
-      await readFile(path.join(TRAINING_DIR, ...segments), "utf8")
-    );
-    return decodeDeep(parsed) as T;
+    const raw = await readDoc(rel);
+    return raw === null ? null : (decodeDeep(JSON.parse(raw)) as T);
   } catch {
-    // Missing bundle is expected off-playa — the caller renders a 404.
     return null;
   }
 };
@@ -61,11 +55,11 @@ export const getCourseIndex = async () => {
     courses.map(async (c) => {
       const course = await getCourse(c.slug);
       return { ...c, hiveUrl: course?.sourceUrl ?? null };
-    }),
+    })
   );
 };
 
 export const getCourse = async (slug: string) => {
   if (!isValidCourseSlug(slug)) return null;
-  return readJson<Course>("courses", `${slug}.json`);
+  return readJson<Course>(`courses/${slug}.json`);
 };

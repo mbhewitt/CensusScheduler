@@ -21,6 +21,8 @@ const NOT_CALLED_BY_THE_APP: Record<string, string> = {
   "/api/dust/shift_data.json": "public data feed",
   "/api/health-check": "container health check",
   "/api/planning-handoff": "planning site handoff (link from planning)",
+  "/api/training/content/[...path]":
+    "public course files, served at their /training/ URLs (#978)",
   // identity only: the bot's equivalent of signing in, no data or actions
   "/api/volunteers/[shiftboardId]/display": "pumpkin identity (names only)",
   "/api/volunteers/by-discord/[discordUserId]": "pumpkin identity",

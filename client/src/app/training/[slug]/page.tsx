@@ -8,7 +8,11 @@ interface ITrainingCoursePageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const generateMetadata = async ({ params }: ITrainingCoursePageProps) => {
+export const dynamic = "force-dynamic"; // courses change without a rebuild (#978)
+
+export const generateMetadata = async ({
+  params,
+}: ITrainingCoursePageProps) => {
   const { slug } = await params;
   const course = await getCourse(slug);
 

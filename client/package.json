@@ -8,6 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "training:export": "tsx scripts/training-content.ts export",
+    "training:import": "tsx scripts/training-content.ts import",
     "test:e2e": "npx playwright test --config=e2e/playwright.config.ts",
     "test:e2e:ui": "npx playwright test --config=e2e/playwright.config.ts --ui",
     "test:e2e:headed": "npx playwright test --config=e2e/playwright.config.ts --headed",

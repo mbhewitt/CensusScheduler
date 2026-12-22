@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { Training } from "@/app/training/Training";
 import { getCourseIndex } from "@/lib/trainingContent";
 
+// read on every visit: the courses can change without a rebuild (#978)
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Census | Training",
 };

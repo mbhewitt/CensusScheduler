@@ -45,6 +45,9 @@ services:
       # 3000 kept so tablets pointed at http://192.168.11.11:3000/ still work.
       # Ports 80/443 are owned by census-nginx (TLS terminator) below.
       - "3000:3000"
+    volumes:
+      # training pictures, audio and guides loaded by `yarn training:import` (#978)
+      - census-training:/data/census/training
     restart: always
   # TLS terminator (2026-08-24): serves https://volunteers.census.burningman.org
   # on the LAN with the copied Let's Encrypt cert so PWA install / service
@@ -67,3 +70,6 @@ services:
       - "80:80"
       - "443:443"
     restart: always
+
+volumes:
+  census-training:

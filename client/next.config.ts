@@ -45,6 +45,16 @@ const nextConfig: NextConfig = {
           destination: "/api/census-reminders/:file",
           source: "/census-reminders/:file(.+\\.ics)",
         },
+        // #978: training content comes from the database and media store,
+        // else public/training. Same URLs, same public access.
+        {
+          destination: "/api/training/content/index.json",
+          source: "/training/index.json",
+        },
+        {
+          destination: "/api/training/content/:kind/:file",
+          source: "/training/:kind(courses|assets|guides)/:file",
+        },
       ],
     };
   },
