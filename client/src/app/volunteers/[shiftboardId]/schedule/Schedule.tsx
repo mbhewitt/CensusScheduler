@@ -23,6 +23,7 @@ import {
   Stack,
   Switch,
   Typography,
+  useMediaQuery,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import dayjs from "dayjs";
@@ -30,6 +31,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
 
+import { ShiftVolunteers } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteers";
 import { VolunteerShiftsDialogRemove } from "@/app/volunteers/[shiftboardId]/account/VolunteerShiftsDialogRemove";
 import { ErrorAlert } from "@/components/general/ErrorAlert";
 import { Loading } from "@/components/general/Loading";
@@ -91,6 +93,11 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
   // open-shift list only — no personal "your shifts", conflicts, or
   // eligibility. Authenticated (id > 0) gets the full personalized agenda.
   const isSignedIn = shiftboardId > 0;
+  // #482: on a wide screen the list stays put and the shift opens beside it;
+  // narrower screens open the shift's own page. The detail needs a session.
+  const isSplit =
+    useMediaQuery(theme.breakpoints.up("lg"), { noSsr: true }) && isSignedIn;
+  const [selectedTimeId, setSelectedTimeId] = useState(0);
 
   const {
     data: dataMine,
@@ -477,6 +484,23 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
               key={item.key}
               component={Link}
               href={`/shifts/${item.timeId}/volunteers`}
+              aria-current={
+                isSplit && item.timeId === selectedTimeId ? "true" : undefined
+              }
+              onClick={(event: React.MouseEvent) => {
+                // ctrl/cmd/shift-click still opens the page itself
+                if (
+                  !isSplit ||
+                  event.defaultPrevented ||
+                  event.ctrlKey ||
+                  event.metaKey ||
+                  event.shiftKey
+                ) {
+                  return;
+                }
+                event.preventDefault();
+                setSelectedTimeId(item.timeId);
+              }}
               sx={{
                 display: "block",
                 textDecoration: "none",
@@ -489,6 +513,10 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
                   item.state === "ineligible") && {
                   backgroundColor: theme.palette.action.hover,
                 }),
+                ...(isSplit &&
+                  item.timeId === selectedTimeId && {
+                    outline: `3px solid ${theme.palette.secondary.main}`,
+                  }),
               }}
             >
               <CardContent sx={{ "&:last-child": { pb: 2 } }}>
@@ -652,7 +680,21 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
   return (
     <>
       {hero}
-      <Container maxWidth="md" component="main">
+      <Container
+        maxWidth={isSplit ? "xl" : "md"}
+        component="main"
+        sx={
+          isSplit
+            ? {
+                alignItems: "start",
+                display: "grid",
+                gap: 3,
+                gridTemplateColumns: "minmax(0, 5fr) minmax(0, 7fr)",
+              }
+            : {}
+        }
+      >
+        <Box>
         {/* funnel toggle (single title lives in the Hero, #470 item 5) */}
         <Stack direction="row" justifyContent="flex-end" sx={{ mt: 1, mb: 1 }}>
           <IconButton
@@ -955,6 +997,38 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
               mineDays.map(renderDay)
             )}
           </>
+        )}
+
+        </Box>
+
+        {/* #482: the picked shift, docked; scrolls on its own */}
+        {isSplit && (
+          <Box
+            component="aside"
+            aria-label="Shift detail"
+            sx={{
+              border: `1px solid ${theme.palette.divider}`,
+              borderRadius: 1,
+              maxHeight: "calc(100vh - 96px)",
+              mt: 2,
+              overflowY: "auto",
+              p: 2,
+              position: "sticky",
+              top: 80,
+            }}
+          >
+            {selectedTimeId ? (
+              <ShiftVolunteers
+                isPanel
+                key={selectedTimeId}
+                timeId={selectedTimeId}
+              />
+            ) : (
+              <Typography color="text.secondary">
+                Pick a shift to see its positions and who is on it.
+              </Typography>
+            )}
+          </Box>
         )}
 
         {/* remove dialog — its mutation key is this page's own

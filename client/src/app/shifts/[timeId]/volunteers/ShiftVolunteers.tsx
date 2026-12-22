@@ -92,6 +92,8 @@ enum DialogList {
   Review,
 }
 interface IShiftVolunteersProps {
+  // #482: docked beside the schedule on wide screens, without page chrome
+  isPanel?: boolean;
   timeId: number;
 }
 interface IDialogCurrentState {
@@ -116,6 +118,7 @@ const EXCLUDED_TEXT = "(excluded)";
 
 const socket = io();
 export const ShiftVolunteers = ({
+  isPanel = false,
   timeId: timeIdParam,
 }: IShiftVolunteersProps) => {
   // context
@@ -181,17 +184,26 @@ export const ShiftVolunteers = ({
   // ------------------------------------------------------------
   const { enqueueSnackbar } = useSnackbar();
   // match the same 600px breakpoint the shared DataTable switches at
-  const isMobile = useMediaQuery("(max-width:600px)");
+  // the docked panel is narrow too
+  const isNarrow = useMediaQuery("(max-width:600px)");
+  const isMobile = isNarrow || isPanel;
 
   // side effects
   // ------------------------------------------------------------
   // listen for socket events
   useEffect(() => {
+    let isCurrent = true;
+    const listening: [string, Parameters<typeof socket.on>[1]][] = [];
+    const listen: typeof socket.on = (event, handler) => {
+      listening.push([event as string, handler]);
+      return socket.on(event, handler);
+    };
     (async () => {
       try {
         await fetch("/api/socket");
+        if (!isCurrent) return;
 
-        socket.on(
+        listen(
           ADD_SHIFT_VOLUNTEER_RES,
           ({
             bsSigned,
@@ -228,7 +240,7 @@ export const ShiftVolunteers = ({
             }
           }
         );
-        socket.on(
+        listen(
           TOGGLE_CHECK_IN_RES,
           ({
             checked,
@@ -252,10 +264,10 @@ export const ShiftVolunteers = ({
           }
         );
         // #940: carries no review; refetch what this viewer may see
-        socket.on(UPDATE_REVIEW_RES, () => {
+        listen(UPDATE_REVIEW_RES, () => {
           mutateShiftVolunteersItem();
         });
-        socket.on(REMOVE_SHIFT_VOLUNTEER_RES, ({ shiftboardId }) => {
+        listen(REMOVE_SHIFT_VOLUNTEER_RES, ({ shiftboardId }) => {
           if (dataShiftVolunteersItem) {
             const dataMutate = structuredClone(dataShiftVolunteersItem);
             const volunteerListNew = dataMutate.volunteerList.filter(
@@ -283,6 +295,10 @@ export const ShiftVolunteers = ({
         throw error;
       }
     })();
+    return () => {
+      isCurrent = false;
+      listening.forEach(([event, handler]) => socket.off(event, handler));
+    };
   }, [dataShiftVolunteersItem, enqueueSnackbar, mutateShiftVolunteersItem]);
 
   // logic
@@ -690,18 +706,28 @@ export const ShiftVolunteers = ({
   // ------------------------------------------------------------
   return (
     <>
-      <Hero
-        imageStyles={{
-          backgroundImage: "url(/banners/databeast-volunteers-waving.jpg)",
-          backgroundSize: "cover",
-        }}
-        text="Shift Detail"
-      />
-      <Container component="main">
+      {!isPanel && (
+        <Hero
+          imageStyles={{
+            backgroundImage: "url(/banners/databeast-volunteers-waving.jpg)",
+            backgroundSize: "cover",
+          }}
+          text="Shift Detail"
+        />
+      )}
+      <Container
+        component={isPanel ? "div" : "main"}
+        disableGutters={isPanel}
+      >
+        {isPanel && (
+          <Link href={`/shifts/${timeIdParam}/volunteers`}>
+            Open as a full page
+          </Link>
+        )}
         <DraftBanner
           prefix={`/api/shifts/types/${dataShiftVolunteersItem.shift.typeId}/times/${timeIdParam}`}
         />
-        {isAdmin && (
+        {isAdmin && !isPanel && (
           <Box component="section">
             <BreadcrumbsNav>
               <Link href="/shifts">
