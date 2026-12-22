@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { buildSessionCookieValue } from "../helpers/session";
+import { signInAsBuiltinAdmin } from "../fixtures/test-data";
 
 // #440 / #827: every page has a "?" with its own help, and /help prints them
 // all as one manual.
@@ -30,14 +30,8 @@ test.describe("Page help", () => {
       0
     );
 
-    await page.context().addCookies([
-      {
-        name: "census-session",
-        url: "http://localhost:3000",
-        value: buildSessionCookieValue(1),
-      },
-    ]);
-    await page.reload();
+    await signInAsBuiltinAdmin(page);
+    await page.goto("/help");
     await expect(
       page.getByRole("heading", { name: "Admin help" })
     ).toBeVisible();
