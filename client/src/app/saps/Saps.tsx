@@ -8,6 +8,7 @@ import {
   UploadFile as UploadFileIcon,
 } from "@mui/icons-material";
 import {
+  Alert,
   Box,
   Button,
   Chip,
@@ -41,6 +42,7 @@ import type {
   IResSapPool,
   ISapPerson,
 } from "@/components/types/sap";
+import { downloadCsv } from "@/utils/csv";
 import { fetcherGet } from "@/utils/fetcher";
 
 const PEOPLE_URL = "/api/saps/people";
@@ -54,6 +56,15 @@ const rowKey = (p: ISapPerson) =>
 
 const targetBody = (p: ISapPerson) =>
   p.shiftboardId != null ? { shiftboardId: p.shiftboardId } : { email: p.email };
+
+// #652: a pass dated on or after the first shift that earns it gets them in too
+// late (usually because they signed up for an earlier shift after assigning).
+const isLate = (p: ISapPerson) =>
+  Boolean(
+    p.assignment &&
+      p.firstShiftDate &&
+      p.assignment.sapDate >= p.firstShiftDate,
+  );
 
 async function readError(res: Response): Promise<string> {
   try {
@@ -118,6 +129,19 @@ export const Saps = () => {
   if (!peopleData) return <Loading />;
 
   const { availableDates, people, burnYear } = peopleData;
+
+  const late = people.filter(isLate);
+  const downloadLate = () =>
+    downloadCsv(`sap-dates-too-late-${burnYear}.csv`, [
+      ["name", "world_name", "first_shift", "sap_date", "sap_status"],
+      ...late.map((p) => [
+        p.name,
+        p.worldName,
+        p.firstShiftDate,
+        p.assignment!.sapDate,
+        p.assignment!.status === "received" ? "delivered" : "assigned",
+      ]),
+    ]);
 
   const setRowBusy = (key: string, value: boolean) =>
     setBusy((b) => ({ ...b, [key]: value }));
@@ -352,6 +376,21 @@ export const Saps = () => {
         <Typography variant="h5" sx={{ mb: 1 }}>
           People
         </Typography>
+        {late.length > 0 && (
+          <Alert
+            action={
+              <Button color="inherit" onClick={downloadLate}>
+                Download CSV
+              </Button>
+            }
+            severity="warning"
+            sx={{ mb: 2 }}
+          >
+            {late.length === 1
+              ? "1 pass is dated on or after its holder\u2019s first shift, so it gets them in too late."
+              : `${late.length} passes are dated on or after their holder\u2019s first shift, so they get them in too late.`}
+          </Alert>
+        )}
         <TableContainer component={Paper} sx={{ mb: 4 }}>
           <Table size="small">
             <TableHead>
@@ -450,8 +489,16 @@ export const Saps = () => {
                       )}
                     </TableCell>
                     <TableCell>
+                      {isLate(p) && (
+                        <Chip
+                          color="warning"
+                          label="Not before first shift"
+                          size="small"
+                          sx={{ mb: 0.5 }}
+                        />
+                      )}
                       {assignment && !isUnlocked ? (
-                        <span>{assignment.sapDate}</span>
+                        <Box>{assignment.sapDate}</Box>
                       ) : (
                         <Select
                           size="small"
