@@ -53,7 +53,9 @@ import { PasscodeReveal } from "@/app/volunteers/[shiftboardId]/account/Passcode
 import { VolunteerShifts } from "@/app/volunteers/[shiftboardId]/account/VolunteerShifts";
 import { GetInvolved } from "@/app/volunteers/[shiftboardId]/info/GetInvolved";
 import { LifetimeStats } from "@/app/volunteers/[shiftboardId]/info/LifetimeStats";
+import { SurveyPromo } from "@/app/volunteers/[shiftboardId]/info/SurveyPromo";
 import { OfflineLink } from "@/components/general/OfflineLink";
+import { ShareQr } from "@/components/general/ShareQr";
 import { BreadcrumbsNav } from "@/components/general/BreadcrumbsNav";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
@@ -63,6 +65,7 @@ import { Hero } from "@/components/layout/Hero";
 import type { IResVolunteerInfo } from "@/components/types/volunteer-info";
 import type { IResRoleRowItem } from "@/components/types/roles";
 import type { IForm } from "@/lib/forms";
+import { surveyPhase, todayPacific } from "@/lib/surveyPromo.logic";
 import type {
   IResVolunteerAccount,
   IResVolunteerRoleItem,
@@ -1105,6 +1108,49 @@ export const VolunteerInfo = ({
     const [welcomeItem] = checklistItems.splice(welcomeIdx, 1);
     checklistItems.unshift(welcomeItem);
   }
+
+  // Promote the post-event survey (#855): there from the time the event's
+  // dates are entered until the survey push is over. Never checks off: Census
+  // does not record who answered.
+  const survey = surveyPhase(
+    dates.find((d) => d.datename === "BurnSat")?.date,
+    todayPacific()
+  );
+  if (survey) {
+    checklistItems.push({
+      id: "survey",
+      label: "Help promote the post-event Census Online Survey",
+      done: false,
+      content: <SurveyPromo phase={survey} />,
+    });
+  }
+
+  // Share Census (#641): a code to keep on your phone, or print for camp
+  checklistItems.push({
+    id: "share-qr",
+    label: "Share Census: save a QR code to your phone",
+    done: false,
+    content: (
+      <Stack alignItems="flex-start" spacing={1}>
+        <Typography>
+          Show this code to anyone who asks about Census. Save it now so you
+          have it with you; you can also press and hold the picture to add it to
+          your photos.
+        </Typography>
+        <ShareQr size={180} />
+        <Link
+          href="/share"
+          style={{
+            color: theme.palette.primary.main,
+            fontWeight: 500,
+            textDecoration: "underline",
+          }}
+        >
+          Print a flyer for your camp
+        </Link>
+      </Stack>
+    ),
+  });
 
   // Connect Discord (optional): Discord's own sign-in proves the account is
   // theirs, then pumpkin and other Census Discord helpers can recognize them.

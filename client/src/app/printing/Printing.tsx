@@ -22,6 +22,7 @@ import {
   Paper,
   Typography,
 } from "@mui/material";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Hero } from "@/components/layout/Hero";
@@ -44,7 +45,8 @@ const labelItems: IPrintItem[] = [
     path: "/api/labels",
   },
   {
-    description: "Sampling bag labels — gate lanes plus airport/BxB (Avery 5523)",
+    description:
+      "Sampling bag labels — gate lanes plus airport/BxB (Avery 5523)",
     icon: <ShoppingBagIcon />,
     label: "Sampling Bags",
     path: "/api/labels/sampling",
@@ -167,6 +169,12 @@ export const Printing = () => {
         </Typography>
         <PrintSection items={labelItems} title="Labels" />
         <PrintSection items={rosterItems} title="Shift Rosters" />
+        <Typography>
+          <Link href="/printing/banner" style={{ textDecoration: "underline" }}>
+            Banner with three QR codes
+          </Link>
+          : tablet WiFi, volunteer site and feedback.
+        </Typography>
       </Container>
     </>
   );
