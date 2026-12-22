@@ -342,10 +342,9 @@ test.describe("VIP Page", () => {
       timeout: 10_000,
     });
 
-    // Find an inactive role and click to add it
-    const coreCrewText = page.getByText("Core Crew");
-    await expect(coreCrewText.first()).toBeVisible({ timeout: 10_000 });
-    await coreCrewText.first().click();
+    // UX-41: pick a role the person lacks from the grouped search box
+    await page.getByRole("combobox", { name: "Add a role" }).fill("core cr");
+    await page.getByRole("option", { name: "Core Crew" }).click();
 
     // Should see success snackbar
     await expect(page.getByText(/has been added/i)).toBeVisible({
