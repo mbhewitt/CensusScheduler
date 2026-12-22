@@ -21,6 +21,8 @@ import {
   MenuItem,
   Select,
   Stack,
+  Tab,
+  Tabs,
   TextField,
   Typography,
 } from "@mui/material";
@@ -30,7 +32,7 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { useSnackbar } from "notistack";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Control,
   Controller,
@@ -414,13 +416,35 @@ export const ShiftTypesForm = ({
   };
 
   const help = useFieldHelp();
+  // one part of the form at a time (#399); all stay filled in while hidden
+  const [tab, setTab] = useState(0);
+  // a save refused for a name or category shows where
+  useEffect(() => {
+    if (errors.information) setTab(0);
+  }, [errors.information]);
 
   // render
   // ------------------------------------------------------------
   return (
     <>
+      <Tabs
+        aria-label="Parts of the shift type"
+        onChange={(_, value) => setTab(value)}
+        sx={{ mb: 2 }}
+        value={tab}
+        variant="fullWidth"
+      >
+        <Tab
+          label="About this shift type"
+          sx={errors.information ? { color: "error.main" } : undefined}
+        />
+        <Tab label="Its positions" />
+        <Tab label="Days and times" />
+      </Tabs>
+
       {/* information */}
       <Box
+        hidden={tab !== 0}
         sx={{
           mb: 3,
         }}
@@ -617,6 +641,7 @@ export const ShiftTypesForm = ({
 
       {/* positions */}
       <Box
+        hidden={tab !== 1}
         sx={{
           mb: 3,
         }}
@@ -819,6 +844,7 @@ export const ShiftTypesForm = ({
 
       {/* times */}
       <Box
+        hidden={tab !== 2}
         sx={{
           mb: 3,
         }}

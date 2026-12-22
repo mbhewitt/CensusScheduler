@@ -35,6 +35,8 @@ test.describe("setup form help (#399)", () => {
     await expect(
       page.getByText("For shifts away from the event, such as meetings.")
     ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Add time" })).toBeHidden();
+    await page.getByRole("tab", { name: "Days and times" }).click();
     await page.getByRole("button", { name: "Add time" }).click();
     await expect(
       page.getByRole("dialog").getByText("A short label that tells this time")

@@ -22,7 +22,9 @@ async function signIn(page: Page) {
   await page.getByRole("option", { name: /Admin/i }).first().click();
   await page.locator('input[name="passcode"]').fill("123456");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL(/\/volunteers\/\d+\/(info|account)/, { timeout: 60_000 });
+  await page.waitForURL(/\/volunteers\/\d+\/(info|account)/, {
+    timeout: 60_000,
+  });
 }
 
 test.describe("Shift-type editor: adding a position (#533)", () => {
@@ -33,8 +35,9 @@ test.describe("Shift-type editor: adding a position (#533)", () => {
   }) => {
     await signIn(page);
 
-    let patchBody: { timeList?: { positionList?: { name: string }[] }[] } | null =
-      null;
+    let patchBody: {
+      timeList?: { positionList?: { name: string }[] }[];
+    } | null = null;
     const realSave = process.env.REAL_SAVE === "1";
     // #907: the save is a draft of the PATCH; its body is the draft's `after`
     await page.route("**/api/drafts", async (route) => {
@@ -56,6 +59,7 @@ test.describe("Shift-type editor: adding a position (#533)", () => {
 
     await page.goto(`/shifts/types/update/${TYPE_ID}`);
 
+    await page.getByRole("tab", { name: "Its positions" }).click();
     await expect(
       page.getByRole("button", { name: "Add position" }).first()
     ).toBeVisible({ timeout: 30_000 });
@@ -84,7 +88,10 @@ test.describe("Shift-type editor: adding a position (#533)", () => {
     });
 
     // save
-    await page.getByRole("button", { name: "Update shift type" }).last().click();
+    await page
+      .getByRole("button", { name: "Update shift type" })
+      .last()
+      .click();
     await expect.poll(() => patchBody, { timeout: 15_000 }).not.toBeNull();
 
     // the added position must be in at least one time's positionList
