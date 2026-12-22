@@ -102,6 +102,14 @@ export const EMAIL_TEMPLATES = [
     subject: "Census · Wrap-up needed — {{shiftName}} ({{when}})",
   },
   {
+    // #311: off unless SAP_READY_EMAIL=1
+    fields: ["name", "date", "link"],
+    html: "<p>Hi {{name}},</p><p>Your Setup Access Pass (SAP) is ready. It is valid on or after {{date}}.</p><p>Download it from your Census account page: {{link}}</p><p>Print it and bring it to the gate with your ticket or credential. A SAP is not a ticket and does not grant access on its own.</p><p>Questions? Reply to this email.</p>",
+    label: "Setup Access Pass (SAP) ready to download",
+    slug: "email.sap-ready",
+    subject: "Census: your SAP is ready",
+  },
+  {
     fields: ["date"],
     html: "<p>Your Setup Access Pass is attached.</p><p>It is valid on or after {{date}}. Print it and present it together with your ticket or credential at the gate.</p><p>Yes, the pass is addressed to Matthew Hewitt — that is expected (all Census SAPs are issued under one name). Rest assured it will work for you. If you have any issues at the Gate, contact Census.</p><p>A SAP is not a ticket and does not grant access on its own.</p>",
     label: "Setup Access Pass (SAP)",
