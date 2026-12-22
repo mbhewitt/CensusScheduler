@@ -10,6 +10,7 @@ import { test, expect, request } from "@playwright/test";
 
 import { closePool, cleanupAllTestData, insertVolunteer } from "../helpers/db";
 import { IDS, makeTestVolunteer } from "../fixtures/test-data";
+import { buildDeviceCookieValue, DEVICE_COOKIE_NAME } from "../helpers/device";
 
 const seedVolunteer = makeTestVolunteer({
   shiftboardId: IDS.volunteer1,
@@ -51,7 +52,12 @@ test.describe("Sign-in regression net", () => {
   test("/api/volunteers/dropdown returns a non-empty array", async ({
     request: req,
   }) => {
-    const res = await req.get("/api/volunteers/dropdown");
+    // signed out, the list is for provisioned tablets
+    const res = await req.get("/api/volunteers/dropdown", {
+      headers: {
+        cookie: `${DEVICE_COOKIE_NAME}=${buildDeviceCookieValue()}`,
+      },
+    });
     expect(res.status()).toBe(200);
 
     const body = await res.json();
