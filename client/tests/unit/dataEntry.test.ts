@@ -135,3 +135,31 @@ test("answers are sealed with AES-256-GCM, bound to their form", () => {
   sealed[sealed.length - 1] ^= 1;
   assert.throws(() => unseal(sealed, "7:1")); // tampered
 });
+
+test("downloads write text cells as text", () => {
+  const envelope = {
+    envelopeId: 7,
+    lane: "2",
+    rekeyOf: null,
+    shiftDate: "2027-08-30",
+    shiftLabel: "Mon AM",
+    site: "Gate",
+  };
+  const forms: EntryFormRow[] = [
+    {
+      answers: { q1: "34", q2: "11", q2_text: "=1+1", q6: "." },
+      envelope: { ...envelope, lane: "@lane" },
+      formId: 1,
+      keyedAt: "t",
+      keyedBy: 5,
+      seq: 1,
+    },
+  ];
+  const wide = wideCsv(fields, forms).split("\n");
+  assert.ok(wide.includes("q2_text,'=1+1"));
+  assert.ok(wide.includes("lane,'@lane"));
+  assert.ok(wide.includes("q1,34"));
+  const long = longCsv(fields, forms);
+  assert.ok(long.includes(",q2_text,'=1+1"));
+  assert.ok(long.includes(",'@lane,"));
+});
