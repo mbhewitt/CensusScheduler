@@ -30,3 +30,7 @@ export const formatDateTime = (dateTime?: Dayjs | null | string) => {
     ? dayjs(dateTime).format("YYYY-MM-DD HH:mm")
     : dayjs().format("YYYY-MM-DD HH:mm");
 };
+// A Pacific wall-clock time as the app stores it ("2026-01-08 17:00"), for
+// people who have never seen a timestamp.
+export const formatLongDateTime = (dateTime: string) =>
+  `${dayjs(dateTime).format("dddd, MMMM D [at] h:mm A")} Pacific time`;
