@@ -38,6 +38,7 @@ import useSWR, { KeyedMutator } from "swr";
 import useSWRMutation from "swr/mutation";
 
 import { FormattedText } from "@/components/general/FormattedText";
+import { MoreLikeThis } from "@/app/shifts/[timeId]/volunteers/MoreLikeThis";
 import { ShiftVolunteersDialogAdd } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogAdd";
 import { ShiftVolunteersDialogEdit } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogEdit";
 import { ShiftVolunteersDialogRemove } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogRemove";
@@ -1148,6 +1149,11 @@ export const ShiftVolunteers = ({
             />
           )}
         </Box>
+
+        <MoreLikeThis
+          timeId={Number(timeIdParam)}
+          typeName={dataShiftVolunteersItem.shift.typeName}
+        />
 
         {/* add dialog */}
         <ShiftVolunteersDialogAdd
