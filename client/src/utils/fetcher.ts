@@ -1,4 +1,4 @@
-import { PUBLISH_HEADER } from "@/lib/drafts";
+import { NO_NOTIFY_HEADER, PUBLISH_HEADER } from "@/lib/drafts";
 
 // Set by Layout when the signed-in user is an admin: errors then carry the raw
 // server response text too (#105). Server never sends DB details to anyone.
@@ -80,15 +80,21 @@ export const fetcherTrigger = async (
 
 // replay a draft as the publisher (the route's own checks + emails run),
 // then drop it
-export const publishDraft = async (draft: {
-  after: unknown;
-  id: number;
-  method: string;
-  path: string;
-}) => {
+export const publishDraft = async (
+  draft: {
+    after: unknown;
+    id: number;
+    method: string;
+    path: string;
+  },
+  { notify = true } = {}
+) => {
   const res = await fetch(draft.path, {
     body: draft.after === null ? undefined : JSON.stringify(draft.after),
-    headers: { [PUBLISH_HEADER]: "1" },
+    headers: {
+      [PUBLISH_HEADER]: "1",
+      ...(notify ? {} : { [NO_NOTIFY_HEADER]: "1" }),
+    },
     method: draft.method,
   });
   if (!res.ok) {

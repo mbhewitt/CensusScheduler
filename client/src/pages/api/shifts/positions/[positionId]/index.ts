@@ -7,6 +7,7 @@ import type {
 } from "@/components/types/shifts/positions";
 import { actor } from "@/lib/actor";
 import { toDescriptionHtml } from "@/lib/content";
+import { notifyDescriptionChange } from "@/lib/descriptionNotify";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { isName } from "@/lib/setupRules";
 import { pool } from "lib/database";
@@ -100,6 +101,10 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
           .json({ statusCode: 400, message: "A name is required." });
       }
 
+      const [[positionBefore]] = await pool.query<RowDataPacket[]>(
+        "SELECT position_details FROM op_position_type WHERE position_type_id=?",
+        [positionId]
+      );
       await pool.query<RowDataPacket[]>(
         // must use backticks for "lead" keyword
         `UPDATE op_position_type SET changed_by=${actor()}, critical=?, end_time_offset=?, \`lead\`=?, position_details=?, position=?, prerequisite_id=?, role_id=?, hidden_role_id=?, start_time_offset=?, update_position=true WHERE position_type_id=?`,
@@ -116,6 +121,13 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
           positionId,
         ]
       );
+      // #421; best-effort: the save has happened
+      await notifyDescriptionChange(
+        req,
+        { positionTypeId: String(positionId) },
+        positionBefore?.position_details ?? null,
+        toDescriptionHtml(details)
+      ).catch((err) => console.error("[description-notify]", err));
 
       return res.status(200).json({
         statusCode: 200,

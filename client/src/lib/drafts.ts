@@ -16,6 +16,8 @@ export const isDraftPath = (path: string) =>
 
 // sent on the replay of a draft; without it these routes refuse writes
 export const PUBLISH_HEADER = "x-census-publish";
+// #421: the publisher chose not to email signed-up volunteers about this change
+export const NO_NOTIFY_HEADER = "x-census-no-notify";
 
 export type DiffRow = {
   after: string | null;
