@@ -172,15 +172,15 @@ export const pageListSuperAdmin = [
     path: "/logs",
   },
   {
-    icon: <ConfirmationNumberIcon />,
-    label: "SAPs",
-    path: "/saps",
-  },
-  {
     // #774: who to reach out to about their sign-ups
     icon: <FactCheckIcon />,
     label: "Sign-up checks",
     path: "/checks",
+  },
+  {
+    icon: <ConfirmationNumberIcon />,
+    label: "SAPs",
+    path: "/saps",
   },
   {
     // opens the separate Census planning app, already signed in
