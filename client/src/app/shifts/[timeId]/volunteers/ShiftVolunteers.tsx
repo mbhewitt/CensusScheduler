@@ -8,6 +8,7 @@ import {
   MoreHoriz as MoreHorizIcon,
   PersonAddAlt1 as PersonAddAlt1Icon,
   PersonRemove as PersonRemoveIcon,
+  SwapHoriz as SwapHorizIcon,
   WorkHistory as WorkHistoryIcon,
 } from "@mui/icons-material";
 import {
@@ -90,6 +91,7 @@ enum DialogList {
   Add,
   Remove,
   Review,
+  Switch,
 }
 interface IShiftVolunteersProps {
   timeId: number;
@@ -159,6 +161,8 @@ export const ShiftVolunteers = ({
   });
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
+  // #605: the signup being moved to another position
+  const [switchFrom, setSwitchFrom] = useState<IResShiftVolunteerRowItem>();
 
   // fetching, mutation, and revalidation
   // ------------------------------------------------------------
@@ -443,6 +447,48 @@ export const ShiftVolunteers = ({
     rowShiftboardId === shiftboardId &&
     checkInType !== SHIFT_PAST;
 
+  // #605: move to another position of this shift. Takes leaving the old one
+  // and taking the new one, so it follows both of those rules (the server
+  // checks them again).
+  const canSwitch = (rowShiftboardId: number): boolean =>
+    !isShiftCanceled &&
+    dataShiftVolunteersItem.positionList.length > 1 &&
+    ((can.add && can.remove) ||
+      (isSelfRemoveAvailable(rowShiftboardId) &&
+        (checkInType === SHIFT_FUTURE || isOnPlaya)));
+  const mySignup = dataShiftVolunteersItem.volunteerList.find(
+    (volunteerItem) => volunteerItem.shiftboardId === shiftboardId
+  );
+  const isSwitchAvailable = Boolean(mySignup) && canSwitch(shiftboardId);
+  const openSwitchDialog = (row?: IResShiftVolunteerRowItem) => {
+    if (!row) return;
+    setSwitchFrom(row);
+    setDialogCurrent((current) => ({
+      ...current,
+      dialogItem: DialogList.Switch,
+    }));
+    setIsDialogOpen(true);
+  };
+  const switchMenuItem = (rowShiftboardId: number, timePositionId: number) =>
+    canSwitch(rowShiftboardId) && (
+      <MenuItem
+        onClick={() =>
+          openSwitchDialog(
+            dataShiftVolunteersItem.volunteerList.find(
+              (volunteerItem) =>
+                volunteerItem.shiftboardId === rowShiftboardId &&
+                volunteerItem.timePositionId === timePositionId
+            )
+          )
+        }
+      >
+        <ListItemIcon>
+          <SwapHorizIcon />
+        </ListItemIcon>
+        <ListItemText>Change position</ListItemText>
+      </MenuItem>
+    );
+
   // prepare datatable positions
   const columnListPositions = [
     {
@@ -644,6 +690,7 @@ export const ShiftVolunteers = ({
                       </MenuItem>
                     </Link>
                   )}
+                  {switchMenuItem(shiftboardId, timePositionId)}
                   <MenuItem
                     onClick={() => {
                       setDialogCurrent({
@@ -797,6 +844,18 @@ export const ShiftVolunteers = ({
               alignItems="flex-start"
               sx={{ mb: 2 }}
             >
+              {isSwitchAvailable && (
+                <Button
+                  onClick={() => openSwitchDialog(mySignup)}
+                  size="large"
+                  startIcon={<SwapHorizIcon />}
+                  type="button"
+                  variant={can.add ? "outlined" : "contained"}
+                >
+                  Change position
+                </Button>
+              )}
+              {(can.add || !isSwitchAvailable) && (
               <Button
                 disabled={!isVolunteerAddAvailable}
                 onClick={() => {
@@ -824,6 +883,7 @@ export const ShiftVolunteers = ({
               >
                 {can.add ? "Add volunteer" : "Add this shift"}
               </Button>
+              )}
               <ShareButton
                 title="Black Rock City Census shift"
                 text={
@@ -1101,6 +1161,7 @@ export const ShiftVolunteers = ({
                                     </MenuItem>
                                   </Link>
                                 )}
+                                {switchMenuItem(shiftboardId, timePositionId)}
                                 <MenuItem
                                   onClick={() => {
                                     setDialogCurrent({
@@ -1154,7 +1215,14 @@ export const ShiftVolunteers = ({
           checkInType={checkInType}
           handleDialogClose={() => setIsDialogOpen(false)}
           isDialogOpen={
-            dialogCurrent.dialogItem === DialogList.Add && isDialogOpen
+            (dialogCurrent.dialogItem === DialogList.Add ||
+              dialogCurrent.dialogItem === DialogList.Switch) &&
+            isDialogOpen
+          }
+          switchFrom={
+            dialogCurrent.dialogItem === DialogList.Switch
+              ? switchFrom
+              : undefined
           }
           shiftVolunteersItem={{
             ...dataShiftVolunteersItem,

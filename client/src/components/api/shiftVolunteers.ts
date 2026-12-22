@@ -14,6 +14,7 @@ import {
   SHIFT_NOT_PAST_SQL,
   type RemovalCause,
 } from "@/components/api/assignmentNotify";
+import { deleteSignup } from "@/components/api/shiftAddRules";
 import { actor, actorDevice } from "@/lib/actor";
 import { emailText } from "@/lib/emailTemplates";
 
@@ -221,6 +222,68 @@ export const shiftVolunteerUpdate = async (
     }
   }
 };
+// The emails after someone leaves a position (remove, or switch #605).
+// Best-effort: the DB write is the canonical action; failures come back as
+// warnings (C-863 A4).
+export const notifyDrop = async (
+  pool: Pool,
+  {
+    actorShiftboardId,
+    shiftboardId,
+    timePositionId,
+    viaPumpkin,
+  }: {
+    actorShiftboardId: number;
+    shiftboardId: number;
+    timePositionId: number;
+    viaPumpkin: boolean;
+  }
+): Promise<string[]> => {
+  const warnings: string[] = [];
+
+  // Two distinct sends from the same trigger:
+  //   - notifyCriticalDrop: to the VC list (only when the position
+  //     is marked critical) so coordinators can move on refilling (#313)
+  //   - notifyRemoval: to the removed volunteer with a CANCEL .ics
+  //     that drops the event from their calendar (per Mew 2026-05-29)
+  //
+  // RemovalCause distinguishes self-drop from admin-remove so the
+  // body copy reflects who initiated. The shift-canceled variant is
+  // not reachable from here — it fires only when the whole
+  // shift's `canceled` flag flips, which is its own endpoint.
+  try {
+    await notifyCriticalDrop(
+      pool,
+      shiftboardId,
+      timePositionId,
+      actorShiftboardId,
+      viaPumpkin
+    );
+  } catch (err) {
+    warnings.push(
+      "Removed, but the critical-opening email could not be queued."
+    );
+    console.error(
+      `[critical-drop] notifyCriticalDrop failed for shiftboard_id=${shiftboardId} time_position_id=${timePositionId}:`,
+      err
+    );
+  }
+  try {
+    const cause: RemovalCause =
+      actorShiftboardId === shiftboardId
+        ? { kind: "self" }
+        : { kind: "by-other", actorShiftboardId };
+    await notifyRemoval(pool, shiftboardId, timePositionId, cause, viaPumpkin);
+  } catch (err) {
+    warnings.push("Removed, but the removal email could not be queued.");
+    console.error(
+      `[removal-notify] notifyRemoval failed for shiftboard_id=${shiftboardId} time_position_id=${timePositionId}:`,
+      err
+    );
+  }
+  return warnings;
+};
+
 // delete - shift volunteer remove
 export const shiftVolunteerRemove = async (
   pool: Pool,
@@ -250,65 +313,14 @@ export const shiftVolunteerRemove = async (
           : "Forbidden",
     });
   }
-  await pool.query<RowDataPacket[]>(
-    `UPDATE op_volunteer_shifts
-    SET
-      changed_by = ${actor()}, changed_device = ${actorDevice()}, add_shift=false,
-      remove_shift=true,
-      removed_at=NOW()
-    WHERE shiftboard_id=?
-    AND time_position_id=?`,
-    [shiftboardId, timePositionId]
-  );
+  await deleteSignup(pool, shiftboardId, timePositionId);
 
-  const viaPumpkin = Boolean(extractActingAsToken(req.headers.authorization));
-  // C-863 A4: failures are reported in warnings[] instead of plain success.
-  const warnings: string[] = [];
-
-  // Best-effort notifications. Wrapped so an enqueue failure doesn't
-  // bubble up and 500 the remove request — the DB write is the
-  // canonical action; the emails are courtesy on top.
-  //
-  // Two distinct sends from the same trigger:
-  //   - notifyCriticalDrop: to the VC list (only when the position
-  //     is marked critical) so coordinators can move on refilling (#313)
-  //   - notifyRemoval: to the removed volunteer with a CANCEL .ics
-  //     that drops the event from their calendar (per Mew 2026-05-29)
-  //
-  // RemovalCause distinguishes self-drop from admin-remove so the
-  // body copy reflects who initiated. The shift-canceled variant is
-  // not reachable from this handler — it fires only when the whole
-  // shift's `canceled` flag flips, which is its own endpoint.
-  try {
-    await notifyCriticalDrop(
-      pool,
-      shiftboardId,
-      timePositionId,
-      session.shiftboardId,
-      viaPumpkin
-    );
-  } catch (err) {
-    warnings.push(
-      "Removed, but the critical-opening email could not be queued."
-    );
-    console.error(
-      `[critical-drop] notifyCriticalDrop failed for shiftboard_id=${shiftboardId} time_position_id=${timePositionId}:`,
-      err
-    );
-  }
-  try {
-    const cause: RemovalCause =
-      session.shiftboardId === shiftboardId
-        ? { kind: "self" }
-        : { kind: "by-other", actorShiftboardId: session.shiftboardId };
-    await notifyRemoval(pool, shiftboardId, timePositionId, cause, viaPumpkin);
-  } catch (err) {
-    warnings.push("Removed, but the removal email could not be queued.");
-    console.error(
-      `[removal-notify] notifyRemoval failed for shiftboard_id=${shiftboardId} time_position_id=${timePositionId}:`,
-      err
-    );
-  }
+  const warnings = await notifyDrop(pool, {
+    actorShiftboardId: session.shiftboardId,
+    shiftboardId,
+    timePositionId,
+    viaPumpkin: Boolean(extractActingAsToken(req.headers.authorization)),
+  });
 
   return res.status(200).json({
     statusCode: 200,
