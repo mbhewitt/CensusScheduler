@@ -3,6 +3,7 @@ import dayjs from "dayjs";
 
 import {
   ADMIN_VOLUNTEER,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
   ROLE_SUPER_ADMIN_ID,
   makeTestVolunteer,
 } from "../fixtures/test-data";
@@ -52,6 +53,8 @@ test.describe.serial("Sign-up mode (#807)", () => {
   test.beforeAll(async () => {
     await cleanupAllTestData();
     await insertVolunteer(volunteer);
+    // on playa, signing yourself up needs the behavioral standards (#852)
+    await assignRole(volunteer.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
     await insertVolunteer(ADMIN_VOLUNTEER);
     await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_SUPER_ADMIN_ID);
     for (const s of [closed, leadLater, leadSoon]) await insertFullShift(s);
