@@ -7,7 +7,8 @@ export const errorDetail = { show: false };
 // One place that turns a failed response into an Error for the toasts (#105):
 // the server's JSON `message` if there is one, else "Database error" for a
 // 5xx / non-JSON body (e.g. Next's plain "Internal Server Error"), else a
-// generic status line. Admins also get the raw response text appended.
+// generic status line. Admins also get the raw response text appended. The
+// Error carries `status`, so a page can tell a 401 from a 404 (#973).
 const throwApiError = async (res: Response): Promise<never> => {
   const text = await res.text().catch(() => "");
   let message: string | undefined;
@@ -23,7 +24,7 @@ const throwApiError = async (res: Response): Promise<never> => {
     !message && errorDetail.show
       ? ` (${res.status}${text.trim() ? `: ${text.trim().slice(0, 300)}` : ""})`
       : "";
-  throw new Error(friendly + detail);
+  throw Object.assign(new Error(friendly + detail), { status: res.status });
 };
 
 export const fetcherGet = async (url: string) => {

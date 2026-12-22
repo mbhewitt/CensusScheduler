@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  Alert,
   Box,
+  Button,
   Card,
   CardContent,
   Container,
@@ -12,11 +14,10 @@ import { useTheme } from "@mui/material/styles";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useSnackbar } from "notistack";
-import { useContext, useEffect, useRef } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 
-import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
@@ -24,9 +25,11 @@ import type {
   IReqTrainingConfirm,
   IResTrainingConfirmation,
 } from "@/components/types/confirm";
-import { SESSION_ROLE_ITEM_ADD } from "@/constants";
+import { SESSION_ROLE_ITEM_ADD, SESSION_SIGN_OUT } from "@/constants";
 import { SessionContext } from "@/state/session/context";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+
+type HttpError = Error & { status?: number };
 
 interface ITrainingConfirmationProps {
   code: string;
@@ -73,9 +76,9 @@ export const TrainingConfirmation = ({ code }: ITrainingConfirmationProps) => {
     mutate,
   }: {
     data: IResTrainingConfirmation | undefined;
-    error: Error | undefined;
+    error: HttpError | undefined;
     mutate: (opts?: unknown) => void;
-  } = useSWR(swrKey, fetcherGet);
+  } = useSWR(swrKey, fetcherGet, { shouldRetryOnError: false });
   const { trigger } = useSWRMutation(
     `/api/training/confirmation/${code}`,
     fetcherTrigger
@@ -83,6 +86,7 @@ export const TrainingConfirmation = ({ code }: ITrainingConfirmationProps) => {
 
   // other hooks
   // ------------------------------------------------------------
+  const [confirmError, setConfirmError] = useState<HttpError>();
   const theme = useTheme();
   const { enqueueSnackbar } = useSnackbar();
 
@@ -93,66 +97,73 @@ export const TrainingConfirmation = ({ code }: ITrainingConfirmationProps) => {
   // twice). Only fires when the GET has loaded and reports
   // alreadyConfirmed:false.
   const autoFiredRef = useRef(false);
+  const confirm = async (training: IResTrainingConfirmation["training"]) => {
+    setConfirmError(undefined);
+    try {
+      const body: IReqTrainingConfirm = { shiftboardId };
+      await trigger({ method: "POST", body });
+      sessionDispatch({
+        type: SESSION_ROLE_ITEM_ADD,
+        payload: {
+          id: training.roleId,
+          name: training.roleName,
+        },
+      });
+      enqueueSnackbar(
+        <SnackbarText>
+          <strong>{training.name}</strong> training confirmed
+        </SnackbarText>,
+        { variant: "success" }
+      );
+      mutate();
+    } catch (e) {
+      setConfirmError(e as HttpError);
+    }
+  };
   useEffect(() => {
     if (!data) return;
-    if ((data as unknown as { statusCode?: number }).statusCode) return;
     if (data.alreadyConfirmed) return;
     if (data.quizzesLeft?.length) return;
     if (autoFiredRef.current) return;
     autoFiredRef.current = true;
-
-    (async () => {
-      try {
-        const body: IReqTrainingConfirm = { shiftboardId };
-        await trigger({ method: "POST", body });
-        sessionDispatch({
-          type: SESSION_ROLE_ITEM_ADD,
-          payload: {
-            id: data.training.roleId,
-            name: data.training.roleName,
-          },
-        });
-        enqueueSnackbar(
-          <SnackbarText>
-            <strong>{data.training.name}</strong> training confirmed
-          </SnackbarText>,
-          { variant: "success" }
-        );
-        mutate();
-      } catch (e) {
-        // Re-allow a retry on next interaction if it errored
-        autoFiredRef.current = false;
-        if (e instanceof Error) {
-          enqueueSnackbar(
-            <SnackbarText>
-              <strong>{e.message}</strong>
-            </SnackbarText>,
-            { persist: true, variant: "error" }
-          );
-        }
-      }
-    })();
-  }, [data, shiftboardId, trigger, sessionDispatch, enqueueSnackbar, mutate]);
-
-  // #649: a fetch error here is almost always an expired/invalid session
-  // (server 401) — resume via sign-in rather than a dead-end error page.
-  useEffect(() => {
-    if (error) goSignIn();
+    confirm(data.training);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [error]);
+  }, [data]);
+
+  // #973: only a 401 means "sign in". Dropping the stale client session makes
+  // the effect above redirect, and sign-in doesn't bounce straight back.
+  const failure = confirmError ?? error;
+  useEffect(() => {
+    if (failure?.status === 401) sessionDispatch({ type: SESSION_SIGN_OUT });
+  }, [failure, sessionDispatch]);
 
   // logic
   // ------------------------------------------------------------
-  if (error) return <Loading />;
-  if (!data) return <Loading />;
-  // GET returns { statusCode, message } shaped objects on 404 / 400 — treat
-  // those as the error page rather than rendering the success layout.
-  if (
-    (data as unknown as { statusCode?: number }).statusCode &&
-    (data as unknown as { statusCode?: number }).statusCode !== 200
-  ) {
-    return <ErrorPage />;
+  if (failure && failure.status !== 401) {
+    const isBadCode = failure.status === 404;
+    return (
+      <Container component="main" sx={{ py: 4 }}>
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {isBadCode
+            ? "This training confirmation code isn’t valid."
+            : "We couldn’t confirm this training. Check your connection and try again."}
+        </Alert>
+        {!isBadCode && (
+          <Button
+            onClick={() => (data ? confirm(data.training) : mutate())}
+            sx={{ display: "block", mb: 2 }}
+            variant="contained"
+          >
+            Retry
+          </Button>
+        )}
+        <MuiLink component={NextLink} href={`/volunteers/${shiftboardId}/info`}>
+          Back to your volunteer checklist
+        </MuiLink>
+      </Container>
+    );
   }
+  if (failure || !data) return <Loading />;
 
   const { training, volunteer, alreadyConfirmed } = data;
 
