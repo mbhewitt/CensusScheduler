@@ -41,15 +41,22 @@ const drafts = async (
   if (req.method === "GET") {
     let prefix = String(req.query.prefix ?? "");
     if (shiftsOnly && !prefix.startsWith(SHIFTS)) prefix = SHIFTS;
+    // #1062: whole path segments only, so form 1 is not also forms 10 and 11
+    const open = !prefix || prefix.endsWith("/");
+    const like = (text: string) => `${text.replace(/[\\%_]/g, "\\$&")}%`;
     const [rows] = await pool.query<RowDataPacket[]>(
       `SELECT d.draft_id, d.path, d.method, d.label, d.before_json,
          d.after_json, d.changed_by, v.playa_name,
          DATE_FORMAT(d.saved_at, '%Y-%m-%dT%H:%i:%sZ') AS saved_at
        FROM op_drafts d
        LEFT JOIN op_volunteers v ON v.shiftboard_id = d.changed_by
-       WHERE d.path LIKE ?
+       WHERE d.path = ? OR d.path LIKE ? OR d.path LIKE ?
        ORDER BY d.saved_at DESC, d.draft_id DESC`,
-      [`${prefix.replace(/[\\%_]/g, "\\$&")}%`]
+      [
+        prefix,
+        like(open ? prefix : `${prefix}/`),
+        like(open ? prefix : `${prefix}?`),
+      ]
     );
     return res.status(200).json(
       rows.map((r) => ({

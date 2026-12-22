@@ -8,7 +8,7 @@ export const DRAFT_PATHS = [
   /^\/api\/shifts\/types\/\d+\/times(\/-?\d+)?$/,
   /^\/api\/shifts\/positions(\/\d+)?$/,
   /^\/api\/shifts\/categories(\/\d+)?$/,
-  /^\/api\/roles(\/\d+(\/display)?)?$/,
+  /^\/api\/roles(\/\d+(\/(discord|display))?)?$/,
   /^\/api\/shift-release(\?[\w=&%.-]*)?$/,
   /^\/api\/forms\/\d+$/,
 ];

@@ -213,6 +213,81 @@ test.describe("shift setup screens (#1057)", () => {
     ).toBeVisible();
   });
 
+  test("one row's drafts don't include a longer number's (#1062)", async ({
+    page,
+  }) => {
+    await getPool().query("DELETE FROM op_drafts");
+    await signInAsBuiltinAdmin(page);
+    const paths = [
+      "/api/forms/1",
+      "/api/forms/10",
+      "/api/shifts/positions/1",
+      "/api/shifts/positions/12",
+      "/api/shift-release?id=1",
+    ];
+    for (const path of paths) {
+      const res = await page.request.post("/api/drafts", {
+        data: JSON.stringify({
+          after: { title: "x" },
+          before: null,
+          label: path,
+          method: "PATCH",
+          path,
+        }),
+      });
+      expect(res.status(), path).toBe(201);
+    }
+    const under = async (prefix: string) => {
+      const res = await page.request.get(
+        `/api/drafts?prefix=${encodeURIComponent(prefix)}`
+      );
+      return ((await res.json()) as { path: string }[]).map((d) => d.path).sort();
+    };
+    expect(await under("/api/forms/1")).toEqual(["/api/forms/1"]);
+    expect(await under("/api/shifts/positions/1")).toEqual([
+      "/api/shifts/positions/1",
+    ]);
+    expect(await under("/api/shifts/positions")).toEqual([
+      "/api/shifts/positions/1",
+      "/api/shifts/positions/12",
+    ]);
+    expect(await under("/api/shift-release")).toEqual([
+      "/api/shift-release?id=1",
+    ]);
+    expect(await under("")).toHaveLength(paths.length);
+  });
+
+  test("the Roles page's Discord switch saves a draft that publishes (#1068)", async ({
+    page,
+  }) => {
+    await getPool().query("DELETE FROM op_drafts");
+    await signInAsBuiltinAdmin(page);
+    await page.goto("/roles");
+    const discord = page
+      .getByRole("row")
+      .filter({ hasText: "Core Crew" })
+      .locator('input[type="checkbox"]')
+      .nth(1);
+    await discord.click();
+    await expect(page.getByText("saved as a draft")).toBeVisible();
+
+    const [draft] = await (await page.request.get("/api/drafts")).json();
+    expect(draft.path).toMatch(/^\/api\/roles\/\d+\/discord$/);
+    const published = await page.request.patch(draft.path, {
+      data: JSON.stringify(draft.after),
+      headers: { "x-census-publish": "1" },
+    });
+    expect(published.status()).toBe(200);
+    const flag = () =>
+      getPool().query<RowDataPacket[]>(
+        "SELECT discord FROM op_roles WHERE role = 'Core Crew'"
+      );
+    expect(Boolean((await flag())[0][0].discord)).toBe(true);
+    await getPool().query(
+      "UPDATE op_roles SET discord = 0 WHERE role = 'Core Crew'"
+    );
+  });
+
   test("the remove time dialog says so while it loads (10)", async ({
     page,
   }) => {

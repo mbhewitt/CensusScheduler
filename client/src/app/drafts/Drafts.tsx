@@ -132,7 +132,10 @@ export const Drafts = () => {
                       {rows.map((r) => (
                         <TableRow key={r.key}>
                           <TableCell
-                            sx={{ width: "30%", wordBreak: "break-word" }}
+                            sx={{
+                              width: { xs: "55%", sm: "30%" },
+                              wordBreak: "break-word",
+                            }}
                           >
                             {r.key}
                           </TableCell>
