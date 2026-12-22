@@ -35,9 +35,11 @@ test.describe("on-playa checklist (#648)", () => {
   test("has no Burner Profile step", async ({ page }) => {
     await signInAs(page, volunteer);
     await page.goto(`/volunteers/${volunteer.shiftboardId}/info`);
+    // the checklist has loaded; this step is done, so it sits (mounted but
+    // hidden) under "completed items", and the count below covers that list too
     await expect(
       page.getByText("Record your passcode for on-playa access")
-    ).toBeVisible({ timeout: 20_000 });
+    ).toBeAttached({ timeout: 20_000 });
     await expect(
       page.getByText("Review and update your Burner Profile")
     ).toHaveCount(0);
