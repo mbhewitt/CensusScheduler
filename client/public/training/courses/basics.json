@@ -322,7 +322,268 @@
           "updatedAt": "2026-07-21T15:55:44Z"
         }
       ],
-      "quizzes": []
+      "quizzes": [
+        {
+          "id": 95641001,
+          "slug": "census-basics-practice-getting-ready-and-arriving-1",
+          "title": "Practice: getting ready and arriving",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Practice questions. They are not needed to record your completion."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21: practice questions (course text). For training lead review.",
+          "optional": true,
+          "questions": [
+            {
+              "id": 95642001,
+              "text": "You get to the Census Lab for a Lab Host shift in a hot pink outfit, but no lab coat. What do you do?",
+              "image": null,
+              "after": "100845454",
+              "choices": [
+                {
+                  "id": 956420011,
+                  "text": "Work in the outfit: the colors match"
+                },
+                {
+                  "id": 956420012,
+                  "text": "Borrow a loaner lab coat at the Lab"
+                },
+                {
+                  "id": 956420013,
+                  "text": "Put a Census patch on your shirt instead"
+                },
+                {
+                  "id": 956420014,
+                  "text": "Skip the shift and sign up again"
+                }
+              ]
+            },
+            {
+              "id": 95642002,
+              "text": "What footwear do you bring for a Gate Road sampling shift?",
+              "image": null,
+              "after": "100845454",
+              "choices": [
+                {
+                  "id": 956420021,
+                  "text": "Anything, if you stay on the lab side"
+                },
+                {
+                  "id": 956420022,
+                  "text": "Closed-toed shoes or boots"
+                },
+                {
+                  "id": 956420023,
+                  "text": "Barefoot is fine once the ground cools"
+                },
+                {
+                  "id": 956420024,
+                  "text": "Sandals, for the heat"
+                }
+              ]
+            },
+            {
+              "id": 95642003,
+              "text": "You are packing for a night shift. Which pair must not be left behind?",
+              "image": null,
+              "after": "100845454",
+              "choices": [
+                {
+                  "id": 956420031,
+                  "text": "A laptop and a charger"
+                },
+                {
+                  "id": 956420032,
+                  "text": "Sunscreen and a sun hat"
+                },
+                {
+                  "id": 956420033,
+                  "text": "An umbrella and a camp chair"
+                },
+                {
+                  "id": 956420034,
+                  "text": "Warm clothing and personal safety lights"
+                }
+              ]
+            },
+            {
+              "id": 95642004,
+              "text": "You will miss the Sunday Welcome Party. Where do you get your name badge and shift label?",
+              "image": null,
+              "after": "100845455",
+              "choices": [
+                {
+                  "id": 956420041,
+                  "text": "At Media Mecca"
+                },
+                {
+                  "id": 956420042,
+                  "text": "Stop by the Census Lab before your first shift"
+                },
+                {
+                  "id": 956420043,
+                  "text": "By post before the event"
+                },
+                {
+                  "id": 956420044,
+                  "text": "At the Gate as you arrive"
+                }
+              ]
+            },
+            {
+              "id": 95642005,
+              "text": "Your sampling shift starts at 2:00. Where should you be, and when?",
+              "image": null,
+              "after": "100845456",
+              "choices": [
+                {
+                  "id": 956420051,
+                  "text": "At the Census Lab at 2:00"
+                },
+                {
+                  "id": 956420052,
+                  "text": "At the Census Lab by 1:50"
+                },
+                {
+                  "id": 956420053,
+                  "text": "At the Commissary at 1:30"
+                },
+                {
+                  "id": 956420054,
+                  "text": "At the sampling point at 2:00"
+                }
+              ]
+            },
+            {
+              "id": 95642006,
+              "text": "You are a Shift Lead for a 2:00 shift. When do you arrive?",
+              "image": null,
+              "after": "100845456",
+              "choices": [
+                {
+                  "id": 956420061,
+                  "text": "1:30"
+                },
+                {
+                  "id": 956420062,
+                  "text": "1:50"
+                },
+                {
+                  "id": 956420063,
+                  "text": "2:00"
+                },
+                {
+                  "id": 956420064,
+                  "text": "1:00"
+                }
+              ]
+            },
+            {
+              "id": 95642007,
+              "text": "You arrive and start helping right away without checking in. What is the problem?",
+              "image": null,
+              "after": "100845456",
+              "choices": [
+                {
+                  "id": 956420071,
+                  "text": "You lose your lab coat loan"
+                },
+                {
+                  "id": 956420072,
+                  "text": "Nothing records that you worked the shift"
+                },
+                {
+                  "id": 956420073,
+                  "text": "None, if a lead saw you"
+                },
+                {
+                  "id": 956420074,
+                  "text": "Your training is cancelled"
+                }
+              ]
+            },
+            {
+              "id": 95642008,
+              "text": "It is time to leave for your shift and a whiteout dust storm hits your camp. What do you do?",
+              "image": null,
+              "after": "101259688",
+              "choices": [
+                {
+                  "id": 956420081,
+                  "text": "Assume the shift is cancelled and stay in"
+                },
+                {
+                  "id": 956420082,
+                  "text": "Check the forecast and wait until it is safe to travel, then go"
+                },
+                {
+                  "id": 956420083,
+                  "text": "Drive to the Lab to get there faster"
+                },
+                {
+                  "id": 956420084,
+                  "text": "Set off at once so you are not late"
+                }
+              ]
+            },
+            {
+              "id": 95642009,
+              "text": "It is thundering and raining hard before your shift. What should you expect?",
+              "image": null,
+              "after": "101259688",
+              "choices": [
+                {
+                  "id": 956420091,
+                  "text": "You should go early to beat the lightning"
+                },
+                {
+                  "id": 956420092,
+                  "text": "Only Lab shifts are ever affected"
+                },
+                {
+                  "id": 956420093,
+                  "text": "It is likely unsafe to travel and the shift will be cancelled"
+                },
+                {
+                  "id": 956420094,
+                  "text": "Shifts always run in any weather"
+                }
+              ]
+            },
+            {
+              "id": 95642010,
+              "text": "You have no internet or phone signal and wonder whether Gate Road is closed. What is the easiest check?",
+              "image": null,
+              "after": "101259688",
+              "choices": [
+                {
+                  "id": 956420101,
+                  "text": "Listen to BMIR at 94.5 FM or Gate Radio at 95.1"
+                },
+                {
+                  "id": 956420102,
+                  "text": "Check your email from camp"
+                },
+                {
+                  "id": 956420103,
+                  "text": "Wait for a text from your Shift Lead"
+                },
+                {
+                  "id": 956420104,
+                  "text": "Walk to the Gate and look"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": 100845457,
@@ -434,7 +695,244 @@
           "updatedAt": "2026-07-08T16:44:27Z"
         }
       ],
-      "quizzes": []
+      "quizzes": [
+        {
+          "id": 95641002,
+          "slug": "census-basics-practice-representing-census-2",
+          "title": "Practice: representing Census",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Practice questions. They are not needed to record your completion."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21: practice questions (course text). For training lead review.",
+          "optional": true,
+          "questions": [
+            {
+              "id": 95642011,
+              "text": "You want to start a conversation with a passer-by. Which opener is best?",
+              "image": null,
+              "after": "100845459",
+              "choices": [
+                {
+                  "id": 956420111,
+                  "text": "\"Excuse me, sir, got a minute?\""
+                },
+                {
+                  "id": 956420112,
+                  "text": "\"You must have done the Census, everyone has.\""
+                },
+                {
+                  "id": 956420113,
+                  "text": "\"Hi! Have you heard about BRC (Black Rock City) Census?\""
+                },
+                {
+                  "id": 956420114,
+                  "text": "\"Welcome home, virgin! First Burn, right?\""
+                }
+              ]
+            },
+            {
+              "id": 95642012,
+              "text": "A participant insists the Census is a paper form at Center Camp. What do you say?",
+              "image": null,
+              "after": "100845459",
+              "choices": [
+                {
+                  "id": 956420121,
+                  "text": "Agree, to keep things friendly"
+                },
+                {
+                  "id": 956420122,
+                  "text": "Hand them a sampling form to take away"
+                },
+                {
+                  "id": 956420123,
+                  "text": "Explain that the main Census is now online after the Burn, with a random sample during it"
+                },
+                {
+                  "id": 956420124,
+                  "text": "Tell them there is no Census any more"
+                }
+              ]
+            },
+            {
+              "id": 95642013,
+              "text": "At the Lab someone asks a question about the data that you cannot answer. What do you do?",
+              "image": null,
+              "after": "100845459",
+              "choices": [
+                {
+                  "id": 956420131,
+                  "text": "Change the subject"
+                },
+                {
+                  "id": 956420132,
+                  "text": "Say you are not sure and point them to where they can find out"
+                },
+                {
+                  "id": 956420133,
+                  "text": "Say that information is private"
+                },
+                {
+                  "id": 956420134,
+                  "text": "Give your best guess with confidence"
+                }
+              ]
+            },
+            {
+              "id": 95642014,
+              "text": "A Black Rock City Ranger asks you what Census is doing here. What do you do?",
+              "image": null,
+              "after": "100845460",
+              "choices": [
+                {
+                  "id": 956420141,
+                  "text": "Say you are not allowed to talk to them"
+                },
+                {
+                  "id": 956420142,
+                  "text": "Show them your completed forms"
+                },
+                {
+                  "id": 956420143,
+                  "text": "Politely refer them to a Shift Lead"
+                },
+                {
+                  "id": 956420144,
+                  "text": "Explain everything yourself while the shift waits"
+                }
+              ]
+            },
+            {
+              "id": 95642015,
+              "text": "Another volunteer remembers an obscure rule differently from you, mid-shift. What do you do?",
+              "image": null,
+              "after": "100845461",
+              "choices": [
+                {
+                  "id": 956420151,
+                  "text": "Argue it through before anyone does anything"
+                },
+                {
+                  "id": 956420152,
+                  "text": "Each do it your own way"
+                },
+                {
+                  "id": 956420153,
+                  "text": "Stay calm and flag down a Shift Lead"
+                },
+                {
+                  "id": 956420154,
+                  "text": "Stop working until it is settled"
+                }
+              ]
+            },
+            {
+              "id": 95642016,
+              "text": "Your Shift Lead asks you to move to another spot and you do not see why. What do you do?",
+              "image": null,
+              "after": "100845461",
+              "choices": [
+                {
+                  "id": 956420161,
+                  "text": "Ask the others to vote on it"
+                },
+                {
+                  "id": 956420162,
+                  "text": "Move, assuming there is a good reason"
+                },
+                {
+                  "id": 956420163,
+                  "text": "Stay until the reason is explained"
+                },
+                {
+                  "id": 956420164,
+                  "text": "Move back once the lead walks away"
+                }
+              ]
+            },
+            {
+              "id": 95642017,
+              "text": "You believe a Shift Lead's instruction is unsafe. What do you do?",
+              "image": null,
+              "after": "100845461",
+              "choices": [
+                {
+                  "id": 956420171,
+                  "text": "Do it and say nothing"
+                },
+                {
+                  "id": 956420172,
+                  "text": "Ask the Shift Lead to step aside and resolve it with you"
+                },
+                {
+                  "id": 956420173,
+                  "text": "Argue about it in front of participants"
+                },
+                {
+                  "id": 956420174,
+                  "text": "Leave the shift without a word"
+                }
+              ]
+            },
+            {
+              "id": 95642018,
+              "text": "Something that happened on shift still bothers you once it is over. What can you do?",
+              "image": null,
+              "after": "100845462",
+              "choices": [
+                {
+                  "id": 956420181,
+                  "text": "Nothing: it ends with the shift"
+                },
+                {
+                  "id": 956420182,
+                  "text": "Tell the next shift's participants"
+                },
+                {
+                  "id": 956420183,
+                  "text": "Ask to talk with Census Leadership, such as a Volunteer Coordinator"
+                },
+                {
+                  "id": 956420184,
+                  "text": "Post about it online"
+                }
+              ]
+            },
+            {
+              "id": 95642019,
+              "text": "You want to find a member of Census Leadership on playa. What works?",
+              "image": null,
+              "after": "100845462",
+              "choices": [
+                {
+                  "id": 956420191,
+                  "text": "Ask a Shift Lead, check the \"Who's Who\" board at the Lab or ask someone with an event radio"
+                },
+                {
+                  "id": 956420192,
+                  "text": "Wait for them to find you"
+                },
+                {
+                  "id": 956420193,
+                  "text": "Ask a Greeter at the Gate"
+                },
+                {
+                  "id": 956420194,
+                  "text": "Ask at any Ranger station"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": 100845464,
@@ -557,7 +1055,7 @@
   "counts": {
     "sections": 3,
     "lessons": 8,
-    "quizzes": 0,
-    "questions": 0
+    "quizzes": 2,
+    "questions": 19
   }
 }

@@ -325,7 +325,292 @@
           "updatedAt": "2026-07-04T22:11:50Z"
         }
       ],
-      "quizzes": []
+      "quizzes": [
+        {
+          "id": 95661001,
+          "slug": "census-databeast-practice-on-the-road-1",
+          "title": "Practice: on the road",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Practice questions. They are not needed to record your completion."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21: practice questions (course text). For training lead review.",
+          "optional": true,
+          "questions": [
+            {
+              "id": 95662001,
+              "text": "A first-time Burner with years of box truck driving offers to drive the DataBeast. What is right?",
+              "image": null,
+              "after": "100845599",
+              "choices": [
+                {
+                  "id": 956620011,
+                  "text": "Yes, for daytime runs only"
+                },
+                {
+                  "id": 956620012,
+                  "text": "They cannot yet: drivers need at least one prior Burn and approval from Census Leadership"
+                },
+                {
+                  "id": 956620013,
+                  "text": "Yes, if a Shift Lead rides along"
+                },
+                {
+                  "id": 956620014,
+                  "text": "Yes, box truck experience is enough"
+                }
+              ]
+            },
+            {
+              "id": 95662002,
+              "text": "Sampling volunteers are aboard and ready, but nobody is in the cab with you. What do you do?",
+              "image": null,
+              "after": "100845599",
+              "choices": [
+                {
+                  "id": 956620021,
+                  "text": "Ask a volunteer on the top deck to shout warnings"
+                },
+                {
+                  "id": 956620022,
+                  "text": "Wait until a Shift Lead or Lab Host is in the cab to navigate and spot"
+                },
+                {
+                  "id": 956620023,
+                  "text": "Go, since the route is familiar"
+                },
+                {
+                  "id": 956620024,
+                  "text": "Go slowly and use your mirrors"
+                }
+              ]
+            },
+            {
+              "id": 95662003,
+              "text": "A whiteout rolls in as you are about to pull away. What do you do?",
+              "image": null,
+              "after": "100845599",
+              "choices": [
+                {
+                  "id": 956620031,
+                  "text": "Do not drive until conditions are safe"
+                },
+                {
+                  "id": 956620032,
+                  "text": "Drive at 2 mph with headlights on"
+                },
+                {
+                  "id": 956620033,
+                  "text": "Ask the spotter to walk in front"
+                },
+                {
+                  "id": 956620034,
+                  "text": "Follow another art car closely"
+                }
+              ]
+            },
+            {
+              "id": 95662004,
+              "text": "A Ranger signals you to stop while you are running late for a sampling shift. What do you do?",
+              "image": null,
+              "after": "100845599",
+              "choices": [
+                {
+                  "id": 956620041,
+                  "text": "Wave and explain on the way back"
+                },
+                {
+                  "id": 956620042,
+                  "text": "Have the Shift Lead radio them while you keep moving"
+                },
+                {
+                  "id": 956620043,
+                  "text": "Finish the block and then stop"
+                },
+                {
+                  "id": 956620044,
+                  "text": "Stop immediately"
+                }
+              ]
+            },
+            {
+              "id": 95662005,
+              "text": "You have turned the key and the instrument panel is beeping. What next?",
+              "image": null,
+              "after": "100845600",
+              "choices": [
+                {
+                  "id": 956620051,
+                  "text": "Shift into drive and warm it up moving"
+                },
+                {
+                  "id": 956620052,
+                  "text": "Turn it off and report a fault"
+                },
+                {
+                  "id": 956620053,
+                  "text": "Wait for air pressure to build and the beeping to stop, then release the air brakes"
+                },
+                {
+                  "id": 956620054,
+                  "text": "Release the air brakes to stop the beeping"
+                }
+              ]
+            },
+            {
+              "id": 95662006,
+              "text": "Before moving off, what needs checking at the back?",
+              "image": null,
+              "after": "100845600",
+              "choices": [
+                {
+                  "id": 956620061,
+                  "text": "The ladder is stowed up and closed"
+                },
+                {
+                  "id": 956620062,
+                  "text": "The charging cable is still connected"
+                },
+                {
+                  "id": 956620063,
+                  "text": "The ladder is down for late riders"
+                },
+                {
+                  "id": 956620064,
+                  "text": "The doors are open for air"
+                }
+              ]
+            },
+            {
+              "id": 95662007,
+              "text": "You are about to leave Greeters for the Sampling Point, outside the flags. What has to happen first?",
+              "image": null,
+              "after": "100845601",
+              "choices": [
+                {
+                  "id": 956620071,
+                  "text": "You switch on your hazard lights"
+                },
+                {
+                  "id": 956620072,
+                  "text": "Greeters wave you through, which is enough"
+                },
+                {
+                  "id": 956620073,
+                  "text": "Lighthouse is told by radio, by the Shift Lead"
+                },
+                {
+                  "id": 956620074,
+                  "text": "Nothing: the DataBeast is a registered vehicle"
+                }
+              ]
+            },
+            {
+              "id": 95662008,
+              "text": "On the way back a volunteer asks you to detour to fetch something they forgot. What do you do?",
+              "image": null,
+              "after": "100845601",
+              "choices": [
+                {
+                  "id": 956620081,
+                  "text": "Go after you have dropped everyone else"
+                },
+                {
+                  "id": 956620082,
+                  "text": "Leave the decision to the Shift Lead, and avoid detours"
+                },
+                {
+                  "id": 956620083,
+                  "text": "Drop them off to fetch it and wait"
+                },
+                {
+                  "id": 956620084,
+                  "text": "Go: it will only take a minute"
+                }
+              ]
+            },
+            {
+              "id": 95662009,
+              "text": "Volunteers want to get off before you reach the Census Lab. If the lead agrees, what do you do first?",
+              "image": null,
+              "after": "100845601",
+              "choices": [
+                {
+                  "id": 956620091,
+                  "text": "Honk once so they know"
+                },
+                {
+                  "id": 956620092,
+                  "text": "Come to a complete stop and lower the ladder"
+                },
+                {
+                  "id": 956620093,
+                  "text": "Slow to walking pace so they can step off"
+                },
+                {
+                  "id": 956620094,
+                  "text": "Let them use the ladder as you roll"
+                }
+              ]
+            },
+            {
+              "id": 95662010,
+              "text": "You reach the Commissary with the team. What do you do while they eat?",
+              "image": null,
+              "after": "100845601",
+              "choices": [
+                {
+                  "id": 956620101,
+                  "text": "Take the DataBeast back to the Lab"
+                },
+                {
+                  "id": 956620102,
+                  "text": "Park at 5:30 and E and close the door and stairs"
+                },
+                {
+                  "id": 956620103,
+                  "text": "Wait in the road with the engine running"
+                },
+                {
+                  "id": 956620104,
+                  "text": "Leave the stairs down so people can rest aboard"
+                }
+              ]
+            },
+            {
+              "id": 95662011,
+              "text": "You are parked back at the Lab. Which of these finishes the job?",
+              "image": null,
+              "after": "100845602",
+              "choices": [
+                {
+                  "id": 956620111,
+                  "text": "Keys handed to any volunteer nearby"
+                },
+                {
+                  "id": 956620112,
+                  "text": "Doors open to air out, radio kept overnight"
+                },
+                {
+                  "id": 956620113,
+                  "text": "Engine off and keys left in the ignition for the next driver"
+                },
+                {
+                  "id": 956620114,
+                  "text": "MOOP sweep, windows and doors secured, stairs up, charging cable plugged in, keys and radio checked in"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": 100845610,
@@ -474,7 +759,76 @@
           "updatedAt": "2026-07-28T12:19:14Z"
         }
       ],
-      "quizzes": []
+      "quizzes": [
+        {
+          "id": 95661002,
+          "slug": "census-databeast-practice-your-shift-2",
+          "title": "Practice: your shift",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Practice questions. They are not needed to record your completion."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21: practice questions (course text). For training lead review.",
+          "optional": true,
+          "questions": [
+            {
+              "id": 95662012,
+              "text": "Your driving shift starts at 4:00. When do you arrive?",
+              "image": null,
+              "after": "100845611",
+              "choices": [
+                {
+                  "id": 956620121,
+                  "text": "3:50"
+                },
+                {
+                  "id": 956620122,
+                  "text": "3:00"
+                },
+                {
+                  "id": 956620123,
+                  "text": "4:00"
+                },
+                {
+                  "id": 956620124,
+                  "text": "3:30"
+                }
+              ]
+            },
+            {
+              "id": 95662013,
+              "text": "You notice the fuel is low at the end of your run. What do you do?",
+              "image": null,
+              "after": "100845611",
+              "choices": [
+                {
+                  "id": 956620131,
+                  "text": "Leave it: fuel is checked every morning"
+                },
+                {
+                  "id": 956620132,
+                  "text": "Write a comment on the check-in sheet and tell Miah or another Census Lead"
+                },
+                {
+                  "id": 956620133,
+                  "text": "Drive off on your own to refill"
+                },
+                {
+                  "id": 956620134,
+                  "text": "Mention it to the next driver if you see them"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": 100845619,
@@ -590,7 +944,8 @@
               "id": 6407780,
               "text": "Hanging on the DataBeast Vehicle Sign IN/OUT Sheet, Inside the Office container."
             }
-          ]
+          ],
+          "after": "100845599"
         },
         {
           "id": 100845609,
@@ -613,7 +968,8 @@
               "id": 6407792,
               "text": "All of the above"
             }
-          ]
+          ],
+          "after": "100845599"
         },
         {
           "id": 100845604,
@@ -636,7 +992,8 @@
               "id": 6407771,
               "text": "None of the Above"
             }
-          ]
+          ],
+          "after": "100845599"
         },
         {
           "id": 100845608,
@@ -659,7 +1016,8 @@
               "id": 6407788,
               "text": "After I buckle up if I haven’t heard from Leads yet."
             }
-          ]
+          ],
+          "after": "100845600"
         },
         {
           "id": 100845605,
@@ -686,7 +1044,8 @@
               "id": 6407776,
               "text": "Wait on the DataBeast & catch up on your phone if there’s cell service."
             }
-          ]
+          ],
+          "after": "100845600"
         }
       ]
     },
@@ -722,7 +1081,8 @@
               "id": 6407800,
               "text": "ALL of the above"
             }
-          ]
+          ],
+          "after": "100845611"
         },
         {
           "id": 100845615,
@@ -745,7 +1105,8 @@
               "id": 6407804,
               "text": "5 mph while in the City & 15 mph between Greeters and Sampling Point."
             }
-          ]
+          ],
+          "after": "100845601"
         },
         {
           "id": 100845616,
@@ -768,7 +1129,8 @@
               "id": 6407808,
               "text": "Inside Miah’s Lab Coat pocket."
             }
-          ]
+          ],
+          "after": "100845602"
         },
         {
           "id": 100845617,
@@ -783,7 +1145,8 @@
               "id": 6407810,
               "text": "FALSE"
             }
-          ]
+          ],
+          "after": "100845611"
         },
         {
           "id": 100845618,
@@ -806,7 +1169,8 @@
               "id": 6407814,
               "text": "Anywhere you want inside Burning man."
             }
-          ]
+          ],
+          "after": "100845599"
         }
       ]
     }
@@ -814,7 +1178,7 @@
   "counts": {
     "sections": 3,
     "lessons": 5,
-    "quizzes": 2,
-    "questions": 10
+    "quizzes": 4,
+    "questions": 23
   }
 }
