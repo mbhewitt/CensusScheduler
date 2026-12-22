@@ -85,7 +85,6 @@ test.describe("SAPs page: Email and Assign (#1068)", () => {
     );
     await insertVolunteerShift(
       staff.shiftboardId,
-      MONDAY_SHIFT.shiftTimesId,
       MONDAY_SHIFT.timePositionId
     );
     fs.mkdirSync(FILES, { recursive: true });
