@@ -48,6 +48,7 @@ import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 
+import { AccountDeletion } from "@/app/volunteers/[shiftboardId]/account/AccountDeletion";
 import { PasscodeDialogUpdate } from "@/app/volunteers/[shiftboardId]/account/PasscodeDialogUpdate";
 import { PasscodeReveal } from "@/app/volunteers/[shiftboardId]/account/PasscodeReveal";
 import { VolunteerShifts } from "@/app/volunteers/[shiftboardId]/account/VolunteerShifts";
@@ -1327,6 +1328,13 @@ export const VolunteerInfo = ({
       <>
         {welcomeCard}
         {securitySection}
+        {isSelfView && (
+          <AccountDeletion
+            isSelfView
+            playaName={volunteer.playaName}
+            shiftboardId={shiftboardId}
+          />
+        )}
         {passcodeDialog}
       </>
     );
@@ -1558,6 +1566,13 @@ export const VolunteerInfo = ({
                 admins still reset passcodes and email settings here */}
             {!isSelfView && securitySection}
             {!isSelfView && settingsSection}
+            {isAdminViewingOther && (
+              <AccountDeletion
+                isSelfView={false}
+                playaName={volunteer.playaName}
+                shiftboardId={shiftboardId}
+              />
+            )}
 
             {/* admin sections */}
             {isAdmin && accountData && (
