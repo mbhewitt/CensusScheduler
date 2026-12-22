@@ -106,10 +106,16 @@ export async function getCspStandings(
 }
 
 // The check at assignment time: a sentence for the person doing the assigning,
-// or null. The assignment itself has already gone through.
+// or null. The assignment itself has already gone through, so a failure here
+// must not turn it into an error.
 export async function cspShortWarning(db: Pool, shiftboardId: number) {
-  const [s] = await getCspStandings(db, shiftboardId);
-  return s && s.signed < s.required
-    ? `${s.name} has signed up for ${s.signed} of the ${s.required} CSP they owe (${s.why.join(", ")}). The assignment was made anyway.`
-    : null;
+  try {
+    const [s] = await getCspStandings(db, shiftboardId);
+    return s && s.signed < s.required
+      ? `${s.name} has signed up for ${s.signed} of the ${s.required} CSP they owe (${s.why.join(", ")}). The assignment was made anyway.`
+      : null;
+  } catch (error) {
+    console.error("CSP check after assignment failed", error);
+    return null;
+  }
 }
