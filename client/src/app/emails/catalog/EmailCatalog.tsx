@@ -76,7 +76,7 @@ export const EmailCatalog = () => {
           Every email Census sends. Nothing on this page sends anything. To
           change the words, use the <Link href="/emails">Emails page</Link>. To
           see which volunteers no email reaches, open{" "}
-          <Link href="/emails/coverage">Coverage</Link>.
+          <Link href="/emails/reach">Coverage</Link>.
         </Typography>
         {data.kinds.map((kind) => (
           <Card
