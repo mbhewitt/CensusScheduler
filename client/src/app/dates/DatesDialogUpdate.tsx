@@ -2,7 +2,12 @@ import {
   Close as CloseIcon,
   EditCalendar as EditCalendarIcon,
 } from "@mui/icons-material";
-import { Button, CircularProgress, DialogActions } from "@mui/material";
+import {
+  Button,
+  CircularProgress,
+  DialogActions,
+  Typography,
+} from "@mui/material";
 import { useSnackbar } from "notistack";
 import { useEffect } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
@@ -120,6 +125,10 @@ export const DatesDialogUpdate = ({
           dateName={dateItem.name}
           dateList={dateList}
         />
+        <Typography color="text.secondary" sx={{ mt: 2 }} variant="body2">
+          Changing the day moves the shift times on this date with it. People
+          signed up for one that hasn&rsquo;t started are emailed the new time.
+        </Typography>
         <DialogActions>
           <Button
             disabled={isMutating}
