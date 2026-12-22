@@ -2,17 +2,26 @@ import { RowDataPacket } from "mysql2";
 import { NextApiRequest, NextApiResponse } from "next";
 
 import type { IResRoleRowItem } from "@/components/types/roles";
+import { isFormEditor } from "@/lib/authz";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { generateId } from "@/utils/generateId";
 import { isName } from "@/lib/setupRules";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
 
-const roles = async (req: NextApiRequest, res: NextApiResponse) => {
+const roles = async (
+  req: NextApiRequest,
+  res: NextApiResponse,
+  session: { shiftboardId: number }
+) => {
   switch (req.method) {
     // get
     // ------------------------------------------------------------
     case "GET": {
+      // #852: roles are for Admins; form editors pick a form's roles
+      if (!(await isFormEditor(session.shiftboardId))) {
+        return res.status(403).json({ statusCode: 403, message: "Forbidden" });
+      }
       // get all roles
       const [dbRoleList] = await pool.query<RowDataPacket[]>(
         `SELECT

@@ -2,13 +2,18 @@ import { RowDataPacket } from "mysql2";
 import { NextApiRequest, NextApiResponse } from "next";
 
 import type { IReqRoleItem, IResRoleRowItem } from "@/components/types/roles";
+import { isFormEditor } from "@/lib/authz";
 import { withWriteGuard } from "@/lib/withWriteGuard";
-import { PROTECTED_ROLE_IDS } from "@/constants";
+import { PROTECTED_ROLE_IDS, ROLE_BEHAVIORAL_STANDARDS_ID } from "@/constants";
 import { isName } from "@/lib/setupRules";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
 
-const roles = async (req: NextApiRequest, res: NextApiResponse) => {
+const roles = async (
+  req: NextApiRequest,
+  res: NextApiResponse,
+  session: { shiftboardId: number }
+) => {
   const { roleId } = req.query;
   if (req.method !== "GET" && PROTECTED_ROLE_IDS.includes(Number(roleId))) {
     return res
@@ -20,6 +25,14 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
     // get
     // ------------------------------------------------------------
     case "GET": {
+      // #852: as the role list; every volunteer's Behavioral Standards page
+      // reads that one role
+      if (
+        Number(roleId) !== ROLE_BEHAVIORAL_STANDARDS_ID &&
+        !(await isFormEditor(session.shiftboardId))
+      ) {
+        return res.status(403).json({ statusCode: 403, message: "Forbidden" });
+      }
       // get role
       const [dbRoleList] = await pool.query<RowDataPacket[]>(
         `SELECT

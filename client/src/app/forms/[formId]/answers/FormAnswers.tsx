@@ -95,7 +95,10 @@ export const FormAnswers = ({
     error: rowsError,
     mutate: mutateRows,
   } = useSWR<IResponse[]>(`/api/forms/${formId}/responses`, fetcherGet);
-  const { data: roles } = useSWR<IResRoleRowItem[]>("/api/roles", fetcherGet);
+  const { data: roles } = useSWR<IResRoleRowItem[]>(
+    isEditor ? "/api/roles" : null,
+    fetcherGet
+  );
   const { enqueueSnackbar } = useSnackbar();
   const [filter, setFilter] = useState({ answer: "", questionId: "" });
   const [picked, setPicked] = useState<Set<number>>(new Set());
