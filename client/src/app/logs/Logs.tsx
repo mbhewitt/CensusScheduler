@@ -11,6 +11,7 @@ import {
   TableBody,
   TableCell,
   TableHead,
+  TablePagination,
   TableRow,
   Tabs,
   TextField,
@@ -20,6 +21,11 @@ import { useSnackbar } from "notistack";
 import { useState } from "react";
 import useSWR from "swr";
 
+import {
+  PAGE_SIZE,
+  stackOnPhone,
+  usePaged,
+} from "@/components/general/longTable";
 import { Hero } from "@/components/layout/Hero";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
@@ -103,9 +109,38 @@ export const Logs = () => {
 
 const EventLog = ({ kind }: { kind: "access" | "telemetry" }) => {
   const [filters, setFilters] = useState<Filters>({});
+  const [{ page, upto }, setPaging] = useState({ page: 0, upto: "" });
+  const base = {
+    kind,
+    // one extra row says whether there is a next page
+    limit: String(PAGE_SIZE + 1),
+    offset: String(page * PAGE_SIZE),
+    ...(upto && { upto }),
+  };
   const { data, error } = useSWR<Row[]>(
-    `/api/logs?${toParams({ kind }, filters)}`,
-    fetcherGet
+    `/api/logs?${toParams(base, filters)}`,
+    fetcherGet,
+    { keepPreviousData: true }
+  );
+  const rows = data?.slice(0, PAGE_SIZE) ?? [];
+  const pager = (
+    <TablePagination
+      component="div"
+      count={
+        (data?.length ?? 0) > PAGE_SIZE ? -1 : page * PAGE_SIZE + rows.length
+      }
+      onPageChange={(_, next) =>
+        setPaging({
+          page: next,
+          upto: next
+            ? upto || String(Math.max(...rows.map((r) => Number(r.id))))
+            : "",
+        })
+      }
+      page={page}
+      rowsPerPage={PAGE_SIZE}
+      rowsPerPageOptions={[]}
+    />
   );
   return (
     <>
@@ -116,13 +151,17 @@ const EventLog = ({ kind }: { kind: "access" | "telemetry" }) => {
           ["q", kind === "access" ? "Path contains" : "Text contains"],
         ]}
         filters={filters}
-        setFilters={setFilters}
+        setFilters={(next) => {
+          setFilters(next);
+          setPaging({ page: 0, upto: "" });
+        }}
       />
       {error && <Typography color="error">Could not load the log.</Typography>}
-      <Typography color="text.secondary" sx={{ mb: 1 }} variant="body2">
-        {data ? `${data.length} rows (newest 500 at most)` : "Loading…"}
+      <Typography color="text.secondary" variant="body2">
+        {!data ? "Loading…" : rows.length ? "Newest first" : "No rows match."}
       </Typography>
-      <Table size="small">
+      {pager}
+      <Table size="small" sx={stackOnPhone}>
         <TableHead>
           <TableRow>
             <TableCell>When (Pacific)</TableCell>
@@ -134,17 +173,21 @@ const EventLog = ({ kind }: { kind: "access" | "telemetry" }) => {
           </TableRow>
         </TableHead>
         <TableBody>
-          {data?.map((r) => (
+          {rows.map((r) => (
             <TableRow key={r.id}>
-              <TableCell sx={{ whiteSpace: "nowrap" }}>
+              <TableCell data-label="When" sx={{ whiteSpace: "nowrap" }}>
                 {pacific(String(r.at))}
               </TableCell>
-              <TableCell>
+              <TableCell data-label="Who">
                 {r.playaName ?? (r.shiftboardId ? `#${r.shiftboardId}` : "—")}
               </TableCell>
-              <TableCell>{r.device ?? "—"}</TableCell>
+              <TableCell data-label="Tablet">{r.device ?? "—"}</TableCell>
               {COLUMNS[kind].map((c) => (
-                <TableCell key={c} sx={{ wordBreak: "break-word" }}>
+                <TableCell
+                  data-label={c}
+                  key={c}
+                  sx={{ wordBreak: "break-word" }}
+                >
                   {r[c] ?? ""}
                 </TableCell>
               ))}
@@ -152,6 +195,7 @@ const EventLog = ({ kind }: { kind: "access" | "telemetry" }) => {
           ))}
         </TableBody>
       </Table>
+      {pager}
     </>
   );
 };
@@ -178,6 +222,7 @@ const History = () => {
     `/api/history?${toParams({ table }, filters)}`,
     fetcherGet
   );
+  const { pager, shown, toFirst } = usePaged(data ?? []);
   const keyText = (key: IVersion["key"]) =>
     Object.entries(key)
       .map(([k, v]) => `${k} ${v}`)
@@ -211,7 +256,10 @@ const History = () => {
       <Stack direction="row" flexWrap="wrap" gap={1} sx={{ mb: 1 }}>
         <TextField
           label="Table"
-          onChange={(e) => setTable(e.target.value)}
+          onChange={(e) => {
+            setTable(e.target.value);
+            toFirst();
+          }}
           select
           size="small"
           sx={{ minWidth: 240 }}
@@ -230,7 +278,10 @@ const History = () => {
           ["key", "Row id contains"],
         ]}
         filters={filters}
-        setFilters={setFilters}
+        setFilters={(next) => {
+          setFilters(next);
+          toFirst();
+        }}
       />
       {error && (
         <Typography color="error">Could not load the history.</Typography>
@@ -238,7 +289,8 @@ const History = () => {
       <Typography color="text.secondary" sx={{ mb: 1 }} variant="body2">
         {data ? `${data.length} versions (newest 200 at most)` : "Loading…"}
       </Typography>
-      <Table size="small">
+      {pager}
+      <Table size="small" sx={stackOnPhone}>
         <TableHead>
           <TableRow>
             <TableCell>Saved (Pacific)</TableCell>
@@ -250,14 +302,14 @@ const History = () => {
           </TableRow>
         </TableHead>
         <TableBody>
-          {data?.map((v) => (
+          {shown.map((v) => (
             <TableRow key={`${keyText(v.key)}@${v.at}`}>
-              <TableCell sx={{ whiteSpace: "nowrap" }}>
+              <TableCell data-label="Saved" sx={{ whiteSpace: "nowrap" }}>
                 {pacific(v.savedAt)}
               </TableCell>
-              <TableCell>{v.by}</TableCell>
-              <TableCell>{v.device ?? "—"}</TableCell>
-              <TableCell>{keyText(v.key)}</TableCell>
+              <TableCell data-label="By">{v.by}</TableCell>
+              <TableCell data-label="Tablet">{v.device ?? "—"}</TableCell>
+              <TableCell data-label="Row">{keyText(v.key)}</TableCell>
               <TableCell sx={{ wordBreak: "break-word" }}>
                 {v.created && (
                   <Typography variant="caption">created </Typography>
@@ -301,6 +353,7 @@ const History = () => {
           ))}
         </TableBody>
       </Table>
+      {pager}
     </>
   );
 };
