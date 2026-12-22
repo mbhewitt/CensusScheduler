@@ -1,7 +1,6 @@
 import {
   Button,
   Dialog,
-  DialogActions,
   DialogContent,
   DialogTitle,
   Typography,
@@ -34,12 +33,16 @@ export const SignOutUnfinished = () => {
             it.
           </Typography>
         )}
-      </DialogContent>
-      <DialogActions sx={{ p: 2 }}>
-        <Button disabled={isSending} onClick={retry} variant="contained">
+        {/* under the text: a snackbar at the foot of a phone would cover it */}
+        <Button
+          disabled={isSending}
+          onClick={retry}
+          sx={{ mt: 3 }}
+          variant="contained"
+        >
           Try again
         </Button>
-      </DialogActions>
+      </DialogContent>
     </Dialog>
   );
 };
