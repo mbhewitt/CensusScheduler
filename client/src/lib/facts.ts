@@ -33,6 +33,17 @@ export const FACTS = [
     slug: "fact.survey.link.label",
     value: "census.burningman.org",
   },
+  // Reports page links out (#327, #139). Published empty = the link is hidden.
+  {
+    label: "Reports page: Census Report Archive",
+    slug: "fact.reports.archive.link",
+    value: "https://brc-census.github.io/reports/",
+  },
+  {
+    label: "Reports page: Census Journal Explorer",
+    slug: "fact.reports.explorer.link",
+    value: "https://hemispheres.shinyapps.io/CensusApp/",
+  },
   // Contact form forwards (#907 4c): comma-separated addresses per To option.
   // Published empty = that option stops emailing (the message is still saved).
   ...(
@@ -62,6 +73,25 @@ export const factFrom = (
   if (own) return own;
   return "fallback" in fact ? factFrom(saved, fact.fallback) : "";
 };
+
+const REPORT_LINKS = [
+  {
+    lead: "Looking for older reports? Visit the",
+    name: "Census Report Archive",
+    slug: "fact.reports.archive.link",
+  },
+  {
+    lead: "To explore on your own, try the",
+    name: "Census Journal Explorer",
+    slug: "fact.reports.explorer.link",
+  },
+] as const;
+
+// the Reports page links to show: web addresses only, empty ones hidden
+export const reportLinks = (saved: Record<string, string | undefined>) =>
+  REPORT_LINKS.map((l) => ({ ...l, href: factFrom(saved, l.slug) })).filter(
+    (l) => /^https?:\/\//i.test(l.href)
+  );
 
 export const getFact = async (pool: Pool, slug: FactSlug) => {
   const [rows] = await pool.query<RowDataPacket[]>(
