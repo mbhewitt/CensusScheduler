@@ -32,6 +32,7 @@ export const TRAINING_CODE_TO_SLUG: Record<string, string> = {
   TMBSW: "data-entry",
   PZBWG: "databeast",
   WELCM: "welcome",
+  DELD7: "data-entry-lead",
 };
 
 /** Exported course slug -> op_trainings.code, for the completion button. */

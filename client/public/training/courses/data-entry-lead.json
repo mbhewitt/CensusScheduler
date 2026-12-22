@@ -1,0 +1,1797 @@
+{
+  "slug": "data-entry-lead",
+  "spaceId": 0,
+  "title": "Data Entry Shift Lead",
+  "titleFromHive": "",
+  "titleWasTruncatedInHive": false,
+  "summary": "For Data Entry Shift Leads: the whole shift, from switching on the computers to copying the data.",
+  "sourceUrl": "",
+  "exportedAt": "2026-12-21T00:00:00Z",
+  "overview": {
+    "id": 7300001,
+    "slug": "data-entry-lead-leading-a-data-entry-shift-7300001",
+    "title": "Leading a data entry shift",
+    "position": 1,
+    "image": null,
+    "audio": [],
+    "attachments": [],
+    "blocks": [
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "What this course covers"
+      },
+      {
+        "type": "paragraph",
+        "text": "This course walks you through a data entry shift in order: before the shift, welcoming your team, setting them up, checking their work, people, and wrapping up."
+      },
+      {
+        "type": "paragraph",
+        "text": "A Data Entry Wiz is a volunteer who types the paper sampling forms into the computer. You already know how to do that: it is why you were asked to lead. Guiding and managing other Wizzes is a different job, and it is what this course is about."
+      },
+      {
+        "type": "heading",
+        "level": 3,
+        "text": "Post-Arrival Updates"
+      },
+      {
+        "type": "paragraph",
+        "text": "The Data Entry binder in the office has a page of handwritten notes about anything that has changed since Census arrived on playa. Check it before every shift: notes can be added at any time during the event."
+      },
+      {
+        "type": "document",
+        "title": "Data Entry Shift Lead Guide 2026 (the full guide)",
+        "href": "/training/guides/data-entry-shift-lead-guide-2026.pdf",
+        "sizeKb": 1029
+      }
+    ],
+    "updatedAt": "2026-12-21T00:00:00Z",
+    "source": "Data Entry Shift Lead Guide 2026, p.2 Overview; Post-Arrival Updates"
+  },
+  "sections": [
+    {
+      "id": 7300002,
+      "slug": "data-entry-lead-before-your-shift-7300002",
+      "title": "Before your shift",
+      "position": 1,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Get the office, binder and computers ready.",
+            "Choose which forms your shift enters first."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Data Entry Shift Lead Guide 2026, p.4-5 Preparing for Your Shift",
+      "lessons": [
+        {
+          "id": 7300003,
+          "slug": "data-entry-lead-arrive-30-minutes-early-7300003",
+          "title": "Arrive 30 minutes early",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Use the extra time to find and switch on what you need."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Office key: if the Data Entry Office is locked, ask a Census Lab resident or the Logistics Coordinator for help.",
+                "Shift Lead binder: review this shift's roster so you know how many Wizzes to expect.",
+                "Review the guide, especially any handwritten notes that have been added.",
+                "Review the Post-Arrival Updates for changes, warnings or comments that matter for this shift.",
+                "Computers: make sure there are enough for the number of Wizzes scheduled.",
+                "Air conditioning: turn it on if it is not already running.",
+                "Sampling forms: set aside the forms to be entered during this shift.",
+                "Data entry completion labels: check they are in the Data Entry binder. They seal envelopes once entry is done."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.4-5 Preparing for Your Shift"
+        },
+        {
+          "id": 7300004,
+          "slug": "data-entry-lead-which-forms-go-first-7300004",
+          "title": "Which forms go first",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Two rules decide what your shift works on. First, older forms come before more recent ones. Then go by where the forms were collected:"
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "Priority",
+                  "Forms"
+                ],
+                [
+                  "1",
+                  "Gate (the road entrance to the city)"
+                ],
+                [
+                  "2",
+                  "Burner Express bus (BxB)"
+                ],
+                [
+                  "3",
+                  "Airport"
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Airport forms are only processed when no Gate or BxB forms are waiting, however new or old the Airport forms are."
+            },
+            {
+              "type": "paragraph",
+              "text": "Why: the Airport's busiest days have historically been the Thursday and Friday before the event. Airport data is not included in the preliminary results, so that entry can wait until Saturday, or be done off playa if needed."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.5 Sampling forms"
+        },
+        {
+          "id": 7300005,
+          "slug": "data-entry-lead-recap-before-your-shift-7300005",
+          "title": "Recap: Before your shift",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Arrive 30 minutes early: key, binder, notes, computers, air conditioning.",
+                "Older forms first, then Gate, then BxB.",
+                "Airport forms only when no Gate or BxB forms are waiting."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.4-5 Preparing for Your Shift"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7300006,
+          "slug": "data-entry-lead-check-yourself-before-your-shift-7300006",
+          "title": "Check yourself: Before your shift",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.4-5 Preparing for Your Shift",
+          "questions": [
+            {
+              "id": 7301001,
+              "text": "Waiting for entry are Airport envelopes from Monday and Gate envelopes from Wednesday. What does your shift enter?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7310001,
+                  "text": "The Airport envelopes, since they are older"
+                },
+                {
+                  "id": 7310002,
+                  "text": "The Gate envelopes"
+                },
+                {
+                  "id": 7310003,
+                  "text": "Whichever stack is smaller, to clear it"
+                },
+                {
+                  "id": 7310004,
+                  "text": "One of each in turn, so both move"
+                }
+              ],
+              "branching": true,
+              "after": 7300004
+            },
+            {
+              "id": 7301002,
+              "text": "You arrive and the Data Entry Office is locked. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7310005,
+                  "text": "Ask a Census Lab resident or the Logistics Coordinator for help"
+                },
+                {
+                  "id": 7310006,
+                  "text": "Wait for the next shift's lead to bring the key"
+                },
+                {
+                  "id": 7310007,
+                  "text": "Set up outside with whatever computers are charged and start on the oldest forms"
+                },
+                {
+                  "id": 7310008,
+                  "text": "Cancel the shift and tell the Wizzes to go home"
+                }
+              ],
+              "after": 7300003
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7300007,
+      "slug": "data-entry-lead-welcome-and-introductions-7300007",
+      "title": "Welcome and introductions",
+      "position": 2,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Check Wizzes in and mark the roster.",
+            "Handle drop-ins and a shortage of computers fairly.",
+            "Run short introductions that start on time."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Data Entry Shift Lead Guide 2026, p.5-6 Starting Your Shift",
+      "lessons": [
+        {
+          "id": 7300008,
+          "slug": "data-entry-lead-as-each-wiz-arrives-7300008",
+          "title": "As each Wiz arrives",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Introduce yourself as the Shift Lead and thank them for coming.",
+                "Help them check in electronically, or check them in yourself, so their volunteer work is recorded. The tablet guide is in a binder in the office.",
+                "Check their name off on the roster in the Data Entry Shift Lead binder.",
+                "Ask them to take a seat and wait for instructions."
+              ]
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "P",
+                  "Present"
+                ],
+                [
+                  "L",
+                  "Late"
+                ],
+                [
+                  "C",
+                  "Cancelled"
+                ],
+                [
+                  "N",
+                  "No-show"
+                ]
+              ]
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Set the tone"
+            },
+            {
+              "type": "paragraph",
+              "text": "Be kind, friendly, welcoming and enthusiastic, and others will follow. They are volunteers, and so are you. Keep things light and fun where you can: the work is meticulous."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.5 Welcome"
+        },
+        {
+          "id": 7300009,
+          "slug": "data-entry-lead-drop-ins-and-full-houses-7300009",
+          "title": "Drop-ins and full houses",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "If people arrive who are not on the schedule and there are computers for them, welcome them too. Write their names on the roster and ask them to sign in electronically. There is a way to sign in even if they were not signed up."
+            },
+            {
+              "type": "paragraph",
+              "text": "If there is time, you can ask whether they are part of the Census team and, if not, encourage them to join it when they get home."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Not enough computers"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Thank everyone, and say there are more volunteers than computers.",
+                "Volunteers who signed up in advance get first choice. We appreciate drop-ins but cannot always promise work.",
+                "Those willing to switch can become Census Lab Hosts (pairing with a trained Host if they have not had the training).",
+                "Ask Lab residents whether other Census projects need people.",
+                "If nothing else appeals, thank them and send them home."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.6"
+        },
+        {
+          "id": 7300010,
+          "slug": "data-entry-lead-introductions-7300010",
+          "title": "Introductions",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Start on time, or as close as you can. Waiting for stragglers causes big delays and sets a bad precedent for later shifts."
+            },
+            {
+              "type": "paragraph",
+              "text": "Once everyone is seated at a computer in the office, ask each to introduce themselves briefly."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Ask about past data entry experience on playa, so you know who is new.",
+                "A non-Census fact is a fun conversation starter.",
+                "Set a time frame, such as no more than 30 seconds each."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Specific questions keep it short: name, past data entry experience, the most exotic place you have been. Be ready to politely redirect anyone who runs long or off topic."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.6 Introductions"
+        },
+        {
+          "id": 7300011,
+          "slug": "data-entry-lead-recap-welcome-and-introductions-7300011",
+          "title": "Recap: Welcome and introductions",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Thank them, check them in, mark P, L, C or N.",
+                "Pre-registered volunteers choose first when computers run out.",
+                "Start on time; about 30 seconds each."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.5-6 Starting Your Shift"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7300012,
+          "slug": "data-entry-lead-check-yourself-welcome-and-introductions-7300012",
+          "title": "Check yourself: Welcome and introductions",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.5-6 Starting Your Shift",
+          "questions": [
+            {
+              "id": 7301003,
+              "text": "You have six computers, five signed-up Wizzes and two drop-ins, all present. What happens?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7310009,
+                  "text": "The five signed-up Wizzes get computers first; one drop-in takes the sixth and the other is offered another role"
+                },
+                {
+                  "id": 7310010,
+                  "text": "Everyone takes turns in half-shifts, so that all seven people get some time at a computer and an envelope"
+                },
+                {
+                  "id": 7310011,
+                  "text": "Both drop-ins are sent home, since they did not sign up"
+                },
+                {
+                  "id": 7310012,
+                  "text": "The two drop-ins sit first because they are already waiting"
+                }
+              ],
+              "branching": true,
+              "after": 7300009
+            },
+            {
+              "id": 7301004,
+              "text": "It is start time. Two signed-up Wizzes have not arrived. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7310013,
+                  "text": "Wait until everyone is here so nobody misses the rules"
+                },
+                {
+                  "id": 7310014,
+                  "text": "Begin introductions now"
+                },
+                {
+                  "id": 7310015,
+                  "text": "Mark them as no-shows and close the roster"
+                },
+                {
+                  "id": 7310016,
+                  "text": "Start data entry now and do introductions when they arrive"
+                }
+              ],
+              "after": 7300010
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7300013,
+      "slug": "data-entry-lead-setting-your-wizzes-up-7300013",
+      "title": "Setting your Wizzes up",
+      "position": 3,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Teach the four critical rules and get each Wiz a data file.",
+            "Hand out envelopes and have them checked before entry starts.",
+            "Explain the spreadsheet, the colors and the tricky answers."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Data Entry Shift Lead Guide 2026, p.7-11",
+      "lessons": [
+        {
+          "id": 7300014,
+          "slug": "data-entry-lead-the-four-critical-rules-7300014",
+          "title": "The four critical rules",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Go through these with your Wizzes and ask for questions before moving on."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Do not guess. Ask questions any time. The Shift Lead and fellow Wizzes are good sources. If the data is not reliable, nothing we do matters.",
+                "Accuracy is more important than speed. Enter carefully and double-check often.",
+                "Save early and often. Power can be unreliable on playa, and computers crash.",
+                "Self-care is non-negotiable. This is the desert and you are all sitting for hours. Drink water, stretch, snack, take a bio break (toilet break). The Census Lab has water and snacks."
+              ],
+              "key": "steps"
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.7 Introducing Our Four Critical Rules"
+        },
+        {
+          "id": 7300015,
+          "slug": "data-entry-lead-create-the-data-file-7300015",
+          "title": "Create the data file",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Each Wiz makes their own file for this shift:"
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Find the Excel file on the desktop called \"YOURNAME_DAY_SHIFT\".",
+                "Right click and copy it.",
+                "Right click on the desktop and paste the copy.",
+                "Rename it with their first name or playa name, the day and the shift."
+              ],
+              "key": "steps"
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Example"
+            },
+            {
+              "type": "paragraph",
+              "text": "Data entered on Tuesday morning goes in a file like \"PlayaName_Tuesday_AM\". There can be several shifts in one day, and we must know which Wiz worked when."
+            },
+            {
+              "type": "paragraph",
+              "text": "This page follows the 2026 guide. Check Post-Arrival Updates in the binder for any change since."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.7 Creating Data Files"
+        },
+        {
+          "id": 7300016,
+          "slug": "data-entry-lead-envelopes-7300016",
+          "title": "Envelopes",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Give everyone an envelope, but ask them to wait until you have finished the basic instructions, veterans too: things may have changed."
+            },
+            {
+              "type": "paragraph",
+              "text": "One envelope holds all the forms from one lane on one shift (or from one BxB or one Airport shift). Each Wiz has only one envelope open at a time, to avoid confusion and mixing data."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Read the label"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "shift date and time",
+                "lane number",
+                "final clicker count (Gate and Airport shifts)"
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Then open it and sort the forms by clicker number, the number from the sampler's hand counter written on each form."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.7-8 Data Collection Envelopes and Random Sample Forms"
+        },
+        {
+          "id": 7300017,
+          "slug": "data-entry-lead-check-before-entering-7300017",
+          "title": "Check before entering",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "While sorting, each Wiz checks:"
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Shift and lane on each form match the envelope label.",
+                "Each clicker number is a multiple of the shift's interval number (the \"every Nth person\" number the shift sampled by).",
+                "There is one form for each person in every vehicle, except where the whole vehicle declined (a full vehicle veto).",
+                "The clicker number on the last form matches the final clicker count on the label."
+              ],
+              "key": "steps"
+            },
+            {
+              "type": "paragraph",
+              "text": "Sampling errors need to be known before entry begins. Wizzes report any question or inconsistency to you while they review, and you note it on the shift roster under \"Data Anomalies\"."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.8"
+        },
+        {
+          "id": 7300018,
+          "slug": "data-entry-lead-finishing-an-envelope-7300018",
+          "title": "Finishing an envelope",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "The Wiz puts the forms back in their envelope and seals it with a data entry completion label.",
+                "You double-check the required information on the label before setting the envelope aside.",
+                "Note it under \"Pouches completed on this shift\" on the roster, for example PreFri (the Friday before the event) lane 2, BxB 8/28 SF, or Airport 8/27.",
+                "The Wiz checks in with you before starting a new envelope."
+              ],
+              "key": "steps"
+            },
+            {
+              "type": "paragraph",
+              "text": "Near the end of the shift, nobody opens a new envelope: each one should be processed within a single data entry shift."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.8"
+        },
+        {
+          "id": 7300019,
+          "slug": "data-entry-lead-the-spreadsheet-7300019",
+          "title": "The spreadsheet",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Each column a Wiz adds is one random sampling form.",
+                "Columns A and B say what to enter and how. Wizzes start in column C.",
+                "Missing information is always a single period. It shows the Wiz looked and found nothing; a blank could mean they skipped the question."
+              ]
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Permanent colors in the template"
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "Color",
+                  "Means"
+                ],
+                [
+                  "Pale orange",
+                  "the form's box \"A Census Volunteer Will Complete This Section\""
+                ],
+                [
+                  "White",
+                  "the participant's demographic data"
+                ],
+                [
+                  "Light blue",
+                  "depends on point of entry: some cells get data, others a period"
+                ],
+                [
+                  "Bright green",
+                  "general instructions for the document"
+                ]
+              ]
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Warning colors"
+            },
+            {
+              "type": "paragraph",
+              "text": "Some data cells change color by themselves:"
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "Color",
+                  "What the Wiz does"
+                ],
+                [
+                  "Yellow",
+                  "Unusual. Double-check it was not an error."
+                ],
+                [
+                  "Dark orange",
+                  "Almost certainly an error: the entry does not make logical sense."
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "If a Wiz is 100% sure a dark orange entry is not an error, they show you, and the issue gets reported so the template can be fixed."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.9-10 Data Entry Spreadsheet"
+        },
+        {
+          "id": 7300020,
+          "slug": "data-entry-lead-multiple-choice-and-other-7300020",
+          "title": "Multiple choice and \"Other\"",
+          "position": 7,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Each option is a number: its position in the list. For \"How many times have you attended a Regional Burning Man gathering?\", Never is 1, Once is 2 and Multiple times is 3. Numbers are listed from largest to smallest, so someone who ticked both Never and Multiple times is \"31\"."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "\"Other\" with a write-in"
+            },
+            {
+              "type": "paragraph",
+              "text": "Usually you type what was written, not the number for \"Other\". First check:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Was \"Other\" ticked by mistake? Someone writes \"Nevada\" under \"Other States\" when Nevada is option 1: type \"1\". Be very careful. If you are not absolutely certain what they meant, type the answer exactly as written.",
+                "Were other options ticked too? Asian (2) and Other (8) with \"Slavic\" written in is \"2slavic\"."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.10"
+        },
+        {
+          "id": 7300021,
+          "slug": "data-entry-lead-tricky-answers-7300021",
+          "title": "Tricky answers",
+          "position": 8,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Some questions have two \"Other\" options, for example where you live: 1 California, 2 Nevada, 3 US - Other State, 4 Canada, 5 Outside the US - Other."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Type the number and the write-in, so we know which line was used: \"3oregon\", \"5france\".",
+                "Someone ticks 5 (outside the US) who clearly meant 3 (other US state): correct it only with absolutely zero ambiguity, such as \"Atlanta, Georgia, US\". Just \"Georgia\" is both a country and a state: keep the number they chose.",
+                "\"Other\" with nothing written: the number for Other plus x, for example \"3x\"."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Most of us are not geography experts, so be very conservative."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.11 Tricky Questions"
+        },
+        {
+          "id": 7300022,
+          "slug": "data-entry-lead-recap-setting-your-wizzes-up-7300022",
+          "title": "Recap: Setting your Wizzes up",
+          "position": 9,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Do not guess; accuracy over speed; save often; look after yourself.",
+                "One envelope at a time, checked against its label before entry.",
+                "Missing is a period; yellow means check; dark orange means error."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.7-11"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7300023,
+          "slug": "data-entry-lead-check-yourself-setting-your-wizzes-up-7300023",
+          "title": "Check yourself: Setting your Wizzes up",
+          "position": 10,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.7-11",
+          "questions": [
+            {
+              "id": 7301005,
+              "text": "While sorting, a Wiz finds forms numbered 2, 4, 6 and 10 in an interval-2 envelope. There is no 8. What should happen?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7310017,
+                  "text": "They enter a column of periods for number 8 and carry on"
+                },
+                {
+                  "id": 7310018,
+                  "text": "They tell you before entering, and you note it under Data Anomalies on the roster"
+                },
+                {
+                  "id": 7310019,
+                  "text": "They enter everything first, then write the missing number on the completion label when sealing it"
+                },
+                {
+                  "id": 7310020,
+                  "text": "They renumber form 10 as 8 so the sequence is complete"
+                }
+              ],
+              "after": 7300017
+            },
+            {
+              "id": 7301006,
+              "text": "A form has no answer to one question. What goes in the cell?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7310021,
+                  "text": "Nothing, leaving the cell empty"
+                },
+                {
+                  "id": 7310022,
+                  "text": "A single period"
+                },
+                {
+                  "id": 7310023,
+                  "text": "The number for \"Other\" followed by x"
+                },
+                {
+                  "id": 7310024,
+                  "text": "Zero"
+                }
+              ],
+              "after": 7300019
+            },
+            {
+              "id": 7301007,
+              "text": "On the residence question someone ticked \"5, Outside of the US - Other\" and wrote just \"Georgia\". What is typed?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7310025,
+                  "text": "5georgia, keeping the number they chose"
+                },
+                {
+                  "id": 7310026,
+                  "text": "3x, because the answer is unclear"
+                },
+                {
+                  "id": 7310027,
+                  "text": "3georgia, since Georgia is a US state"
+                },
+                {
+                  "id": 7310028,
+                  "text": "A single period, because it cannot be known"
+                }
+              ],
+              "branching": true,
+              "after": 7300021
+            },
+            {
+              "id": 7301008,
+              "text": "Someone ticked both \"Never\" (1) and \"Multiple times\" (3). What is typed?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7310029,
+                  "text": "13"
+                },
+                {
+                  "id": 7310030,
+                  "text": "3"
+                },
+                {
+                  "id": 7310031,
+                  "text": "31"
+                },
+                {
+                  "id": 7310032,
+                  "text": "A period, because the two contradict each other"
+                }
+              ],
+              "after": 7300020
+            },
+            {
+              "id": 7301009,
+              "text": "A Wiz gets a dark orange cell, checks the paper form and is certain it was typed as written. What next?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7310033,
+                  "text": "They replace it with a period"
+                },
+                {
+                  "id": 7310034,
+                  "text": "They show you, and the issue is reported so the template can be fixed"
+                },
+                {
+                  "id": 7310035,
+                  "text": "They leave it and keep going without mentioning it, since it matches what is on the paper form"
+                },
+                {
+                  "id": 7310036,
+                  "text": "They change the value until the color goes away"
+                }
+              ],
+              "after": 7300019
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7300024,
+      "slug": "data-entry-lead-checking-the-work-7300024",
+      "title": "Checking the work",
+      "position": 4,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Spot-check every Wiz, then recheck until errors stop.",
+            "Decide whether to enter data yourself or supervise."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Data Entry Shift Lead Guide 2026, p.12-13 Beginning Data Entry; Deciding How to Spend Your Time",
+      "lessons": [
+        {
+          "id": 7300025,
+          "slug": "data-entry-lead-the-first-spot-check-7300025",
+          "title": "The first spot check",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Thank your Wizzes for listening, ask for questions, then let them start."
+            },
+            {
+              "type": "paragraph",
+              "text": "Tell them you will spot-check everyone, data entry veterans included. Either:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "ask each Wiz to raise a hand after five entries, or",
+                "set a timer for five minutes after they begin and start checking when it goes off."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Protecting the integrity of the data is one of your most important jobs. Only accurate, precise data gives valid, reliable results."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.11-12 Spot Check Alert"
+        },
+        {
+          "id": 7300026,
+          "slug": "data-entry-lead-when-you-find-an-error-7300026",
+          "title": "When you find an error",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Be kind, clear and helpful, and do not sugar coat or overlook it.",
+                "Explain the error and how to correct it.",
+                "Make sure the errors already in the spreadsheet are fixed.",
+                "After another 4-6 forms, check again that it has not come back.",
+                "Recheck as often as needed. If it takes 2-3 checks to see correct entries, check 1-2 more times until the new habit sticks."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Being watched makes many people anxious. Once you think they understood, go back to other work while they do the next set, and do come back."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Refresh the whole group"
+            },
+            {
+              "type": "paragraph",
+              "text": "If several Wizzes make the same error, or one makes it repeatedly, ask everyone to stop and go over it together. Feedback is easier to take when you are not the only one, and everyone gets fixed at once."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.12-13 Keepin' On"
+        },
+        {
+          "id": 7300027,
+          "slug": "data-entry-lead-keep-checking-7300027",
+          "title": "Keep checking",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Spot-check again through the shift, ideally:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "when a Wiz is close to finishing an envelope, so you can fix things before it is sealed",
+                "when a Wiz has just started a new one"
+              ]
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Wiz Autopilot Syndrome"
+            },
+            {
+              "type": "paragraph",
+              "text": "Each shift produces many forms, all from the same shift. It is easy to carry the old shift number into a new envelope. A short stretch helps clear the head. Always check the work after a few entries from a new envelope."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.11 Troubleshooting; p.13"
+        },
+        {
+          "id": 7300028,
+          "slug": "data-entry-lead-spending-your-time-7300028",
+          "title": "Spending your time",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "By now you know how much help this group needs."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Smooth and independent: you may set up your own file and enter data, if there is a spare computer.",
+                "Lots of questions, problem forms or repeat checks: supervise instead."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Either way, leave plenty of time for:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "answering questions",
+                "noting unusual envelopes or forms (bottom section of the shift roster)",
+                "more spot checks",
+                "collecting finished envelopes and checking they are marked correctly",
+                "notes on each Wiz's performance for future Shift Leads",
+                "reminding people to take breaks, move, drink water and use the clean Portos (portable toilets) nearby"
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.13 Deciding How to Spend Your Time"
+        },
+        {
+          "id": 7300029,
+          "slug": "data-entry-lead-recap-checking-the-work-7300029",
+          "title": "Recap: Checking the work",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Check everyone, veterans too, at five entries or five minutes.",
+                "Recheck after 4-6 forms; the same error in several people means a group refresher.",
+                "Enter data yourself only if the room is running smoothly."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.12-13 Beginning Data Entry; Deciding How to Spend Your Time"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7300030,
+          "slug": "data-entry-lead-check-yourself-checking-the-work-7300030",
+          "title": "Check yourself: Checking the work",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.12-13 Beginning Data Entry; Deciding How to Spend Your Time",
+          "questions": [
+            {
+              "id": 7301010,
+              "text": "A Wiz who has done data entry for years says there is no need to check their work. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7310037,
+                  "text": "Do the initial spot check anyway"
+                },
+                {
+                  "id": 7310038,
+                  "text": "Ask them to check their own work and tell you of errors"
+                },
+                {
+                  "id": 7310039,
+                  "text": "Check only their last envelope before it is sealed"
+                },
+                {
+                  "id": 7310040,
+                  "text": "Skip them and spend the time on new Wizzes"
+                }
+              ],
+              "after": 7300025
+            },
+            {
+              "id": 7301011,
+              "text": "Three Wizzes are all entering \"Other\" write-ins as the number for Other. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7310041,
+                  "text": "Fix their spreadsheets yourself after the shift"
+                },
+                {
+                  "id": 7310042,
+                  "text": "Correct each one quietly, one at a time, so that nobody is embarrassed in front of the room"
+                },
+                {
+                  "id": 7310043,
+                  "text": "Tell only the fastest Wiz, who can pass it on"
+                },
+                {
+                  "id": 7310044,
+                  "text": "Ask everyone to stop and give a refresher to the whole group"
+                }
+              ],
+              "after": 7300026
+            },
+            {
+              "id": 7301012,
+              "text": "You corrected a Wiz and they understood. When do you look again?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7310045,
+                  "text": "At the end of the shift with everyone else"
+                },
+                {
+                  "id": 7310046,
+                  "text": "After they have done another 4-6 forms"
+                },
+                {
+                  "id": 7310047,
+                  "text": "Right away, watching each cell as they type"
+                },
+                {
+                  "id": 7310048,
+                  "text": "Only if they ask you to"
+                }
+              ],
+              "after": 7300026
+            },
+            {
+              "id": 7301013,
+              "text": "There is a spare computer, but two Wizzes keep asking questions about a batch of odd forms. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7310049,
+                  "text": "Hand the odd forms to yourself and enter them alone"
+                },
+                {
+                  "id": 7310050,
+                  "text": "Supervise instead of entering data yourself"
+                },
+                {
+                  "id": 7310051,
+                  "text": "Tell them to skip the odd forms so you can start entering"
+                },
+                {
+                  "id": 7310052,
+                  "text": "Start your own file and answer between entries"
+                }
+              ],
+              "after": 7300028
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7300031,
+      "slug": "data-entry-lead-feedback-and-people-7300031",
+      "title": "Feedback and people",
+      "position": 5,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Give feedback that is kind and clear.",
+            "Manage the overly helpful and the overly chatty.",
+            "Know when to get help, and what to report."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Data Entry Shift Lead Guide 2026, p.2-4 Representing BRC Census",
+      "lessons": [
+        {
+          "id": 7300032,
+          "slug": "data-entry-lead-feedback-that-lands-7300032",
+          "title": "Feedback that lands",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "This builds on the 2026 Behavioral Standards, which you review and acknowledge on your volunteer page before arriving. Volunteers should feel appreciated, even while you help them correct an error."
+            },
+            {
+              "type": "paragraph",
+              "text": "\"You're doing it wrong!\" lacks empathy. \"Do you think you might possibly have made a teeny tiny mistake in your count?\" loses the message. Be kind and clear:"
+            },
+            {
+              "type": "quote",
+              "text": "\"You're working on data from a Gate shift, aren't you? The last few rows have the sampling site code for a Burner Express Bus form, not a Gate form. I'd like you to fix those rows and then enter a few more forms. Once you have entered 3 or 4 more forms, please flag me down so I can take another look.\""
+            },
+            {
+              "type": "paragraph",
+              "text": "It names what you saw, what to do, and when you will look again."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.3"
+        },
+        {
+          "id": 7300033,
+          "slug": "data-entry-lead-between-wizzes-7300033",
+          "title": "Between Wizzes",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Wizzes mostly work on their own, so issues are fairly uncommon. Watch for two:"
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "The overly helpful Wiz"
+            },
+            {
+              "type": "paragraph",
+              "text": "Someone coaches or critiques a neighbor. If the advice is sound and welcome, you may not need to step in. Speak up if it is wrong or does not seem appreciated."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "The overly chatty Wiz"
+            },
+            {
+              "type": "paragraph",
+              "text": "If others enjoy the chat, short breaks to talk are fine. Be ready to remind them gently that conversation can distract others from their work."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.3"
+        },
+        {
+          "id": 7300034,
+          "slug": "data-entry-lead-when-it-gets-heated-7300034",
+          "title": "When it gets heated",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Rarely, a volunteer feels strongly about your feedback, or about whether it was needed. Stay calm, firm and kind."
+            },
+            {
+              "type": "paragraph",
+              "text": "If you are unsure how to proceed or want help, ask the Wizzes to carry on for a few minutes while you step out and ask one of:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "the Logistics Coordinator",
+                "a Volunteer Coordinator",
+                "the Assistant Manager",
+                "the Manager of BRC Census"
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "The \"Who's Who\" board in the Census Lab classroom helps you find them."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.3-4"
+        },
+        {
+          "id": 7300035,
+          "slug": "data-entry-lead-what-to-report-7300035",
+          "title": "What to report",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Leadership relies on leads to know who stands out, for good reasons or bad. Often a quick note in the tablet is enough: \"this person was awesome\", or \"needed several reminders about how form responses correspond to data entry codes\"."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Escalate"
+            },
+            {
+              "type": "paragraph",
+              "text": "If you have any concern about whether someone should work another data entry shift (interpersonal, or repeated errors that coaching did not fix), go to Census Management or a Volunteer Coordinator as soon as your shift is over."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Future leads"
+            },
+            {
+              "type": "paragraph",
+              "text": "If someone would make a good Shift Lead, say so in your evaluation. The Data Entry coordinator will talk with them about it."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.4"
+        },
+        {
+          "id": 7300036,
+          "slug": "data-entry-lead-recap-feedback-and-people-7300036",
+          "title": "Recap: Feedback and people",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Say what you saw, what to fix and when you will look again.",
+                "Step in if coaching is wrong or unwelcome, or chat distracts.",
+                "Note the standouts; take real concerns to leadership after the shift."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.2-4 Representing BRC Census"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7300037,
+          "slug": "data-entry-lead-check-yourself-feedback-and-people-7300037",
+          "title": "Check yourself: Feedback and people",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.2-4 Representing BRC Census",
+          "questions": [
+            {
+              "id": 7301014,
+              "text": "One Wiz is coaching a neighbor. You overhear advice that is wrong. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7310053,
+                  "text": "Speak up and give the correct instruction"
+                },
+                {
+                  "id": 7310054,
+                  "text": "Let it be, since helping each other is good for the team"
+                },
+                {
+                  "id": 7310055,
+                  "text": "Wait to catch it at the next spot check"
+                },
+                {
+                  "id": 7310056,
+                  "text": "Move the neighbor to another computer without saying why"
+                }
+              ],
+              "after": 7300033
+            },
+            {
+              "id": 7301015,
+              "text": "Which correction follows the guide's example?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7310057,
+                  "text": "\"I fixed your site codes for you, so you can just carry on.\""
+                },
+                {
+                  "id": 7310058,
+                  "text": "\"Could it maybe be that something is just a tiny bit off somewhere in there? Absolutely no worries either way!\""
+                },
+                {
+                  "id": 7310059,
+                  "text": "\"You are doing the site codes wrong. Please pay attention.\""
+                },
+                {
+                  "id": 7310060,
+                  "text": "\"The last few rows have the bus site code on a Gate form. Please fix them, enter 3 or 4 more, then flag me down.\""
+                }
+              ],
+              "after": 7300032
+            },
+            {
+              "id": 7301016,
+              "text": "A Wiz made the same coding error all shift despite coaching. When do you raise it, and with whom?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7310061,
+                  "text": "Right away, in the middle of the room, so the other Wizzes can learn from it as well"
+                },
+                {
+                  "id": 7310062,
+                  "text": "Only with the next Data Entry lead, on the roster"
+                },
+                {
+                  "id": 7310063,
+                  "text": "As soon as your shift is over, with Census Management or a Volunteer Coordinator"
+                },
+                {
+                  "id": 7310064,
+                  "text": "After the event, in an email to the team list"
+                }
+              ],
+              "after": 7300035
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7300038,
+      "slug": "data-entry-lead-wrapping-up-7300038",
+      "title": "Wrapping up",
+      "position": 6,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Give warnings so every envelope is finished on your shift.",
+            "Save, review your Wizzes and copy the data to the thumb drives."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Data Entry Shift Lead Guide 2026, p.14-15 Wrapping Up a Shift",
+      "lessons": [
+        {
+          "id": 7300039,
+          "slug": "data-entry-lead-warnings-before-the-end-7300039",
+          "title": "Warnings before the end",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Shifts should end close to their planned time. A willing volunteer may stay a few minutes to finish a form or two. Every form from one envelope must be entered in a single shift, so time it carefully. An alarm helps."
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "Time left",
+                  "What you say and do"
+                ],
+                [
+                  "About 30 minutes",
+                  "The shift is ending soon. No new envelopes: whoever finishes can leave a little early or help finish another full envelope."
+                ],
+                [
+                  "10-15 minutes",
+                  "Ask who has more than that left on their envelope. Help them, or ask finished Wizzes to."
+                ],
+                [
+                  "5 minutes",
+                  "Final reminder. Staying a few extra minutes to finish is fine."
+                ]
+              ],
+              "key": "numbers"
+            },
+            {
+              "type": "paragraph",
+              "text": "End within 10 minutes of the planned time. If envelopes are still unfinished, flag down a Lab Resident to tell them."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.14"
+        },
+        {
+          "id": 7300040,
+          "slug": "data-entry-lead-save-thank-and-review-7300040",
+          "title": "Save, thank and review",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Ask everyone to save one final time before closing the spreadsheet.",
+                "Ask them to double-check that the file name shows their name and shift.",
+                "Thank everyone for their hard work."
+              ]
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Review your volunteers"
+            },
+            {
+              "type": "paragraph",
+              "text": "After the volunteers have left, or before your shift ends, review them and update the shift roster as needed on the Census Tablet. Enter notes about how each Wiz did: the notes are what make the review process better."
+            },
+            {
+              "type": "paragraph",
+              "text": "The paper roster has space for reminder notes during the shift. Move them into the tablet. The 2026 Census Lab Tablet Guide binder in the office explains the tablet."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.14-15"
+        },
+        {
+          "id": 7300041,
+          "slug": "data-entry-lead-copy-the-data-7300041",
+          "title": "Copy the data",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Find the 3 thumb drives in the pencil holder in the Shift Lead binder.",
+                "Copy the shift's data onto all of them, from each computer used in the shift.",
+                "Once a file is copied, you can move it to the right side of the screen, so people can find their own among the many in the middle."
+              ],
+              "key": "steps"
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Questions"
+            },
+            {
+              "type": "paragraph",
+              "text": "Before the event, email censusvolunteercoordinators@burningman.org. On playa, ask to speak with Census leadership. If they are not available, a Lab Host or Census Lab resident can help you get a message to them."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.15"
+        },
+        {
+          "id": 7300042,
+          "slug": "data-entry-lead-recap-wrapping-up-7300042",
+          "title": "Recap: Wrapping up",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Warn at about 30, 10-15 and 5 minutes; end within 10 minutes.",
+                "Save, check file names, thank everyone, write review notes.",
+                "Copy each computer's data to all 3 thumb drives."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.14-15 Wrapping Up a Shift"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7300043,
+          "slug": "data-entry-lead-check-yourself-wrapping-up-7300043",
+          "title": "Check yourself: Wrapping up",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Data Entry Shift Lead Guide 2026, p.14-15 Wrapping Up a Shift",
+          "questions": [
+            {
+              "id": 7301017,
+              "text": "There are 25 minutes left and a fast Wiz has just sealed an envelope. What do you suggest?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7310065,
+                  "text": "Open a new envelope and enter as far as they get"
+                },
+                {
+                  "id": 7310066,
+                  "text": "Leave a little early, or help another Wiz finish their envelope"
+                },
+                {
+                  "id": 7310067,
+                  "text": "Open a new envelope and finish it next shift"
+                },
+                {
+                  "id": 7310068,
+                  "text": "Take half the forms from a slower Wiz's envelope home"
+                }
+              ],
+              "after": 7300039
+            },
+            {
+              "id": 7301018,
+              "text": "The shift ended 10 minutes ago and one envelope still has many forms left. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7310069,
+                  "text": "Reseal it with a completion label and say nothing"
+                },
+                {
+                  "id": 7310070,
+                  "text": "Ask the Wiz to stay as long as it takes"
+                },
+                {
+                  "id": 7310071,
+                  "text": "Stop there and flag down a Lab Resident to tell them"
+                },
+                {
+                  "id": 7310072,
+                  "text": "Stay an hour and finish it yourself"
+                }
+              ],
+              "after": 7300039
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "sections": 6,
+    "lessons": 30,
+    "quizzes": 6,
+    "questions": 18
+  }
+}

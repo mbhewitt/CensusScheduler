@@ -1,0 +1,22 @@
+{
+  "data-entry-lead": {
+    "7301001": "Airport forms are only processed when no Gate or BxB forms are waiting, regardless of age. (Data Entry guide p.5, Sampling forms)",
+    "7301002": "That is who helps with the office key, and it is why you arrive 30 minutes early. (Data Entry guide p.4, Preparing for Your Shift)",
+    "7301003": "Pre-registered volunteers get first choice; drop-ins are welcome while there are computers, and others can host or help elsewhere. (Data Entry guide p.6)",
+    "7301004": "Waiting for stragglers causes big delays and sets a bad precedent. (Data Entry guide p.6, Introductions)",
+    "7301005": "Inconsistencies are reported to you before entry and recorded under Data Anomalies. (Data Entry guide p.8)",
+    "7301006": "The period shows the Wiz checked and found no data. (Data Entry guide p.9)",
+    "7301007": "Georgia is both a country and a state; without something like \"Atlanta, Georgia, US\" you do not correct it. (Data Entry guide p.11, Tricky Questions)",
+    "7301008": "All selected numbers are listed, largest to smallest. (Data Entry guide p.10)",
+    "7301009": "Dark orange is almost certainly an error; a sure exception goes to the Shift Lead. (Data Entry guide p.10)",
+    "7301010": "Every volunteer gets an initial spot check, veterans included. (Data Entry guide p.12)",
+    "7301011": "A shared error is fixed for everyone at once, and it is easier to hear when you are not the only one. (Data Entry guide p.12-13)",
+    "7301012": "Give them room to work, then make sure the error has not been repeated. (Data Entry guide p.12)",
+    "7301013": "Frequent questions and problem forms mean your time goes to supervising. (Data Entry guide p.13)",
+    "7301014": "Sound and welcome coaching can be left alone; incorrect instructions cannot. (Data Entry guide p.3)",
+    "7301015": "It is specific and kind, gives the fix, and sets the next check. (Data Entry guide p.3)",
+    "7301016": "Concerns about whether someone should work another shift go to leadership as soon as the shift ends. (Data Entry guide p.4)",
+    "7301017": "No new envelopes near the end, because each must be entered within one shift. (Data Entry guide p.14)",
+    "7301018": "Shifts end within 10 minutes of the planned time; unfinished envelopes are reported to a Lab Resident. (Data Entry guide p.14)"
+  }
+}
