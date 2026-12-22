@@ -121,15 +121,71 @@
         {
           "type": "paragraph",
           "text": "NOTE: Most of this information is specific to sampling at Gate Road; however, at the end of each Lesson, we'll let you know what, if anything, is different for Airport Shifts."
+        },
+        {
+          "type": "paragraph",
+          "text": "By the end of this section you can say why the sample matters, arrive ready for your shift, and stay safe around moving vehicles.",
+          "source": "Added 2026-12-21: section goal (random-sampling-guide-2026.pdf). For training lead review."
         }
       ],
       "updatedAt": "2026-07-04T22:11:30Z",
       "lessons": [
         {
+          "id": 95620001,
+          "slug": "census-random-sampling-why-the-random-sample-matters",
+          "title": "Why the random sample matters",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Every year since 2002, volunteers of the BRC (Black Rock City) Census have collected data describing the city. The Burning Man organization uses it for planning, advocacy and permit negotiations, and researchers use it too."
+            },
+            {
+              "type": "paragraph",
+              "text": "Since 2012 we collect in two phases: a random sample during the event, and an online survey after it."
+            },
+            {
+              "type": "paragraph",
+              "text": "People choose whether to take the online survey, so on its own it cannot describe all of BRC. The random sample is what lets us do that. Without you, it does not work.",
+              "key": "call"
+            },
+            {
+              "type": "paragraph",
+              "text": "Before 2012 Census used a paper survey that people picked up and returned on playa. Only those who chose to take part were counted, which biased the results."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from random-sampling-guide-2026.pdf, \"Overview\". For training lead review."
+        },
+        {
+          "id": 95620002,
+          "slug": "census-random-sampling-where-sampling-happens",
+          "title": "Where sampling happens",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Census collects the same sampling form at three places: from vehicles on Gate Road, from passengers at the Airport (including Burner Express Air), and from Burner Express Bus passengers, who are sampled by BxB (Burner Express Bus) staff."
+            },
+            {
+              "type": "paragraph",
+              "text": "The method is similar in all three, not identical. Most volunteers work on Gate Road, so most of this course is about the gate. Airport samplers need to know all of it too."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from random-sampling-guide-2026.pdf, \"A Note About Sampling Locations\". For training lead review."
+        },
+        {
           "id": 100845510,
           "slug": "census-course-random-sam-sampling-roles",
           "title": "Sampling Roles",
-          "position": 1,
+          "position": 3,
           "image": "/training/assets/08f70be6-20230826_200250.jpg",
           "audio": [],
           "attachments": [
@@ -166,10 +222,68 @@
           "updatedAt": "2026-07-04T22:11:30Z"
         },
         {
+          "id": 95620003,
+          "slug": "census-random-sampling-what-to-bring-to-a-sampling-shift",
+          "title": "What to bring to a sampling shift",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Your uniform is a white lab coat with a Census patch. Loaner coats are at the Census Lab. Dress as you like under it, so long as you are comfortable and safe."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Your Census volunteer badge",
+                "A water bottle with water (we have refills)",
+                "Goggles and a dust mask",
+                "Closed-toed shoes or boots: you work around moving vehicles",
+                "By day: sunscreen, lip protection and a hat with a strap",
+                "By night: warm clothing and personal safety lights"
+              ],
+              "key": "steps"
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from random-sampling-guide-2026.pdf, \"What to Bring\". For training lead review."
+        },
+        {
+          "id": 95620004,
+          "slug": "census-random-sampling-before-you-leave-for-burning-man",
+          "title": "Before you leave for Burning Man",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Review and acknowledge the BRC Census Volunteer Behavioral Standards Agreement on your VIP (Volunteer Information Page)",
+                "Memorize your sampling script",
+                "Read every email from Census: they cover your arrival and on-playa training"
+              ],
+              "key": "steps"
+            },
+            {
+              "type": "paragraph",
+              "text": "If your availability changes, you can take yourself off a shift up to a week before it. With less notice, email censusvolunteercoordinators@burningman.org if you are not on playa yet, or stop by the Census Lab and remove yourself on the tablet.",
+              "key": "call"
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from random-sampling-guide-2026.pdf, \"Representing BRC Census; What's Next\". For training lead review."
+        },
+        {
           "id": 100845511,
           "slug": "census-course-random-sam-shift-timeline",
           "title": "Shift Timeline",
-          "position": 2,
+          "position": 6,
           "image": "/training/assets/b57fed83-IMG_4398.jpeg",
           "audio": [],
           "attachments": [
@@ -211,7 +325,7 @@
           "id": 100845513,
           "slug": "census-course-random-sam-safety",
           "title": "Safety",
-          "position": 3,
+          "position": 7,
           "image": "/training/assets/2a970a62-1718315329426.png",
           "audio": [],
           "attachments": [
@@ -259,6 +373,37 @@
             }
           ],
           "updatedAt": "2026-07-19T21:31:44Z"
+        },
+        {
+          "id": 95620005,
+          "slug": "census-random-sampling-gate-road-go-by-the-printed-guide",
+          "title": "Gate Road: go by the printed guide",
+          "position": 8,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The printed 2026 Random Sampling Guide words three points differently from the Safety page. Follow the guide, and your Shift Lead on the day."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Stay to the sides of your lane, in front of the Census signposts, whenever possible",
+                "Vehicles stop at the stop sign at the sampling point, not before",
+                "The \"safe zone\" is outside the Gate Road flags, on the same side as the Census sampling point and the DataBeast"
+              ],
+              "key": "steps"
+            },
+            {
+              "type": "paragraph",
+              "text": "To reach the safe zone, move straight across the lanes. Traffic on the other side of the road may be leaving the city outside the flags, so that side is not safe to walk."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from random-sampling-guide-2026.pdf, \"Gate Safety Considerations\". For training lead review."
         }
       ],
       "quizzes": [
@@ -309,7 +454,8 @@
                   "id": 6407604,
                   "text": "On some Burner Express Buses"
                 }
-              ]
+              ],
+              "after": "100845510"
             },
             {
               "id": 100845520,
@@ -328,7 +474,8 @@
                   "id": 6407618,
                   "text": "Get a ride out with DPW (for Airport sampling) or Gate (for Gate sampling)"
                 }
-              ]
+              ],
+              "after": "100845511"
             },
             {
               "id": 100845521,
@@ -347,7 +494,8 @@
                   "id": 6407621,
                   "text": "30 minutes before the start time"
                 }
-              ]
+              ],
+              "after": "100845511"
             },
             {
               "id": 100845517,
@@ -370,7 +518,8 @@
                   "id": 6407608,
                   "text": "So you aren't looking into a dust storm"
                 }
-              ]
+              ],
+              "after": "100845513"
             },
             {
               "id": 100845522,
@@ -397,7 +546,8 @@
                   "id": 6407626,
                   "text": "Replenish supplies as needed"
                 }
-              ]
+              ],
+              "after": "100845511"
             },
             {
               "id": 100845518,
@@ -416,7 +566,8 @@
                   "id": 6407611,
                   "text": "You can take your lab coat off while at Commissary"
                 }
-              ]
+              ],
+              "after": "100845511"
             },
             {
               "id": 100845519,
@@ -439,6 +590,363 @@
                   "id": 6407615,
                   "text": "Have my cell phone on me at all times"
                 }
+              ],
+              "after": "100845513"
+            }
+          ]
+        },
+        {
+          "id": 95621001,
+          "slug": "census-random-sampling-practice-getting-ready-and-staying-safe-1",
+          "title": "Practice: getting ready and staying safe",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Practice questions. They are not needed to record your completion."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21: practice questions (random-sampling-guide-2026.pdf). For training lead review.",
+          "optional": true,
+          "questions": [
+            {
+              "id": 95622001,
+              "text": "A friend says, \"People can take the survey online after the Burn, so why stand on Gate Road?\" What is the best answer?",
+              "image": null,
+              "after": "95620001",
+              "choices": [
+                {
+                  "id": 956220011,
+                  "text": "It is mainly to remind people to take the online survey"
+                },
+                {
+                  "id": 956220012,
+                  "text": "It gets more answers by collecting from every vehicle"
+                },
+                {
+                  "id": 956220013,
+                  "text": "Gate Road sampling replaces the online survey"
+                },
+                {
+                  "id": 956220014,
+                  "text": "The online survey is self-selected; the random sample is what lets results describe the whole city"
+                }
+              ]
+            },
+            {
+              "id": 95622002,
+              "text": "Your friend signed up only for Airport sampling and asks whether the Gate material matters. What do you say?",
+              "image": null,
+              "after": "95620002",
+              "choices": [
+                {
+                  "id": 956220021,
+                  "text": "Only the parts about the sampling form matter"
+                },
+                {
+                  "id": 956220022,
+                  "text": "Yes: all sampling volunteers need the whole method, with differences covered for the airport"
+                },
+                {
+                  "id": 956220023,
+                  "text": "No: the airport uses a different form and method"
+                },
+                {
+                  "id": 956220024,
+                  "text": "No: airport samplers are trained entirely on arrival"
+                }
+              ]
+            },
+            {
+              "id": 95622003,
+              "text": "You are packing for a night shift on Gate Road. Which is right?",
+              "image": null,
+              "after": "95620003",
+              "choices": [
+                {
+                  "id": 956220031,
+                  "text": "Sandals are fine after dark when the ground is cool"
+                },
+                {
+                  "id": 956220032,
+                  "text": "Personal safety lights, warm clothes, goggles, dust mask, water and closed-toed shoes"
+                },
+                {
+                  "id": 956220033,
+                  "text": "A dark coat over your lab coat, so warmth comes first"
+                },
+                {
+                  "id": 956220034,
+                  "text": "No lights of your own: Census light towers cover you"
+                }
+              ]
+            },
+            {
+              "id": 95622004,
+              "text": "Ten days before the event you find you cannot work your sampling shift. What do you do?",
+              "image": null,
+              "after": "95620004",
+              "choices": [
+                {
+                  "id": 956220041,
+                  "text": "Do nothing: unfilled places are expected"
+                },
+                {
+                  "id": 956220042,
+                  "text": "Send a friend in your place without changing the schedule"
+                },
+                {
+                  "id": 956220043,
+                  "text": "Wait and tell the Shift Lead on playa"
+                },
+                {
+                  "id": 956220044,
+                  "text": "Take yourself off the shift on your Volunteer Information Page"
+                }
+              ]
+            },
+            {
+              "id": 95622005,
+              "text": "A campmate offers to drive you to the sampling point so you can skip the wait at the Lab. What do you do?",
+              "image": null,
+              "after": "100845511",
+              "choices": [
+                {
+                  "id": 956220051,
+                  "text": "Accept, and text your Shift Lead from the road"
+                },
+                {
+                  "id": 956220052,
+                  "text": "Accept, as long as you arrive before sampling starts"
+                },
+                {
+                  "id": 956220053,
+                  "text": "Say no and travel with your team from the Census Lab"
+                },
+                {
+                  "id": 956220054,
+                  "text": "Accept, if you wear your lab coat so they can spot you"
+                }
+              ]
+            },
+            {
+              "id": 95622006,
+              "text": "A dust storm blows straight into your face while you are in your lane. What do you do?",
+              "image": null,
+              "after": "100845513",
+              "choices": [
+                {
+                  "id": 956220061,
+                  "text": "Walk toward Greeters, out of the wind"
+                },
+                {
+                  "id": 956220062,
+                  "text": "Turn your back to the dust until it passes"
+                },
+                {
+                  "id": 956220063,
+                  "text": "Sit down by the cone and wait"
+                },
+                {
+                  "id": 956220064,
+                  "text": "Keep facing Gate, with goggles and mask on, and move aside if the Shift Lead asks"
+                }
+              ]
+            },
+            {
+              "id": 95622007,
+              "text": "A driver stops well short of the sampling point and waves you over. What do you do?",
+              "image": null,
+              "after": "100845513",
+              "choices": [
+                {
+                  "id": 956220071,
+                  "text": "Ignore the vehicle and click the next one"
+                },
+                {
+                  "id": 956220072,
+                  "text": "Send your partner while you hold the spot"
+                },
+                {
+                  "id": 956220073,
+                  "text": "Stay where you are and wave the vehicle up to the sampling point"
+                },
+                {
+                  "id": 956220074,
+                  "text": "Walk out to meet the vehicle so they do not have to move"
+                }
+              ]
+            },
+            {
+              "id": 95622008,
+              "text": "A vehicle has stopped at the right spot. What do you check before stepping up to it?",
+              "image": null,
+              "after": "100845513",
+              "choices": [
+                {
+                  "id": 956220081,
+                  "text": "That everyone has a pencil"
+                },
+                {
+                  "id": 956220082,
+                  "text": "Ask the driver to confirm it is in park"
+                },
+                {
+                  "id": 956220083,
+                  "text": "Nothing: a stopped vehicle is safe"
+                },
+                {
+                  "id": 956220084,
+                  "text": "That the engine is off and the doors are open"
+                }
+              ]
+            },
+            {
+              "id": 95622009,
+              "text": "You want to reach the other side of a truck towing a trailer. What do you do?",
+              "image": null,
+              "after": "100845513",
+              "choices": [
+                {
+                  "id": 956220091,
+                  "text": "Step over the hitch once the driver nods"
+                },
+                {
+                  "id": 956220092,
+                  "text": "Duck under the hitch quickly"
+                },
+                {
+                  "id": 956220093,
+                  "text": "Step over it if your partner watches the driver"
+                },
+                {
+                  "id": 956220094,
+                  "text": "Go around; never step across the tow hitch"
+                }
+              ]
+            },
+            {
+              "id": 95622010,
+              "text": "A door is about to swing into your partner. What do you shout?",
+              "image": null,
+              "after": "100845513",
+              "choices": [
+                {
+                  "id": 956220101,
+                  "text": "\"Move!\""
+                },
+                {
+                  "id": 956220102,
+                  "text": "\"Duck!\""
+                },
+                {
+                  "id": 956220103,
+                  "text": "\"Hey!\""
+                },
+                {
+                  "id": 956220104,
+                  "text": "\"Door opening!\""
+                }
+              ]
+            },
+            {
+              "id": 95622011,
+              "text": "A car is not stopping even though its number is due. What do you do?",
+              "image": null,
+              "after": "100845513",
+              "choices": [
+                {
+                  "id": 956220111,
+                  "text": "Let it pass"
+                },
+                {
+                  "id": 956220112,
+                  "text": "Jog beside it to ask them to stop"
+                },
+                {
+                  "id": 956220113,
+                  "text": "Call the next lane to block it"
+                },
+                {
+                  "id": 956220114,
+                  "text": "Step into its path with your hand up"
+                }
+              ]
+            },
+            {
+              "id": 95622012,
+              "text": "Your phone buzzes while you are sampling in the lanes. What do you do?",
+              "image": null,
+              "after": "100845513",
+              "choices": [
+                {
+                  "id": 956220121,
+                  "text": "Check it quickly between vehicles"
+                },
+                {
+                  "id": 956220122,
+                  "text": "Answer if you keep facing Gate"
+                },
+                {
+                  "id": 956220123,
+                  "text": "Hand your clicker to your partner and take the call in the lane"
+                },
+                {
+                  "id": 956220124,
+                  "text": "Leave it: no personal devices during the shift"
+                }
+              ]
+            },
+            {
+              "id": 95622013,
+              "text": "You need to get from your lane to where the Traffic Tamers are working. How?",
+              "image": null,
+              "after": "100845513",
+              "choices": [
+                {
+                  "id": 956220131,
+                  "text": "Walk back along the middle of your lane"
+                },
+                {
+                  "id": 956220132,
+                  "text": "Cross out of the lanes toward the DataBeast side, walk down, then cross back in the same careful way"
+                },
+                {
+                  "id": 956220133,
+                  "text": "Walk forward between the lanes until you reach them"
+                },
+                {
+                  "id": 956220134,
+                  "text": "Go around the far side of Gate Road by lane 10"
+                }
+              ]
+            },
+            {
+              "id": 95622014,
+              "text": "Visibility drops and your Shift Lead releases you to leave the lanes. Which way do you go?",
+              "image": null,
+              "after": "95620005",
+              "choices": [
+                {
+                  "id": 956220141,
+                  "text": "Straight across the lanes to the side with the DataBeast, outside the flags"
+                },
+                {
+                  "id": 956220142,
+                  "text": "Back toward Gate along your lane"
+                },
+                {
+                  "id": 956220143,
+                  "text": "Toward Greeters between the lanes"
+                },
+                {
+                  "id": 956220144,
+                  "text": "Straight across to the far side by lane 10, which is closer to you"
+                }
               ]
             }
           ]
@@ -457,15 +965,50 @@
         {
           "type": "paragraph",
           "text": "This is the heart of what we do -- collecting data! It can seem confusing at first, but remember you'll have a partner and several shift leads on hand to answer any questions or help with any issues that might arrive."
+        },
+        {
+          "type": "paragraph",
+          "text": "By the end of this section you can greet a vehicle, run the sampling script, and keep your count accurate.",
+          "source": "Added 2026-12-21: section goal (random-sampling-guide-2026.pdf). For training lead review."
         }
       ],
       "updatedAt": "2026-07-04T22:11:30Z",
       "lessons": [
         {
+          "id": 95620006,
+          "slug": "census-random-sampling-what-keeps-the-sample-random",
+          "title": "What keeps the sample random",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Two things make the sample valid:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Shift times are chosen at random",
+                "Vehicles, air passengers and buses are sampled at a fixed interval (every \"nth\" one)"
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Nobody, including you, chooses who is sampled. That keeps the margin of sampling error as low as our resources allow.",
+              "key": "call"
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from random-sampling-guide-2026.pdf, \"Sampling Procedure: Methodology\". For training lead review."
+        },
+        {
           "id": 100845526,
           "slug": "census-course-random-sam-your-sample-team-and-materials",
           "title": "Your Sample Team and Materials",
-          "position": 1,
+          "position": 2,
           "image": "/training/assets/c4ceceea-1715815824806.png",
           "audio": [
             {
@@ -531,10 +1074,36 @@
           "updatedAt": "2026-07-04T22:11:30Z"
         },
         {
+          "id": 95620007,
+          "slug": "census-random-sampling-first-impressions-at-the-window",
+          "title": "First impressions at the window",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "People have often been driving for hours, and you are among the first people they meet. Be upbeat, respectful and polite. A good moment here makes them more likely to fill out the form and to take the online survey later."
+            },
+            {
+              "type": "paragraph",
+              "text": "Do not make assumptions about people. Use gender-neutral language, and do not assume anything about earlier Burns.",
+              "key": "call"
+            },
+            {
+              "type": "paragraph",
+              "text": "Census volunteers are often mistaken for Greeters, because we work just ahead of the Greeter station. If that happens, say you are with BRC Census and are gathering data. They will see the Greeters soon."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from random-sampling-guide-2026.pdf, \"Interacting with Participants\". For training lead review."
+        },
+        {
           "id": 100845527,
           "slug": "census-course-random-sam-sampler-script",
           "title": "Sampler Script",
-          "position": 2,
+          "position": 4,
           "image": "/training/assets/5e1a3151-Census_Lanes_Sunrise.jpg",
           "audio": [
             {
@@ -614,10 +1183,39 @@
           "updatedAt": "2026-07-08T08:03:36Z"
         },
         {
+          "id": 95620008,
+          "slug": "census-random-sampling-while-they-fill-out-the-form",
+          "title": "While they fill out the form",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Tell them to start with question 1, not the top section, and that there are questions on both sides",
+                "Answer questions about the form, and otherwise stay quiet so they are not slowed down",
+                "When a form comes back, glance over it to see both sides are filled in",
+                "Fill in the section labeled \"A Census Volunteer Will Complete This Section\"",
+                "Fold the forms from one vehicle together and keep them in your bag until a Shift Lead collects them"
+              ],
+              "key": "steps"
+            },
+            {
+              "type": "paragraph",
+              "text": "Information about BRC Census and an informed consent statement are printed on each form. If someone wants to keep a copy, give them a blank form when you collect theirs."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from random-sampling-guide-2026.pdf, \"Basic Sampler's Script; Throughout the Shift\". For training lead review."
+        },
+        {
           "id": 100845528,
           "slug": "census-course-random-sam-three-essential-numbers",
           "title": "Three Essential Numbers",
-          "position": 3,
+          "position": 6,
           "image": "/training/assets/7bb88710-Copy_RS_working_as_Team_shows_form___bags.jpg",
           "audio": [],
           "attachments": [
@@ -657,7 +1255,7 @@
           "id": 100845530,
           "slug": "census-course-random-sam-counting-vehicles",
           "title": "Counting Vehicles",
-          "position": 4,
+          "position": 7,
           "image": "/training/assets/00de5328-Census_Lanes_2.jpg",
           "audio": [
             {
@@ -720,10 +1318,93 @@
           "updatedAt": "2026-07-04T22:11:30Z"
         },
         {
+          "id": 95620009,
+          "slug": "census-random-sampling-a-vehicle-that-was-not-selected",
+          "title": "A vehicle that was not selected",
+          "position": 8,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Never collect data from a vehicle outside the sample, even if the people ask. Wave it through. If they want to talk, keep it short:"
+            },
+            {
+              "type": "heading",
+              "level": 4,
+              "text": "What to say"
+            },
+            {
+              "type": "paragraph",
+              "text": "\"We are the Black Rock City Census, and we collect data from randomly selected vehicles. Yours is not part of the random set, so you can go straight to the Greeter station ahead. Do not forget our online survey after the Burn.\""
+            },
+            {
+              "type": "paragraph",
+              "text": "If you have enough stickers, offer one, and invite them to visit the Census Lab once they are settled."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from random-sampling-guide-2026.pdf, \"Non-Sampled Vehicles / Passengers\". For training lead review."
+        },
+        {
+          "id": 95620010,
+          "slug": "census-random-sampling-if-you-lose-count-or-mislabel-a-form",
+          "title": "If you lose count or mislabel a form",
+          "position": 9,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Flag down a Shift Lead as soon as possible and explain",
+                "Keep the forms you think may be wrong separate, if you can",
+                "Write down what you noticed and what you think happened"
+              ],
+              "key": "steps"
+            },
+            {
+              "type": "paragraph",
+              "text": "An early report can usually be fixed. A silent one cannot."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from random-sampling-guide-2026.pdf, \"Throughout the Shift\". For training lead review."
+        },
+        {
+          "id": 95620011,
+          "slug": "census-random-sampling-uniforms-and-other-departments",
+          "title": "Uniforms and other departments",
+          "position": 10,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "At the gate and airport you may meet staff from Gate, Greeters or Airport crew, Black Rock City Rangers, law enforcement and other authorized people."
+            },
+            {
+              "type": "paragraph",
+              "text": "If someone in uniform has a question, politely direct them to your Shift Leads.",
+              "key": "call"
+            },
+            {
+              "type": "paragraph",
+              "text": "Law enforcement vehicles are never clicked or sampled. If officers ask about our process, flag down a Shift Lead if you can, or answer politely as best you can."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from random-sampling-guide-2026.pdf, \"Interacting with Other Departments; Vehicles to Ignore\". For training lead review."
+        },
+        {
           "id": 100845531,
           "slug": "census-course-random-sam-airport-sampling",
           "title": "Airport Sampling",
-          "position": 5,
+          "position": 11,
           "image": "/training/assets/b84b2f8b-IMG_3024.jpeg",
           "audio": [],
           "attachments": [
@@ -790,7 +1471,7 @@
           "id": 100845544,
           "slug": "census-course-random-sam-summary",
           "title": "Summary",
-          "position": 7,
+          "position": 12,
           "image": "/training/assets/3581e389-IMG_3947.jpeg",
           "audio": [],
           "attachments": [
@@ -869,7 +1550,8 @@
                   "id": 6407665,
                   "text": "A pink and black outfit"
                 }
-              ]
+              ],
+              "after": "95620003"
             },
             {
               "id": 100845537,
@@ -888,7 +1570,8 @@
                   "id": 6407644,
                   "text": "Smile and just hand them the surveys, because the form is self-explanatory and we need to keep traffic moving"
                 }
-              ]
+              ],
+              "after": "100845527"
             },
             {
               "id": 100845535,
@@ -915,7 +1598,8 @@
                   "id": 6407637,
                   "text": "A copy of the sampling script"
                 }
-              ]
+              ],
+              "after": "100845526"
             },
             {
               "id": 100845543,
@@ -938,7 +1622,8 @@
                   "id": 6407669,
                   "text": "Burner Express Buses"
                 }
-              ]
+              ],
+              "after": "100845530"
             },
             {
               "id": 100845540,
@@ -961,7 +1646,8 @@
                   "id": 6407656,
                   "text": "You should click vehicles even if they have not been selected for sampling (unless it's a vehicle to ignore)"
                 }
-              ]
+              ],
+              "after": "100845528"
             },
             {
               "id": 100845536,
@@ -984,7 +1670,8 @@
                   "id": 6407641,
                   "text": "Completed surveys can be dropped off later at Census Lab"
                 }
-              ]
+              ],
+              "after": "100845527"
             },
             {
               "id": 100845538,
@@ -1007,7 +1694,8 @@
                   "id": 6407648,
                   "text": "You don't need to use the sampling script"
                 }
-              ]
+              ],
+              "after": "100845531"
             },
             {
               "id": 100845539,
@@ -1030,7 +1718,8 @@
                   "id": 6407652,
                   "text": "The 21st vehicle to pass: An RV full of fire performers"
                 }
-              ]
+              ],
+              "after": "100845530"
             },
             {
               "id": 100845534,
@@ -1053,7 +1742,8 @@
                   "id": 6407632,
                   "text": "20"
                 }
-              ]
+              ],
+              "after": "100845530"
             },
             {
               "id": 100845533,
@@ -1067,6 +1757,411 @@
                 {
                   "id": 6407628,
                   "text": "False"
+                }
+              ],
+              "after": "100845526"
+            }
+          ]
+        },
+        {
+          "id": 95621002,
+          "slug": "census-random-sampling-practice-sampling-a-shift-2",
+          "title": "Practice: sampling a shift",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Practice questions. They are not needed to record your completion."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21: practice questions (random-sampling-guide-2026.pdf). For training lead review.",
+          "optional": true,
+          "questions": [
+            {
+              "id": 95622015,
+              "text": "A very friendly group in an art car asks to be sampled. Their number is not a multiple of the interval. What do you do?",
+              "image": null,
+              "after": "95620006",
+              "choices": [
+                {
+                  "id": 956220151,
+                  "text": "Sample them and mark the form Skip"
+                },
+                {
+                  "id": 956220152,
+                  "text": "Sample them: willing people give good data"
+                },
+                {
+                  "id": 956220153,
+                  "text": "Sample them instead of the next selected vehicle"
+                },
+                {
+                  "id": 956220154,
+                  "text": "Explain they are not in the random set and wave them on"
+                }
+              ]
+            },
+            {
+              "id": 95622016,
+              "text": "A driver pulls up and says, \"Are you the Greeters? We are virgins!\" What do you do?",
+              "image": null,
+              "after": "95620007",
+              "choices": [
+                {
+                  "id": 956220161,
+                  "text": "Ask them to get out and ring the bell"
+                },
+                {
+                  "id": 956220162,
+                  "text": "Wave them on so as not to confuse them"
+                },
+                {
+                  "id": 956220163,
+                  "text": "Welcome them as a Greeter would and give directions"
+                },
+                {
+                  "id": 956220164,
+                  "text": "Say you are with BRC Census, gathering data, and that the Greeters are next"
+                }
+              ]
+            },
+            {
+              "id": 95622017,
+              "text": "A driver asks, \"Do you need our names?\" before agreeing. What do you say?",
+              "image": null,
+              "after": "100845527",
+              "choices": [
+                {
+                  "id": 956220171,
+                  "text": "It depends on the question they skip"
+                },
+                {
+                  "id": 956220172,
+                  "text": "Only the driver's name, for our records"
+                },
+                {
+                  "id": 956220173,
+                  "text": "No. It is voluntary and confidential, and no identifying information is collected"
+                },
+                {
+                  "id": 956220174,
+                  "text": "Yes, but it is deleted after the Burn"
+                }
+              ]
+            },
+            {
+              "id": 95622018,
+              "text": "You hand out forms and see a passenger starting to fill in the box at the top. What do you say?",
+              "image": null,
+              "after": "95620008",
+              "choices": [
+                {
+                  "id": 956220181,
+                  "text": "Only the front side is needed"
+                },
+                {
+                  "id": 956220182,
+                  "text": "Fill the top box too, it saves us time"
+                },
+                {
+                  "id": 956220183,
+                  "text": "Start at question 1, and remember there are questions on both sides"
+                },
+                {
+                  "id": 956220184,
+                  "text": "Fill in whatever you can, anywhere"
+                }
+              ]
+            },
+            {
+              "id": 95622019,
+              "text": "A participant likes what the form says about the research and wants to keep it. What do you do?",
+              "image": null,
+              "after": "95620008",
+              "choices": [
+                {
+                  "id": 956220191,
+                  "text": "Give them a blank form to keep when you collect their completed one"
+                },
+                {
+                  "id": 956220192,
+                  "text": "Tell them there is nothing to take away"
+                },
+                {
+                  "id": 956220193,
+                  "text": "Let them keep their completed form"
+                },
+                {
+                  "id": 956220194,
+                  "text": "Tear the top off their completed form for them"
+                }
+              ]
+            },
+            {
+              "id": 95622020,
+              "text": "A participant hands a form back. What do you do before putting it away?",
+              "image": null,
+              "after": "95620008",
+              "choices": [
+                {
+                  "id": 956220201,
+                  "text": "Keep each form separate so none get mixed up"
+                },
+                {
+                  "id": 956220202,
+                  "text": "Glance that both sides are filled in, complete the volunteer section and fold it with the rest of that vehicle"
+                },
+                {
+                  "id": 956220203,
+                  "text": "Read their answers back to them"
+                },
+                {
+                  "id": 956220204,
+                  "text": "Put it in the bag and do the tops back at the Lab"
+                }
+              ]
+            },
+            {
+              "id": 95622021,
+              "text": "A car that is not selected slows and the driver starts asking about Census while a queue builds. What do you do?",
+              "image": null,
+              "after": "95620009",
+              "choices": [
+                {
+                  "id": 956220211,
+                  "text": "Say nothing and turn your back"
+                },
+                {
+                  "id": 956220212,
+                  "text": "Briefly say they are not in the random set, offer a sticker and suggest the Census Lab"
+                },
+                {
+                  "id": 956220213,
+                  "text": "Give them a form to take away and return later"
+                },
+                {
+                  "id": 956220214,
+                  "text": "Stop them and answer every question"
+                }
+              ]
+            },
+            {
+              "id": 95622022,
+              "text": "You realize your clicker missed two vehicles while you were helping a participant. What do you do?",
+              "image": null,
+              "after": "95620010",
+              "choices": [
+                {
+                  "id": 956220221,
+                  "text": "Add two clicks and say nothing"
+                },
+                {
+                  "id": 956220222,
+                  "text": "Reset the clicker and start again from zero"
+                },
+                {
+                  "id": 956220223,
+                  "text": "Flag down a Shift Lead now, set aside the forms that may be wrong and note what happened"
+                },
+                {
+                  "id": 956220224,
+                  "text": "Mention it when the shift is over"
+                }
+              ]
+            },
+            {
+              "id": 95622023,
+              "text": "A Black Rock City Ranger walks up and asks what you are collecting. What do you do?",
+              "image": null,
+              "after": "95620011",
+              "choices": [
+                {
+                  "id": 956220231,
+                  "text": "Tell them you are not allowed to speak to Rangers"
+                },
+                {
+                  "id": 956220232,
+                  "text": "Politely direct them to your Shift Leads"
+                },
+                {
+                  "id": 956220233,
+                  "text": "Hand them a sampling form"
+                },
+                {
+                  "id": 956220234,
+                  "text": "Explain the whole method while traffic waits"
+                }
+              ]
+            },
+            {
+              "id": 95622024,
+              "text": "Lane 3 looks much busier than yours. Your partner suggests you both move there. What do you do?",
+              "image": null,
+              "after": "100845528",
+              "choices": [
+                {
+                  "id": 956220241,
+                  "text": "Move and reset the clicker for the new lane"
+                },
+                {
+                  "id": 956220242,
+                  "text": "Move, and keep the same clicker count"
+                },
+                {
+                  "id": 956220243,
+                  "text": "Stay in your assigned lane unless a Shift Lead moves you"
+                },
+                {
+                  "id": 956220244,
+                  "text": "One of you moves and the other stays"
+                }
+              ]
+            },
+            {
+              "id": 95622025,
+              "text": "You are nearly out of pencils and stickers. What do you do?",
+              "image": null,
+              "after": "100845526",
+              "choices": [
+                {
+                  "id": 956220251,
+                  "text": "Walk back to the DataBeast through the lanes right away"
+                },
+                {
+                  "id": 956220252,
+                  "text": "Borrow a pencil from the next vehicle"
+                },
+                {
+                  "id": 956220253,
+                  "text": "Sample every other selected vehicle until you have enough"
+                },
+                {
+                  "id": 956220254,
+                  "text": "Flag down a Shift Lead for more from the DataBeast"
+                }
+              ]
+            },
+            {
+              "id": 95622026,
+              "text": "Your interval is 5 and your clicker reads 14. A packed RV approaches. What do you do?",
+              "image": null,
+              "after": "100845530",
+              "choices": [
+                {
+                  "id": 956220261,
+                  "text": "Click to 15 and wave it through: it is too large"
+                },
+                {
+                  "id": 956220262,
+                  "text": "Click to 15 and sample it"
+                },
+                {
+                  "id": 956220263,
+                  "text": "Sample it without clicking"
+                },
+                {
+                  "id": 956220264,
+                  "text": "Skip it and sample the next smaller car"
+                }
+              ]
+            },
+            {
+              "id": 95622027,
+              "text": "A water truck rolls down your lane. What do you do?",
+              "image": null,
+              "after": "100845530",
+              "choices": [
+                {
+                  "id": 956220271,
+                  "text": "Click it but do not sample it"
+                },
+                {
+                  "id": 956220272,
+                  "text": "Sample the driver if its number is due"
+                },
+                {
+                  "id": 956220273,
+                  "text": "Skip it and fill out a Skip form"
+                },
+                {
+                  "id": 956220274,
+                  "text": "Stay out of its way, and do not click or sample it"
+                }
+              ]
+            },
+            {
+              "id": 95622028,
+              "text": "A Burner Express Bus ends up in your lane. What do you do?",
+              "image": null,
+              "after": "100845530",
+              "choices": [
+                {
+                  "id": 956220281,
+                  "text": "Board and sample its passengers"
+                },
+                {
+                  "id": 956220282,
+                  "text": "Ignore it: no click and no form"
+                },
+                {
+                  "id": 956220283,
+                  "text": "Fill out a Vehicle Veto form"
+                },
+                {
+                  "id": 956220284,
+                  "text": "Click it once, as any vehicle"
+                }
+              ]
+            },
+            {
+              "id": 95622029,
+              "text": "At your airport desk the cards you are handed go 4, then 12, then 14 with an interval of 2. What does it mean?",
+              "image": null,
+              "after": "100845531",
+              "choices": [
+                {
+                  "id": 956220291,
+                  "text": "You should fill out Skip forms for the missing numbers"
+                },
+                {
+                  "id": 956220292,
+                  "text": "The Shift Lead is counting wrong"
+                },
+                {
+                  "id": 956220293,
+                  "text": "You have lost forms 6, 8 and 10"
+                },
+                {
+                  "id": 956220294,
+                  "text": "Nothing is wrong: other selected passengers went to other desks"
+                }
+              ]
+            },
+            {
+              "id": 95622030,
+              "text": "A selected passenger at your desk mentions they already came in earlier this week. What do you do?",
+              "image": null,
+              "after": "100845531",
+              "choices": [
+                {
+                  "id": 956220301,
+                  "text": "Do not sample them, keep their card aside and record it as a skip"
+                },
+                {
+                  "id": 956220302,
+                  "text": "Record an adult veto"
+                },
+                {
+                  "id": 956220303,
+                  "text": "Sample them: they have a card"
+                },
+                {
+                  "id": 956220304,
+                  "text": "Hand the card to the next passenger"
                 }
               ]
             }
@@ -1086,6 +2181,11 @@
         {
           "type": "paragraph",
           "text": "The top part of each sampling form will be filled out by a Census Volunteer (you or your partner). This section covers how to do that."
+        },
+        {
+          "type": "paragraph",
+          "text": "By the end of this section you can fill out the volunteer part of a form, including vetoes and skips.",
+          "source": "Added 2026-12-21: section goal (random-sampling-guide-2026.pdf). For training lead review."
         }
       ],
       "updatedAt": "2026-07-04T22:11:30Z",
@@ -1454,6 +2554,31 @@
           "updatedAt": "2026-07-04T22:11:30Z"
         },
         {
+          "id": 95620012,
+          "slug": "census-random-sampling-check-your-forms-as-you-go",
+          "title": "Check your forms as you go",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "During the shift, check that the top of each form is filled in correctly, so problems are caught while they are easy to fix."
+            },
+            {
+              "type": "paragraph",
+              "text": "Keeping forms in the order you collected them makes this easier, though they do not have to be in perfect order when you hand them over. Forms from one vehicle stay together."
+            },
+            {
+              "type": "paragraph",
+              "text": "A Shift Lead comes round to check that completed forms are being kept safely."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from random-sampling-guide-2026.pdf, \"Throughout the Shift\". For training lead review."
+        },
+        {
           "id": 100845568,
           "slug": "census-course-random-sam-summary-100845568",
           "title": "Summary",
@@ -1528,7 +2653,8 @@
                   "id": 6782091,
                   "text": "C"
                 }
-              ]
+              ],
+              "after": "100845546"
             },
             {
               "id": 100845564,
@@ -1551,7 +2677,8 @@
                   "id": 6407714,
                   "text": "None"
                 }
-              ]
+              ],
+              "after": "100845547"
             },
             {
               "id": 104631257,
@@ -1570,7 +2697,8 @@
                   "id": 6782094,
                   "text": "C"
                 }
-              ]
+              ],
+              "after": "100845547"
             },
             {
               "id": 100845562,
@@ -1589,7 +2717,8 @@
                   "id": 6407707,
                   "text": "One sampling form with clicker number, to represent the entire vehicle, with \"Vehicle Veto\" circled"
                 }
-              ]
+              ],
+              "after": "100845549"
             },
             {
               "id": 100845558,
@@ -1608,7 +2737,8 @@
                   "id": 6407694,
                   "text": "3"
                 }
-              ]
+              ],
+              "after": "100845547"
             },
             {
               "id": 104631258,
@@ -1627,7 +2757,8 @@
                   "id": 6782097,
                   "text": "C"
                 }
-              ]
+              ],
+              "after": "100845549"
             },
             {
               "id": 100845554,
@@ -1650,7 +2781,8 @@
                   "id": 6407681,
                   "text": "One sampling form with the clicker number per participant, with \"Adult\" or \"Child\" circled next to \"Veto\""
                 }
-              ]
+              ],
+              "after": "100845549"
             },
             {
               "id": 104631259,
@@ -1673,7 +2805,8 @@
                   "id": 6782101,
                   "text": "Fill out a form for Clicker # 20 and circle \"vehicle veto\""
                 }
-              ]
+              ],
+              "after": "100845550"
             },
             {
               "id": 104631260,
@@ -1696,7 +2829,8 @@
                   "id": 6782105,
                   "text": "\"4 of 4\" in the person counter, with \"Veto\" circled"
                 }
-              ]
+              ],
+              "after": "100845549"
             },
             {
               "id": 104631261,
@@ -1719,7 +2853,8 @@
                   "id": 6782109,
                   "text": "Click, sample, fill out a form"
                 }
-              ]
+              ],
+              "after": "100845549"
             },
             {
               "id": 104631262,
@@ -1742,7 +2877,8 @@
                   "id": 6782113,
                   "text": "Click, sample, fill out a form"
                 }
-              ]
+              ],
+              "after": "100845549"
             },
             {
               "id": 104631263,
@@ -1765,7 +2901,8 @@
                   "id": 6782117,
                   "text": "Click, sample, fill out a form"
                 }
-              ]
+              ],
+              "after": "100845549"
             },
             {
               "id": 104631264,
@@ -1787,6 +2924,123 @@
                 {
                   "id": 6782121,
                   "text": "Click, sample, fill out a form"
+                }
+              ],
+              "after": "100845549"
+            }
+          ]
+        },
+        {
+          "id": 95621003,
+          "slug": "census-random-sampling-practice-the-volunteer-section-3",
+          "title": "Practice: the volunteer section",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Practice questions. They are not needed to record your completion."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21: practice questions (random-sampling-guide-2026.pdf). For training lead review.",
+          "optional": true,
+          "questions": [
+            {
+              "id": 95622031,
+              "text": "Between vehicles you notice three folded forms with blank top sections. What do you do?",
+              "image": null,
+              "after": "95620012",
+              "choices": [
+                {
+                  "id": 956220311,
+                  "text": "Fill them in back at the Census Lab"
+                },
+                {
+                  "id": 956220312,
+                  "text": "Fill in the tops now, while you remember the vehicle"
+                },
+                {
+                  "id": 956220313,
+                  "text": "Leave them for the Data Entry team to work out"
+                },
+                {
+                  "id": 956220314,
+                  "text": "Throw them out and record a skip"
+                }
+              ]
+            },
+            {
+              "id": 95622032,
+              "text": "A car you should have sampled drives past before you can stop it. What do you do?",
+              "image": null,
+              "after": "100845549",
+              "choices": [
+                {
+                  "id": 956220321,
+                  "text": "Sample the next vehicle instead"
+                },
+                {
+                  "id": 956220322,
+                  "text": "Fill out a form marked Vehicle Veto"
+                },
+                {
+                  "id": 956220323,
+                  "text": "Do not click it, so the next one gets its number"
+                },
+                {
+                  "id": 956220324,
+                  "text": "Advance the clicker and fill out one form marked Skip"
+                }
+              ]
+            },
+            {
+              "id": 95622033,
+              "text": "A car of five says, politely, that nobody wants to take part. What goes on paper?",
+              "image": null,
+              "after": "100845549",
+              "choices": [
+                {
+                  "id": 956220331,
+                  "text": "One form with lane, shift and clicker number, with Vehicle Veto circled"
+                },
+                {
+                  "id": 956220332,
+                  "text": "Five forms, each marked with an Adult veto"
+                },
+                {
+                  "id": 956220333,
+                  "text": "Nothing: thank them and click on"
+                },
+                {
+                  "id": 956220334,
+                  "text": "One form marked Skip"
+                }
+              ]
+            },
+            {
+              "id": 95622034,
+              "text": "Four people in your sampled vehicle all agree. In what order do you number them?",
+              "image": null,
+              "after": "100845547",
+              "choices": [
+                {
+                  "id": 956220341,
+                  "text": "Any order: each gets a different number from 1 to 4 of 4"
+                },
+                {
+                  "id": 956220342,
+                  "text": "Oldest to youngest"
+                },
+                {
+                  "id": 956220343,
+                  "text": "All four are marked 4 of 4"
+                },
+                {
+                  "id": 956220344,
+                  "text": "The driver must be 1 of 4"
                 }
               ]
             }
@@ -1836,11 +3090,115 @@
         {
           "type": "paragraph",
           "text": "In the next section, we're going to cover some special circumstances and other miscellaneous (but important) topics."
+        },
+        {
+          "type": "paragraph",
+          "text": "By the end of this section you can close a shift without losing a form or a count.",
+          "source": "Added 2026-12-21: section goal (random-sampling-guide-2026.pdf). For training lead review."
         }
       ],
       "updatedAt": "2026-07-14T14:23:34Z",
-      "lessons": [],
-      "quizzes": []
+      "lessons": [
+        {
+          "id": 95620013,
+          "slug": "census-random-sampling-hand-everything-back",
+          "title": "Hand everything back",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "After 1 to 2 hours of sampling, a Shift Lead tells the teams the shift is ending."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Do not reset your clicker",
+                "Finish the top section of any form that still needs it",
+                "Look around for MOOP (Matter Out Of Place) and anything you left",
+                "At the Census vehicle, give the Shift Leads all your forms, materials and your clicker with its final number showing",
+                "Check your lab coat pockets as well as your bag"
+              ],
+              "key": "steps"
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from random-sampling-guide-2026.pdf, \"Closing the Shift\". For training lead review."
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 95621004,
+          "slug": "census-random-sampling-practice-closing-the-shift-4",
+          "title": "Practice: closing the shift",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Practice questions. They are not needed to record your completion."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21: practice questions (random-sampling-guide-2026.pdf). For training lead review.",
+          "optional": true,
+          "questions": [
+            {
+              "id": 95622035,
+              "text": "The Shift Lead calls the end of the shift and your clicker reads 143. What do you do with it?",
+              "image": null,
+              "after": "95620013",
+              "choices": [
+                {
+                  "id": 956220351,
+                  "text": "Reset it so it is ready for the next team"
+                },
+                {
+                  "id": 956220352,
+                  "text": "Leave the number showing and hand it in"
+                },
+                {
+                  "id": 956220353,
+                  "text": "Keep it in your pocket until you return to the Lab"
+                },
+                {
+                  "id": 956220354,
+                  "text": "Write 143 on your hand, then reset it"
+                }
+              ]
+            },
+            {
+              "id": 95622036,
+              "text": "Back at the DataBeast you find a completed form in your lab coat pocket. What do you do?",
+              "image": null,
+              "after": "95620013",
+              "choices": [
+                {
+                  "id": 956220361,
+                  "text": "Keep it and drop it at the Census Lab later"
+                },
+                {
+                  "id": 956220362,
+                  "text": "Recycle it, since the count is already done"
+                },
+                {
+                  "id": 956220363,
+                  "text": "Add it to the next shift's bag"
+                },
+                {
+                  "id": 956220364,
+                  "text": "Give it to a Shift Lead now, with your other materials"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     },
     {
       "id": 100845570,
@@ -1854,6 +3212,11 @@
         {
           "type": "paragraph",
           "text": "Here is some information that didn't quite fit anywhere else, but it's important!"
+        },
+        {
+          "type": "paragraph",
+          "text": "By the end of this section you can handle a decline, a child, an off-topic question or a disagreement.",
+          "source": "Added 2026-12-21: section goal (random-sampling-guide-2026.pdf). For training lead review."
         }
       ],
       "updatedAt": "2026-07-04T22:11:30Z",
@@ -1917,10 +3280,31 @@
           "updatedAt": "2026-07-04T22:11:30Z"
         },
         {
+          "id": 95620014,
+          "slug": "census-random-sampling-what-a-decliner-can-still-take-with-them",
+          "title": "What a decliner can still take with them",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Someone who declines can still have a sticker and a data sheet, and an invitation to the Census Lab to talk over concerns or questions."
+            },
+            {
+              "type": "paragraph",
+              "text": "If you think they would welcome it, remind them about the online survey after the Burn. Do not pressure them."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from random-sampling-guide-2026.pdf, \"Participants Who Decline to Be Sampled\". For training lead review."
+        },
+        {
           "id": 100845572,
           "slug": "census-course-random-sam-sampling-children",
           "title": "Sampling Children",
-          "position": 2,
+          "position": 3,
           "image": "/training/assets/1e5aeb2c-IMG_3934.jpeg",
           "audio": [],
           "attachments": [
@@ -1955,10 +3339,31 @@
           "updatedAt": "2026-07-04T22:11:30Z"
         },
         {
+          "id": 95620015,
+          "slug": "census-random-sampling-a-teenager-who-declines",
+          "title": "A teenager who declines",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The printed 2026 guide says: if a person who declines appears to be a teenager, make your best guess whether they are older or younger than 18, and circle \"Adult\" or \"Child\" to match. Do not ask their age."
+            },
+            {
+              "type": "paragraph",
+              "text": "The Sampling Children page says to circle \"Adult\" when you are unsure. Go by the guide, and ask your Shift Lead if you are stuck."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from random-sampling-guide-2026.pdf, \"Special Circumstances: Partial Car Vetoes\". For training lead review."
+        },
+        {
           "id": 100845573,
           "slug": "census-course-random-sam-traffic-tamers",
           "title": "Traffic Tamers",
-          "position": 3,
+          "position": 5,
           "image": "/training/assets/6d81d158-IMG_4471.jpeg",
           "audio": [],
           "attachments": [
@@ -2026,7 +3431,7 @@
           "id": 100845574,
           "slug": "census-course-random-sam-burners-with-additional-questions",
           "title": "Burners with Additional Questions",
-          "position": 4,
+          "position": 6,
           "image": "/training/assets/172d53a2-0003-Census-BRYearbook2022.jpg",
           "audio": [],
           "attachments": [
@@ -2064,7 +3469,7 @@
           "id": 100845575,
           "slug": "census-course-random-sam-conflicts-during-a-shift",
           "title": "Conflicts During a Shift",
-          "position": 5,
+          "position": 7,
           "image": "/training/assets/13bb2201-Copy_of_RS_working_with_vehicles.jpg",
           "audio": [],
           "attachments": [
@@ -2097,6 +3502,31 @@
             }
           ],
           "updatedAt": "2026-07-04T22:11:30Z"
+        },
+        {
+          "id": 95620016,
+          "slug": "census-random-sampling-if-a-problem-is-not-settled-on-shift",
+          "title": "If a problem is not settled on shift",
+          "position": 8,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "You may always ask to talk with Census leadership when your shift is over: a Volunteer Coordinator, the Manager or the Assistant Manager. Please tell us if anything you saw or heard made you uncomfortable."
+            },
+            {
+              "type": "paragraph",
+              "text": "To find them, ask a Shift Lead or anyone at the Census Lab, check the Who's Who board there, or ask a Census volunteer wearing an event radio."
+            },
+            {
+              "type": "paragraph",
+              "text": "You will also get a Census Volunteer Feedback Form by email after the Burn."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21 from random-sampling-guide-2026.pdf, \"Interacting with Census Volunteers\". For training lead review."
         }
       ],
       "quizzes": [
@@ -2137,7 +3567,8 @@
                   "id": 6407733,
                   "text": "Agree to do your best together until you can safely request help from a Shift Lead"
                 }
-              ]
+              ],
+              "after": "100845575"
             },
             {
               "id": 104828644,
@@ -2160,7 +3591,8 @@
                   "id": 6793712,
                   "text": "Discuss the situation with your fellow sampler(s), then decide how best to proceed"
                 }
-              ]
+              ],
+              "after": "100845575"
             },
             {
               "id": 100845589,
@@ -2187,7 +3619,8 @@
                   "id": 6407763,
                   "text": "When a volunteer in an adjacent lane has offered to fill in (without Shift Lead arrangement)"
                 }
-              ]
+              ],
+              "after": "100845575"
             },
             {
               "id": 100845582,
@@ -2214,7 +3647,8 @@
                   "id": 6407741,
                   "text": "When safe to do so, directing drivers into less crowded lanes"
                 }
-              ]
+              ],
+              "after": "100845573"
             },
             {
               "id": 100845587,
@@ -2233,7 +3667,8 @@
                   "id": 6407756,
                   "text": "Double-check that the top of all sampling forms are complete, then put all materials back in the bag and check the area for MOOP or forgotten belongings."
                 }
-              ]
+              ],
+              "after": "100845573"
             },
             {
               "id": 100845590,
@@ -2256,7 +3691,8 @@
                   "id": 6407767,
                   "text": "The “Who’s Who” board at Census Lab, with pictures and availability info for Census Leadership volunteers."
                 }
-              ]
+              ],
+              "after": "100845575"
             },
             {
               "id": 100845584,
@@ -2279,7 +3715,8 @@
                   "id": 6407749,
                   "text": "“Participation” and “civic responsibility” are two of the Ten Principle."
                 }
-              ]
+              ],
+              "after": "100845571"
             },
             {
               "id": 104828645,
@@ -2294,7 +3731,8 @@
                   "id": 6793714,
                   "text": "False"
                 }
-              ]
+              ],
+              "after": "100845571"
             },
             {
               "id": 100845581,
@@ -2313,7 +3751,8 @@
                   "id": 6407736,
                   "text": "Proceed as if they are a child unless told otherwise."
                 }
-              ]
+              ],
+              "after": "100845572"
             },
             {
               "id": 100845579,
@@ -2336,7 +3775,8 @@
                   "id": 6407729,
                   "text": "Ask around to see if anyone knows."
                 }
-              ]
+              ],
+              "after": "100845574"
             },
             {
               "id": 104828646,
@@ -2358,6 +3798,219 @@
                 {
                   "id": 6793718,
                   "text": "Report the final clicker number to the shift lead."
+                }
+              ],
+              "after": "100845575"
+            }
+          ]
+        },
+        {
+          "id": 95621005,
+          "slug": "census-random-sampling-practice-declines-children-questions-and-conflicts-5",
+          "title": "Practice: declines, children, questions and conflicts",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Practice questions. They are not needed to record your completion."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "sourceNote": "Added 2026-12-21: practice questions (random-sampling-guide-2026.pdf). For training lead review.",
+          "optional": true,
+          "questions": [
+            {
+              "id": 95622037,
+              "text": "A tired driver says, \"We have waited for hours, no thanks.\" What is a fair thing to say once?",
+              "image": null,
+              "after": "100845571",
+              "choices": [
+                {
+                  "id": 956220371,
+                  "text": "Refusing could cost Burning Man its permit, so you really must"
+                },
+                {
+                  "id": 956220372,
+                  "text": "It takes a minute or two and does not cost your place in line; if they still say no, wish them well"
+                },
+                {
+                  "id": 956220373,
+                  "text": "You cannot go to the Greeters until it is done"
+                },
+                {
+                  "id": 956220374,
+                  "text": "At least one of you has to fill one in"
+                }
+              ]
+            },
+            {
+              "id": 95622038,
+              "text": "A vehicle declines but seems curious. What can you still do?",
+              "image": null,
+              "after": "95620014",
+              "choices": [
+                {
+                  "id": 956220381,
+                  "text": "Sample them after the next vehicle"
+                },
+                {
+                  "id": 956220382,
+                  "text": "Give them forms to fill out at camp and drop off"
+                },
+                {
+                  "id": 956220383,
+                  "text": "Offer a sticker and data sheet and invite them to the Census Lab"
+                },
+                {
+                  "id": 956220384,
+                  "text": "Nothing: move on without speaking"
+                }
+              ]
+            },
+            {
+              "id": 95622039,
+              "text": "A parent says their child will not be filling one out. What do you do?",
+              "image": null,
+              "after": "100845572",
+              "choices": [
+                {
+                  "id": 956220391,
+                  "text": "Insist, since every passenger must have answers"
+                },
+                {
+                  "id": 956220392,
+                  "text": "Mention that children are under-represented and their data matters, then accept their decision"
+                },
+                {
+                  "id": 956220393,
+                  "text": "Fill in the form yourself from what you see"
+                },
+                {
+                  "id": 956220394,
+                  "text": "Veto the whole vehicle"
+                }
+              ]
+            },
+            {
+              "id": 95622040,
+              "text": "You are a Traffic Tamer and a car stops to ask you where the ice is. What do you do?",
+              "image": null,
+              "after": "100845573",
+              "choices": [
+                {
+                  "id": 956220401,
+                  "text": "Take them to your lane's samplers"
+                },
+                {
+                  "id": 956220402,
+                  "text": "Break character for a long chat so they stay slow"
+                },
+                {
+                  "id": 956220403,
+                  "text": "Walk them through directions"
+                },
+                {
+                  "id": 956220404,
+                  "text": "Wave them on; if they insist, keep it brief: \"Census has questions, Greeters have answers\""
+                }
+              ]
+            },
+            {
+              "id": 95622041,
+              "text": "You are a Traffic Tamer and can no longer see traffic three cones ahead. What do you do?",
+              "image": null,
+              "after": "100845573",
+              "choices": [
+                {
+                  "id": 956220411,
+                  "text": "Keep performing with brighter props"
+                },
+                {
+                  "id": 956220412,
+                  "text": "Walk toward Gate to see farther"
+                },
+                {
+                  "id": 956220413,
+                  "text": "Stand in the middle of the lane so drivers see you"
+                },
+                {
+                  "id": 956220414,
+                  "text": "Move to the safe zone until conditions improve"
+                }
+              ]
+            },
+            {
+              "id": 95622042,
+              "text": "A passenger asks whether there are police up ahead. What do you do?",
+              "image": null,
+              "after": "100845574",
+              "choices": [
+                {
+                  "id": 956220421,
+                  "text": "Tell them what you have seen"
+                },
+                {
+                  "id": 956220422,
+                  "text": "Say there are none so they relax"
+                },
+                {
+                  "id": 956220423,
+                  "text": "Ask your partner to check"
+                },
+                {
+                  "id": 956220424,
+                  "text": "Stay on topic: it is not our role to give warnings, and the Greeters are just ahead"
+                }
+              ]
+            },
+            {
+              "id": 95622043,
+              "text": "Your Shift Lead asks you to swap positions for a break you do not feel you need. What do you do?",
+              "image": null,
+              "after": "100845575",
+              "choices": [
+                {
+                  "id": 956220431,
+                  "text": "Argue it out beside the lane"
+                },
+                {
+                  "id": 956220432,
+                  "text": "Agree, then stay where you are"
+                },
+                {
+                  "id": 956220433,
+                  "text": "Decline, since you are not tired"
+                },
+                {
+                  "id": 956220434,
+                  "text": "Do it: the lead may know something you do not"
+                }
+              ]
+            },
+            {
+              "id": 95622044,
+              "text": "Something said on your shift still bothers you after you are back at the Lab. What do you do?",
+              "image": null,
+              "after": "95620016",
+              "choices": [
+                {
+                  "id": 956220441,
+                  "text": "Ask to talk with Census leadership, found through a lead, the Who's Who board or a radio holder"
+                },
+                {
+                  "id": 956220442,
+                  "text": "Let it go: the shift is over"
+                },
+                {
+                  "id": 956220443,
+                  "text": "Raise it with your partner from the next shift"
+                },
+                {
+                  "id": 956220444,
+                  "text": "Post about it in a group chat"
                 }
               ]
             }
@@ -2524,8 +4177,8 @@
   ],
   "counts": {
     "sections": 6,
-    "lessons": 20,
-    "quizzes": 4,
-    "questions": 41
+    "lessons": 36,
+    "quizzes": 9,
+    "questions": 85
   }
 }
