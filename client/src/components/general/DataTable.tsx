@@ -32,6 +32,13 @@ const theme = createTheme({
             // options don't run off the right edge (mobile bug, #478).
             minWidth: "min(400px, calc(100vw - 32px))",
           },
+          // mui-datatables also caps the filter popover at half the screen,
+          // which clipped it on a portrait phone, and the MuiPaper override
+          // above stopped it scrolling (#450).
+          "[class*='MUIDataTableToolbar-filterPaper']": {
+            maxWidth: "calc(100% - 32px)",
+            overflowY: "auto",
+          },
         },
       },
     },
