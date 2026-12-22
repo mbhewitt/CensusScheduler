@@ -336,12 +336,17 @@ test.describe("In-app help", () => {
           .addCookies([{ name, value, url: "http://localhost:3000" }]);
       }
       await page.goto(to);
+      // let a page that moves on by itself do so before asking about it
+      await page
+        .waitForLoadState("networkidle", { timeout: 10_000 })
+        .catch(() => undefined);
       await page
         .getByRole("button", { name: "Help for this screen" })
         .first()
         .click();
       const help = page.getByRole("dialog", { name: /^Help: / });
       await expect.soft(help, to).toBeVisible();
+      if (!(await help.isVisible())) continue;
       await expect
         .soft(help, to)
         .not.toHaveAccessibleName("Help: Finding your way around");
@@ -358,6 +363,14 @@ test.describe("In-app help", () => {
         .allInnerTexts();
       titles.forEach((t) => listed.add(t.trim()));
       await page.keyboard.press("Escape");
+      // say which page lost the session, and carry on signed in
+      if (
+        signedIn &&
+        !(await page.getByRole("button", { name: "Account menu" }).count())
+      ) {
+        console.log(`help crawl: not signed in after ${to} (${page.url()})`);
+        signedIn = false;
+      }
     }
     console.log(
       `help crawl: ${pages.length} pages, ${opened.size} topics open, ` +
