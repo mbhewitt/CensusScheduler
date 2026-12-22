@@ -46,14 +46,18 @@ test.describe("row history (#620)", () => {
       expect(versioned).toContain(t);
     }
 
+    // history is never deleted, so read only what this run writes: an earlier
+    // run against the same database left rows under the same id
+    const [now] = await db.query("SELECT CAST(NOW(6) AS CHAR) AS since");
+    const { since } = (now as { since: string }[])[0];
     await insertVolunteer(volunteer);
     await db.execute(
       "UPDATE op_volunteers SET location = 'E2E camp' WHERE shiftboard_id = ?",
       [volunteer.shiftboardId]
     );
     const [rows] = await db.query(
-      "SELECT location FROM op_volunteers FOR SYSTEM_TIME ALL WHERE shiftboard_id = ? ORDER BY ROW_START",
-      [volunteer.shiftboardId]
+      "SELECT location FROM op_volunteers FOR SYSTEM_TIME ALL WHERE shiftboard_id = ? AND ROW_START >= ? ORDER BY ROW_START",
+      [volunteer.shiftboardId, since]
     );
     expect((rows as { location: string }[]).map((r) => r.location)).toEqual([
       volunteer.location ?? "",
