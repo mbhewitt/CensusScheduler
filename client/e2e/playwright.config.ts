@@ -3,6 +3,8 @@ import path from "path";
 import { defineConfig, devices } from "@playwright/test";
 
 const clientDir = path.resolve(__dirname, "..");
+// #978: the server and the specs that run the import must agree on it
+process.env.TRAINING_MEDIA_DIR ??= `/tmp/census-e2e-training-${process.env.PORT ?? 3000}/`;
 
 export default defineConfig({
   testDir: "./tests",

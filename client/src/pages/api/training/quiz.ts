@@ -24,7 +24,7 @@ const quiz = async (req: NextApiRequest, res: NextApiResponse) => {
   if (!found || !body?.answers || typeof body.answers !== "object") {
     return res.status(404).json({ statusCode: 404, message: "No such quiz" });
   }
-  const graded = gradeQuiz(slug, found, body.answers);
+  const graded = await gradeQuiz(slug, found, body.answers);
   const session = await readSessionFromRequest(req);
   if (graded.passed && session) {
     await pool.query(

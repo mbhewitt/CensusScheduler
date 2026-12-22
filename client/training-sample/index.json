@@ -1,0 +1,19 @@
+{
+  "exportedAt": "2026-01-01T00:00:00Z",
+  "source": "Made-up sample",
+  "courses": [
+    {
+      "slug": "sample",
+      "title": "Sample Course: Counting Rubber Ducks",
+      "summary": "A made-up course for tests and for people working on the training player.",
+      "image": "/training/assets/sample-duck.png",
+      "counts": {
+        "sections": 1,
+        "lessons": 1,
+        "quizzes": 1,
+        "questions": 2
+      },
+      "file": "/training/courses/sample.json"
+    }
+  ]
+}

@@ -1,8 +1,6 @@
 // Server-only (#817): the answer key never ships to the browser.
-import ANSWERS from "@/lib/trainingAnswers.json";
 import type { Course, IQuiz } from "@/components/types/training";
-
-const KEY: Record<string, Record<string, number>> = ANSWERS;
+import { readAnswerKey } from "@/lib/trainingStore";
 
 export const courseQuizzes = (course: Course): IQuiz[] => [
   ...course.sections.flatMap((s) => s.quizzes),
@@ -11,12 +9,12 @@ export const courseQuizzes = (course: Course): IQuiz[] => [
 
 // answers = { questionId: choiceId }. Every question must be right to pass,
 // as in Hive (retries are unlimited).
-export const gradeQuiz = (
+export const gradeQuiz = async (
   slug: string,
   quiz: IQuiz,
   answers: Record<string, unknown>
 ) => {
-  const key = KEY[slug] ?? {};
+  const key = await readAnswerKey(slug);
   const results = Object.fromEntries(
     quiz.questions.map((q) => [
       q.id,

@@ -53,6 +53,7 @@ const loadMeta = async (): Promise<Record<string, Meta>> => {
     if (k === "PRI") m.pk.push(c);
   }
   for (const [t, m] of Object.entries(meta)) if (!m.pk.length) delete meta[t];
+  delete meta.op_training_keys; // quiz answer keys are not readable (#817)
   return meta;
 };
 

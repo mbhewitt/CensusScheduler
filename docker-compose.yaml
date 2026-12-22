@@ -30,7 +30,11 @@ services:
       - apparmor:unconfined
     ports:
       - "3000:3000"
+    volumes:
+      # training pictures, audio and guides loaded by `yarn training:import` (#978)
+      - census-training:/data/census/training
     restart: always
 
 volumes:
   census-db-data:
+  census-training:

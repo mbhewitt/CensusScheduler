@@ -28,6 +28,21 @@ clips. All 98 content items from Hive are present — nothing was dropped.
 structure and acts as the jumping-off point, so it is exported the same way and
 listed first.
 
+## Loaded content wins over these files (#978)
+
+The app shows, in this order: a published in-app edit, then what has been
+loaded into the database and media directory, then the files here. Once
+content is loaded, **editing a file here changes nothing until it is imported**
+(`yarn training:import --dry-run` shows what differs).
+
+```
+yarn training:import [dir] [--dry-run] [--delete]   # files → store
+yarn training:export <dir>                          # store → the same files
+```
+
+A content directory holds `index.json`, `courses/`, `assets/`, `guides/` and
+`trainingAnswers.json`; `client/training-sample/` is a small made-up one.
+
 ## Layout
 
 ```
