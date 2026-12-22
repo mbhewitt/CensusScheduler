@@ -21,6 +21,7 @@ import {
 const ROLE_FORM_EDITOR_ID = 2000044;
 const ROLE_CONTENT_EDITOR_ID = 2000047;
 const RESULTS_ROLE_ID = 9_002_850;
+const GRANTS_ROLE_ID = 9_002_851;
 const SLUG = "e2e-tools";
 const YEAR = 2089;
 const person = (shiftboardId: number, playaName: string) =>
@@ -30,7 +31,8 @@ const contentEditor = person(9_002_841, "E2E Tools Words");
 const reader = person(9_002_842, "E2E Tools Reader");
 const plain = person(9_002_843, "E2E Tools Plain");
 const admin = person(9_002_844, "E2E Tools Admin");
-const all = [formEditor, contentEditor, reader, plain, admin];
+const keeper = person(9_002_845, "E2E Tools Grants");
+const all = [formEditor, contentEditor, reader, plain, admin, keeper];
 const as = (id: number) => ({ Cookie: buildSessionCookieHeader(id) });
 let openId = 0;
 let draftId = 0;
@@ -43,6 +45,9 @@ const cleanup = async () => {
   );
   await db.execute("DELETE FROM op_forms WHERE slug = ?", [SLUG]);
   await db.execute("DELETE FROM op_content_calendar WHERE year = ?", [YEAR]);
+  await db.execute("DELETE FROM op_permission_grant WHERE grantee_id = ?", [
+    GRANTS_ROLE_ID,
+  ]);
 };
 const NO_PERMISSION = "You don't have permission to view this page.";
 const menu = async (page: Page) => {
@@ -67,6 +72,8 @@ test.describe("Forms and content tools (#1062)", () => {
     await assignRole(contentEditor.shiftboardId, ROLE_CONTENT_EDITOR_ID);
     await assignRole(reader.shiftboardId, RESULTS_ROLE_ID);
     await assignRole(admin.shiftboardId, ROLE_ADMIN_ID);
+    await insertRole(GRANTS_ROLE_ID, "E2E Tools Grants");
+    await assignRole(keeper.shiftboardId, GRANTS_ROLE_ID);
 
     const api = await playwright.request.newContext({
       baseURL: "http://localhost:3000",
@@ -88,6 +95,21 @@ test.describe("Forms and content tools (#1062)", () => {
       });
       return formId as number;
     };
+    const granted = await api.post("/api/permissions", {
+      data: JSON.stringify({
+        grant: {
+          granteeId: GRANTS_ROLE_ID,
+          granteeType: "role",
+          permission: "permissions:manage",
+          place: "any",
+          relationship: "everyone",
+          subject: "any",
+          windowKey: null,
+        },
+      }),
+      headers: as(admin.shiftboardId),
+    });
+    expect(granted.status()).toBe(201);
     openId = await create(2091, "E2E Tools Open", "published");
     draftId = await create(2090, "E2E Tools Draft", "draft");
     await api.put(`/api/forms/${openId}`, {
@@ -177,6 +199,17 @@ test.describe("Forms and content tools (#1062)", () => {
     await expect(page.getByText(NO_PERMISSION)).toBeVisible();
   });
 
+  // #1068 item 7
+  test("someone who may edit permissions finds the page in the menu", async ({
+    page,
+  }) => {
+    await signInAs(page, keeper);
+    await menu(page);
+    await entry(page, "Permissions").click();
+    await page.waitForURL("**/permissions");
+    await expect(page.getByText(NO_PERMISSION)).toHaveCount(0);
+  });
+
   test("menu and pages agree for a results role and a volunteer", async ({
     page,
   }) => {
@@ -187,7 +220,7 @@ test.describe("Forms and content tools (#1062)", () => {
     await page.context().clearCookies();
     await signInAs(page, plain);
     await menu(page);
-    for (const name of ["Forms", "Emails", "Shared text"])
+    for (const name of ["Forms", "Emails", "Shared text", "Permissions"])
       await expect(entry(page, name)).toHaveCount(0);
     await page.goto("/forms");
     await expect(page.getByText(NO_PERMISSION)).toBeVisible();

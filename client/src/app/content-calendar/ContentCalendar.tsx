@@ -64,10 +64,11 @@ export const ContentCalendar = () => {
     }
   };
   // opening or closing the window drops the last error
-  const show = (entry: Draft | null) => {
+  const [wasOpen, setWasOpen] = useState(false);
+  if (wasOpen !== Boolean(edit)) {
+    setWasOpen(Boolean(edit));
     setProblem("");
-    setEdit(entry);
-  };
+  }
   const save = async () => {
     if (!edit) return;
     const { entryId, ownerName: _ownerName, ...fields } = edit;
@@ -112,7 +113,7 @@ export const ContentCalendar = () => {
                 value={year}
               />
               <Button
-                onClick={() => show({ status: "todo" })}
+                onClick={() => setEdit({ status: "todo" })}
                 variant="contained"
               >
                 Add entry
@@ -162,7 +163,7 @@ export const ContentCalendar = () => {
                       />
                     </TableCell>
                     <TableCell>
-                      <Button onClick={() => show(e)} size="small">
+                      <Button onClick={() => setEdit(e)} size="small">
                         Edit
                       </Button>
                     </TableCell>
@@ -176,7 +177,7 @@ export const ContentCalendar = () => {
           </>
         )}
       </Container>
-      <Dialog fullWidth onClose={() => show(null)} open={Boolean(edit)}>
+      <Dialog fullWidth onClose={() => setEdit(null)} open={Boolean(edit)}>
         <DialogTitle>{edit?.entryId ? "Edit entry" : "Add entry"}</DialogTitle>
         <DialogContent>
           <Stack gap={2} sx={{ pt: 1 }}>
@@ -246,7 +247,7 @@ export const ContentCalendar = () => {
               Delete
             </Button>
           )}
-          <Button onClick={() => show(null)}>Cancel</Button>
+          <Button onClick={() => setEdit(null)}>Cancel</Button>
           <Button disabled={!edit?.title} onClick={save} variant="contained">
             Save
           </Button>

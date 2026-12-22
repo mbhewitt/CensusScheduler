@@ -189,6 +189,10 @@ export const Header = () => {
         ...(permissions?.has("form_results") && !isAdmin
           ? pageListAdmin.filter(({ path }) => path === "/results")
           : []),
+        // #1068: the Permissions page takes this permission too
+        ...(permissions?.has("permissions:manage")
+          ? pageListSuperAdmin.filter(({ path }) => path === "/permissions")
+          : []),
         // #1062: entries for non-admins, by the same checks their pages use
         ...((checkIsFormEditor(accountType, roleList) ||
           permissions?.has("form_results")) &&
