@@ -1,6 +1,3 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-
 import { expect, test } from "@playwright/test";
 
 import { makeTestVolunteer } from "../fixtures/test-data";
@@ -11,6 +8,11 @@ import {
   getPool,
   insertVolunteer,
 } from "../helpers/db";
+import {
+  clearCourses,
+  loadCourse,
+  sampleCourse,
+} from "../helpers/sampleCourse";
 import { buildSessionCookieHeader } from "../helpers/session";
 
 // #817: quizzes are graded on the server, the answer key never ships, and
@@ -18,16 +20,7 @@ import { buildSessionCookieHeader } from "../helpers/session";
 const COURSE = "databeast";
 const CODE = "PZBWG";
 const ROLE_VOLUNTEER_COORDINATOR_ID = 2000052;
-const root = path.join(__dirname, "../..");
-const course = JSON.parse(
-  readFileSync(
-    path.join(root, "public/training/courses/databeast.json"),
-    "utf8"
-  )
-);
-const key: Record<string, number> = JSON.parse(
-  readFileSync(path.join(root, "src/lib/trainingAnswers.json"), "utf8")
-)[COURSE];
+const { course, key } = sampleCourse(COURSE, 2);
 const quizzes: { id: number; questions: { id: number }[] }[] =
   course.ungroupedQuizzes;
 const learner = makeTestVolunteer({
@@ -53,6 +46,7 @@ test.describe.serial("Training quizzes (#817)", () => {
 
   test.beforeAll(async () => {
     await cleanupAllTestData();
+    await loadCourse(COURSE, 2);
     const db = getPool();
     for (const v of [learner, coordinator]) await insertVolunteer(v);
     await assignRole(coordinator.shiftboardId, ROLE_VOLUNTEER_COORDINATOR_ID);
@@ -85,6 +79,7 @@ test.describe.serial("Training quizzes (#817)", () => {
       learner.shiftboardId,
     ]);
     await db.execute("DELETE FROM op_content WHERE slug = 'training.e2e.817'");
+    await clearCourses();
     await cleanupAllTestData();
     await closePool();
   });

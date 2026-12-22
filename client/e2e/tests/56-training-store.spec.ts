@@ -8,6 +8,7 @@ import { expect, test } from "@playwright/test";
 import type { RowDataPacket } from "mysql2";
 
 import { closePool, getPool } from "../helpers/db";
+import { sampleCourse } from "../helpers/sampleCourse";
 import { buildSessionCookieHeader } from "../helpers/session";
 
 // #978: course content can live in the database and a media directory instead
@@ -51,27 +52,46 @@ const tmp = () => {
   tmps.push(fs.mkdtempSync(path.join(os.tmpdir(), "training-")));
   return tmps[tmps.length - 1];
 };
-const isPointer = (file: string) =>
-  fs.statSync(file).size < 200 && read(file).startsWith("version https://");
-// this repository's content as one directory, the layout export writes.
-// Pictures are left out where Git LFS didn't fetch them (CI).
-const repoCopy = () => {
+// a content directory holding the sample course as `slug`
+const contentDir = (slug: string, text?: string) => {
   const dir = tmp();
-  fs.copyFileSync(
-    path.join(bundled, "index.json"),
-    path.join(dir, "index.json")
+  fs.cpSync(sample, dir, { recursive: true });
+  const { course, key } = sampleCourse(slug);
+  if (text) course.overview.blocks = [{ type: "paragraph", text }];
+  fs.rmSync(path.join(dir, "courses/sample.json"));
+  fs.writeFileSync(
+    path.join(dir, `courses/${slug}.json`),
+    JSON.stringify(course)
   );
-  for (const sub of ["courses", "assets", "guides"]) {
-    fs.cpSync(path.join(bundled, sub), path.join(dir, sub), {
-      filter: (f) => fs.statSync(f).isDirectory() || !isPointer(f),
-      recursive: true,
-    });
-  }
-  fs.copyFileSync(
-    path.join(client, "src/lib/trainingAnswers.json"),
-    path.join(dir, "trainingAnswers.json")
+  fs.writeFileSync(
+    path.join(dir, "index.json"),
+    read(sample, "index.json")
+      .replaceAll('"sample"', `"${slug}"`)
+      .replace("/sample.json", `/${slug}.json`)
+  );
+  fs.writeFileSync(
+    path.join(dir, "trainingAnswers.json"),
+    JSON.stringify({ [slug]: key })
   );
   return dir;
+};
+
+// The repository ships no course files (#978), so the bundled layer is empty:
+// these tests put one course there themselves. "wx" never overwrites real
+// content someone has placed locally.
+const bundledCourse = path.join(bundled, "courses/basics.json");
+const bundledKeys = path.join(client, "src/lib/trainingAnswers.json");
+const written: string[] = [];
+const writeBundled = () => {
+  const { course, key } = sampleCourse("basics");
+  fs.mkdirSync(path.dirname(bundledCourse), { recursive: true });
+  for (const [file, body] of [
+    [bundledCourse, course],
+    [bundledKeys, { basics: key }],
+  ] as const) {
+    fs.writeFileSync(file, JSON.stringify(body), { flag: "wx" });
+    written.push(file);
+  }
 };
 const files = (dir: string) =>
   (fs.readdirSync(dir, { recursive: true }) as string[])
@@ -104,17 +124,19 @@ const answers = (quiz: { questions: { id: number }[] }, key: object) =>
 
 test.describe.serial("training content store (#978)", () => {
   test.setTimeout(120_000);
-  test.beforeAll(clear);
+  test.beforeAll(async () => {
+    await clear();
+    writeBundled();
+  });
   test.afterAll(async () => {
     await clear();
     await closePool();
     for (const dir of tmps) fs.rmSync(dir, { force: true, recursive: true });
+    for (const file of written) fs.rmSync(file);
   });
 
-  test("every course imports and exports byte for byte; again changes nothing", async ({
-    request,
-  }) => {
-    const source = repoCopy();
+  test("content imports and exports byte for byte; again changes nothing", async () => {
+    const source = sample;
     expect(await ok("import", source, "--dry-run")).toContain("dry run");
     expect(await count()).toBe(0);
 
@@ -124,20 +146,6 @@ test.describe.serial("training content store (#978)", () => {
       /0 to write, 0 to delete, \d+ unch/
     );
     expect(await count(true)).toBe(versions);
-
-    // every file a loaded course names is still served, byte for byte
-    const text = files(source)
-      .filter((f) => f === "index.json" || f.startsWith("courses"))
-      .map((f) => read(source, f))
-      .join("");
-    for (const ref of new Set(
-      text.match(/\/training\/(assets|guides)\/[^"\\]+/g)
-    )) {
-      const res = await request.get(ref);
-      expect(res.status(), ref).toBe(200);
-      const file = fs.readFileSync(path.join(client, "public", ref));
-      expect((await res.body()).equals(file), ref).toBe(true);
-    }
 
     const out = tmp();
     await ok("export", out);
@@ -156,20 +164,9 @@ test.describe.serial("training content store (#978)", () => {
   }) => {
     await clear();
     const url = "/training/courses/basics.json";
-    expect(await (await request.get(url)).text()).toBe(
-      read(bundled, "courses/basics.json")
-    );
+    expect(await (await request.get(url)).text()).toBe(read(bundledCourse));
 
-    const dir = repoCopy();
-    const course = JSON.parse(read(dir, "courses/basics.json"));
-    course.overview.blocks = [
-      { type: "paragraph", text: "E2E text from the store" },
-    ];
-    fs.writeFileSync(
-      path.join(dir, "courses/basics.json"),
-      JSON.stringify(course)
-    );
-    await ok("import", dir);
+    await ok("import", contentDir("basics", "E2E text from the store"));
     await page.goto("/training/basics");
     await expect(page.getByText("E2E text from the store")).toBeVisible();
     expect(await (await request.get(url)).text()).toContain(
@@ -267,15 +264,9 @@ test.describe.serial("training content store (#978)", () => {
     expect(await grade("sample", duck, answers(duck, key))).toBe(true);
     expect(await grade("sample", duck, { 9100011: 9100112 })).toBe(false);
     // and a course only the bundled files have can still be passed
-    const [beast] = JSON.parse(
-      read(bundled, "courses/databeast.json")
-    ).ungroupedQuizzes;
-    const bundledKey = JSON.parse(
-      read(client, "src/lib/trainingAnswers.json")
-    ).databeast;
-    expect(await grade("databeast", beast, answers(beast, bundledKey))).toBe(
-      true
-    );
+    const { course: only, key: onlyKey } = sampleCourse("basics");
+    const [quiz] = only.ungroupedQuizzes;
+    expect(await grade("basics", quiz, answers(quiz, onlyKey))).toBe(true);
   });
 
   test("access is unchanged: content public, answer keys never served", async ({
@@ -336,9 +327,9 @@ test.describe.serial("training content store (#978)", () => {
   test("import guards: no silent deletes, no LFS pointers, no public export", async ({
     request,
   }) => {
-    // the store holds the sample: this repository's index would drop it
+    // the store holds the sample: another course's index would drop it
     const before = await count();
-    const refused = await run("import", repoCopy());
+    const refused = await run("import", contentDir("other"));
     expect(refused.ok).toBe(false);
     expect(refused.out).toContain("would drop sample");
     expect(await count()).toBe(before);
@@ -369,7 +360,7 @@ test.describe.serial("training content store (#978)", () => {
     expect(await ok("import", out)).toContain("change  assets/sample-duck.png");
     expect((await request.get(png)).status()).toBe(200);
 
-    await ok("import", repoCopy(), "--delete");
+    await ok("import", contentDir("other"), "--delete");
     const [rows] = await getPool().query<RowDataPacket[]>(
       "SELECT path FROM op_training_docs WHERE path = 'courses/sample.json'"
     );

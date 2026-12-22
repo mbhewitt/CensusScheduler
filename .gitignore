@@ -36,3 +36,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# course content is loaded from outside this public repository (#978)
+client/public/training/courses/
+client/public/training/assets/
+client/public/training/guides/
+client/public/training/index.json
+client/src/lib/trainingAnswers.json
+client/src/lib/trainingWhy.json
