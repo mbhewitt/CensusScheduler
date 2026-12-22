@@ -5,6 +5,7 @@ import {
 import {
   Alert,
   Autocomplete,
+  Box,
   Button,
   CircularProgress,
   DialogActions,
@@ -357,7 +358,8 @@ export const ShiftVolunteersDialogAdd = ({
             (!noSignup &&
               slotsTotal - slotsFilled > 0 &&
               (roleRequiredId === 0 ||
-                volunteerSelected?.roleList?.some(
+                !volunteerSelected ||
+                volunteerSelected.roleList?.some(
                   ({ id: roleId }: { id: number }) => roleId === roleRequiredId
                 )));
 
@@ -509,6 +511,27 @@ export const ShiftVolunteersDialogAdd = ({
     default: {
       throw new Error(`Unknown check-in type: ${checkInType}`);
     }
+  }
+
+  // #807: once a position with roles is chosen, offer their holders first
+  const positionRoleIds =
+    positionList.find(
+      ({ timePositionId }) => timePositionId === timePositionIdShiftWatch
+    )?.positionRoleIds ?? [];
+  const holderIds = new Set(
+    dataVolunteerList
+      .filter(({ roleList }) =>
+        roleList.some(({ id }) => positionRoleIds.includes(id))
+      )
+      .map((item) => item.shiftboardId)
+  );
+  const isHolder = (option: IVolunteerOption) =>
+    holderIds.has(option.shiftboardId);
+  if (positionRoleIds.length > 0) {
+    // stable sort: still by name inside each group
+    volunteerListDisplay = [...volunteerListDisplay].sort(
+      (a, b) => Number(isHolder(b)) - Number(isHolder(a))
+    );
   }
 
   // form submission
@@ -804,6 +827,26 @@ export const ShiftVolunteersDialogAdd = ({
                   }
                   onChange={(_event, value) => field.onChange(value)}
                   options={volunteerListDisplay}
+                  groupBy={
+                    positionRoleIds.length > 0
+                      ? (option) =>
+                          isHolder(option) ? "Has the role" : "Everyone else"
+                      : undefined
+                  }
+                  renderOption={({ key, ...props }, option) => (
+                    <Box
+                      component="li"
+                      key={`${key}-${option.shiftboardId}`}
+                      {...props}
+                      sx={
+                        positionRoleIds.length > 0 && !isHolder(option)
+                          ? { color: "text.secondary" }
+                          : undefined
+                      }
+                    >
+                      {option.label}
+                    </Box>
+                  )}
                   renderInput={(params) => (
                     <TextField
                       {...params}
@@ -846,7 +889,6 @@ export const ShiftVolunteersDialogAdd = ({
                   <Select
                     {...field}
                     error={Boolean(errors.timePositionIdShift)}
-                    disabled={!volunteerWatch}
                     label="Position *"
                     labelId="timePositionIdShift"
                     onChange={(event) => {

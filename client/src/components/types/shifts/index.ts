@@ -51,6 +51,8 @@ export interface IResShiftPositionCountItem {
   noSignup: boolean; // #807: only the system or an Admin adds people
   positionId: number;
   positionName: string;
+  // #807: the required role and the roles it gives; holders are offered first
+  positionRoleIds: number[];
   prerequisiteId: number;
   roleRequiredId: number;
   slotsFilled: number;
