@@ -85,5 +85,13 @@ test.describe("Admin Shift Types", () => {
     await page.waitForURL(/\/shifts\/types\/update\/\d+/, {
       timeout: 10_000,
     });
+
+    // the seeded day and times show, not blank fields
+    await expect(
+      page.getByRole("group", { name: "Start time" }).first()
+    ).toContainText("10:00", { timeout: 15_000 });
+    await expect(
+      page.getByRole("group", { name: "End time" }).first()
+    ).toContainText("14:00");
   });
 });

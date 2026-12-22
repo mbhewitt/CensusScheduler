@@ -194,12 +194,40 @@ export async function insertFullShift(s: TestShiftSetup): Promise<void> {
     [s.shiftNameId, s.shiftName, s.categoryId, s.offPlaya ? 1 : 0]
   );
 
-  // Shift time (remove_shift_time must be false)
+  // The event dates the shift falls on, added when missing as lib/shiftTimes.ts
+  // ensureDateId does (the app only writes shift times on a listed day)
+  for (const day of [s.startTime, s.endTime]) {
+    await db.execute(
+      `INSERT IGNORE INTO op_dates (date, datename)
+       SELECT DATE(?), CONCAT('E2E ', DATE(?)) FROM DUAL
+       WHERE NOT EXISTS
+         (SELECT 1 FROM op_dates WHERE date = DATE(?) AND delete_date = false)`,
+      [day, day, day]
+    );
+  }
+
+  // Shift time (remove_shift_time must be false), with the "HH:mm" text and date
+  // link the app writes beside it (pages/api/shifts/types): the type editor
+  // reads only those
   await db.execute(
     `INSERT IGNORE INTO op_shift_times
-       (shift_times_id, shift_name_id, start_time, end_time, remove_shift_time, add_shift_time)
-     VALUES (?, ?, ?, ?, 0, 1)`,
-    [s.shiftTimesId, s.shiftNameId, s.startTime, s.endTime]
+       (shift_times_id, shift_name_id, start_time, end_time,
+        start_time_text, end_time_text, start_date_id, end_date_id,
+        remove_shift_time, add_shift_time)
+     VALUES (?, ?, ?, ?, DATE_FORMAT(?, '%H:%i'), DATE_FORMAT(?, '%H:%i'),
+       (SELECT date_id FROM op_dates WHERE date = DATE(?) AND delete_date = false LIMIT 1),
+       (SELECT date_id FROM op_dates WHERE date = DATE(?) AND delete_date = false LIMIT 1),
+       0, 1)`,
+    [
+      s.shiftTimesId,
+      s.shiftNameId,
+      s.startTime,
+      s.endTime,
+      s.startTime,
+      s.endTime,
+      s.startTime,
+      s.endTime,
+    ]
   );
 
   // Time-position (the slot; remove_time_position must be false)
@@ -354,6 +382,8 @@ export async function cleanupAllTestData(): Promise<void> {
     "DELETE st FROM op_shift_times st JOIN op_shift_name sn ON sn.shift_name_id = st.shift_name_id WHERE sn.shift_name LIKE 'E2E %'"
   );
   await db.execute("DELETE FROM op_shift_name WHERE shift_name LIKE 'E2E %'");
+  // the event dates insertFullShift added
+  await db.execute("DELETE FROM op_dates WHERE datename LIKE 'E2E %'");
   await db.execute("DELETE FROM op_position_type WHERE position LIKE 'E2E %'");
   await db.execute(
     "DELETE FROM op_shift_category WHERE shift_category LIKE 'E2E %'"
