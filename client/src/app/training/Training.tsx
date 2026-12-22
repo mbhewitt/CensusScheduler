@@ -26,6 +26,9 @@ import { checkIsAuthenticated } from "@/utils/checkIsRoleExist";
 
 interface ITrainingProps {
   courses: CourseIndexEntry[];
+  // courses that open after sign-in (#992): set only for a signed-out visitor
+  // off-playa, and then `courses` holds just the open one
+  signInTitles?: string[];
 }
 
 // The welcome course was exported from the Census Community space itself.
@@ -36,7 +39,7 @@ const INTRO_SLUGS = ["welcome", "basics"];
 // Census Community and each course on Hive, and tuck the bundled copies into a
 // small link row at the bottom. On playa (build flag or provisioned tablet)
 // Hive doesn't load, so the bundled copies stay front and center.
-export const Training = ({ courses }: ITrainingProps) => {
+export const Training = ({ courses, signInTitles }: ITrainingProps) => {
   const isOnPlaya = useIsOnPlaya();
   const {
     developerModeState: { accountType },
@@ -57,6 +60,28 @@ export const Training = ({ courses }: ITrainingProps) => {
   const offlineCourses = isAuthenticated
     ? courses
     : courses.filter((c) => INTRO_SLUGS.includes(c.slug));
+
+  // what a signed-out visitor sees of the courses they can't open yet (#992)
+  const lockedTitles = signInTitles?.map((title) => (
+    <Typography component="li" key={title}>
+      <strong>{title}</strong>
+    </Typography>
+  ));
+  const signInPrompt = signInTitles && (
+    <Box sx={{ my: 2 }}>
+      <Typography sx={{ mb: 1 }}>
+        Census Welcome and Overview is open to everyone. The other courses open
+        after you sign in.
+      </Typography>
+      <Button
+        component={NextLink}
+        href="/sign-in?returnTo=%2Ftraining"
+        variant="contained"
+      >
+        Sign in
+      </Button>
+    </Box>
+  );
 
   return (
     <>
@@ -136,7 +161,9 @@ export const Training = ({ courses }: ITrainingProps) => {
                         {course.summary && <>: {course.summary}</>}
                       </Typography>
                     ))}
+                    {lockedTitles}
                   </Stack>
+                  {signInPrompt}
                   <Typography color="text.secondary" sx={{ mt: 1 }}>
                     Not sure which role fits you? Read about the{" "}
                     <Link component={NextLink} href="/#volunteer-roles">
@@ -175,7 +202,7 @@ export const Training = ({ courses }: ITrainingProps) => {
                     signed up for. Your account page lists which ones you need.
                   </Typography>
                   <Typography color="text.secondary">
-                    Anyone can review these, no login required.{" "}
+                    {!signInTitles && "Anyone can review these, no login required. "}
                     <strong>Sign in first</strong> if a course is required for a
                     shift you&apos;re doing this season, so your completion is
                     recorded toward that role.
@@ -222,6 +249,16 @@ export const Training = ({ courses }: ITrainingProps) => {
                   </Card>
                 ))}
               </Stack>
+              {signInTitles && (
+                <Card sx={{ mt: 2 }}>
+                  <CardContent>
+                    <Stack component="ul" spacing={1} sx={{ mt: 0, pl: 3 }}>
+                      {lockedTitles}
+                    </Stack>
+                    {signInPrompt}
+                  </CardContent>
+                </Card>
+              )}
             </Box>
           </>
         )}
