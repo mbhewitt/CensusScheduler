@@ -2,6 +2,10 @@ import path from "path";
 
 import { defineConfig, devices } from "@playwright/test";
 
+// Shift times are playa-local and the server compares them as such; run the
+// app, the browser and the fixtures on that clock (CI's default is UTC).
+process.env.TZ ??= "America/Los_Angeles";
+
 const clientDir = path.resolve(__dirname, "..");
 
 export default defineConfig({
