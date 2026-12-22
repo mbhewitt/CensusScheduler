@@ -108,7 +108,7 @@ export const ShiftPositionsForm = ({
         <Card>
           <CardContent>
             <Grid container spacing={2}>
-              <Grid size={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <Controller
                   control={control}
                   name="name"
@@ -145,7 +145,7 @@ export const ShiftPositionsForm = ({
                   }}
                 />
               </Grid>
-              <Grid size={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <FormGroup row>
                   <Controller
                     control={control}
@@ -181,7 +181,7 @@ export const ShiftPositionsForm = ({
                   />
                 </FormGroup>
               </Grid>
-              <Grid size={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <Controller
                   control={control}
                   name="role.name"
@@ -207,7 +207,7 @@ export const ShiftPositionsForm = ({
                   )}
                 />
               </Grid>
-              <Grid size={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <Controller
                   control={control}
                   name="hiddenRole.name"
@@ -232,7 +232,7 @@ export const ShiftPositionsForm = ({
                   )}
                 />
               </Grid>
-              <Grid size={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <Controller
                   control={control}
                   name="prerequisite.name"
@@ -258,7 +258,7 @@ export const ShiftPositionsForm = ({
                   )}
                 />
               </Grid>
-              <Grid size={3}>
+              <Grid size={{ xs: 6, sm: 3 }}>
                 <Controller
                   control={control}
                   name="startTimeOffset"
@@ -272,7 +272,7 @@ export const ShiftPositionsForm = ({
                   )}
                 />
               </Grid>
-              <Grid size={3}>
+              <Grid size={{ xs: 6, sm: 3 }}>
                 <Controller
                   control={control}
                   name="endTimeOffset"

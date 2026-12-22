@@ -55,7 +55,7 @@ export const DeveloperMode = () => {
   // ------------------------------------------------------------
   return (
     <Grid container>
-      <Grid size={6}>
+      <Grid size={{ xs: 12, sm: 6 }}>
         <FormGroup>
           <FormControlLabel
             control={

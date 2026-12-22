@@ -84,7 +84,7 @@ export const ShiftTypesPositionDialogAdd = ({
             </Typography>
           </DialogContentText>
         </Grid>
-        <Grid size={6}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <Controller
             control={control}
             name="positionAdd.name"
@@ -149,7 +149,7 @@ export const ShiftTypesPositionDialogAdd = ({
             }}
           />
         </Grid>
-        <Grid size={6}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <FormGroup row>
             <Controller
               control={control}
@@ -187,7 +187,7 @@ export const ShiftTypesPositionDialogAdd = ({
             />
           </FormGroup>
         </Grid>
-        <Grid size={6}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <Controller
             control={control}
             name="positionAdd.role"
@@ -202,7 +202,7 @@ export const ShiftTypesPositionDialogAdd = ({
             )}
           />
         </Grid>
-        <Grid size={6}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <Controller
             control={control}
             name="positionAdd.prerequisite"
@@ -217,7 +217,7 @@ export const ShiftTypesPositionDialogAdd = ({
             )}
           />
         </Grid>
-        <Grid size={6}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <Controller
             control={control}
             name="positionAdd.startTimeOffset"
@@ -232,7 +232,7 @@ export const ShiftTypesPositionDialogAdd = ({
             )}
           />
         </Grid>
-        <Grid size={6}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <Controller
             control={control}
             name="positionAdd.endTimeOffset"
@@ -270,7 +270,7 @@ export const ShiftTypesPositionDialogAdd = ({
             </Typography>
           </DialogContentText>
         </Grid>
-        <Grid size={6}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <Controller
             control={control}
             name="positionAdd.alias"
@@ -287,7 +287,7 @@ export const ShiftTypesPositionDialogAdd = ({
             )}
           />
         </Grid>
-        <Grid size={3}>
+        <Grid size={{ xs: 6, sm: 3 }}>
           <Controller
             control={control}
             name="positionAdd.slots"
@@ -308,7 +308,7 @@ export const ShiftTypesPositionDialogAdd = ({
             }}
           />
         </Grid>
-        <Grid size={3}>
+        <Grid size={{ xs: 6, sm: 3 }}>
           <Controller
             control={control}
             name="positionAdd.sapPoints"

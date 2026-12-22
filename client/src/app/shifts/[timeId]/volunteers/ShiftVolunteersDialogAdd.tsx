@@ -637,7 +637,7 @@ export const ShiftVolunteersDialogAdd = ({
   } else if (trainingListFiltered.length > 0) {
     trainingDisplay = (
       <>
-        <Grid size={6}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <Controller
             control={control}
             name="timeIdTraining"
@@ -712,7 +712,7 @@ export const ShiftVolunteersDialogAdd = ({
             }}
           />
         </Grid>
-        <Grid size={6}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <Controller
             control={control}
             name="timePositionIdTraining"
@@ -789,7 +789,7 @@ export const ShiftVolunteersDialogAdd = ({
     >
       <form autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
         <Grid container spacing={2}>
-          <Grid size={6}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <Controller
               control={control}
               name="volunteer"
@@ -834,7 +834,7 @@ export const ShiftVolunteersDialogAdd = ({
               }}
             />
           </Grid>
-          <Grid size={6}>
+          <Grid size={{ xs: 12, sm: 6 }}>
             <Controller
               control={control}
               name="timePositionIdShift"

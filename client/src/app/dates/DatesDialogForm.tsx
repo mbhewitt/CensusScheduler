@@ -32,7 +32,7 @@ export const DatesDialogForm = ({
   // ------------------------------------------------------------
   return (
     <Grid container spacing={2}>
-      <Grid size={6}>
+      <Grid size={{ xs: 12, sm: 6 }}>
         <Controller
           control={control}
           name="date"
@@ -59,7 +59,7 @@ export const DatesDialogForm = ({
           )}
         />
       </Grid>
-      <Grid size={6}>
+      <Grid size={{ xs: 12, sm: 6 }}>
         <Controller
           control={control}
           name="name"

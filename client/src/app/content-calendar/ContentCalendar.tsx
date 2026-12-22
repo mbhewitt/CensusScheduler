@@ -14,6 +14,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableContainer,
   TableHead,
   TableRow,
   TextField,
@@ -122,47 +123,49 @@ export const ContentCalendar = () => {
               </Button>
             </Stack>
             {problem && <Typography color="error">{problem}</Typography>}
-            <Table size="small">
-              <TableHead>
-                <TableRow>
-                  <TableCell>Update by</TableCell>
-                  <TableCell>Release</TableCell>
-                  <TableCell>What</TableCell>
-                  <TableCell>Owner</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell />
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {data?.entries.map((e) => (
-                  <TableRow key={e.entryId}>
-                    <TableCell>{e.updateBy ?? "—"}</TableCell>
-                    <TableCell>{e.releaseAt ?? "—"}</TableCell>
-                    <TableCell>
-                      {e.link ? <Link href={e.link}>{e.title}</Link> : e.title}
-                      {e.checklistItem && (
-                        <Typography color="text.secondary" variant="body2">
-                          Hides checklist item “{e.checklistItem}” until release
-                        </Typography>
-                      )}
-                    </TableCell>
-                    <TableCell>{e.ownerName ?? "—"}</TableCell>
-                    <TableCell>
-                      <Chip
-                        color={STATUS[e.status].color}
-                        label={STATUS[e.status].label}
-                        size="small"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Button onClick={() => setEdit(e)} size="small">
-                        Edit
-                      </Button>
-                    </TableCell>
+            <TableContainer>
+              <Table size="small">
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Update by</TableCell>
+                    <TableCell>Release</TableCell>
+                    <TableCell>What</TableCell>
+                    <TableCell>Owner</TableCell>
+                    <TableCell>Status</TableCell>
+                    <TableCell />
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHead>
+                <TableBody>
+                  {data?.entries.map((e) => (
+                    <TableRow key={e.entryId}>
+                      <TableCell>{e.updateBy ?? "—"}</TableCell>
+                      <TableCell>{e.releaseAt ?? "—"}</TableCell>
+                      <TableCell>
+                        {e.link ? <Link href={e.link}>{e.title}</Link> : e.title}
+                        {e.checklistItem && (
+                          <Typography color="text.secondary" variant="body2">
+                            Hides checklist item “{e.checklistItem}” until release
+                          </Typography>
+                        )}
+                      </TableCell>
+                      <TableCell>{e.ownerName ?? "—"}</TableCell>
+                      <TableCell>
+                        <Chip
+                          color={STATUS[e.status].color}
+                          label={STATUS[e.status].label}
+                          size="small"
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Button onClick={() => setEdit(e)} size="small">
+                          Edit
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
             {data && !data.entries.length && (
               <Typography sx={{ mt: 2 }}>Nothing for {year} yet.</Typography>
             )}

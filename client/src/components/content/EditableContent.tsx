@@ -336,8 +336,18 @@ export const VersionHistoryDialog = ({
   return (
     <Dialog fullWidth maxWidth="lg" onClose={onClose} open>
       <DialogTitle>Version history</DialogTitle>
-      <DialogContent dividers sx={{ display: "flex", gap: 2 }}>
-        <List dense sx={{ flex: "0 0 240px", overflowY: "auto" }}>
+      <DialogContent
+        dividers
+        sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, gap: 2 }}
+      >
+        <List
+          dense
+          sx={{
+            flex: { xs: "0 0 auto", sm: "0 0 240px" },
+            maxHeight: { xs: 180, sm: "none" },
+            overflowY: "auto",
+          }}
+        >
           {versions.map((v) => (
             <ListItemButton
               key={v.id}

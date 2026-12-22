@@ -49,9 +49,11 @@ const theme = createTheme({
         disableElevation: true,
       },
       styleOverrides: {
-        root: {
+        root: ({ theme }) => ({
           textTransform: "none",
-        },
+          // #268: thumb-sized on phones
+          [theme.breakpoints.down("sm")]: { minHeight: 44 },
+        }),
         contained: ({ theme }) => ({
           background: theme.palette.secondary.main,
           "&:hover": {
@@ -79,6 +81,9 @@ const theme = createTheme({
             span: { color: COLOR_CENSUS_PINK, textDecoration: "underline" },
           },
           // reports end
+          // UX-60: long addresses and links wrap instead of being cut off.
+          // Not "anywhere": that also lets buttons shrink to one letter wide.
+          overflowWrap: "break-word",
         }),
       },
     },
@@ -191,6 +196,27 @@ const theme = createTheme({
         root: ({ theme }) => ({
           minWidth: "auto",
           paddingRight: theme.spacing(2),
+        }),
+      },
+    },
+    MuiTableContainer: {
+      styleOverrides: {
+        // #268: a soft shadow at an edge says there is more to swipe to
+        root: ({ theme }) => {
+          const fade = (side: string) =>
+            `linear-gradient(to ${side}, rgba(255,255,255,0), ${theme.palette.background.paper}) ${side} / 40px 100% no-repeat local`;
+          const shade = (side: string) =>
+            `radial-gradient(farthest-side at ${side === "left" ? "0" : "100%"} 50%, rgba(0,0,0,0.25), rgba(0,0,0,0)) ${side} / 14px 100% no-repeat scroll`;
+          return {
+            background: `${fade("left")}, ${fade("right")}, ${shade("left")}, ${shade("right")} ${theme.palette.background.paper}`,
+          };
+        },
+      },
+    },
+    MuiToggleButton: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          [theme.breakpoints.down("sm")]: { minHeight: 44 },
         }),
       },
     },
