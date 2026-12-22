@@ -41,7 +41,7 @@ test.describe("on-playa preview (#645)", () => {
   }) => {
     await signInAs(page, admin);
     await page.goto("/settings");
-    const toggle = page.getByRole("checkbox", { name: "On-playa preview" });
+    const toggle = page.getByRole("switch", { name: "On-playa preview" });
     const chip = page.getByRole("button", { name: "On-playa preview" });
     await expect(toggle).not.toBeChecked();
     await expect(chip).toHaveCount(0);
