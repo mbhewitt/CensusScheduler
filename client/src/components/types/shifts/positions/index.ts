@@ -17,6 +17,8 @@ export interface IReqShiftPositionItem {
     id: number;
   };
   startTimeOffset: number;
+  // #534: required trainings; omitted = leave as they are
+  trainingIds?: number[];
 }
 export interface IResShiftPositionItem {
   critical: boolean;
@@ -34,6 +36,7 @@ export interface IResShiftPositionItem {
     name: string;
   };
   startTimeOffset: number;
+  trainingIds: number[];
 }
 
 // detaults
@@ -42,6 +45,7 @@ export interface IResShiftPositionDefaults {
   positionList: IResShiftPositionRowItem[];
   prerequisiteList: IResShiftPositionPrerequisiteItem[];
   roleList: IResShiftPositionRoleItem[];
+  trainingList: IResShiftPositionRoleItem[];
 }
 export interface IResShiftPositionPrerequisiteItem {
   id: number;

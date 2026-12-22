@@ -74,10 +74,27 @@ const shiftPositionDefaults = async (
         return resRoleItem;
       });
 
+      // #534
+      const [dbTrainingList] = await pool.query<RowDataPacket[]>(
+        `SELECT
+          training_id,
+          training_name
+        FROM op_trainings
+        WHERE delete_training=false
+        ORDER BY training_name COLLATE utf8mb4_general_ci`
+      );
+      const resTrainingList = dbTrainingList.map(
+        ({ training_id, training_name }) => ({
+          id: training_id,
+          name: training_name,
+        })
+      );
+
       return res.status(200).json({
         positionList: resPositionList,
         prerequisiteList: resPrerequisiteList,
         roleList: resRoleList,
+        trainingList: resTrainingList,
       });
     }
 
