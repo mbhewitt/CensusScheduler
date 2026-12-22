@@ -105,7 +105,7 @@ export const ShiftTypesCreate = () => {
 
   // logic
   // ------------------------------------------------------------
-  if (errorDefaults) return <ErrorPage />;
+  if (errorDefaults) return <ErrorPage error={errorDefaults} />;
   if (!dataDefaults) return <Loading />;
 
   const handlePositionRemove = (index: number, name: string) => {

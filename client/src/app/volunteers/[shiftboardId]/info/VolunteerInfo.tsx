@@ -476,7 +476,7 @@ export const VolunteerInfo = ({
 
   // logic
   // ------------------------------------------------------------
-  if (error) return <ErrorPage />;
+  if (error) return <ErrorPage error={error} />;
   if (!data) return <Loading />;
 
   const {

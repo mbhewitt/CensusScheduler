@@ -571,7 +571,7 @@ export const DataEntry = () => {
     fetcherGet
   );
 
-  if (error) return <ErrorPage />;
+  if (error) return <ErrorPage error={error} />;
   if (!data) return <Loading />;
   const { access } = data;
   const tabs: [View, string][] = [

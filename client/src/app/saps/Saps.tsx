@@ -114,7 +114,7 @@ export const Saps = () => {
     return () => clearInterval(id);
   }, [mutate, uploading]);
 
-  if (peopleError) return <ErrorPage />;
+  if (peopleError) return <ErrorPage error={peopleError} />;
   if (!peopleData) return <Loading />;
 
   const { availableDates, people, burnYear } = peopleData;

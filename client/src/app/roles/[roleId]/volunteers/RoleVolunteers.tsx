@@ -100,7 +100,7 @@ export const RoleVolunteers = ({ roleId }: IRoleVolunteersProps) => {
 
   // logic
   // ------------------------------------------------------------
-  if (errorRoleItem || errorRoleVolunteerList) return <ErrorPage />;
+  if (errorRoleItem || errorRoleVolunteerList) return <ErrorPage error={errorRoleItem || errorRoleVolunteerList} />;
   if (!dataRoleItem || !dataRoleVolunteerList) return <Loading />;
 
   // prepare datatable

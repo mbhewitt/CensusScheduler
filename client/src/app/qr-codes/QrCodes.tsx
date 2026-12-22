@@ -57,7 +57,7 @@ export const QrCodes = () => {
   const [dlAnchor, setDlAnchor] = useState<null | HTMLElement>(null);
   const [dlRow, setDlRow] = useState<IQrCode | null>(null);
 
-  if (error) return <ErrorPage />;
+  if (error) return <ErrorPage error={error} />;
   if (!data) return <Loading />;
 
   const burnYear = data.burnYear ?? new Date().getFullYear();
