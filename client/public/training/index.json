@@ -79,6 +79,20 @@
         "questions": 0
       },
       "file": "/training/courses/data-entry.json"
+    },
+    {
+      "slug": "data-entry-lead",
+      "title": "Data Entry Shift Lead",
+      "summary": "For Data Entry Shift Leads: the whole shift, from switching on the computers to copying the data.",
+      "image": null,
+      "counts": {
+        "sections": 6,
+        "lessons": 30,
+        "quizzes": 6,
+        "questions": 18
+      },
+      "file": "/training/courses/data-entry-lead.json",
+      "appOnly": true
     }
   ]
 }
