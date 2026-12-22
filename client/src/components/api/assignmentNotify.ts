@@ -3,7 +3,12 @@ import type { Pool } from "mysql2/promise";
 
 import { emailText } from "@/lib/emailTemplates";
 import { htmlToText } from "@/utils/richText";
-import { enqueueEmail } from "lib/mail";
+import { enqueueEmail, supersedeQueuedByDedupeKey } from "lib/mail";
+
+// #391: marks one volunteer's queued "you're on this position" email, so a
+// removal can cancel it out while it is still unsent.
+const assignmentDedupeKey = (shiftboardId: number, timePositionId: number) =>
+  `assign:${shiftboardId}:${timePositionId}`;
 
 // #309 — when a volunteer is assigned to a shift (admin or self),
 // email them with the details + an .ics so the event lands in their
@@ -340,6 +345,7 @@ export async function notifyAssignment(
         }
       : undefined,
     category: "assignment",
+    dedupeKey: assignmentDedupeKey(shiftboardId, Number(timePositionId)),
   });
 }
 
@@ -494,6 +500,16 @@ export async function notifyRemoval(
           method: "CANCEL",
         })
       : null;
+
+  // #391: removed before the assignment email left the queue, so neither one
+  // needs to go out. A canceled shift is not a removal: they are still on it.
+  if (cause.kind !== "shift-canceled") {
+    const superseded = await supersedeQueuedByDedupeKey(
+      assignmentDedupeKey(shiftboardId, Number(timePositionId)),
+      ctx.email
+    );
+    if (superseded > 0) return;
+  }
 
   await enqueueEmail({
     to: ctx.email,
