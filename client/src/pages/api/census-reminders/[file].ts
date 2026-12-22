@@ -3,6 +3,11 @@ import path from "node:path";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { FACTS, getFact } from "@/lib/facts";
+import {
+  pickReminders,
+  reminderIcs,
+  upcomingReminders,
+} from "@/lib/surveyReminders";
 import { pool } from "lib/database";
 
 const FILE_RE = /^[\w-]+\.ics$/;
@@ -30,14 +35,30 @@ const relink = (ics: string, link: string) =>
     })
     .join("\r\n");
 
-// GET /census-reminders/<file>.ics (rewritten here, #795 4c): the hosted
-// survey-reminder calendar files (#589) with the published calendar survey
-// link. Public, like the files.
+// GET /census-reminders/<file>.ics (rewritten here, #795 4c), with the
+// published calendar survey link. Public. survey-<name>.ics is built from the
+// event dates (#855); other names are the hosted files (#589), kept because
+// their links are already out.
 const censusReminder = async (req: NextApiRequest, res: NextApiResponse) => {
   const file = String(req.query.file ?? "");
   if (req.method !== "GET" || !FILE_RE.test(file)) {
     return res.status(404).end();
   }
+  const link = await getFact(pool, "fact.survey.link.calendar");
+  const send = (body: string) => {
+    res.setHeader("Content-Type", "text/calendar; charset=utf-8");
+    res.setHeader("Content-Disposition", "attachment");
+    return res.status(200).send(body);
+  };
+
+  const [, name] = file.match(/^survey-([\w-]+)\.ics$/) ?? [];
+  if (name) {
+    const { reminders, year } = await upcomingReminders(pool);
+    const picked = pickReminders(reminders, name);
+    if (!year || !picked.length) return res.status(404).end();
+    return send(reminderIcs(picked, year, link));
+  }
+
   let ics: string;
   try {
     ics = await fs.readFile(
@@ -47,10 +68,7 @@ const censusReminder = async (req: NextApiRequest, res: NextApiResponse) => {
   } catch {
     return res.status(404).end();
   }
-  const link = await getFact(pool, "fact.survey.link.calendar");
-  res.setHeader("Content-Type", "text/calendar; charset=utf-8");
-  res.setHeader("Content-Disposition", "attachment");
-  return res.status(200).send(link === BUILT_IN ? ics : relink(ics, link));
+  return send(link === BUILT_IN ? ics : relink(ics, link));
 };
 
 export default censusReminder;
