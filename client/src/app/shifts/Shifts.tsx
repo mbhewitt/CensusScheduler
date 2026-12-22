@@ -1,6 +1,15 @@
 "use client";
 
-import { Box, Chip, Container, lighten, Typography } from "@mui/material";
+import { GridView as GridViewIcon } from "@mui/icons-material";
+import {
+  Box,
+  Button,
+  Chip,
+  Container,
+  lighten,
+  Stack,
+  Typography,
+} from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import dayjs from "dayjs";
 import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
@@ -17,10 +26,13 @@ import { Hero } from "@/components/layout/Hero";
 import type { IResShiftRowItem } from "@/components/types/shifts";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { fetcherGet } from "@/utils/fetcher";
+import { cellText } from "@/utils/cellText";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
 import { getColorMap } from "@/utils/getColorMap";
 
-export const Shifts = () => {
+// The table view of the shift list (#481): ShiftsAgenda shows it to super admins
+// off playa only.
+export const Shifts = ({ onCardView }: { onCardView: () => void }) => {
   // context
   // ------------------------------------------------------------
   const {
@@ -346,6 +358,25 @@ export const Shifts = () => {
   let shiftDateCurrent = "";
   let shiftDateToggle = false;
   const optionListCustom = {
+    download: true,
+    downloadOptions: {
+      filename: `census-shifts-${dayjs().format("YYYY-MM-DD")}.csv`,
+      // what the table shows: the filtered rows and the visible columns
+      filterOptions: {
+        useDisplayedColumnsOnly: true,
+        useDisplayedRowsOnly: true,
+      },
+    },
+    // the Type cell is a chip; export its text. The BOM keeps Excel in UTF-8.
+    onDownload: (
+      buildHead: (columns: unknown) => string,
+      buildBody: (rows: unknown) => string,
+      columns: unknown,
+      rows: { data: unknown[] }[]
+    ) =>
+      "\uFEFF" +
+      buildHead(columns) +
+      buildBody(rows.map((row) => ({ ...row, data: row.data.map(cellText) }))),
     onFilterChange: (
       _: MUIDataTableColumn | null | string,
       filterList: string[][]
@@ -392,6 +423,11 @@ export const Shifts = () => {
       />
       <Container component="main">
         <Box component="section">
+          <Stack direction="row" justifyContent="flex-end" sx={{ my: 1 }}>
+            <Button onClick={onCardView} startIcon={<GridViewIcon />}>
+              Card view
+            </Button>
+          </Stack>
           <DataTable
             columnList={columnList}
             dataTable={dataTable}
