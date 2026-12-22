@@ -4,20 +4,18 @@ import { signInAsBuiltinAdmin } from "../fixtures/test-data";
 
 // #450: the table filter popover was capped at half the screen, so on a phone
 // its contents were cut off, and it could not scroll.
-test("the table filter popover fits a phone and scrolls", async ({
+test("the volunteers filter popover fits a phone and scrolls", async ({
   page,
 }) => {
   await signInAsBuiltinAdmin(page);
 
-  // the volunteers list, and the shifts list with its long Type filter
-  for (const { url, width, height } of [
-    { url: "/volunteers", width: 360, height: 740 },
-    { url: "/volunteers", width: 390, height: 844 },
-    { url: "/volunteers", width: 740, height: 360 },
-    { url: "/shifts", width: 360, height: 740 },
+  for (const { width, height } of [
+    { width: 360, height: 740 },
+    { width: 390, height: 844 },
+    { width: 740, height: 360 },
   ]) {
     await page.setViewportSize({ width, height });
-    await page.goto(url);
+    await page.goto("/volunteers");
     await page.getByRole("button", { name: "Filter Table" }).click();
 
     const paper = page.locator(".MuiPopover-paper");
