@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+import { Changes } from "@/app/training/Changes";
 import { TrainingPageView } from "@/app/training/TrainingCourse";
 import { slugToTrainingCode } from "@/lib/training";
 import { getCourse } from "@/lib/trainingContent";
@@ -29,6 +30,13 @@ export const generateMetadata = async (props: ITrainingPageProps) => {
 
 // #954: one page of a course (public, like the outline)
 const TrainingPagePage = async (props: ITrainingPageProps) => {
+  // page 0 = what changed since you last took it (returning volunteers)
+  const { pageId, slug } = await props.params;
+  if (pageId === "0") {
+    const changed = await getCourse(slug);
+    if (!changed) notFound();
+    return <Changes course={{ slug: changed.slug, title: changed.title }} />;
+  }
   const found = await find(props);
   if (!found) notFound();
   const { course, index, page } = found;
