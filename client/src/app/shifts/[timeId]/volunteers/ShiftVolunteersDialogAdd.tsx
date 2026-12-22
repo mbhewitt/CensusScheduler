@@ -20,7 +20,7 @@ import {
 import dayjs from "dayjs";
 import isBetween from "dayjs/plugin/isBetween";
 import { useSnackbar } from "notistack";
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
@@ -126,6 +126,11 @@ export const ShiftVolunteersDialogAdd = ({
   const volunteerWatch = watch("volunteer");
   const timeIdTrainingWatch = watch("timeIdTraining");
   const timePositionIdShiftWatch = watch("timePositionIdShift");
+  // #613: the "volunteer-position" pick that preflight said needs no training
+  const [exemptPick, setExemptPick] = useState("");
+  const isTrainingExempt =
+    exemptPick ===
+    `${volunteerWatch?.shiftboardId}-${timePositionIdShiftWatch}`;
   const {
     data: dataVolunteerList,
     error: errorVolunteerList,
@@ -228,6 +233,11 @@ export const ShiftVolunteersDialogAdd = ({
       .then((res) => (res.ok ? res.json() : null))
       .then((data: IResShiftAddPreflight | null) => {
         if (!isCurrent || !data) return;
+        setExemptPick(
+          data.trainingExempt
+            ? `${volunteerId}-${timePositionIdShiftWatch}`
+            : ""
+        );
         [
           ...data.blockers.map(({ message }) => message),
           ...data.warnings,
@@ -276,10 +286,12 @@ export const ShiftVolunteersDialogAdd = ({
   }
 
   const isAdmin = checkIsAdmin(accountType, roleList);
-  const prerequisiteIdWatch = positionList.find(
-    (shiftPositionItem) =>
-      shiftPositionItem.timePositionId === timePositionIdShiftWatch
-  )?.prerequisiteId;
+  const prerequisiteIdWatch = isTrainingExempt
+    ? 0
+    : positionList.find(
+        (shiftPositionItem) =>
+          shiftPositionItem.timePositionId === timePositionIdShiftWatch
+      )?.prerequisiteId;
   dayjs.extend(isBetween);
 
   // evaluate check-in type and available shifts and positions
@@ -525,9 +537,12 @@ export const ShiftVolunteersDialogAdd = ({
             timePositionIdShift === formValues.timePositionIdShift
         )
       );
-      const trainingAdd = dataTrainingList.find(
-        ({ id: timeIdTraining }) => timeIdTraining === formValues.timeIdTraining
-      );
+      const trainingAdd = isTrainingExempt
+        ? undefined
+        : dataTrainingList.find(
+            ({ id: timeIdTraining }) =>
+              timeIdTraining === formValues.timeIdTraining
+          );
       const trainingPositionAdd =
         dataTrainingVolunteerDetails?.positionList.find(
           ({ timePositionId: timePositionIdTraining }) =>
@@ -601,7 +616,14 @@ export const ShiftVolunteersDialogAdd = ({
   // ------------------------------------------------------------
   let trainingDisplay: React.ReactNode;
 
-  if (trainingItemFound) {
+  if (isTrainingExempt) {
+    trainingDisplay = (
+      <Alert severity="info">
+        No training sign-up needed: this volunteer is exempt from the training
+        for this position.
+      </Alert>
+    );
+  } else if (trainingItemFound) {
     trainingDisplay = (
       <Alert severity="info">
         This shift requires training, and you have already signed up for the

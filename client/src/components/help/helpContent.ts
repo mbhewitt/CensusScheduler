@@ -296,7 +296,7 @@ export const helpChecklistPage: IHelpPage = {
     {
       heading: "Complete required training courses",
       intro:
-        "Appears once you have signed up for a shift that needs training, and lists each course those shifts need. It checks off when every listed course shows as completed.",
+        "Appears once you have signed up for a shift that needs training, and lists each course those shifts need. It checks off when every listed course shows as completed. A course that shows as not required for you has been waived by Census and does not need to be taken.",
       items: [
         {
           name: "Course name (link)",

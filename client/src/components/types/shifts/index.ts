@@ -33,6 +33,7 @@ export interface IReqShiftVolunteerItem {
 export interface IResShiftAddPreflight {
   blockers: { code: string; message: string }[];
   warnings: string[];
+  trainingExempt: boolean; // #613
 }
 
 // details

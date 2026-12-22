@@ -8,6 +8,7 @@ export const PERMISSIONS = {
   "entry:key": "Key survey forms on a data-entry laptop",
   "entry:lead": "Fix survey forms keyed on shifts you lead",
   "entry:view": "See all keyed survey forms",
+  "exemptions:manage": "Mark people exempt from requirements",
   "permissions:manage": "Edit permissions",
   "reviews:view": "See reviews",
   "reviews:write": "Leave reviews",

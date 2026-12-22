@@ -7,6 +7,7 @@ import { pool } from "lib/database";
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { ROLE_BEHAVIORAL_STANDARDS_ID } from "@/constants";
 import { drawBusMarker } from "@/utils/pdfMarkers";
+import { exemptSql } from "@/lib/exemptions";
 
 // Port of the legacy VCcensus label sheet (censusprintsched.php userSched()).
 // Prints one 2"x4" label per volunteer — schedule + passcode — onto Avery 5523
@@ -145,6 +146,7 @@ const labels = async (req: NextApiRequest, res: NextApiResponse) => {
     LEFT JOIN op_volunteer_roles AS vr
       ON vr.shiftboard_id=vs.shiftboard_id AND vr.role_id=t.role_id AND vr.remove_role=false
     WHERE vs.remove_shift=false
+      AND NOT ${exemptSql("vs.shiftboard_id", "CONCAT('course:', t.training_id)")}
     GROUP BY vs.shiftboard_id`
   );
   const needsTrainingById = new Map<number, boolean>();
