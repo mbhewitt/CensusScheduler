@@ -119,7 +119,9 @@ export const ShiftTypesTimeDialogUpdate = ({
               hasError = true;
             }
             timeFields.forEach((timeFieldItem) => {
+              // #432: times with no instance name aren't duplicates
               if (
+                timeFieldItem.instance &&
                 timeFieldItem.instance === getValues("timeAdd.instance") &&
                 timeFieldItem.timeId !== getValues("timeAdd.timeId")
               ) {
