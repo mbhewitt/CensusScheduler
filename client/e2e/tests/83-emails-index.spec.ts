@@ -15,8 +15,8 @@ test("the Emails index jumps to the email", async ({ page }) => {
 
   const heading = page.getByRole("heading", { exact: true, name: label });
   await expect(heading).toBeInViewport();
-  // one link per email
+  // one link per email (the emails' own text may hold headings)
   await expect(links).toHaveCount(
-    await page.getByRole("main").getByRole("heading", { level: 2 }).count()
+    await page.getByRole("main").locator('[id^="email."]').count()
   );
 });
