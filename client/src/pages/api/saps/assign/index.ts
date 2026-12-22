@@ -4,10 +4,12 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { pool } from "lib/database";
+import { enqueueEmail } from "lib/mail";
 import { autoTargetDay, pickAutoSap } from "lib/sap";
 import { getCurrentBurnYear, getFirstCspShiftDate } from "lib/sapDb";
 import { isPreOpenShift, ROLE_OTHER_SAP_ID } from "lib/sapStatus";
 import { actor } from "@/lib/actor";
+import { sendSapReadyEmail } from "@/lib/sapReadyEmail";
 
 interface AssignBody {
   shiftboardId?: number;
@@ -223,6 +225,15 @@ async function doAssign(
     }
 
     await conn.commit();
+    // best-effort: the pass is assigned whether or not the email queues
+    if (target.col === "shiftboard_id") {
+      await sendSapReadyEmail(
+        pool,
+        enqueueEmail,
+        Number(target.value),
+        desiredDate
+      ).catch((err) => console.error("[sap-ready-email]", err));
+    }
     return res.status(200).json({
       statusCode: 200,
       sapId: newSapId,
