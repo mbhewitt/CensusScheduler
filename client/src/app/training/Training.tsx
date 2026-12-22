@@ -57,6 +57,7 @@ export const Training = ({ courses }: ITrainingProps) => {
   const offlineCourses = isAuthenticated
     ? courses
     : courses.filter((c) => INTRO_SLUGS.includes(c.slug));
+  const appCourses = courses.filter((c) => c.appOnly);
 
   return (
     <>
@@ -130,12 +131,14 @@ export const Training = ({ courses }: ITrainingProps) => {
                     Which course do I need?
                   </Typography>
                   <Stack component="ul" spacing={1} sx={{ mt: 0, pl: 3 }}>
-                    {courses.map((course) => (
-                      <Typography component="li" key={course.slug}>
-                        <strong>{course.title}</strong>
-                        {course.summary && <>: {course.summary}</>}
-                      </Typography>
-                    ))}
+                    {courses
+                      .filter((course) => !course.appOnly)
+                      .map((course) => (
+                        <Typography component="li" key={course.slug}>
+                          <strong>{course.title}</strong>
+                          {course.summary && <>: {course.summary}</>}
+                        </Typography>
+                      ))}
                   </Stack>
                   <Typography color="text.secondary" sx={{ mt: 1 }}>
                     Not sure which role fits you? Read about the{" "}
@@ -148,17 +151,51 @@ export const Training = ({ courses }: ITrainingProps) => {
               </Card>
             </Box>
 
+            {/* Courses with no Hive copy are taken here, on or off playa. */}
+            {isAuthenticated && appCourses.length > 0 && (
+              <Box component="section" sx={{ mb: 3 }}>
+                <Card>
+                  <CardContent>
+                    <Typography component="h2" variant="h6" sx={{ mb: 1 }}>
+                      Shift lead courses
+                    </Typography>
+                    <Typography sx={{ mb: 1 }}>
+                      Leading a shift? These courses are here in the app, not on
+                      Hive.
+                    </Typography>
+                    <Stack component="ul" spacing={1} sx={{ mt: 0, pl: 3 }}>
+                      {appCourses.map((course) => (
+                        <Typography component="li" key={course.slug}>
+                          <Link
+                            component={NextLink}
+                            href={`/training/${course.slug}`}
+                          >
+                            {course.title}
+                          </Link>
+                        </Typography>
+                      ))}
+                    </Stack>
+                  </CardContent>
+                </Card>
+              </Box>
+            )}
+
             <Box component="section" sx={{ mb: 4 }}>
               <Typography color="text.secondary" variant="body2">
                 On playa without internet? Offline copies:{" "}
-                {offlineCourses.map((course, i) => (
-                  <span key={course.slug}>
-                    {i > 0 && " · "}
-                    <Link component={NextLink} href={`/training/${course.slug}`}>
-                      {course.title}
-                    </Link>
-                  </span>
-                ))}
+                {offlineCourses
+                  .filter((c) => !c.appOnly)
+                  .map((course, i) => (
+                    <span key={course.slug}>
+                      {i > 0 && " · "}
+                      <Link
+                        component={NextLink}
+                        href={`/training/${course.slug}`}
+                      >
+                        {course.title}
+                      </Link>
+                    </span>
+                  ))}
               </Typography>
             </Box>
           </>
