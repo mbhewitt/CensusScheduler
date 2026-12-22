@@ -25,6 +25,7 @@ import { useSnackbar } from "notistack";
 import { useContext, useState } from "react";
 import useSWR from "swr";
 
+import { EditableContent } from "@/components/content/EditableContent";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
 import type { IRoundShift, Pref } from "@/lib/leadRound";
@@ -157,6 +158,10 @@ const MyAnswers = () => {
         <strong>Only if needed</strong>, or <strong>Can&apos;t do</strong>.
         Answers save as you go and you can change them until we schedule. Times
         are Pacific. ({answered} of {data.shifts.length} answered)
+      </Typography>
+      {/* empty until a scheduler types the answer-by date for this round */}
+      <Typography component="div" sx={{ fontWeight: 700 }}>
+        <EditableContent fallbackHtml="" slug="leadshifts.deadline" />
       </Typography>
       <Typography role="status" sx={{ mb: 2, minHeight: "1.5em" }}>
         {saveState}

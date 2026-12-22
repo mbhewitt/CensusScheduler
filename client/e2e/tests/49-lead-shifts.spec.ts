@@ -9,6 +9,7 @@ import {
   SHIFT_VOLUNTEER,
   signInAs,
 } from "../fixtures/test-data";
+import { buildSessionCookieHeader } from "../helpers/session";
 import {
   assignRole,
   cleanupAllTestData,
@@ -47,12 +48,45 @@ test.describe.serial("Lead shifts", () => {
   });
   test.afterAll(async () => {
     await getPool().execute(
+      "DELETE FROM op_content WHERE slug = 'leadshifts.deadline'"
+    );
+    await getPool().execute(
       "DELETE FROM op_email_queue WHERE category = 'assignment' AND `to` = ?",
       [SHIFT_VOLUNTEER.email]
     );
     await cleanupAllTestData();
     await deleteFullShift(S);
     await closePool();
+  });
+
+  test("the answer-by line a scheduler publishes is shown", async ({
+    page,
+    request,
+  }) => {
+    const headers = { cookie: buildSessionCookieHeader(1) };
+    const url = "/api/content/leadshifts.deadline";
+    const draft = await (
+      await request.put(url, {
+        data: JSON.stringify({
+          baseId: null,
+          html: "<p>Please answer by Friday, June 4.</p>",
+        }),
+        headers,
+      })
+    ).json();
+    expect(
+      (
+        await request.post(url, {
+          data: JSON.stringify({ publish: draft.id }),
+          headers,
+        })
+      ).status()
+    ).toBe(200);
+    await signInAs(page, SHIFT_VOLUNTEER);
+    await page.goto("/lead-shifts");
+    await expect(
+      page.getByText("Please answer by Friday, June 4.")
+    ).toBeVisible();
   });
 
   test("an invitee marks a shift; answers save", async ({ page }) => {
