@@ -317,7 +317,7 @@ export const Doodle = () => {
           canvas (resizing a canvas empties it) */}
           <Box
             ref={containerRef}
-            sx={{ height: "55vh", mb: 1, minHeight: 300 }}
+            sx={{ height: "50vh", mb: 1, minHeight: 300 }}
           >
             <canvas
               height={containerValue ? containerValue.offsetHeight - 7 : 0} // remove vertical scrollbar
