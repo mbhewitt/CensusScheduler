@@ -6,7 +6,7 @@ import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
 // POST /api/shifts/[timeId]/volunteers/preflight  {shiftboardId, timePositionId}
-// → {blockers[], warnings[]}: what POST …/volunteers would say, without
+// → {blockers[], warnings[], training}: what POST …/volunteers would say, without
 // writing (C-863 A2). The add dialog and the pumpkin gate both call it, so the
 // rules live only in checkShiftAdd. POST re-checks under its lock, so a
 // preflight is advice, not a reservation.
@@ -48,9 +48,11 @@ const shiftVolunteerPreflight = async (
       .status(404)
       .json({ statusCode: 404, message: `Unknown ${check.notFound}.` });
   }
-  return res
-    .status(200)
-    .json({ blockers: check.blockers, warnings: check.warnings });
+  return res.status(200).json({
+    blockers: check.blockers,
+    training: check.training,
+    warnings: check.warnings,
+  });
 };
 
 export default withAuth(shiftVolunteerPreflight);

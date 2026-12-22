@@ -6,6 +6,7 @@ import {
   CHECK_OUT_AFTER_HOURS,
   ROLE_BEHAVIORAL_STANDARDS_ID,
 } from "@/constants";
+import type { IResShiftAddPreflight } from "@/components/types/shifts";
 import { actor, actorDevice } from "@/lib/actor";
 import { isAdmin } from "@/lib/authz";
 import { canOnPosition } from "@/lib/permissions";
@@ -50,6 +51,9 @@ export interface IShiftAddCheck {
   worldName: string;
   positionName: string;
   shiftTimesId: number;
+  // the signed-up prerequisite training before this shift, if any (#972: the
+  // add dialog shows it without reading the volunteer's schedule)
+  training: IResShiftAddPreflight["training"];
 }
 
 type Db = Pool | PoolConnection;
@@ -77,6 +81,7 @@ export async function checkShiftAdd(
     worldName: "",
     positionName: "",
     shiftTimesId: 0,
+    training: null,
   };
   const actorIsAdmin = await isAdmin(actorShiftboardId);
 
@@ -261,7 +266,10 @@ export async function checkShiftAdd(
        stp.sap_points,
        st.start_time,
        st.end_time,
-       sn.shift_category_id
+       sn.shift_category_id,
+       sn.shift_name,
+       d.datename,
+       COALESCE(NULLIF(stp.position_alias, ''), pt.position) AS position
      FROM op_volunteer_shifts vs
      JOIN op_shift_time_position stp
        ON stp.time_position_id = vs.time_position_id
@@ -272,6 +280,10 @@ export async function checkShiftAdd(
        AND st.canceled = false
      JOIN op_shift_name sn
        ON sn.shift_name_id = st.shift_name_id
+     LEFT JOIN op_position_type pt
+       ON pt.position_type_id = stp.position_type_id
+     LEFT JOIN op_dates d
+       ON d.date_id = st.start_date_id
      WHERE vs.shiftboard_id = ?
        AND vs.remove_shift = false
        AND vs.time_position_id <> ?`,
@@ -350,17 +362,25 @@ export async function checkShiftAdd(
 
   // Training prerequisite: a warning only (as in the dialog), never a block.
   const prerequisiteId = Number(position.prerequisite_id ?? 0);
-  if (
-    prerequisiteId !== 0 &&
-    !otherShiftList.some(
+  if (prerequisiteId !== 0) {
+    const training = otherShiftList.find(
       (s) =>
         Number(s.shift_category_id) === prerequisiteId &&
         ms(s.start_time) < start
-    )
-  ) {
-    result.warnings.push(
-      "This shift requires training, and no training before it is on this volunteer’s schedule."
     );
+    if (training) {
+      result.training = {
+        dateName: training.datename ?? "",
+        endTime: training.end_time,
+        positionName: training.position,
+        startTime: training.start_time,
+        type: training.shift_name,
+      };
+    } else {
+      result.warnings.push(
+        "This shift requires training, and no training before it is on this volunteer’s schedule."
+      );
+    }
   }
 
   if (actorIsAdmin) {
