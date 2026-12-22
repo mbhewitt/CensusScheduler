@@ -43,13 +43,15 @@ test("titles are unique (they name the editable copy) and help is not empty", ()
 
 test("help follows the copy rules (acronyms spelled out on each page)", () => {
   for (const { sections, title } of Object.values(PAGE_HELP)) {
-    const text = sections
-      .flatMap(({ heading, intro = "", items }) => [
+    // as the pop-up reads: its title, then each section
+    const text = [
+      title,
+      ...sections.flatMap(({ heading, intro = "", items }) => [
         heading,
         intro,
         ...items.map(({ name, text }) => `${name}: ${text}`),
-      ])
-      .join("\n");
+      ]),
+    ].join("\n");
     assert.deepEqual(checkCopy(text), [], title);
   }
 });

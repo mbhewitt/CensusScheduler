@@ -8,6 +8,6 @@ export const help = routeHelp({
   who: "Anyone who follows an old link. Admins reach another volunteer's page this way too.",
   how: {
     "My profile":
-      "Your names and email, your roles and your tablet passcode. It has its own ? that explains each one.",
+      "Your names and email, your roles and your tablet passcode. A help button of its own explains each one.",
   },
 });
