@@ -51,6 +51,7 @@ import useSWRMutation from "swr/mutation";
 import { PasscodeDialogUpdate } from "@/app/volunteers/[shiftboardId]/account/PasscodeDialogUpdate";
 import { PasscodeReveal } from "@/app/volunteers/[shiftboardId]/account/PasscodeReveal";
 import { VolunteerShifts } from "@/app/volunteers/[shiftboardId]/account/VolunteerShifts";
+import { FavoriteStat } from "@/app/volunteers/[shiftboardId]/info/FavoriteStat";
 import { GetInvolved } from "@/app/volunteers/[shiftboardId]/info/GetInvolved";
 import { LifetimeStats } from "@/app/volunteers/[shiftboardId]/info/LifetimeStats";
 import { OfflineLink } from "@/components/general/OfflineLink";
@@ -1731,6 +1732,7 @@ export const VolunteerInfo = ({
               into "email this to me" actions, so the sidebar now shows
               on-playa too (#643, #630). */}
           <Grid size={{ xs: 12, md: 4 }}>
+            <FavoriteStat isSelfView={isSelfView} shiftboardId={shiftboardId} />
             <LifetimeStats shiftboardId={shiftboardId} />
             <GetInvolved />
           </Grid>
