@@ -142,6 +142,21 @@ operational content. The single `hive` link is the Rangers' Conflict Resolution
 course, which lives in a different Hive space. Render these as plain text or
 styled-unavailable rather than dead links — see the reference component.
 
+A seventh, `scenario`, is a short branching "what would you do?": two to four
+choices, exactly one of them best.
+
+```jsonc
+{ "type": "scenario",
+  "situation": "What has happened, in two or three sentences.",
+  "choices": [
+    { "text": "What you could do", "outcome": "What happens then", "best": true },
+    { "text": "Another choice", "outcome": "What happens then" }
+  ],
+  "why": "Why the best one is best" }
+```
+
+In the in-app editor it is a two-column table ("Add a scenario" button).
+
 ### Quizzes
 
 Quiz nodes add a `questions` array. Every question has exactly one correct

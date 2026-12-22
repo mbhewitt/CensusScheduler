@@ -405,6 +405,26 @@
             {
               "type": "paragraph",
               "text": "If you truly feel that a Shift Lead’s instruction is inappropriate, unfair, or unsafe, consider asking the Shift Lead to step aside to resolve the issue. These conversations are typically better held with some degree of privacy. Keep in mind that Shift Leads will be monitoring several aspects of the shift and will have limited time to resolve issues mid-shift. Complex issues may need to wait until after the shift has ended."
+            },
+            {
+              "type": "scenario",
+              "situation": "Mid-shift, your Shift Lead asks you to take a break and swap positions. You feel fine and don't see why.",
+              "choices": [
+                {
+                  "text": "Do it, and ask about it later if you still wonder.",
+                  "outcome": "The shift carries on. Your Shift Lead may be evening things out, or may have heard of a hazard on the radio that you can't see.",
+                  "best": true
+                },
+                {
+                  "text": "Stay put and explain why you don't need a break.",
+                  "outcome": "The shift stalls while you debate, and whatever your Shift Lead is solving stays unsolved."
+                },
+                {
+                  "text": "Agree, then carry on as before once they walk away.",
+                  "outcome": "Your Shift Lead believes the change happened when it didn't."
+                }
+              ],
+              "why": "Your Shift Lead may know something you don't, so follow instructions whenever you can. If one truly feels inappropriate, unfair or unsafe, ask to have your post covered and talk it through with them off to the side. You can also ask to speak with Census leadership after the shift."
             }
           ],
           "updatedAt": "2026-07-08T16:44:27Z"

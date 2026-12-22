@@ -1065,6 +1065,26 @@
                   "kind": "email"
                 }
               ]
+            },
+            {
+              "type": "scenario",
+              "situation": "You're hosting at the Census Lab. A visitor says they've stopped by to fill out their Census form.",
+              "choices": [
+                {
+                  "text": "Explain that the survey is online, after the Man burns. Offer a sticker as a reminder, a Field Notes question and a seat in the lounge.",
+                  "outcome": "They know what happens next and leave with a good feeling about the Census, which makes them more likely to take the survey.",
+                  "best": true
+                },
+                {
+                  "text": "Hand them a Field Notes journal and call it the Census.",
+                  "outcome": "They leave thinking they've done the Census, so they are unlikely to take the online survey."
+                },
+                {
+                  "text": "Say there is no form any more and get back to what you were doing.",
+                  "outcome": "They leave feeling turned away."
+                }
+              ],
+              "why": "The main job of every Outreach volunteer is to encourage people to take the online survey. The Census used to be a paper form filled out on playa, so many people still expect one, and some think the Field Notes journals are it."
             }
           ],
           "updatedAt": "2026-07-04T22:12:27Z"

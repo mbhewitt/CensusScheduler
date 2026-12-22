@@ -289,6 +289,26 @@
               "type": "image",
               "src": "/training/assets/e1747a96-IMG_0472.jpeg",
               "alt": ""
+            },
+            {
+              "type": "scenario",
+              "situation": "You're driving the DataBeast to the sampling point with your Shift Lead beside you. A Greeter flags you down and says vehicles aren't authorized to take this route.",
+              "choices": [
+                {
+                  "text": "Turn around and look for another way to the sampling point.",
+                  "outcome": "You leave the agreed path, for one where nobody is expecting the DataBeast."
+                },
+                {
+                  "text": "Politely explain that this is the Census authorized route, and ask to speak with their Shift Lead if they're still not comfortable.",
+                  "outcome": "The concern gets to someone who can settle it, and the DataBeast stays on the agreed path.",
+                  "best": true
+                },
+                {
+                  "text": "Keep driving without stopping to explain.",
+                  "outcome": "The Greeter still believes you are breaking the rules, and the worry is never answered."
+                }
+              ],
+              "why": "The route is agreed in advance by Census and Greeter leadership to keep everyone safe and travel predictable. Unless something unusual about playa conditions forces it, it should not change."
             }
           ],
           "updatedAt": "2026-07-13T06:01:31Z"
