@@ -62,9 +62,9 @@ test.describe("Shift Browsing", () => {
     await signInAsBuiltinAdmin(page);
     await page.goto(`/shifts/${FUTURE_SHIFT.shiftTimesId}/volunteers`);
 
-    // Should show slots like "0 / 3" (0 filled, 3 total)
-    await expect(
-      page.getByText(/0\s*\/\s*3/)
-    ).toBeVisible({ timeout: 10_000 });
+    // Each position's line says how many of its spots are open
+    await expect(page.getByText(/3 of 3 open/)).toBeVisible({
+      timeout: 10_000,
+    });
   });
 });
