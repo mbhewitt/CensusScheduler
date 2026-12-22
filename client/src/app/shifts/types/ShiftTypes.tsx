@@ -165,7 +165,20 @@ export const ShiftTypes = () => {
       <Container component="main">
         <DraftBanner prefix={"/api/shifts/types"} />
         <Box component="section">
-          <Stack direction="row" justifyContent="flex-end" sx={{ mb: 2 }}>
+          <Stack
+            direction="row"
+            justifyContent="flex-end"
+            spacing={1}
+            sx={{ mb: 2 }}
+          >
+            <Button
+              component={Link}
+              href="/shifts/descriptions"
+              type="button"
+              variant="outlined"
+            >
+              Check descriptions
+            </Button>
             <Button
               onClick={() => {
                 router.push("/shifts/types/create");
