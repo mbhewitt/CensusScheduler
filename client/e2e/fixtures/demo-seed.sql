@@ -238,7 +238,8 @@ who (id) AS (SELECT 9000001 UNION ALL SELECT 9000002)
 SELECT 'legacy', who.id * 100 + y.y * 10 + k.k, @year - y.y, who.id, 'Demo',
   MAKEDATE(@year - y.y, 238 + k.k), TIMESTAMP(MAKEDATE(@year - y.y, 238 + k.k), '10:00'),
   TIMESTAMP(MAKEDATE(@year - y.y, 238 + k.k), '14:00'), 4,
-  ELT(k.k, 'Gate', 'Census Lab', 'Data'), ELT(k.k, 'Gate Sampling', 'Census Lab', 'Data Entry'),
+  -- department names as etl/shift_history.py writes them; the stats sidebar counts these
+  ELT(k.k, 'Sampling', 'OutReach', 'DataEntry'), ELT(k.k, 'Gate Sampling', 'Lab Hosting', 'Data Entry'),
   ELT(k.k, 'Gate Road Sampling', 'Lab Hosting', 'Data Entry'),
   ELT(k.k, 'gate road sampling', 'lab hosting', 'data entry'),
   ELT(k.k, 'Random Sampler', 'Census Lab Host', 'Data Wiz'), ELT(k.k, 4, 2, 3), 1
