@@ -1,14 +1,19 @@
 "use client";
 
-import { ExpandMore as ExpandMoreIcon } from "@mui/icons-material";
+import {
+  ExpandMore as ExpandMoreIcon,
+  Print as PrintIcon,
+} from "@mui/icons-material";
 import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
   Box,
+  Button,
   Card,
   CardContent,
   Container,
+  GlobalStyles,
   List,
   ListItem,
   ListItemText,
@@ -18,8 +23,13 @@ import {
 import NextLink from "next/link";
 import { Fragment, type ReactNode, useContext } from "react";
 
+import { EditableContent } from "@/components/content/EditableContent";
+import { Manual } from "@/components/help/Manual";
 import { Hero } from "@/components/layout/Hero";
+import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
+import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
+import { checkIsAdmin } from "@/utils/checkIsRoleExist";
 
 // Rebuilt from the 2026 Tablet Quick-Reference cheat sheet (per Chipper,
 // 2026-08-29). Every mention of an in-app page (Account, Training, Shifts,
@@ -67,7 +77,9 @@ const linkify = (text: string, acct: string): ReactNode => {
   while ((m = re.exec(text)) !== null) {
     if (m.index > last) out.push(text.slice(last, m.index));
     const matched = m[0];
-    const found = terms.find((t) => t.term.toLowerCase() === matched.toLowerCase());
+    const found = terms.find(
+      (t) => t.term.toLowerCase() === matched.toLowerCase()
+    );
     out.push(
       <NextLink key={key++} href={found ? found.href : "#"}>
         {matched}
@@ -286,18 +298,109 @@ const SECTIONS: HelpSection[] = [
   },
 ];
 
+// The built-in tablet text as HTML: what an editor starts from (#440). Until
+// something is published, the page shows it with its links.
+const esc = (t: string) =>
+  t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const tabletHtml = ({ intro, bullets }: HelpSection) =>
+  `${intro ? `<p>${esc(intro)}</p>` : ""}<ul>${bullets
+    .map(
+      ({ label, text }) =>
+        `<li>${label ? `<strong>${esc(label)}</strong>: ` : ""}${esc(text)}</li>`
+    )
+    .join("")}</ul>`;
+const tabletSlug = (title: string) =>
+  `help.tablet.${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+
+const WELCOME =
+  "Welcome to Black Rock City Census! This page has help for each part of the app and quick-reference steps for the offline pink tablets at the Lab. Tap any section below to open it, or tap the ? at the top of a page for help with that page.";
+
 export const Help = () => {
   const {
     sessionState: {
-      user: { shiftboardId },
+      user: { roleList, shiftboardId },
     },
   } = useContext(SessionContext);
+  const {
+    developerModeState: { accountType },
+  } = useContext(DeveloperModeContext);
+  const isOnPlaya = useIsOnPlaya();
   // "Account" links to the signed-in volunteer's own page; when signed out we
   // send them to Sign in (from which they reach their account).
   const acct = shiftboardId ? `/volunteers/${shiftboardId}/info` : "/sign-in";
 
+  const tablet = (
+    <Box className="help-tablet" component="section" sx={{ mb: 4 }}>
+      <Typography component="h2" sx={{ mb: 1 }} variant="h5">
+        Tablet quick reference
+      </Typography>
+      <Button
+        onClick={() => {
+          // print this part only (see the print styles below)
+          document.body.dataset.print = "tablet";
+          window.print();
+          delete document.body.dataset.print;
+        }}
+        startIcon={<PrintIcon />}
+        sx={{ mb: 2 }}
+        variant="outlined"
+      >
+        Print the tablet guide
+      </Button>
+      {SECTIONS.map((section) => (
+        <Accordion key={section.title} disableGutters>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+            <Typography sx={{ fontWeight: 700 }}>{section.title}</Typography>
+          </AccordionSummary>
+          <AccordionDetails>
+            <EditableContent
+              fallbackHtml={tabletHtml(section)}
+              slug={tabletSlug(section.title)}
+            >
+              {section.intro && (
+                <Typography color="text.secondary" sx={{ mb: 1 }}>
+                  {linkify(section.intro, acct)}
+                </Typography>
+              )}
+              <List disablePadding sx={{ listStyle: "disc", pl: 4 }}>
+                {section.bullets.map((b, i) => (
+                  <ListItem
+                    key={i}
+                    disablePadding
+                    sx={{ display: "list-item", mb: 0.5 }}
+                  >
+                    <ListItemText
+                      primary={
+                        <Fragment>
+                          {b.label && <strong>{b.label}: </strong>}
+                          {linkify(b.text, acct)}
+                        </Fragment>
+                      }
+                    />
+                  </ListItem>
+                ))}
+              </List>
+            </EditableContent>
+          </AccordionDetails>
+        </Accordion>
+      ))}
+    </Box>
+  );
+
   return (
     <>
+      <GlobalStyles
+        styles={{
+          "@media print": {
+            "header, footer, .MuiButton-root": { display: "none !important" },
+            ".MuiCollapse-root": {
+              height: "auto !important",
+              visibility: "visible !important",
+            },
+            'body[data-print="tablet"] .help-manual': { display: "none" },
+          },
+        }}
+      />
       <Hero
         imageStyles={{
           backgroundImage: "url(/banners/question-seamless.jpg)",
@@ -309,51 +412,20 @@ export const Help = () => {
         <Box component="section" sx={{ mb: 3 }}>
           <Card>
             <CardContent>
-              <Typography>
-                Welcome to Black Rock City Census! These are quick-reference steps
-                for using the offline pink tablets at the Lab and navigating the
-                Census app. Whether you&apos;re a visitor browsing{" "}
-                {linkify("Reports", acct)} or a volunteer managing your{" "}
-                {linkify("Shifts", acct)}, tap any section below to open it.
-              </Typography>
+              <EditableContent
+                fallbackHtml={`<p>${WELCOME}</p>`}
+                slug="help.welcome"
+              >
+                <Typography>{linkify(WELCOME, acct)}</Typography>
+              </EditableContent>
             </CardContent>
           </Card>
         </Box>
 
-        <Box component="section" sx={{ mb: 4 }}>
-          {SECTIONS.map((section) => (
-            <Accordion key={section.title} disableGutters>
-              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-                <Typography sx={{ fontWeight: 700 }}>{section.title}</Typography>
-              </AccordionSummary>
-              <AccordionDetails>
-                {section.intro && (
-                  <Typography color="text.secondary" sx={{ mb: 1 }}>
-                    {linkify(section.intro, acct)}
-                  </Typography>
-                )}
-                <List disablePadding sx={{ listStyle: "disc", pl: 4 }}>
-                  {section.bullets.map((b, i) => (
-                    <ListItem
-                      key={i}
-                      disablePadding
-                      sx={{ display: "list-item", mb: 0.5 }}
-                    >
-                      <ListItemText
-                        primary={
-                          <Fragment>
-                            {b.label && <strong>{b.label}: </strong>}
-                            {linkify(b.text, acct)}
-                          </Fragment>
-                        }
-                      />
-                    </ListItem>
-                  ))}
-                </List>
-              </AccordionDetails>
-            </Accordion>
-          ))}
-        </Box>
+        {/* on playa the tablets come first; elsewhere the manual does */}
+        {isOnPlaya && tablet}
+        <Manual showAdmin={checkIsAdmin(accountType, roleList)} />
+        {!isOnPlaya && tablet}
       </Container>
     </>
   );

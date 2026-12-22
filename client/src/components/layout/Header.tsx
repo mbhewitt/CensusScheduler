@@ -38,6 +38,7 @@ import { useIdleTimer } from "react-idle-timer";
 
 import { VolunteerInfo } from "@/app/volunteers/[shiftboardId]/info/VolunteerInfo";
 import { HelpButton } from "@/components/help/HelpButton";
+import { PageHelp } from "@/components/help/PageHelp";
 import { helpProfile, helpSettings } from "@/components/help/helpContent";
 import {
   pageListAdmin,
@@ -282,6 +283,7 @@ export const Header = () => {
                 src="/general/logo-header.svg"
               />
             </Box>
+            <PageHelp />
             {isAuthenticated ? (
               <IconButton
                 aria-label="Account menu"
