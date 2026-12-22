@@ -9,9 +9,11 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import { pool } from "../../lib/database";
 import { buildDeviceCookie } from "../../src/lib/device";
+import { buildSessionCookie } from "../../src/lib/session";
 import oktaCallback from "../../src/pages/api/auth/okta/callback";
 import signIn from "../../src/pages/api/sign-in";
 import account from "../../src/pages/api/volunteers/account";
+import ownPasscode from "../../src/pages/api/volunteers/[shiftboardId]/account/passcode";
 
 const SIGNED_UP = "e2e-adopt-signup@test.local";
 const IMPORTED = "e2e-adopt-imported@test.local";
@@ -68,11 +70,15 @@ const oktaSignIn = async (email: string, sub: string) => {
   assert.match(out.location, /^\/auth\/complete/);
 };
 
+const cookieOf = (setCookie: string) => {
+  const [name, value] = setCookie.split(";")[0].split("=");
+  return { [name]: value };
+};
+
 const passcodeSignIn = async (shiftboardId: number, passcode: string) => {
-  const [name, value] = buildDeviceCookie("e2e").split(";")[0].split("=");
   const out = await call(signIn, {
     body: JSON.stringify({ passcode, shiftboardId }),
-    cookies: { [name]: value },
+    cookies: cookieOf(buildDeviceCookie("e2e")),
     method: "POST",
   });
   return out.status;
@@ -95,6 +101,18 @@ test("an Okta sign-in that adopts a sign-up account clears its passcode", async 
 
   await oktaSignIn(SIGNED_UP, "e2e-adopt-1");
   assert.equal(await passcodeSignIn(id, "4321"), 404);
+
+  // the owner, signed in with their Burner Profile, sets a new one from their
+  // account page, and the next Burner Profile sign-in leaves it alone
+  const set = await call(ownPasscode, {
+    body: JSON.stringify({ passcode: "8765" }),
+    cookies: cookieOf(buildSessionCookie(id)),
+    method: "PATCH",
+    query: { shiftboardId: String(id) },
+  });
+  assert.equal(set.status, 200);
+  await oktaSignIn(SIGNED_UP, "e2e-adopt-1");
+  assert.equal(await passcodeSignIn(id, "8765"), 200);
 });
 
 test("an imported account keeps its passcode when Okta adopts it", async () => {
