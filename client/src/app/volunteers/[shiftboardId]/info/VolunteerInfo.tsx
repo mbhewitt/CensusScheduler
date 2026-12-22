@@ -28,7 +28,7 @@ import {
   Grid,
   LinearProgress,
   List,
-  ListItem,
+  ListItemButton,
   ListItemIcon,
   ListItemText,
   MenuItem,
@@ -553,8 +553,8 @@ export const VolunteerInfo = ({
             </Alert>
           )}
           <Select
-            aria-label="Desired / Expected Arrival Date"
             displayEmpty
+            inputProps={{ "aria-label": "Desired / Expected Arrival Date" }}
             onChange={(e) => handleArrivalDateChange(e.target.value)}
             size="small"
             sx={{ minWidth: { xs: "100%", sm: 300 } }}
@@ -594,7 +594,7 @@ export const VolunteerInfo = ({
             different department, or would you like Census to provide this?
           </Typography>
           <Select
-            aria-label="Early entry source"
+            inputProps={{ "aria-label": "Early entry source" }}
             onChange={(e) => handleOtherSapToggle(e.target.value === "other")}
             size="small"
             sx={{ minWidth: { xs: "100%", sm: 300 } }}
@@ -664,7 +664,7 @@ export const VolunteerInfo = ({
         <Link
           href={`/roles/behavioral-standards/${shiftboardId}`}
           style={{
-            color: theme.palette.primary.main,
+            color: theme.palette.secondary.main,
             fontWeight: 500,
             textDecoration: "underline",
           }}
@@ -691,7 +691,7 @@ export const VolunteerInfo = ({
           <Link
             href={`/forms/${f.formId}`}
             style={{
-              color: theme.palette.primary.main,
+              color: theme.palette.secondary.main,
               fontWeight: 500,
               textDecoration: "underline",
             }}
@@ -872,7 +872,7 @@ export const VolunteerInfo = ({
       <Link
         href="/shifts"
         style={{
-          color: theme.palette.primary.main,
+          color: theme.palette.secondary.main,
           fontWeight: 500,
           textDecoration: "underline",
         }}
@@ -907,6 +907,7 @@ export const VolunteerInfo = ({
               </Typography>
               <Stack alignItems="center" direction="row" spacing={2}>
                 <LinearProgress
+                  aria-label="CSP earned toward this requirement"
                   sx={{ flexGrow: 1, height: 8, borderRadius: 4 }}
                   value={pct}
                   variant="determinate"
@@ -1047,7 +1048,7 @@ export const VolunteerInfo = ({
           <Link
             href="/training/confirmation/WELCM"
             style={{
-              color: theme.palette.primary.main,
+              color: theme.palette.secondary.main,
               fontWeight: 500,
               textDecoration: "underline",
             }}
@@ -1086,7 +1087,7 @@ export const VolunteerInfo = ({
         <Link
           href="/shifts"
           style={{
-            color: theme.palette.primary.main,
+            color: theme.palette.secondary.main,
             fontWeight: 500,
             textDecoration: "underline",
           }}
@@ -1595,16 +1596,18 @@ export const VolunteerInfo = ({
                       return (
                         <>
                           {/* active roles */}
-                          <List disablePadding>
+                          <List component="div" disablePadding>
                             {activeRoles.map((r: IResRoleRowItem) => {
                               const isProtected = protectedRoleIds.has(r.id);
                               return (
-                                <ListItem
-                                  disablePadding
+                                <ListItemButton
+                                  disabled={isProtected}
                                   key={r.id}
                                   sx={{
                                     cursor: isProtected ? "default" : "pointer",
+                                    px: 0,
                                     py: 0.5,
+                                    "&.Mui-disabled": { opacity: 1 },
                                     "&:hover": isProtected
                                       ? {}
                                       : {
@@ -1632,22 +1635,23 @@ export const VolunteerInfo = ({
                                       protected
                                     </Typography>
                                   )}
-                                </ListItem>
+                                </ListItemButton>
                               );
                             })}
                           </List>
 
                           {/* inactive roles */}
                           {inactiveRoles.length > 0 && (
-                            <List disablePadding sx={{ mt: 1 }}>
+                            <List component="div" disablePadding sx={{ mt: 1 }}>
                               {inactiveRoles.map((r: IResRoleRowItem) => (
-                                <ListItem
-                                  disablePadding
+                                <ListItemButton
                                   key={r.id}
                                   sx={{
                                     cursor: "pointer",
+                                    px: 0,
                                     py: 0.5,
                                     opacity: 0.5,
+                                    "&.Mui-focusVisible": { opacity: 1 },
                                     "&:hover": {
                                       backgroundColor:
                                         theme.palette.action.hover,
@@ -1666,7 +1670,7 @@ export const VolunteerInfo = ({
                                       {ROLE_DISPLAY_NAMES[r.name] ?? r.name}
                                     </Typography>
                                   </ListItemText>
-                                </ListItem>
+                                </ListItemButton>
                               ))}
                             </List>
                           )}
@@ -1698,6 +1702,9 @@ export const VolunteerInfo = ({
                                 {...field}
                                 fullWidth
                                 multiline
+                                slotProps={{
+                                  htmlInput: { "aria-label": "Notes" },
+                                }}
                                 variant="standard"
                               />
                             )}

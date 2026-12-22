@@ -129,7 +129,7 @@ export const Permissions = () => {
         }}
         text="Permissions"
       />
-      <Container component="main" sx={{ mb: 6 }}>
+      <Container sx={{ mb: 6 }}>
         <Typography sx={{ mb: 2 }}>
           Someone may do something if any line below allows it. Always true,
           whatever is here: Admins keep this page, and nobody sees or writes

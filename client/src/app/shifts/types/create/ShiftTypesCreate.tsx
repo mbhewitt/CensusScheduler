@@ -196,7 +196,7 @@ export const ShiftTypesCreate = () => {
         }}
         text="Create shift type"
       />
-      <Container component="main">
+      <Container>
         <Box component="section">
           <BreadcrumbsNav>
             <Link href="/shifts/types">

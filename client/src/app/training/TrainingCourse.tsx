@@ -27,6 +27,7 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
+import { visuallyHidden } from "@mui/utils";
 
 import NextLink from "next/link";
 import { useContext, useState } from "react";
@@ -83,6 +84,7 @@ const BlockView = ({ block }: { block: IBlock }) => {
     case "heading":
       return (
         <Typography
+          component="h3"
           variant={block.level <= 3 ? "h6" : "subtitle1"}
           sx={{ fontWeight: 700, mt: 2, mb: 1 }}
         >
@@ -225,7 +227,7 @@ const Audio = ({ clips }: { clips: INode["audio"] }) =>
 
 const LessonView = ({ course, lesson }: { course: string; lesson: INode }) => (
   <Box sx={{ mb: 3 }}>
-    <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
+    <Typography component="h3" variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
       {lesson.title}
     </Typography>
     <Audio clips={lesson.audio} />
@@ -488,7 +490,7 @@ export const TrainingCourse = ({
       text={course.title}
     />
 
-    <Container component="main">
+    <Container>
       {course.sourceUrl && (
         <CourseOrderBanner
           hiveUrl={course.sourceUrl}
@@ -501,6 +503,9 @@ export const TrainingCourse = ({
         <Box component="section" sx={{ mb: 3 }}>
           <Card>
             <CardContent>
+              <Typography component="h2" sx={visuallyHidden}>
+                Overview
+              </Typography>
               <EditableBlocks
                 blocks={course.overview.blocks}
                 slug={`training.${course.slug}.overview`}

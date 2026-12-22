@@ -101,7 +101,7 @@ export const Footer = () => {
             {/* quick links */}
             <Box>
               <Typography
-                component="h3"
+                component="h2"
                 sx={{ color: theme.palette.common.white, mb: 2 }}
                 variant="h6"
               >
@@ -142,7 +142,7 @@ export const Footer = () => {
             {isAdmin && (
               <Box>
                 <Typography
-                  component="h3"
+                  component="h2"
                   sx={{
                     color: theme.palette.common.white,
                     mb: 2,
@@ -171,7 +171,7 @@ export const Footer = () => {
             {isSuperAdmin && (
               <Box>
                 <Typography
-                  component="h3"
+                  component="h2"
                   sx={{
                     color: theme.palette.common.white,
                     mb: 2,
@@ -185,31 +185,31 @@ export const Footer = () => {
                     if (children) {
                       return (
                         <Fragment key={path}>
-                          <ListItem disablePadding>
+                          <ListItem disablePadding sx={{ display: "block" }}>
                             <ListItemText
                               primary={label}
                               primaryTypographyProps={{
                                 sx: { color: theme.palette.common.white },
                               }}
                             />
+                            <List disablePadding>
+                              {children.map(({ label, path }) => (
+                                <ListItem disablePadding key={path}>
+                                  <Link href={path}>
+                                    <ListItemText
+                                      primary={label}
+                                      primaryTypographyProps={{
+                                        sx: {
+                                          color: theme.palette.common.white,
+                                          pl: 2,
+                                        },
+                                      }}
+                                    />
+                                  </Link>
+                                </ListItem>
+                              ))}
+                            </List>
                           </ListItem>
-                          <List disablePadding>
-                            {children.map(({ label, path }) => (
-                              <ListItem disablePadding key={path}>
-                                <Link href={path}>
-                                  <ListItemText
-                                    primary={label}
-                                    primaryTypographyProps={{
-                                      sx: {
-                                        color: theme.palette.common.white,
-                                        pl: 2,
-                                      },
-                                    }}
-                                  />
-                                </Link>
-                              </ListItem>
-                            ))}
-                          </List>
                         </Fragment>
                       );
                     }

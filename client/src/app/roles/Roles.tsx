@@ -201,21 +201,27 @@ export const Roles = () => {
     if (PROTECTED_ROLE_IDS.includes(id)) {
       return [
         name,
-        <Switch disabled checked={display} key={`${id}-role`} />,
+        <Switch
+          disabled
+          checked={display}
+          key={`${id}-role`}
+          slotProps={{
+            input: { "aria-label": `${name} display`, role: "switch" },
+          }}
+        />,
         discordSwitch,
         <MoreMenu
+          label={`More actions for ${name}`}
           Icon={<MoreHorizIcon />}
           key={`${id}-menu`}
           MenuList={
             <MenuList>
-              <Link href={`/roles/${id}/volunteers`}>
-                <MenuItem>
-                  <ListItemIcon>
-                    <Groups3Icon />
-                  </ListItemIcon>
-                  <ListItemText>View volunteers</ListItemText>
-                </MenuItem>
-              </Link>
+              <MenuItem component={Link} href={`/roles/${id}/volunteers`}>
+                <ListItemIcon>
+                  <Groups3Icon />
+                </ListItemIcon>
+                <ListItemText>View volunteers</ListItemText>
+              </MenuItem>
             </MenuList>
           }
         />,
@@ -241,18 +247,17 @@ export const Roles = () => {
       />,
       discordSwitch,
       <MoreMenu
+        label={`More actions for ${name}`}
         Icon={<MoreHorizIcon />}
         key={`${id}-menu`}
         MenuList={
           <MenuList>
-            <Link href={`/roles/${id}/volunteers`}>
-              <MenuItem>
-                <ListItemIcon>
-                  <Groups3Icon />
-                </ListItemIcon>
-                <ListItemText>View volunteers</ListItemText>
-              </MenuItem>
-            </Link>
+            <MenuItem component={Link} href={`/roles/${id}/volunteers`}>
+              <ListItemIcon>
+                <Groups3Icon />
+              </ListItemIcon>
+              <ListItemText>View volunteers</ListItemText>
+            </MenuItem>
             <MenuItem
               onClick={() => {
                 setDialogCurrent({
@@ -305,7 +310,7 @@ export const Roles = () => {
         }}
         text="Roles"
       />
-      <Container component="main">
+      <Container>
         <DraftBanner prefix={"/api/roles"} />
         <Box component="section">
           <Stack direction="row" justifyContent="flex-end" sx={{ mb: 2 }}>

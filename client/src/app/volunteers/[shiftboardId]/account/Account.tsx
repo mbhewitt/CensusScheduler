@@ -191,7 +191,7 @@ export const Account = ({ shiftboardId }: IAccountProps) => {
         }}
         text="Account"
       />
-      <Container component="main">
+      <Container>
         {/* admin */}
         {isAdmin && (
           <Box component="section">

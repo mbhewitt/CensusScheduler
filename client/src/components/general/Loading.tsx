@@ -5,7 +5,6 @@ export const Loading = () => {
   // ------------------------------------------------------------
   return (
     <Container
-      component="main"
       sx={{
         alignItems: "center",
         display: "flex",

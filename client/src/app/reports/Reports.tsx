@@ -172,7 +172,7 @@ export const Reports = () => {
         }}
         text="Reports"
       />
-      <Container component="main" sx={{ flex: 1 }}>
+      <Container sx={{ flex: 1 }}>
         <Card>
           <CardContent>
             <List disablePadding>

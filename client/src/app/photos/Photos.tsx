@@ -36,7 +36,13 @@ import {
   Typography,
 } from "@mui/material";
 import { useSnackbar } from "notistack";
-import { useContext, useEffect, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import ReactCrop, { type PercentCrop } from "react-image-crop";
 import "react-image-crop/dist/ReactCrop.css";
 import useSWR from "swr";
@@ -513,6 +519,12 @@ const Upload = ({ onDone }: { onDone: () => void }) => {
     <Button
       component="label"
       disabled={!agreed || progress !== null}
+      // MUI turns Enter and Space into onClick only, so a file label needs this
+      onKeyDown={(e: KeyboardEvent<HTMLElement>) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        e.currentTarget.querySelector("input")?.click();
+      }}
       startIcon={camera ? <AddAPhotoIcon /> : <PhotoLibraryIcon />}
       variant={camera ? "outlined" : "contained"}
     >
@@ -611,6 +623,7 @@ const Upload = ({ onDone }: { onDone: () => void }) => {
               Uploading {progress.done + 1} of {progress.of}…
             </Typography>
             <LinearProgress
+              aria-label="Upload progress"
               value={(progress.done / progress.of) * 100}
               variant="determinate"
             />
@@ -700,7 +713,7 @@ export const Photos = () => {
         }}
         text="Photos"
       />
-      <Container component="main" sx={{ mb: 6 }}>
+      <Container sx={{ mb: 6 }}>
         <Tabs onChange={(_, v) => setView(v)} sx={{ mb: 2 }} value={view}>
           <Tab label="My photos" value="mine" />
           <Tab label="Shared" value="shared" />

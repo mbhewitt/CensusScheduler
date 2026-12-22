@@ -119,7 +119,9 @@ export const ProvisionTablet = () => {
       <Card sx={{ maxWidth: 520, mx: "auto" }}>
         <CardContent>
           <Stack spacing={2}>
-            <Typography variant="h5">Provision a tablet</Typography>
+            <Typography component="h1" variant="h5">
+              Provision a tablet
+            </Typography>
             <Typography color="text.secondary" variant="body2">
               Generate a code and scan it with the tablet&apos;s camera. Opening
               the link on the tablet marks it as a trusted device that may use

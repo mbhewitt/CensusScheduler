@@ -442,7 +442,7 @@ export const SamplingGame = () => {
 
   if (loadError) {
     return (
-      <Container component="main" sx={{ py: 4 }}>
+      <Container sx={{ py: 4 }}>
         <Alert severity="error">
           Couldn&apos;t load your progress. Check your connection and reload.
         </Alert>
@@ -536,11 +536,7 @@ export const SamplingGame = () => {
         }}
         text="Random Sampling practice"
       />
-      <Container
-        component="main"
-        maxWidth="sm"
-        sx={{ mb: 6, px: { xs: 1, sm: 2 } }}
-      >
+      <Container maxWidth="sm" sx={{ mb: 6, px: { xs: 1, sm: 2 } }}>
         <Tabs
           onChange={(_, v) => setM(v)}
           sx={{ mb: 1 }}
@@ -838,9 +834,9 @@ export const SamplingGame = () => {
           </>
         )}
       </Container>
-      <Dialog open={intro}>
+      <Dialog aria-labelledby="game-how-to-play" open={intro}>
         <DialogContent>
-          <Typography gutterBottom variant="h6">
+          <Typography gutterBottom id="game-how-to-play" variant="h6">
             How to play
           </Typography>
           <Stack component="ul" spacing={1} sx={{ m: 0, pl: 2.5 }}>
@@ -871,12 +867,16 @@ export const SamplingGame = () => {
           </Button>
         </DialogActions>
       </Dialog>
-      <Dialog open={Boolean(lead) && !intro}>
+      <Dialog aria-labelledby="game-lead" open={Boolean(lead) && !intro}>
         <DialogContent>
           <Stack alignItems="flex-start" direction="row" spacing={2}>
             <Box sx={{ fontSize: 48, lineHeight: 1 }}>📋</Box>
             <Box>
-              <Typography color="text.secondary" variant="caption">
+              <Typography
+                color="text.secondary"
+                id="game-lead"
+                variant="caption"
+              >
                 Your Shift Lead
               </Typography>
               <Typography>{lead?.text}</Typography>
@@ -889,9 +889,9 @@ export const SamplingGame = () => {
           </Button>
         </DialogActions>
       </Dialog>
-      <Dialog open={paused}>
+      <Dialog aria-labelledby="game-paused" open={paused}>
         <DialogContent>
-          <Typography>
+          <Typography id="game-paused">
             Paused. Your progress is saved to your account, so you can also come
             back later.
           </Typography>

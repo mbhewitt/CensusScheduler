@@ -1,6 +1,9 @@
 "use client";
 
-import { OpenInNew as OpenInNewIcon } from "@mui/icons-material";
+import {
+  ChevronRight as ChevronRightIcon,
+  OpenInNew as OpenInNewIcon,
+} from "@mui/icons-material";
 import {
   Box,
   Button,
@@ -68,7 +71,7 @@ export const Training = ({ courses }: ITrainingProps) => {
         text="Training"
       />
 
-      <Container component="main">
+      <Container>
         {isAuthenticated && (
           <Box component="section" sx={{ mb: 3 }}>
             <Card>
@@ -77,6 +80,7 @@ export const Training = ({ courses }: ITrainingProps) => {
                 href="/training/sampling-game"
               >
                 <CardContent>
+                  <ChevronRightIcon color="secondary" sx={{ float: "right" }} />
                   <Typography component="h2" variant="h6">
                     Random Sampling practice game
                   </Typography>
@@ -193,6 +197,10 @@ export const Training = ({ courses }: ITrainingProps) => {
                       href={`/training/${course.slug}`}
                     >
                       <CardContent>
+                        <ChevronRightIcon
+                          color="secondary"
+                          sx={{ float: "right" }}
+                        />
                         <Typography
                           component="h2"
                           variant="h6"

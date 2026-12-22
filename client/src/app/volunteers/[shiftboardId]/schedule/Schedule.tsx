@@ -444,7 +444,7 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
   }) => (
     <Box component="section" key={day.date} sx={{ mb: 1 }}>
       <Typography
-        component="h4"
+        component="h2"
         sx={{
           color: theme.palette.text.secondary,
           fontWeight: 800,
@@ -493,6 +493,7 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
             >
               <CardContent sx={{ "&:last-child": { pb: 2 } }}>
                 <Typography
+                  component="h3"
                   variant="h6"
                   sx={{
                     fontWeight: 800,
@@ -512,11 +513,12 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
                   sx={{ mt: 0.75, color: "text.secondary" }}
                 >
                   <Typography variant="body2">
-                    🕐 {formatTime(item.startTime, item.endTime)}
+                    <span aria-hidden="true">🕐 </span>
+                    {formatTime(item.startTime, item.endTime)}
                   </Typography>
                   {item.slots && (
                     <Typography variant="body2">
-                      👥{" "}
+                      <span aria-hidden="true">👥 </span>
                       <Box
                         component="span"
                         sx={{
@@ -554,7 +556,8 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
                           fontWeight: 600,
                         }}
                       >
-                        🚫 Full — no open spots
+                        <span aria-hidden="true">🚫 </span>
+                        Full — no open spots
                       </Box>
                     )}
                     {item.ineligibleReason && (
@@ -569,7 +572,8 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
                           fontWeight: 600,
                         }}
                       >
-                        🔒 {item.ineligibleReason}
+                        <span aria-hidden="true">🔒 </span>
+                        {item.ineligibleReason}
                       </Box>
                     )}
                     {item.conflictWith && (
@@ -584,7 +588,8 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
                           fontWeight: 600,
                         }}
                       >
-                        ⚠️ Overlaps your {item.conflictWith} shift
+                        <span aria-hidden="true">⚠️ </span>
+                        Overlaps your {item.conflictWith} shift
                       </Box>
                     )}
                   </Stack>
@@ -606,7 +611,12 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
                       />
                     ) : (
                       <Chip
-                        label="✓ You're signed up"
+                        label={
+                          <>
+                            <span aria-hidden="true">✓ </span>You&apos;re signed
+                            up
+                          </>
+                        }
                         color="success"
                         size="small"
                         variant="outlined"
@@ -652,7 +662,7 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
   return (
     <>
       {hero}
-      <Container maxWidth="md" component="main">
+      <Container maxWidth="md">
         {/* funnel toggle (single title lives in the Hero, #470 item 5) */}
         <Stack direction="row" justifyContent="flex-end" sx={{ mt: 1, mb: 1 }}>
           <IconButton
@@ -929,7 +939,7 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
         {isSignedIn && !myShiftsOnly && mineCount > 0 && dateFilterActive && (
           <>
             <Typography
-              component="h3"
+              component="h2"
               variant="h6"
               sx={{ fontWeight: 800, mb: 1 }}
             >

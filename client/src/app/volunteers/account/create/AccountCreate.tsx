@@ -137,7 +137,7 @@ export const AccountCreate = () => {
         }}
         text="Create account"
       />
-      <Container component="main">
+      <Container>
         <Box component="section">
           <BreadcrumbsNav>
             <Link href="/sign-in">

@@ -219,11 +219,7 @@ export const FormAnswers = ({
           text={`Answers: ${form.title}`}
         />
       )}
-      <Container
-        component={embedded ? "div" : "main"}
-        disableGutters={embedded}
-        sx={{ mb: 6 }}
-      >
+      <Container disableGutters={embedded} sx={{ mb: 6 }}>
         <Typography sx={{ mb: 2 }}>
           {rows.length} {rows.length === 1 ? "person has" : "people have"}{" "}
           answered. <Link href={`/forms/${formId}`}>See the form</Link>
@@ -288,6 +284,7 @@ export const FormAnswers = ({
                       </Typography>
                     </Stack>
                     <LinearProgress
+                      aria-label={`${c}: ${n} of ${rows.length}`}
                       value={rows.length ? (100 * n) / rows.length : 0}
                       variant="determinate"
                     />

@@ -293,7 +293,7 @@ export const FormFill = ({ formId }: { formId: number }) => {
         }}
         text={form.title}
       />
-      <Container component="main" maxWidth="md" sx={{ mb: 6 }}>
+      <Container maxWidth="md" sx={{ mb: 6 }}>
         {form.status === "draft" && (
           <Alert severity="info" sx={{ mb: 2 }}>
             Draft preview: volunteers can&apos;t see this yet.

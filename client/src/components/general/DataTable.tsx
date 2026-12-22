@@ -8,6 +8,19 @@ import MUITable, {
 
 import { COLOR_CENSUS_PINK } from "@/constants";
 
+// mui-datatables is CommonJS, so it gets MUI's CommonJS build, which keeps its
+// own default-props context: the ThemeProvider below never reaches it.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const LibraryDefaults = require("@mui/material/DefaultPropsProvider").default;
+
+// mui-datatables puts its sort arrow (a second, nameless button) inside the
+// header button. Hide the arrow so each header is one named control.
+const libraryDefaults = {
+  MuiTableSortLabel: {
+    defaultProps: { "aria-hidden": true, role: "presentation" },
+  },
+};
+
 interface ITableProps {
   columnList: MUIDataTableColumn[];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -102,12 +115,14 @@ export const DataTable = ({
   // ------------------------------------------------------------
   return (
     <ThemeProvider theme={theme}>
-      <MUITable
-        title=""
-        columns={columnList}
-        data={dataTable}
-        options={optionListFinal}
-      />
+      <LibraryDefaults value={libraryDefaults}>
+        <MUITable
+          title=""
+          columns={columnList}
+          data={dataTable}
+          options={optionListFinal}
+        />
+      </LibraryDefaults>
     </ThemeProvider>
   );
 };

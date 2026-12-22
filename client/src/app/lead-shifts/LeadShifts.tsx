@@ -450,7 +450,7 @@ export const LeadShifts = () => {
         }}
         text="Lead shifts"
       />
-      <Container component="main" sx={{ mb: 6 }}>
+      <Container sx={{ mb: 6 }}>
         {scheduler && (
           <Tabs onChange={(_, v) => setView(v)} sx={{ mb: 2 }} value={view}>
             <Tab label="My answers" value="mine" />

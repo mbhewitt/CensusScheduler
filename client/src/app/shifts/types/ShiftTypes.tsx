@@ -108,18 +108,20 @@ export const ShiftTypes = () => {
         typeName,
         categoryName,
         <MoreMenu
+          label={`More actions for ${typeName}`}
           Icon={<MoreHorizIcon />}
           key={`${typeId}-menu`}
           MenuList={
             <MenuList>
-              <Link href={`/shifts/types/update/${typeId}`}>
-                <MenuItem>
-                  <ListItemIcon>
-                    <EditCalendarIcon />
-                  </ListItemIcon>
-                  <ListItemText>Update shift type</ListItemText>
-                </MenuItem>
-              </Link>
+              <MenuItem
+                component={Link}
+                href={`/shifts/types/update/${typeId}`}
+              >
+                <ListItemIcon>
+                  <EditCalendarIcon />
+                </ListItemIcon>
+                <ListItemText>Update shift type</ListItemText>
+              </MenuItem>
               <MenuItem
                 onClick={() => {
                   setDialogCurrent({
@@ -162,7 +164,7 @@ export const ShiftTypes = () => {
         }}
         text="Shift types"
       />
-      <Container component="main">
+      <Container>
         <DraftBanner prefix={"/api/shifts/types"} />
         <Box component="section">
           <Stack direction="row" justifyContent="flex-end" sx={{ mb: 2 }}>

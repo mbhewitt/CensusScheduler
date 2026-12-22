@@ -64,6 +64,10 @@ test.describe.serial("Photos", () => {
       page.locator("label").filter({ hasText: "Choose photos" })
     ).toHaveClass(/Mui-disabled/);
     await page.getByRole("checkbox").check();
+    // the picker opens from the keyboard, not only with a pointer
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Choose photos" }).press("Enter");
+    await chooser;
     await upload(page, ["a.jpg", "b.jpg"]);
     await expect(page.getByText("2 added.")).toBeVisible({ timeout: 30_000 });
     await upload(page, ["a.jpg"]);

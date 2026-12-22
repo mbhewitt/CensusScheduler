@@ -86,7 +86,7 @@ export const Home = ({ isPublicView = false }: { isPublicView?: boolean }) => {
         }}
         text="Home"
       />
-      <Container component="main">
+      <Container>
         <Box component="section">
           <Box sx={{ mb: 2, "& h2": { typography: "h4" } }}>
             <EditableContent

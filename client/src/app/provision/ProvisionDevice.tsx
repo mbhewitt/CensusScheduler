@@ -10,6 +10,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import { visuallyHidden } from "@mui/utils";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
@@ -62,6 +63,9 @@ export const ProvisionDevice = () => {
 
   return (
     <Container sx={{ py: 4 }}>
+      <Typography component="h1" sx={visuallyHidden}>
+        Set up this tablet
+      </Typography>
       <Card sx={{ maxWidth: 480, mx: "auto" }}>
         <CardContent>
           {status === "claiming" && (

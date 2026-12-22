@@ -138,18 +138,20 @@ export const RoleVolunteers = ({ roleId }: IRoleVolunteersProps) => {
         playaName,
         worldName,
         <MoreMenu
+          label={`More actions for ${playaName} "${worldName}"`}
           Icon={<MoreHorizIcon />}
           key={`${shiftboardId}-menu`}
           MenuList={
             <MenuList>
-              <Link href={`/volunteers/${shiftboardId}/info`}>
-                <MenuItem>
-                  <ListItemIcon>
-                    <ManageAccountsIcon />
-                  </ListItemIcon>
-                  <ListItemText>View account</ListItemText>
-                </MenuItem>
-              </Link>
+              <MenuItem
+                component={Link}
+                href={`/volunteers/${shiftboardId}/info`}
+              >
+                <ListItemIcon>
+                  <ManageAccountsIcon />
+                </ListItemIcon>
+                <ListItemText>View account</ListItemText>
+              </MenuItem>
               {shiftboardId !== ROLE_SUPER_ADMIN_ID && (
                 <MenuItem
                   onClick={() => {
@@ -199,7 +201,7 @@ export const RoleVolunteers = ({ roleId }: IRoleVolunteersProps) => {
         }}
         text="Role volunteers"
       />
-      <Container component="main" sx={{ flex: 1 }}>
+      <Container sx={{ flex: 1 }}>
         <Box component="section">
           <BreadcrumbsNav>
             <Link href="/roles">

@@ -209,7 +209,7 @@ export const BehavioralStandards = ({
         }}
         text="Behavioral Standards Agreement"
       />
-      <Container component="main">
+      <Container>
         <Box component="section">
           <Card>
             <CardContent>

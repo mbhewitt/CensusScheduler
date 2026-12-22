@@ -116,7 +116,7 @@ export const QrCodes = () => {
         }}
         text="QR Codes"
       />
-      <Container component="main" sx={{ mb: 6 }}>
+      <Container sx={{ mb: 6 }}>
         <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
           <Typography>
             Create QR codes for calendar events, links, WiFi, and plain text. Designate one for the
@@ -182,11 +182,12 @@ export const QrCodes = () => {
                     </Stack>
                   </TableCell>
                   <TableCell align="right">
-                    <IconButton size="small" onClick={(e) => openDownloadMenu(e, row)}>
+                    <IconButton aria-label={`Download ${row.filename}`} size="small" onClick={(e) => openDownloadMenu(e, row)}>
                       <DownloadIcon fontSize="small" />
                     </IconButton>
                     <Tooltip title="Copy public image link">
                       <IconButton
+                        aria-label={`Copy public image link for ${row.filename}`}
                         size="small"
                         onClick={() => {
                           navigator.clipboard.writeText(
@@ -198,10 +199,10 @@ export const QrCodes = () => {
                         <LinkIcon fontSize="small" />
                       </IconButton>
                     </Tooltip>
-                    <IconButton size="small" onClick={() => openEdit(row)}>
+                    <IconButton aria-label={`Edit ${row.filename}`} size="small" onClick={() => openEdit(row)}>
                       <EditIcon fontSize="small" />
                     </IconButton>
-                    <IconButton size="small" onClick={() => handleDelete(row)}>
+                    <IconButton aria-label={`Delete ${row.filename}`} size="small" onClick={() => handleDelete(row)}>
                       <DeleteIcon fontSize="small" />
                     </IconButton>
                   </TableCell>

@@ -305,7 +305,7 @@ export const Help = () => {
         }}
         text="Help"
       />
-      <Container component="main">
+      <Container>
         <Box component="section" sx={{ mb: 3 }}>
           <Card>
             <CardContent>

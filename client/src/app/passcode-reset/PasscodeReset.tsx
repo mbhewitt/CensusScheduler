@@ -44,7 +44,7 @@ export const PasscodeReset = () => {
         }}
         text="Reset passcode"
       />
-      <Container component="main" sx={{ mb: 6 }}>
+      <Container sx={{ mb: 6 }}>
         <Typography sx={{ mb: 2 }}>
           Find the volunteer, check it&apos;s them, then set a new passcode they
           can sign in with.

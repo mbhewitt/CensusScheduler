@@ -76,7 +76,7 @@ export const CensusSurveyReminders = () => {
         }}
         text="Census survey reminders"
       />
-      <Container component="main" sx={{ mb: 6 }}>
+      <Container sx={{ mb: 6 }}>
         <Box component="section" sx={{ mb: 3 }}>
           <Card>
             <CardContent>

@@ -144,7 +144,7 @@ export const Contact = () => {
         }}
         text="Contact"
       />
-      <Container component="main">
+      <Container>
         <Box component="section">
           <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
             Off-playa contact form

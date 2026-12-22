@@ -229,6 +229,19 @@ Because the files live in `public/`, a plain `fetch("/training/index.json")`
 works offline. For a fully static build you can instead import the JSON directly
 so it is bundled at build time.
 
+## Games, animations and pop-ups
+
+- **Reduced motion is honoured app-wide.** `layout.tsx` stops CSS animations and
+  transitions when the device asks for reduced motion, so do not override it
+  with `!important`. Motion driven from JavaScript (timers,
+  `requestAnimationFrame`) is not covered: check
+  `matchMedia("(prefers-reduced-motion: reduce)")` and show the end state.
+  A game must be playable with motion off.
+- **Every pop-up has a name.** Use `<DialogTitle>`, or put `aria-labelledby` on
+  the `<Dialog>` pointing at its heading text.
+- **Every control has a name.** An icon-only button needs `aria-label`.
+- Do not add a `<main>` element (the app layout has the only one).
+
 ## Caveats
 
 - **Three course titles were truncated in Hive itself.** Hive stores space names

@@ -65,7 +65,7 @@ export const Results = () => {
         }}
         text="Results"
       />
-      <Container component="main" sx={{ mb: 6 }}>
+      <Container sx={{ mb: 6 }}>
         {views.length ? (
           <>
             <TextField

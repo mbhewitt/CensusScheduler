@@ -46,7 +46,7 @@ export const Emails = () => {
         }}
         text="Emails"
       />
-      <Container component="main" sx={{ mb: 6 }}>
+      <Container sx={{ mb: 6 }}>
         <Typography sx={{ mb: 2 }}>
           The subject and text of the emails the app sends. Words in double
           curly brackets are filled in when the email is sent; keep them as

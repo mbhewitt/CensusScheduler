@@ -97,7 +97,7 @@ export const Publishing = () => {
         }}
         text="Publishing"
       />
-      <Container component="main" sx={{ mb: 6 }}>
+      <Container sx={{ mb: 6 }}>
         <DraftBanner prefix={"/api/shift-release"} />
         <Box component="section">
           <Typography component="h2" variant="h6">
@@ -117,7 +117,7 @@ export const Publishing = () => {
                 <TableCell>Dated from</TableCell>
                 <TableCell>Opens</TableCell>
                 <TableCell>Closes</TableCell>
-                <TableCell />
+                <TableCell>Actions</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>

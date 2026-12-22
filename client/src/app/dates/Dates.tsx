@@ -122,6 +122,7 @@ export const Dates = () => {
       formatDateDay(date),
       name,
       <MoreMenu
+        label={`More actions for ${name || date}`}
         Icon={<MoreHorizIcon />}
         key={`${id}-menu`}
         MenuList={
@@ -178,7 +179,7 @@ export const Dates = () => {
         }}
         text="Dates"
       />
-      <Container component="main">
+      <Container>
         <Box component="section">
           <Stack direction="row" justifyContent="flex-end" sx={{ mb: 2 }}>
             <Button
