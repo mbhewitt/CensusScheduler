@@ -29,6 +29,8 @@ export const useGuardedClose = (isOpen: boolean, close: () => void) => {
   useUnsavedChangesWarning(isOpen && isDirty);
 
   return {
+    // for edits that raise no input event (the data entry number keys)
+    markDirty: () => setIsDirty(true),
     onClose: () => (isDirty ? setIsAsking(true) : close()),
     // for the DialogContent. A lone tick box (an "I understand") isn't work.
     onInput: (event: FormEvent) => {
