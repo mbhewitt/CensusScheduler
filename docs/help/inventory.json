@@ -341,7 +341,17 @@
    "general.help-not-loaded",
    "general.tables",
    "general.email-link",
-   "admin.menu"
+   "admin.menu",
+   "tablet.wifi",
+   "tablet.training",
+   "tablet.account",
+   "tablet.schedule",
+   "tablet.leaving",
+   "tablet.custody",
+   "tablet.roster",
+   "tablet.reviews",
+   "tablet.helping",
+   "tablet.fallback"
   ],
   "now": "written"
  },

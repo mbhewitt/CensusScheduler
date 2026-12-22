@@ -11,6 +11,7 @@ import { PEOPLE_TOPICS } from "./people";
 import { PUBLIC_TOPICS } from "./public";
 import { SETUP_TOPICS } from "./setup";
 import { SHIFT_TOPICS } from "./shifts";
+import { TABLET_TOPICS } from "./tablet";
 import { TRAINING_TOPICS } from "./training";
 
 export const TOPICS: IHelpTopic[] = [
@@ -23,4 +24,5 @@ export const TOPICS: IHelpTopic[] = [
   ...PUBLIC_TOPICS,
   ...PEOPLE_TOPICS,
   ...SETUP_TOPICS,
+  ...TABLET_TOPICS,
 ];

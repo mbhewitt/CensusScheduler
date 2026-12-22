@@ -500,6 +500,16 @@ test.describe("In-app help", () => {
     await expect(review).toBeVisible();
     await shoot(page, "help-page");
 
+    // the tablet guide prints by itself
+    const groups = page.getByRole("heading", { level: 2 });
+    await page.evaluate(() => {
+      window.print = () => undefined;
+    });
+    await page.getByRole("button", { name: "Print the tablet guide" }).click();
+    await expect(groups).toHaveText(["Tablet quick reference"]);
+    await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+    await expect(groups).not.toHaveCount(1);
+
     await page.getByRole("button", { name: "Account menu" }).click();
     await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/sign-in/);

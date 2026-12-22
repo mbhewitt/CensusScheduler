@@ -23,7 +23,8 @@ import useSWR from "swr";
 import { HelpBlocks } from "@/components/help/HelpBlocks";
 import { useHelpLinks } from "@/components/help/helpLinks";
 import { helpHref } from "@/help/markdown";
-import type { IResHelp, IResHelpTopic } from "@/help/types";
+import { type IResHelp, type IResHelpTopic, TABLET_TASK } from "@/help/types";
+import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
 import { SessionContext } from "@/state/session/context";
 import { fetcherGet } from "@/utils/fetcher";
 
@@ -45,6 +46,9 @@ export const Help = () => {
   );
   const [open, setOpen] = useState<string[]>([]);
   const [isPrinting, setIsPrinting] = useState(false);
+  // printing one group only (the tablet guide)
+  const [only, setOnly] = useState<null | string>(null);
+  const isOnPlaya = useIsOnPlaya();
 
   const show = useCallback((id: string) => {
     if (!id) return;
@@ -69,7 +73,10 @@ export const Help = () => {
   // print, from the button or the browser's menu, with everything opened out
   useEffect(() => {
     const before = () => flushSync(() => setIsPrinting(true));
-    const after = () => setIsPrinting(false);
+    const after = () => {
+      setIsPrinting(false);
+      setOnly(null);
+    };
     window.addEventListener("beforeprint", before);
     window.addEventListener("afterprint", after);
     return () => {
@@ -82,6 +89,12 @@ export const Help = () => {
   for (const topic of data?.topics ?? []) {
     tasks.set(topic.task, [...(tasks.get(topic.task) ?? []), topic]);
   }
+  // on playa the tablets come first
+  const groups = [...tasks]
+    .filter(([task]) => !only || task === only)
+    .sort(([a], [b]) =>
+      isOnPlaya ? Number(b === TABLET_TASK) - Number(a === TABLET_TASK) : 0
+    );
 
   return (
     <Container component="main" maxWidth="md" sx={{ py: 3 }}>
@@ -109,6 +122,19 @@ export const Help = () => {
       >
         Print all of it
       </Button>
+      {tasks.has(TABLET_TASK) && (
+        <Button
+          onClick={() => {
+            flushSync(() => setOnly(TABLET_TASK));
+            window.print();
+          }}
+          startIcon={<PrintIcon />}
+          sx={{ mb: 2, ml: 1 }}
+          variant="outlined"
+        >
+          Print the tablet guide
+        </Button>
+      )}
       {error && (
         <Alert
           action={
@@ -124,7 +150,7 @@ export const Help = () => {
       )}
       {!data && !error && <CircularProgress aria-label="Loading help" />}
       <Box onClickCapture={onLink}>
-        {[...tasks].map(([task, topics]) => (
+        {groups.map(([task, topics]) => (
           <Box component="section" key={task} sx={{ mb: 3 }}>
             <Typography component="h2" sx={{ mb: 1 }} variant="h5">
               {task}

@@ -1,6 +1,9 @@
 // In-app help (#440). The words live in help/topics/<area>.ts; see
 // docs/help/README.md for the rules a topic has to follow.
 
+// the group /help can print on its own
+export const TABLET_TASK = "Tablet quick reference";
+
 export interface IHelpBlock {
   // unique inside its topic. A version for one context is its own block with
   // its own id (who--self, steps--pink-tablet), so it can be edited alone.
