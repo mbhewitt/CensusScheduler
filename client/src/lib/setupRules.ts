@@ -10,6 +10,7 @@ export const shiftTypeProblem = (body: {
   information?: { category?: { id?: unknown }; name?: unknown };
   timeList?: {
     endTime?: unknown;
+    instance?: unknown;
     positionList?: { sapPoints?: unknown; slots?: unknown }[];
     startTime?: unknown;
   }[];
@@ -17,6 +18,16 @@ export const shiftTypeProblem = (body: {
   const { information, timeList = [] } = body;
   if (!isName(information?.name)) return "A name is required.";
   if (!Number(information?.category?.id)) return "A category is required.";
+  // the database takes each Instance once per type (trailing spaces aside)
+  const instances = new Map<string, unknown>();
+  for (const t of timeList) {
+    if (t.instance === null || t.instance === undefined) continue;
+    const instance = String(t.instance).trimEnd();
+    if (instances.has(instance)) {
+      return `Two times use the Instance "${instance}" (${instances.get(instance)} and ${t.startTime}). Give each its own.`;
+    }
+    instances.set(instance, t.startTime);
+  }
   for (const t of timeList) {
     const start = Date.parse(String(t.startTime));
     const end = Date.parse(String(t.endTime));

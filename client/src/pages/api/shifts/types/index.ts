@@ -1,4 +1,5 @@
 import { RowDataPacket } from "mysql2";
+import type { PoolConnection } from "mysql2/promise";
 import { NextApiRequest, NextApiResponse } from "next";
 
 import type {
@@ -11,6 +12,8 @@ import { toDescriptionHtml } from "@/lib/content";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { generateId } from "@/utils/generateId";
 import { shiftTypeProblem } from "@/lib/setupRules";
+import { isDupEntry } from "@/lib/shiftTimes";
+import { inTransaction } from "@/lib/transaction";
 import { pool } from "lib/database";
 
 interface IHandleTimeListAdd {
@@ -18,10 +21,10 @@ interface IHandleTimeListAdd {
   typeId: number;
 }
 
-export const handleTimeListAdd = async ({
-  timeList,
-  typeId,
-}: IHandleTimeListAdd): Promise<number[]> => {
+export const handleTimeListAdd = async (
+  { timeList, typeId }: IHandleTimeListAdd,
+  db: Pick<PoolConnection, "query"> = pool
+): Promise<number[]> => {
   const timeIdList: number[] = [];
   // insert new shift time rows. NOTE: sequential for-of (not forEach) so every
   // INSERT is actually awaited before the caller's handler responds — a bare
@@ -40,7 +43,8 @@ export const handleTimeListAdd = async ({
     const timeIdNew = await generateId(
       `SELECT shift_times_id
         FROM op_shift_times
-        WHERE shift_times_id=?`
+        WHERE shift_times_id=?`,
+      db
     );
 
     // start_date_id / end_date_id are FK lookups into op_dates by the
@@ -53,7 +57,7 @@ export const handleTimeListAdd = async ({
     // start_time_text / end_time_text hold the bare "HH:mm" — the Shift
     // Types form GET reads ONLY these (not start_time/end_time), so a row
     // without them renders as blank/red time fields in the form (#395).
-    await pool.query(
+    await db.query(
       `INSERT INTO op_shift_times (
           changed_by, add_shift_time,
           end_date_id,
@@ -96,10 +100,11 @@ export const handleTimeListAdd = async ({
       const timePositionIdNew = await generateId(
         `SELECT time_position_id
           FROM op_shift_time_position
-          WHERE time_position_id=?`
+          WHERE time_position_id=?`,
+        db
       );
 
-      await pool.query(
+      await db.query(
         `INSERT INTO op_shift_time_position (
             changed_by, add_time_position,
             position_alias,
@@ -115,6 +120,22 @@ export const handleTimeListAdd = async ({
     }
   }
   return timeIdList;
+};
+
+// which of the unique keys a publish ran into, in the form's words
+export const dupMessage = (err: unknown) => {
+  const { message = "" } = err as { message?: string };
+  const instance = /Duplicate entry '\d+-(.*)' for key 'uq_type_instance'/.exec(
+    message
+  )?.[1];
+  if (instance !== undefined) {
+    // ponytail: swapping two Instances lands here too; publish one under a
+    // spare name first. Parking them inside the save would fix that.
+    return `Nothing was published: the Instance "${instance}" is still used by another time of this type. To swap two, publish one under a spare Instance first.`;
+  }
+  return message.includes("for key 'shift_name'")
+    ? "Nothing was published: another shift type already has that name."
+    : "Nothing was published: part of it is already there.";
 };
 
 const shiftTypes = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -176,9 +197,11 @@ const shiftTypes = async (req: NextApiRequest, res: NextApiResponse) => {
         WHERE shift_name_id=?`
       );
 
-      // insert new shift name row
-      await pool.query(
-        `INSERT INTO op_shift_name (
+      try {
+        await inTransaction(async (db) => {
+          // insert new shift name row
+          await db.query(
+            `INSERT INTO op_shift_name (
           changed_by, core,
           create_shift,
           default_checked_in,
@@ -190,20 +213,27 @@ const shiftTypes = async (req: NextApiRequest, res: NextApiResponse) => {
           shift_name_id
         )
         VALUES (${actor()}, ?, true, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          isCore,
-          isCheckInDefault,
-          hiddenRole?.id || null,
-          isOffPlaya,
-          id,
-          toDescriptionHtml(details),
-          name,
-          typeIdNew,
-        ]
-      );
+            [
+              isCore,
+              isCheckInDefault,
+              hiddenRole?.id || null,
+              isOffPlaya,
+              id,
+              toDescriptionHtml(details),
+              name,
+              typeIdNew,
+            ]
+          );
 
-      // insert new shift time rows
-      handleTimeListAdd({ timeList, typeId: typeIdNew });
+          // insert new shift time rows
+          await handleTimeListAdd({ timeList, typeId: typeIdNew }, db);
+        });
+      } catch (err) {
+        if (!isDupEntry(err)) throw err;
+        return res
+          .status(409)
+          .json({ statusCode: 409, message: dupMessage(err) });
+      }
 
       return res.status(201).json({
         statusCode: 201,
