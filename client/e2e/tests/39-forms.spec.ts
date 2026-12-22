@@ -201,7 +201,11 @@ test.describe("Yearly forms (#844)", () => {
     });
     const { formId } = await made.json();
     await request.patch(`/api/forms/${formId}`, {
-      data: JSON.stringify({ questions: QUESTIONS, status: "published" }),
+      data: JSON.stringify({
+        closesAt: "2099-01-09 17:00",
+        questions: QUESTIONS,
+        status: "published",
+      }),
       headers: as(editor.shiftboardId),
     });
 
@@ -210,6 +214,10 @@ test.describe("Yearly forms (#844)", () => {
       .getByRole("link", { name: "Fill in E2E Checklist Form" })
       .click();
     await page.waitForURL(`**/forms/${formId}`);
+    // UX-31: the deadline is on the form before anything is sent
+    await expect(
+      page.getByText("Closes Friday, January 9 at 5:00 PM Pacific time.")
+    ).toBeVisible();
     await page.getByRole("radio", { name: "Other:" }).check();
     await page.getByRole("textbox", { name: "Plans: other" }).fill("depends");
     await page.getByRole("checkbox", { name: "Lab" }).check();
@@ -229,6 +237,14 @@ test.describe("Yearly forms (#844)", () => {
       rank: ["B", "A", "C"],
       roles: ["Lab"],
     });
+  });
+
+  test("the forms list gives dates in words", async ({ page }) => {
+    await signInAs(page, editor);
+    await page.goto("/forms");
+    await expect(
+      page.getByText("closes Friday, January 9 at 5:00 PM Pacific time")
+    ).toBeVisible();
   });
 
   test("invite-only: the invite role shows it and emails once; hidden wins", async ({

@@ -61,9 +61,13 @@ test.describe.serial("Lead shifts", () => {
     await expect(
       page.getByText(`${S.positionName} · ${S.shiftName}`)
     ).toBeVisible();
+    // UX-30: a day and clock times, not database timestamps
+    await expect(page.getByText("10:00 - 14:00")).toBeVisible();
+    await expect(page.getByText(/\d{4}-\d{2}-\d{2}/)).toHaveCount(0);
     const preferred = page.getByRole("button", { name: "Preferred" });
     await preferred.click();
     await expect(page.getByText("(1 of 1 answered)")).toBeVisible();
+    await expect(page.getByRole("status")).toContainText("Saved.");
     await page.reload();
     await expect(preferred).toHaveAttribute("aria-pressed", "true");
     // the schedule is not theirs to see, and others' slots aren't theirs

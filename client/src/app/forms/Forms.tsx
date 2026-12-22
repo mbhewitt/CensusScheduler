@@ -29,6 +29,7 @@ import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { checkIsFormEditor } from "@/utils/checkIsRoleExist";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { formatLongDateTime } from "@/utils/formatDateTime";
 
 // /forms (#844), SuperAdmin / FormEditor (the API enforces it): every yearly
 // form; preview drafts (the leadership review), edit, see answers.
@@ -68,11 +69,11 @@ export const Forms = () => {
   };
   const when = (f: IForm) =>
     [
-      f.opensAt && `opens ${f.opensAt.slice(0, 16)}`,
-      f.closesAt && `closes ${f.closesAt.slice(0, 16)}`,
+      f.opensAt && `opens ${formatLongDateTime(f.opensAt)}`,
+      f.closesAt && `closes ${formatLongDateTime(f.closesAt)}`,
     ]
       .filter(Boolean)
-      .join(", ") || "no dates";
+      .join("; ") || "no dates";
 
   return (
     <>

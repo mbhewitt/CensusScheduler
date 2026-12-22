@@ -46,6 +46,7 @@ import {
   OTHER,
 } from "@/lib/forms";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { formatLongDateTime } from "@/utils/formatDateTime";
 
 // The label's first line is the question, in bold; lines after it (camping's
 // "two options" notes) and the help text are body text. Bare URLs link.
@@ -307,8 +308,13 @@ export const FormFill = ({ formId }: { formId: number }) => {
         {data.answers && form.isOpen && (
           <Alert severity="success" sx={{ mb: 2 }}>
             You&apos;ve filled this in. You can change your answers until it
-            closes{form.closesAt ? ` (${form.closesAt.slice(0, 10)})` : ""}.
+            closes.
           </Alert>
+        )}
+        {form.closesAt && (form.isOpen || form.status === "draft") && (
+          <Typography sx={{ fontWeight: 700, mb: 2 }}>
+            Closes {formatLongDateTime(form.closesAt)}.
+          </Typography>
         )}
         {form.intro && (
           <Paper
