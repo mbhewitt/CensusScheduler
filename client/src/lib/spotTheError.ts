@@ -19,7 +19,7 @@ export const MISTAKES = {
   ampm: {
     cite: "Course: Form Entries, Gate",
     name: "Early or late shift",
-    rule: "Sunday, Monday and Tuesday have an early and a late shift: circle the right half.",
+    rule: "A day with an early and a late shift is split on the calendar: circle the right half.",
   },
   lane: {
     cite: "Guide: Typical Form Entries",
@@ -268,11 +268,11 @@ const spoil = (r: Rand, c: Draft, kind: Mistake): Planted | null => {
       break;
     case "lane":
       p = any("lane");
-      if (p) c.forms[p.forms[0]].lane = pick(r, [null, (c.lane % 10) + 1]);
+      if (p) c.forms[p.forms[0]].lane = pick(r, [null, (c.lane % 5) + 1]);
       break;
     case "airport-lane":
       p = at("lane", 0);
-      if (p) c.forms[0].lane = 1 + Math.floor(r() * 10);
+      if (p) c.forms[0].lane = 1 + Math.floor(r() * 5);
       break;
     case "number":
       if (n !== 1) return null;
@@ -362,7 +362,7 @@ const draft = (
   const gate = !situation.startsWith("airport");
   const interval = pick(r, [2, 3, 4, 5]);
   const number = interval * (2 + Math.floor(r() * 12));
-  const lane = 1 + Math.floor(r() * 10);
+  const lane = 1 + Math.floor(r() * 5); // only 1–5 are sampled
   const base: FormFields = {
     lane: gate ? lane : null,
     mark: "",

@@ -55,6 +55,7 @@ test("what is planted is what is wrong, and nothing else", () => {
     const what = JSON.stringify({ planted: c.planted, s: s.cases, c });
     c.planted.forEach((p) => seen.add(p.kind));
     assert.deepEqual(makeCase(s), c, "same state, same case");
+    assert.ok(!c.gate || (c.lane >= 1 && c.lane <= 5), what); // lanes sampled
     if (c.planted.some((p) => p.field === "extra" || p.field === "missing")) {
       assert.equal(c.planted.length, 1, what);
       assert.notEqual(c.forms.length, c.want.length, what);
