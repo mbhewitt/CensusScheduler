@@ -44,6 +44,7 @@ import {
   relevantNotes,
   RosterNotesDialog,
 } from "@/app/shifts/[timeId]/volunteers/RosterNotes";
+import { ShiftChecklist } from "@/app/shifts/[timeId]/volunteers/ShiftChecklist";
 import { ShiftNotes } from "@/app/shifts/[timeId]/volunteers/ShiftNotes";
 import { ShiftVolunteersDialogAdd } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogAdd";
 import { ShiftVolunteersDialogEdit } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogEdit";
@@ -957,6 +958,7 @@ export const ShiftVolunteers = ({
               </Card>
             );
           })()}
+          {isAuthenticated && <ShiftChecklist timeId={Number(timeIdParam)} />}
           {can.viewNotes && <ShiftNotes timeId={Number(timeIdParam)} />}
         </Box>
         <Box component="section">
