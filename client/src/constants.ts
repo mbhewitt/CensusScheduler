@@ -152,9 +152,12 @@ export const ARRIVAL_DATENAMES = [
 
 // #852: built-in roles the Roles page won't rename, hide or delete, and
 // neither will its API
+// #613: exemptions (op_exemptions) only count while this role is held
+export const ROLE_EXEMPT_ID = 2000080;
 export const PROTECTED_ROLE_IDS: readonly number[] = [
   ROLE_SUPER_ADMIN_ID,
   ROLE_ADMIN_ID,
   ROLE_CORE_CREW_ID,
   ROLE_BEHAVIORAL_STANDARDS_ID,
+  ROLE_EXEMPT_ID,
 ];

@@ -8,6 +8,7 @@ import {
 } from "@/constants";
 import { actor, actorDevice } from "@/lib/actor";
 import { isAdmin } from "@/lib/authz";
+import { exemptionsOf } from "@/lib/exemptions";
 import { canOnPosition } from "@/lib/permissions";
 import { hiddenFromSql } from "@/lib/exclusions";
 import { EMBARGOED_UNTIL_SQL, PUBLISH_CLOSED_SQL } from "@/lib/shiftRelease";
@@ -42,6 +43,8 @@ export interface IShiftAddCheck {
   notFound: "position" | "volunteer" | null;
   blockers: IShiftAddBlocker[];
   warnings: string[];
+  // #613: exempt from the position's training shift, so don't ask for one
+  trainingExempt: boolean;
   // Check-in state for a new row, from the server clock: not checked in for a
   // future shift, checked in once inside the check-in window or later, or
   // always for a "check in by default" shift type (#840).
@@ -72,6 +75,7 @@ export async function checkShiftAdd(
     notFound: null,
     blockers: [],
     warnings: [],
+    trainingExempt: false,
     isCheckedIn: false,
     playaName: "",
     worldName: "",
@@ -350,8 +354,12 @@ export async function checkShiftAdd(
 
   // Training prerequisite: a warning only (as in the dialog), never a block.
   const prerequisiteId = Number(position.prerequisite_id ?? 0);
+  result.trainingExempt =
+    prerequisiteId !== 0 &&
+    (await exemptionsOf(shiftboardId, db)).has(`prereq:${prerequisiteId}`);
   if (
     prerequisiteId !== 0 &&
+    !result.trainingExempt &&
     !otherShiftList.some(
       (s) =>
         Number(s.shift_category_id) === prerequisiteId &&

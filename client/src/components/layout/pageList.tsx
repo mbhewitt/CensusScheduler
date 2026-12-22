@@ -7,6 +7,7 @@ import {
   EditNote as EditNoteIcon,
   Email as EmailIcon,
   EventNote as EventNoteIcon,
+  HowToReg as HowToRegIcon,
   Keyboard as KeyboardIcon,
   Group as GroupIcon,
   Groups3 as Groups3Icon,
@@ -163,6 +164,12 @@ export const pageListSuperAdmin = [
     icon: <AdminPanelSettingsIcon />,
     label: "Permissions",
     path: "/permissions",
+  },
+  {
+    // #613: who doesn't need to meet which requirement
+    icon: <HowToRegIcon />,
+    label: "Exemptions",
+    path: "/exemptions",
   },
   {
     // access log + browser telemetry (roadmap item 9)

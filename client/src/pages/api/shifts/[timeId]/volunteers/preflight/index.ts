@@ -48,9 +48,11 @@ const shiftVolunteerPreflight = async (
       .status(404)
       .json({ statusCode: 404, message: `Unknown ${check.notFound}.` });
   }
-  return res
-    .status(200)
-    .json({ blockers: check.blockers, warnings: check.warnings });
+  return res.status(200).json({
+    blockers: check.blockers,
+    warnings: check.warnings,
+    trainingExempt: check.trainingExempt,
+  });
 };
 
 export default withAuth(shiftVolunteerPreflight);

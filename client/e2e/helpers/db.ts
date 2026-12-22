@@ -295,6 +295,9 @@ export async function cleanupAllTestData(): Promise<void> {
   const base = TEST_ID_BASE;
 
   // Order matters due to foreign keys
+  await db.execute("DELETE FROM op_exemptions WHERE shiftboard_id >= ?", [
+    base,
+  ]);
   await db.execute("DELETE FROM op_volunteer_shifts WHERE shiftboard_id >= ?", [
     base,
   ]);

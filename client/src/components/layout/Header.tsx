@@ -203,6 +203,9 @@ export const Header = () => {
         ...(permissions?.has("volunteer_passcode:reset") && !isAdmin
           ? pageListAdmin.filter(({ path }) => path === "/passcode-reset")
           : []),
+        ...(permissions?.has("exemptions:manage")
+          ? pageListSuperAdmin.filter(({ path }) => path === "/exemptions")
+          : []),
       ];
 
   const handleCollapseNavClick = (label: string) => {

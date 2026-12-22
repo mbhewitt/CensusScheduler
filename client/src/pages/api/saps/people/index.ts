@@ -2,6 +2,7 @@ import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { ROLE_BEHAVIORAL_STANDARDS_ID } from "@/constants";
+import { exemptSql } from "@/lib/exemptions";
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { pool } from "lib/database";
 import { autoTargetDay, pickAutoSap } from "lib/sap";
@@ -96,7 +97,8 @@ const sapsPeople = async (req: NextApiRequest, res: NextApiResponse) => {
                AND vr.role_id = t.role_id
                AND vr.remove_role = false
         WHERE vs.remove_shift = false AND stp.remove_time_position = false
-          AND pt.delete_position_training = false AND t.delete_training = false`,
+          AND pt.delete_position_training = false AND t.delete_training = false
+          AND NOT ${exemptSql("vs.shiftboard_id", "CONCAT('course:', t.training_id)")}`,
     ),
     pool.query<RowDataPacket[]>(
       `SELECT vs.shiftboard_id, COALESCE(SUM(stp.sap_points), 0) AS total_csp

@@ -9,6 +9,7 @@ import { ARRIVAL_DATENAMES } from "@/constants";
 import { pool } from "lib/database";
 import { withAuth } from "@/lib/withAuth";
 import { isOwnerOrAdmin } from "@/lib/authz";
+import { exemptionsOf } from "@/lib/exemptions";
 import {
   buildRequiredDays,
   evaluateSapEligibility,
@@ -247,6 +248,9 @@ const volunteerInfo = async (
           }
         : null;
 
+      // #613: waived requirements no longer show as outstanding or block
+      const exempt = await exemptionsOf(Number(shiftboardId));
+
       // role-based thresholds
       const roleThresholds: IResVolunteerInfo["roleThresholds"] = dbRoleList
         .filter((r) => r.census_shift_points !== null)
@@ -254,7 +258,10 @@ const volunteerInfo = async (
           role: r.role,
           requiredCsp: r.census_shift_points,
           currentCsp: totalCsp,
-          fulfilled: totalCsp >= r.census_shift_points,
+          fulfilled:
+            exempt.has(`points:${r.role_id}`) ||
+            totalCsp >= r.census_shift_points,
+          exempt: exempt.has(`points:${r.role_id}`),
         }));
 
       // training completion (check if volunteer has the training's role_id)
@@ -268,7 +275,8 @@ const volunteerInfo = async (
             url: t.url ?? "",
             // Lets the client swap in the offline course route on-playa.
             code: t.code ?? "",
-            completed: false, // will be set below
+            completed: exempt.has(`course:${t.training_id}`), // or below
+            exempt: exempt.has(`course:${t.training_id}`),
           };
         }
       );
@@ -288,8 +296,9 @@ const volunteerInfo = async (
         }
         for (const t of trainings) {
           const roleId = trainingRoleMap.get(t.trainingId);
-          if (roleId) {
-            t.completed = roleIdSet.has(roleId);
+          if (roleId && roleIdSet.has(roleId)) {
+            t.completed = true;
+            t.exempt = false; // really done, say so
           }
         }
       }
@@ -297,7 +306,13 @@ const volunteerInfo = async (
       const burnerProfileUpdated = roleIdSet.has(
         ROLE_BURNER_PROFILE_UPDATED_ID
       );
-      const welcomeComplete = roleIdSet.has(ROLE_WELCOME_COMPLETE_ID);
+      // the welcome course has its own checklist item
+      const [dbWelcome] = await pool.query<RowDataPacket[]>(
+        "SELECT training_id FROM op_trainings WHERE code = 'WELCM'"
+      );
+      const welcomeComplete =
+        roleIdSet.has(ROLE_WELCOME_COMPLETE_ID) ||
+        dbWelcome.some((t) => exempt.has(`course:${t.training_id}`));
       const behavioralStandardsSigned = roleIdSet.has(
         ROLE_BEHAVIORAL_STANDARDS_ID
       );
@@ -383,6 +398,7 @@ const volunteerInfo = async (
         },
         roleThresholds,
         trainings,
+        labStewardExempt: exempt.has("lab-steward"),
         roles: roleNames,
         dates: dbDateList.map((d) => ({
           dateId: d.date_id,

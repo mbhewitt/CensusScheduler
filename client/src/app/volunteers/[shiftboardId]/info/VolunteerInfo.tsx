@@ -487,6 +487,7 @@ export const VolunteerInfo = ({
     dates,
     emailUnsubscribed,
     hasPasscode,
+    labStewardExempt,
     roles,
     roleThresholds,
     sapStatus,
@@ -887,7 +888,7 @@ export const VolunteerInfo = ({
   // regardless of actual currentCsp/requiredCsp.
   for (const rt of roleThresholds) {
     const displayRole = ROLE_DISPLAY_NAMES[rt.role] ?? rt.role;
-    const withSteward = rt.role === "CensusLabCamp";
+    const withSteward = rt.role === "CensusLabCamp" && !labStewardExempt;
     const pct = Math.min(
       100,
       Math.round((rt.currentCsp / rt.requiredCsp) * 100)
@@ -900,6 +901,10 @@ export const VolunteerInfo = ({
         <Box>
           {isStaff ? (
             staffNoCspCopy
+          ) : rt.exempt ? (
+            <Typography>
+              Census has marked this requirement as not needed for you.
+            </Typography>
           ) : (
             <>
               <Typography sx={{ mb: 1 }}>
@@ -929,6 +934,7 @@ export const VolunteerInfo = ({
   // carry the steward requirement, so keep it as its own item.
   if (
     roles.includes("CensusLabCamp") &&
+    !labStewardExempt &&
     !roleThresholds.some((rt) => rt.role === "CensusLabCamp")
   ) {
     checklistItems.push({
@@ -1004,7 +1010,11 @@ export const VolunteerInfo = ({
                 );
               })()}
               <Typography color="text.secondary" variant="body2">
-                {t.completed ? "Completed" : "Not yet completed"}
+                {t.exempt
+                  ? "Not required for you"
+                  : t.completed
+                    ? "Completed"
+                    : "Not yet completed"}
               </Typography>
             </Stack>
           ))}
@@ -1164,7 +1174,8 @@ export const VolunteerInfo = ({
   // so the global gauge should not appear at all for them — even if they
   // happen to have a role threshold attached.
   const showCspBar =
-    !isStaff && ((isPreOpen && !hasOtherSap) || roleThresholds.length > 0);
+    !isStaff &&
+    ((isPreOpen && !hasOtherSap) || roleThresholds.some((rt) => !rt.exempt));
 
   // render
   // ------------------------------------------------------------

@@ -63,6 +63,8 @@ export interface IResVolunteerInfo {
     requiredCsp: number;
     currentCsp: number;
     fulfilled: boolean;
+    /** #613: waived for this person */
+    exempt: boolean;
   }[];
   trainings: {
     trainingId: number;
@@ -71,7 +73,11 @@ export interface IResVolunteerInfo {
     /** op_trainings.code — maps to the offline course bundle on-playa. */
     code: string;
     completed: boolean;
+    /** #613: not completed, but waived for this person */
+    exempt: boolean;
   }[];
+  /** #613 */
+  labStewardExempt: boolean;
   roles: string[];
   dates: {
     dateId: number;

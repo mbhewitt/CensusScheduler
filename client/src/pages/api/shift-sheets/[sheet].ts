@@ -7,6 +7,7 @@ import { PDFDocument, PDFFont, PDFPage, StandardFonts, rgb } from "pdf-lib";
 
 import { pool } from "lib/database";
 import { CHECKLISTS, loadChecklists } from "@/lib/sheetChecklists";
+import { exemptSql } from "@/lib/exemptions";
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
 import { ROLE_BEHAVIORAL_STANDARDS_ID } from "@/constants";
 import { drawBusMarker } from "@/utils/pdfMarkers";
@@ -429,6 +430,19 @@ const loadTrainingReq = async (): Promise<TrainingReq> => {
       set.add(r.role_id as number);
       heldByVol.set(r.shiftboard_id as number, set);
     }
+  }
+  // #613: an exempt course counts as held
+  const [exemptRows] = await pool.query<RowDataPacket[]>(
+    `SELECT e.shiftboard_id, t.role_id
+    FROM op_trainings AS t
+    JOIN op_exemptions AS e ON e.requirement=CONCAT('course:', t.training_id)
+    WHERE t.role_id IS NOT NULL
+      AND ${exemptSql("e.shiftboard_id", "e.requirement")}`
+  );
+  for (const r of exemptRows) {
+    const set = heldByVol.get(r.shiftboard_id) ?? new Set<number>();
+    set.add(r.role_id as number);
+    heldByVol.set(r.shiftboard_id as number, set);
   }
   return { posRoles, heldByVol };
 };
