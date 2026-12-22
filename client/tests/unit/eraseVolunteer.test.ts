@@ -7,6 +7,7 @@ import type { RowDataPacket } from "mysql2";
 
 import { pool } from "../../lib/database";
 import { buildSessionCookie, readSessionFromRequest } from "../../src/lib/session";
+import dustConnect from "../../src/pages/api/dust";
 import {
   ERASED_NAME,
   EraseRefused,
@@ -138,14 +139,34 @@ test("an Admin, or nobody, is refused and nothing changes", async () => {
 });
 
 // a signed-in request, as the browser would send it
-const signedIn = async (id: number) => {
+const cookiesOf = (id: number) => {
   const value = buildSessionCookie(id).split(";")[0].split("=").slice(1);
-  return (
-    (await readSessionFromRequest({
-      cookies: { "census-session": value.join("=") },
-      headers: {},
-    } as never)) !== null
+  return { "census-session": value.join("=") };
+};
+const signedIn = async (id: number) =>
+  (await readSessionFromRequest({
+    cookies: cookiesOf(id),
+    headers: {},
+  } as never)) !== null;
+
+// where the Dust connect hop sends this session: to Dust with a token, or to
+// sign in
+const dustFor = async (id: number) => {
+  let location = "";
+  const res = {
+    redirect: (url: string) => (location = url),
+    send: () => res,
+    status: () => res,
+  };
+  await dustConnect(
+    {
+      cookies: cookiesOf(id),
+      method: "GET",
+      query: { dust_redirect: "https://dust.events/x" },
+    } as never,
+    res as never
   );
+  return location;
 };
 
 test("an address another account also uses is left alone", async () => {
@@ -243,6 +264,8 @@ test("erases the person, keeps the finished shift and others' history", async ()
   // the session still signed in as the erased account is refused
   assert.equal(await signedIn(ID), false);
   assert.equal(await signedIn(OTHER), true);
+  assert.match(await dustFor(ID), /^\/api\/auth\/okta/);
+  assert.match(await dustFor(OTHER), /token=/);
   await assert.rejects(eraseVolunteer(ID), EraseRefused);
 
   // and an account that exists again (signed up anew) is not

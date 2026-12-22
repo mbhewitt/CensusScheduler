@@ -1,7 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { ROLE_NO_LOGIN_ID } from "@/constants";
-import { hasRole } from "@/lib/authz";
+import { hasBeenErased, hasRole } from "@/lib/authz";
 import { buildScopedToken, readSessionFromCookies } from "@/lib/session";
 
 // Dust "connect" hop (#798). Mirrors Dust's Volunteeripate integration: Dust
@@ -33,7 +33,10 @@ const dustConnect = async (req: NextApiRequest, res: NextApiResponse) => {
     return res.status(400).send("dust_redirect must be a dust.events link.");
   }
 
-  const session = readSessionFromCookies(req.cookies);
+  // #209: the cookie of an erased account signs nobody in
+  const cookie = readSessionFromCookies(req.cookies);
+  const session =
+    cookie && (await hasBeenErased(cookie.shiftboardId)) ? null : cookie;
   if (session && (await hasRole(session.shiftboardId, ROLE_NO_LOGIN_ID))) {
     return res.status(403).send("Please contact Census.");
   }
