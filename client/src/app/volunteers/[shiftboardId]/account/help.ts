@@ -2,17 +2,12 @@ import { routeHelp } from "@/components/help/pageHelp";
 
 export const help = routeHelp({
   audience: "volunteer",
-  title: "Account",
+  title: "My profile address",
   purpose:
-    "Your details, your shifts and your passcode. Admins also open it for other volunteers.",
-  who: "You, for your own account. Admins, for anyone's.",
+    "An older address for your details. It now opens your checklist page with My profile on top.",
+  who: "Anyone who follows an old link. Admins reach another volunteer's page this way too.",
   how: {
-    Profile:
-      "Your playa name, default world name, email and location. They come from your Burner Profile.",
-    "My Shifts":
-      "The shifts you are signed up for. Add shift takes you to the Shifts page. The ⋯ menu on a shift has View volunteers and Remove shift.",
-    "Update passcode":
-      "Sets the 4-digit passcode you use on the Census Lab tablets.",
-    Admin: "Admins only: the person's roles and the notes about them.",
+    "My profile":
+      "Your names and email, your roles and your tablet passcode. It has its own ? that explains each one.",
   },
 });

@@ -8,7 +8,10 @@ export const help = routeHelp({
   how: {
     Name: "What volunteers see.",
     Category: "The group it belongs to.",
+    "Hidden from role":
+      "People with this role cannot see or be signed up for this kind of shift.",
     Details: "The description shown on every shift of this type.",
+    Core: "Saved with the shift type. Nothing in the app acts on it today.",
     "Off playa": "A meeting or other shift away from the event.",
     "Check in by default":
       "New sign-ups count as turned up unless someone says otherwise.",

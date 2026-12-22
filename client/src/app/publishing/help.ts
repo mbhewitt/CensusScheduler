@@ -7,7 +7,7 @@ export const help = routeHelp({
   who: "Admins.",
   how: {
     "Add window":
-      "Choose All on-playa shifts or one shift type, when it opens and, if wanted, when it closes (Pacific). Volunteers cannot see or sign up for those shifts outside the window; Admins always can.",
+      "Choose All on-playa shifts or one shift type, the first shift date it covers (Dated from), when it opens and, if wanted, when it closes (Pacific). Volunteers cannot see or sign up for those shifts outside the window; Admins always can.",
     Remove: "Deletes a window.",
     Forms: "Each form with its dates and status.",
   },

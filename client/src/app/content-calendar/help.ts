@@ -10,6 +10,8 @@ export const help = routeHelp({
     "Add entry":
       "What it is, the page it is on, its owner, the date to update it by and the release date and time (Pacific).",
     Status: "To do, Draft, In review or Published.",
+    "Copy to next year":
+      "The Copy button starts next year's calendar from this year's entries.",
     "Checklist item to hide until release":
       "Keeps an item off volunteers' checklists until its release.",
   },

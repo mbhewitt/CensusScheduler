@@ -11,6 +11,7 @@ export const help = routeHelp({
     Decision:
       "Record what was decided for a person. Some choices give a role, have a limit, or send an email.",
     Role: "Tick people, choose a role and add it to them.",
-    CSV: "Downloads the answers as a spreadsheet file (comma-separated values, CSV).",
+    "Download CSV":
+      "Saves the answers as a spreadsheet file (comma-separated values, CSV).",
   },
 });

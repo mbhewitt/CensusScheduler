@@ -21,7 +21,7 @@ export const help = routeHelp({
     Review:
       "The shift lead and Admins rate how someone did and leave a note. Nobody sees or writes their own review.",
     "Edit this shift":
-      "Admins and shift editors: change the day, times, notes or places, or cancel the shift.",
+      "Admins and shift editors: change the day, times, notes, places or Census Shift Points (CSP), or cancel the shift.",
   },
   after:
     "Signing up and removing send an email with a calendar file, unless emails are turned off in App settings. Who may do what with other people is set on the Permissions page.",
