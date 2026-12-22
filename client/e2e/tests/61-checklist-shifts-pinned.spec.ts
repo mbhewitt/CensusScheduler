@@ -58,14 +58,14 @@ test.describe("pinned shifts checklist item (#490)", () => {
   }) => {
     await signInAs(page, volunteer);
     let item = await shiftsItem(page, volunteer.shiftboardId);
-    await expect(item.getByTestId("CheckBoxOutlineBlankIcon")).toBeVisible();
+    await expect(item.getByRole("img", { name: "Done" })).toHaveCount(0);
 
     await insertVolunteerShift(
       volunteer.shiftboardId,
       CURRENT_SHIFT.timePositionId
     );
     item = await shiftsItem(page, volunteer.shiftboardId);
-    await expect(item.getByTestId("CheckBoxIcon")).toBeVisible();
+    await expect(item.getByRole("img", { name: "Done" })).toBeVisible();
   });
 
   test("stays unticked while a shift requirement is open", async ({ page }) => {
@@ -79,6 +79,6 @@ test.describe("pinned shifts checklist item (#490)", () => {
     await expect(
       page.getByText(/Camp Steward shift|shift requirements/).first()
     ).toBeVisible();
-    await expect(item.getByTestId("CheckBoxOutlineBlankIcon")).toBeVisible();
+    await expect(item.getByRole("img", { name: "Done" })).toHaveCount(0);
   });
 });
