@@ -1146,6 +1146,11 @@ export const ROUNDS: Round[] = [
                 "Then that number vanishes."
               ),
               no(
+                "One form, with Skip circled.",
+                "A Skip is when we decide not to sample a vehicle. This driver decided, so it is a Vehicle Veto.",
+                "But we never got to ask them."
+              ),
+              no(
                 "Sample the next car in its place.",
                 "Keep the interval: the next sample is the next multiple.",
                 "The next one isn't a multiple."
@@ -1154,11 +1159,11 @@ export const ROUNDS: Round[] = [
           ),
         ],
         cast: [who("🧔", "Pickles")],
-        cite: "Guide: Gate Safety Considerations; Full Car Vetoes; Skipped Vehicles on Gate",
+        cite: "Guide: Gate Safety Considerations; Full Car Vetoes",
         id: "wontstop",
         passes: true,
         place: "gate",
-        rule: "A sample that won't stop: let it pass. It is clicked and gets one Vehicle Veto form.",
+        rule: "A sample that won't stop: let it pass. It is clicked and gets one Vehicle Veto form, not a Skip: the driver made the choice. A Skip is when we make it.",
         setup:
           "Your sample doesn't slow down. The driver stares ahead and keeps rolling.",
         tip: "Safety first, then the paperwork.",
