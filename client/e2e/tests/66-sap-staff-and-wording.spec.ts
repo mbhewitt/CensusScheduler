@@ -25,7 +25,9 @@ test.describe("SAP page: Staff and wording", () => {
   const staff = SHIFT_VOLUNTEER;
   const other = ADMIN_VOLUNTEER;
   const cleanup = async () => {
-    await getPool().query("DELETE FROM op_saps WHERE ticket_id LIKE 'E2E514-%'");
+    await getPool().query(
+      "DELETE FROM op_saps WHERE ticket_id LIKE 'E2E514-%'"
+    );
     await deleteFullShift(FUTURE_SHIFT);
     await cleanupAllTestData();
   };
