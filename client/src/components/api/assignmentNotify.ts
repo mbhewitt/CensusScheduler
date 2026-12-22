@@ -345,7 +345,7 @@ export async function notifyAssignment(
         }
       : undefined,
     category: "assignment",
-    dedupeKey: assignmentDedupeKey(shiftboardId, timePositionId),
+    dedupeKey: assignmentDedupeKey(shiftboardId, Number(timePositionId)),
   });
 }
 
