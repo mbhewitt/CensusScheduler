@@ -120,7 +120,8 @@ test.describe.serial("Lead training follows lead positions (#807)", () => {
     expect((await patch(lead.positionTypeId)).status()).toBe(400);
     expect((await patch(training.positionTypeId)).status()).toBe(200);
 
-    const signUp = async (shift: typeof lead, headers = self()) => {
+    // lead positions are assigned, not self-served, this far ahead
+    const signUp = async (shift: typeof lead, headers = admin()) => {
       const res = await request.post(url(shift), {
         data: data(shift),
         headers,
