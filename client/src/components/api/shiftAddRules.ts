@@ -371,6 +371,54 @@ export async function checkShiftAdd(
   return result;
 }
 
+// Blockers that hold for every position on a shift: no need to ask the others
+const SHIFT_WIDE = new Set<IShiftAddBlocker["code"]>([
+  "admin-only",
+  "behavioral-standards",
+  "canceled",
+  "embargoed",
+  "publish-closed",
+  "started",
+  "time-conflict",
+]);
+
+// Why a volunteer can't sign themselves up for any position on a shift, for
+// the shift page to say (UX-12). Empty when at least one position is open to
+// them. The same rules as the POST, asked position by position.
+export async function signUpBlockers(
+  db: Db,
+  { isOnPlaya, shiftboardId }: { isOnPlaya: boolean; shiftboardId: number },
+  positionList: { positionName: string; timePositionId: number }[]
+) {
+  const found: (IShiftAddBlocker & { positionName: string })[] = [];
+  for (const { positionName, timePositionId } of positionList) {
+    const { blockers } = await checkShiftAdd(db, {
+      actorShiftboardId: shiftboardId,
+      isOnPlaya,
+      shiftboardId,
+      timePositionId,
+    });
+    if (blockers.length === 0) return [];
+    const shiftWide = blockers.filter(({ code }) => SHIFT_WIDE.has(code));
+    if (shiftWide.length) {
+      return shiftWide.map((b) => ({ ...b, positionName: "" }));
+    }
+    // a full position's other rules don't matter while another one isn't full
+    if (!blockers.some(({ code }) => code === "full")) {
+      found.push(...blockers.map((b) => ({ ...b, positionName })));
+    }
+  }
+  return found.length
+    ? found
+    : [
+        {
+          code: "full" as const,
+          message: "This shift is full.",
+          positionName: "",
+        },
+      ];
+}
+
 // The signup write, shared by the add endpoint and lead-round publish (#760).
 // A re-add flips the old row back on; otherwise insert.
 export async function insertSignup(

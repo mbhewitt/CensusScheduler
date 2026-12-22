@@ -27,6 +27,7 @@ import {
 import { useTheme } from "@mui/material/styles";
 import dayjs from "dayjs";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
 
@@ -228,13 +229,38 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
     null
   );
 
+  // UX-15: /shifts?mine=1 ("My shifts" in the avatar menu) turns the My Shifts
+  // filter on for that visit only; it isn't saved, so "Shifts" still shows all
+  const router = useRouter();
+  const mineParam = useSearchParams()?.get("mine") === "1";
+  const mineOnly = isSignedIn && (myShiftsOnly || mineParam);
+  const setMineOnly = (on: boolean) => {
+    setMyShiftsOnly(on);
+    if (!on && mineParam) router.replace("/shifts", { scroll: false });
+  };
+
+  // UX-50: removing a shift takes its Remove button with it, so put focus on
+  // the card that replaces it (or Filter, when the card is filtered away)
+  const refocusTimeId = useRef<null | number>(null);
+  const filterButtonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const timeId = refocusTimeId.current;
+    if (timeId === null || removeDialogItem) return;
+    if (items.some((i) => i.timeId === timeId && i.state === "mine")) return;
+    refocusTimeId.current = null;
+    (
+      document.querySelector<HTMLElement>(`[data-time-id="${timeId}"]`) ??
+      filterButtonRef.current
+    )?.focus();
+  }, [items, removeDialogItem]);
+
   // Reset every filter to its default (#470 design review, item 8).
   const removeAllFilters = () => {
     setTimeline(["future"]);
     setTypes([]);
     setDates([]);
     setAvailability([]);
-    setMyShiftsOnly(false);
+    setMineOnly(false);
   };
 
   // Persist the filter across navigation so the back button doesn't wipe it
@@ -357,7 +383,7 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
     () =>
       groupByDay(
         items.filter((i) => {
-          if (myShiftsOnly && i.state !== "mine") return false;
+          if (mineOnly && i.state !== "mine") return false;
           if (!inTimeline(i)) return false;
           if (dates.length > 0 && !dates.includes(i.dateName)) return false;
           if (i.state !== "mine") {
@@ -368,7 +394,7 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
           return true;
         })
       ),
-    [items, timeline, types, dates, availability, myShiftsOnly]
+    [items, timeline, types, dates, availability, mineOnly]
   );
 
   // Bottom "My Shifts" section: the volunteer's full schedule for this time
@@ -476,11 +502,14 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
             <Card
               key={item.key}
               component={Link}
+              data-time-id={item.timeId}
               href={`/shifts/${item.timeId}/volunteers`}
               sx={{
                 display: "block",
                 textDecoration: "none",
                 color: "inherit",
+                // the theme underlines <p> inside links; these are facts
+                "& p": { textDecoration: "none" },
                 borderLeft: `5px solid ${
                   item.canceled ? theme.palette.error.main : accent
                 }`,
@@ -590,6 +619,23 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
                   </Stack>
                 )}
 
+                {/* UX-10: say that the card is the way to sign up. Signed
+                    out, the legend says only "Open" (Chipper), so no label.
+                    Off playa sign-up closes at the start, on playa at the end
+                    (the server's rule). */}
+                {isSignedIn &&
+                  item.state === "open" &&
+                  !item.canceled &&
+                  dayjs(isOnPlaya ? item.endTime : item.startTime).isAfter(
+                    dayjs()
+                  ) && (
+                    <Chip
+                      color="secondary"
+                      label="View and sign up"
+                      sx={{ fontWeight: 700, mt: 1.5 }}
+                    />
+                  )}
+
                 {(item.canceled || item.state === "mine") && (
                   <Stack
                     alignItems="center"
@@ -624,6 +670,7 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
                             // the whole card is a Link — don't navigate
                             event.preventDefault();
                             event.stopPropagation();
+                            refocusTimeId.current = item.timeId;
                             setRemoveDialogItem(item);
                           }}
                           size="small"
@@ -655,13 +702,16 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
       <Container maxWidth="md" component="main">
         {/* funnel toggle (single title lives in the Hero, #470 item 5) */}
         <Stack direction="row" justifyContent="flex-end" sx={{ mt: 1, mb: 1 }}>
-          <IconButton
-            aria-label="Filter"
+          <Button
+            aria-expanded={showFilters}
+            color={showFilters ? "secondary" : "primary"}
             onClick={() => setShowFilters((v) => !v)}
-            color={showFilters ? "primary" : "default"}
+            ref={filterButtonRef}
+            startIcon={<FilterListIcon />}
+            variant="outlined"
           >
-            <FilterListIcon />
-          </IconButton>
+            Filter
+          </Button>
         </Stack>
 
         {/* filter panel (#470) — bounded, full-width so it fits mobile with a
@@ -828,8 +878,8 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
                 <FormControlLabel
                   control={
                     <Switch
-                      checked={myShiftsOnly}
-                      onChange={(e) => setMyShiftsOnly(e.target.checked)}
+                      checked={mineOnly}
+                      onChange={(e) => setMineOnly(e.target.checked)}
                     />
                   }
                   label="My Shifts"
@@ -847,6 +897,13 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
           useFlexGap
           sx={{ mb: 2 }}
         >
+          {mineOnly && (
+            <Chip
+              label="Only my shifts"
+              onDelete={() => setMineOnly(false)}
+              size="small"
+            />
+          )}
           {timeline.map((t) => (
             <Chip
               key={`chip-timeline-${t}`}
@@ -916,7 +973,22 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
         {mainDays.length === 0 ? (
           <Card sx={{ mb: 4 }}>
             <CardContent>
-              <Typography>No shifts match your filters.</Typography>
+              {mineOnly && mineCount === 0 ? (
+                <>
+                  <Typography sx={{ mb: 2 }}>
+                    You aren&apos;t signed up for any shifts yet.
+                  </Typography>
+                  <Button
+                    onClick={() => setMineOnly(false)}
+                    startIcon={<CalendarMonthIcon />}
+                    variant="contained"
+                  >
+                    See all shifts
+                  </Button>
+                </>
+              ) : (
+                <Typography>No shifts match your filters.</Typography>
+              )}
             </CardContent>
           </Card>
         ) : (
@@ -926,7 +998,7 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
         {/* My Shifts — your complete schedule, shown when a filter is active so
             filtering can't hide your commitments. Suppressed when the My Shifts
             toggle already restricts the main list to yours (redundant). */}
-        {isSignedIn && !myShiftsOnly && mineCount > 0 && dateFilterActive && (
+        {isSignedIn && !mineOnly && mineCount > 0 && dateFilterActive && (
           <>
             <Typography
               component="h3"

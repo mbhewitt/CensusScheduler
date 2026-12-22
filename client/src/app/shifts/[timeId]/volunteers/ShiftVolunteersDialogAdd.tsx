@@ -50,6 +50,7 @@ import { checkIsAdmin, checkIsAuthenticated } from "@/utils/checkIsRoleExist";
 import { ensure } from "@/utils/ensure";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
+import { roleDisplayName } from "@/utils/roleNames";
 
 interface IFormValues {
   timeIdTraining: number | "";
@@ -186,8 +187,13 @@ export const ShiftVolunteersDialogAdd = ({
       (dataVolunteerItem) =>
         dataVolunteerItem.shiftboardId === volunteerWatch.shiftboardId
     );
+  // UX-13: signing yourself up is its own dialog, without the name field
+  const isSelfSignUp = isAuthenticated && !addsOthers;
+  const dialogTitle = isSelfSignUp
+    ? "Sign up for this shift"
+    : "Add volunteer";
   useEffect(() => {
-    if (isAuthenticated && isDialogOpen) {
+    if (isSelfSignUp && isDialogOpen) {
       reset({
         timeIdTraining: "",
         timePositionIdShift: "",
@@ -203,8 +209,8 @@ export const ShiftVolunteersDialogAdd = ({
       });
     }
   }, [
-    isAuthenticated,
     isDialogOpen,
+    isSelfSignUp,
     playaName,
     reset,
     shiftboardId,
@@ -257,7 +263,7 @@ export const ShiftVolunteersDialogAdd = ({
       <DialogContainer
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
-        text="Add volunteer"
+        text={dialogTitle}
       >
         <ErrorAlert />
       </DialogContainer>
@@ -268,7 +274,7 @@ export const ShiftVolunteersDialogAdd = ({
       <DialogContainer
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
-        text="Add volunteer"
+        text={dialogTitle}
       >
         <Loading />
       </DialogContainer>
@@ -322,6 +328,16 @@ export const ShiftVolunteersDialogAdd = ({
   let trainingListDisplay: React.JSX.Element[] = [];
   let trainingPositionListDisplay: React.JSX.Element[] = [];
 
+  // why a position in the list is greyed out (UX-12)
+  const unavailableReason = ({
+    roleRequiredName,
+    slotsFilled,
+    slotsTotal,
+  }: IResShiftPositionCountItem) =>
+    slotsTotal - slotsFilled <= 0
+      ? "full"
+      : `needs the ${roleDisplayName(roleRequiredName)} role`;
+
   switch (checkInType) {
     case SHIFT_FUTURE: {
       // display volunteer list
@@ -344,13 +360,14 @@ export const ShiftVolunteersDialogAdd = ({
 
       // display position list
       positionListDisplay = positionListByOpen.map(
-        ({
-          positionName,
-          roleRequiredId,
-          slotsFilled,
-          slotsTotal,
-          timePositionId,
-        }) => {
+        (positionItem) => {
+          const {
+            positionName,
+            roleRequiredId,
+            slotsFilled,
+            slotsTotal,
+            timePositionId,
+          } = positionItem;
           const isShiftPositionAvailable =
             isAdmin ||
             (slotsTotal - slotsFilled > 0 &&
@@ -366,6 +383,8 @@ export const ShiftVolunteersDialogAdd = ({
               value={timePositionId}
             >
               {positionName}: {slotsFilled} / {slotsTotal}
+              {!isShiftPositionAvailable &&
+                ` (${unavailableReason(positionItem)})`}
             </MenuItem>
           );
         }
@@ -564,12 +583,19 @@ export const ShiftVolunteersDialogAdd = ({
       }
 
       enqueueSnackbar(
-        <SnackbarText>
-          <strong>
-            {volunteerAdd.playaName} &quot;{volunteerAdd.worldName}&quot;
-          </strong>{" "}
-          for <strong>{shiftPositionAdd.positionName}</strong> has been added
-        </SnackbarText>,
+        isSelfSignUp ? (
+          <SnackbarText>
+            You&apos;re signed up as{" "}
+            <strong>{shiftPositionAdd.positionName}</strong>
+          </SnackbarText>
+        ) : (
+          <SnackbarText>
+            <strong>
+              {volunteerAdd.playaName} &quot;{volunteerAdd.worldName}&quot;
+            </strong>{" "}
+            for <strong>{shiftPositionAdd.positionName}</strong> has been added
+          </SnackbarText>
+        ),
         {
           variant: "success",
         }
@@ -637,7 +663,7 @@ export const ShiftVolunteersDialogAdd = ({
   } else if (trainingListFiltered.length > 0) {
     trainingDisplay = (
       <>
-        <Grid size={6}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <Controller
             control={control}
             name="timeIdTraining"
@@ -712,7 +738,7 @@ export const ShiftVolunteersDialogAdd = ({
             }}
           />
         </Grid>
-        <Grid size={6}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <Controller
             control={control}
             name="timePositionIdTraining"
@@ -785,56 +811,58 @@ export const ShiftVolunteersDialogAdd = ({
     <DialogContainer
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
-      text="Add volunteer"
+      text={dialogTitle}
     >
       <form autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
         <Grid container spacing={2}>
-          <Grid size={6}>
-            <Controller
-              control={control}
-              name="volunteer"
-              render={({ field }) => (
-                <Autocomplete
-                  {...field}
-                  fullWidth
-                  isOptionEqualToValue={(option, value: IVolunteerOption) =>
-                    option.shiftboardId === value.shiftboardId
-                  }
-                  onChange={(_event, value) => field.onChange(value)}
-                  options={volunteerListDisplay}
-                  renderInput={(params) => (
-                    <TextField
-                      {...params}
-                      error={Boolean(errors.volunteer)}
-                      helperText={errors.volunteer?.message}
-                      label="Volunteer"
-                      required
-                      variant="standard"
-                    />
-                  )}
-                />
-              )}
-              rules={{
-                required: "Volunteer is required",
-                validate: (value) => {
-                  if (value) {
-                    const isVolunteerSlotAvailable = volunteerList.every(
-                      (volunteer) =>
-                        volunteer.shiftboardId !== value.shiftboardId
-                    );
+          {!isSelfSignUp && (
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Controller
+                control={control}
+                name="volunteer"
+                render={({ field }) => (
+                  <Autocomplete
+                    {...field}
+                    fullWidth
+                    isOptionEqualToValue={(option, value: IVolunteerOption) =>
+                      option.shiftboardId === value.shiftboardId
+                    }
+                    onChange={(_event, value) => field.onChange(value)}
+                    options={volunteerListDisplay}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        error={Boolean(errors.volunteer)}
+                        helperText={errors.volunteer?.message}
+                        label="Volunteer"
+                        required
+                        variant="standard"
+                      />
+                    )}
+                  />
+                )}
+                rules={{
+                  required: "Volunteer is required",
+                  validate: (value) => {
+                    if (value) {
+                      const isVolunteerSlotAvailable = volunteerList.every(
+                        (volunteer) =>
+                          volunteer.shiftboardId !== value.shiftboardId
+                      );
 
-                    return (
-                      isVolunteerSlotAvailable ||
-                      `${value.label} has been added already`
-                    );
-                  }
+                      return (
+                        isVolunteerSlotAvailable ||
+                        `${value.label} has been added already`
+                      );
+                    }
 
-                  return "";
-                },
-              }}
-            />
-          </Grid>
-          <Grid size={6}>
+                    return "";
+                  },
+                }}
+              />
+            </Grid>
+          )}
+          <Grid size={{ xs: 12, sm: isSelfSignUp ? 12 : 6 }}>
             <Controller
               control={control}
               name="timePositionIdShift"
@@ -943,7 +971,7 @@ export const ShiftVolunteersDialogAdd = ({
             type="submit"
             variant="contained"
           >
-            {addsOthers ? "Add volunteer" : "Add this shift"}
+            {isSelfSignUp ? "Sign up" : "Add volunteer"}
           </Button>
         </DialogActions>
       </form>
