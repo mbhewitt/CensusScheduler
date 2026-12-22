@@ -87,12 +87,13 @@ const volunteerInfo = async (
         }
       }
 
-      // 3. check for SAP file
+      // 3. their current pass: set aside ('assigned') or delivered ('received')
       const [dbSapList] = await pool.query<RowDataPacket[]>(
-        `SELECT s.sap_id, s.filename, d.datename, d.date
+        `SELECT s.sap_id, s.filename, s.status, d.datename, d.date
         FROM op_saps s
         JOIN op_dates d ON s.date_id=d.date_id
         WHERE s.shiftboard_id=?
+        AND s.status IN ('assigned','received')
         ORDER BY s.created_at DESC
         LIMIT 1`,
         [shiftboardId]
@@ -206,7 +207,8 @@ const volunteerInfo = async (
       const roleNames = dbRoleList.map((r) => r.role);
       const roleIdSet = new Set(dbRoleList.map((r) => r.role_id));
 
-      const hasSapFile = dbSapList.length > 0;
+      const pass = dbSapList[0];
+      const hasSapFile = pass !== undefined;
       const isStaff = roleIdSet.has(ROLE_STAFF_ID);
       const hasOtherSap = roleIdSet.has(ROLE_OTHER_SAP_ID);
       const isPostOpening =
@@ -238,14 +240,16 @@ const volunteerInfo = async (
       const requiredCsp = REQUIRED_CSP;
       const cspFulfilled = totalCsp >= requiredCsp;
 
-      const sapFile = hasSapFile
-        ? {
-            sapId: dbSapList[0].sap_id,
-            filename: dbSapList[0].filename,
-            datename: dbSapList[0].datename,
-            date: dbSapList[0].date,
-          }
-        : null;
+      // the download is offered once the pass is delivered
+      const sapFile =
+        pass?.status === "received"
+          ? {
+              sapId: pass.sap_id,
+              filename: pass.filename,
+              datename: pass.datename,
+              date: pass.date,
+            }
+          : null;
 
       // role-based thresholds
       const roleThresholds: IResVolunteerInfo["roleThresholds"] = dbRoleList
@@ -326,8 +330,8 @@ const volunteerInfo = async (
         ),
         hasDateOverride: hasSapFile,
       }).requirementsMet;
-      const earnedSapDate: string | null = sapFile
-        ? String(sapFile.date)
+      const earnedSapDate: string | null = pass
+        ? String(pass.date)
         : sapRequirementsMet
           ? autoTargetDay(firstCspShiftDate)
           : null;
@@ -337,8 +341,8 @@ const volunteerInfo = async (
       const dateToDatename = new Map<string, string>(
         dbDateList.map((d) => [String(d.date), String(d.datename)])
       );
-      const earnedSapDatename: string | null = sapFile
-        ? String(sapFile.datename)
+      const earnedSapDatename: string | null = pass
+        ? String(pass.datename)
         : earnedSapDate
           ? (dateToDatename.get(earnedSapDate) ?? null)
           : null;
