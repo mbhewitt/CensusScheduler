@@ -17,6 +17,7 @@ export const PERMISSIONS = {
   "shift_volunteers:check_in": "Check someone in",
   "shift_volunteers:remove": "Remove someone from a shift",
   "training:edit": "Edit the training pages (#817)",
+  "training:progress": "See who has finished training",
   "volunteer_passcode:reset": "Look up and reset a passcode",
 } as const;
 export type Permission = keyof typeof PERMISSIONS;
