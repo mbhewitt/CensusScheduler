@@ -13,8 +13,14 @@ export interface ILink {
 export type IBlock =
   | { type: "heading"; level: number; text: string }
   | { type: "paragraph"; text: string; links?: ILink[] }
-  | { type: "list"; ordered: boolean; items: string[] }
-  | { type: "image"; src: string; alt: string }
+  | {
+      type: "list";
+      ordered: boolean;
+      items: string[];
+      indent?: number[]; // 1 = sub-item of the item above, as nested on Hive
+      links?: ILink[];
+    }
+  | { type: "image"; src: string; alt: string; href?: string }
   | { type: "quote"; text: string }
   | { type: "table"; rows: string[][] }
   | { type: "document"; title: string; href: string; sizeKb: number };

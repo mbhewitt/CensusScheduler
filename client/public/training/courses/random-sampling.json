@@ -678,7 +678,7 @@
             },
             {
               "type": "paragraph",
-              "text": "Non-Sampled Vehicles.mp3If a vehicle's clicker number matches a multiple of the interval number, have them stop at the cone where you are standing, ask them to put their vehicle in “park” and proceed with the script.",
+              "text": "Non-Sampled Vehicles.mp3",
               "links": [
                 {
                   "text": "Non-Sampled Vehicles.mp3",
@@ -686,6 +686,10 @@
                   "kind": "asset"
                 }
               ]
+            },
+            {
+              "type": "paragraph",
+              "text": "If a vehicle's clicker number matches a multiple of the interval number, have them stop at the cone where you are standing, ask them to put their vehicle in “park” and proceed with the script."
             },
             {
               "type": "list",
@@ -702,9 +706,26 @@
               "type": "list",
               "ordered": false,
               "items": [
-                "Vehicles to Ignore: There are a few vehicles which we neither sample nor count on the clicker. Instead, act as though these vehicles DON’T EXIST.\nBurner Expresses buses (almost never on gate road; they use another entrance)\nLaw Enforcement Vehicles\nWater Trucks",
-                "Passengers to Ignore: These are people who should not be sampled. If the entire vehicle contains people to ignore, then you should ignore the entire vehicle; however, you may have already clicked your clicker, since it will not be apparent from looking at the vehicle. In this case, wave the vehicle through and sample the next vehicle without advancing the clicker (so that the sampled vehicle matches a multiple of the interval number). Passengers to ignore will likely tell you that they belong to one of these categories, but if they do not, it is not necessary to ask. Simply sample them as you normally would. \nVendors (people driving in materials for others and who are not attending the event). \nGate or Box Office crew returning from shift \nReturnees (people who have already entered Back Rock City previously this year, then left, and are now entering again).",
+                "Vehicles to Ignore: There are a few vehicles which we neither sample nor count on the clicker. Instead, act as though these vehicles DON’T EXIST.",
+                "Burner Expresses buses (almost never on gate road; they use another entrance)",
+                "Law Enforcement Vehicles",
+                "Water Trucks",
+                "Passengers to Ignore: These are people who should not be sampled. If the entire vehicle contains people to ignore, then you should ignore the entire vehicle; however, you may have already clicked your clicker, since it will not be apparent from looking at the vehicle. In this case, wave the vehicle through and sample the next vehicle without advancing the clicker (so that the sampled vehicle matches a multiple of the interval number). Passengers to ignore will likely tell you that they belong to one of these categories, but if they do not, it is not necessary to ask. Simply sample them as you normally would.",
+                "Vendors (people driving in materials for others and who are not attending the event).",
+                "Gate or Box Office crew returning from shift",
+                "Returnees (people who have already entered Back Rock City previously this year, then left, and are now entering again).",
                 "NOTE: Burning Man staff and volunteers arriving for the first time ARE eligible for sampling, and should be treated the same as every other participant."
+              ],
+              "indent": [
+                0,
+                1,
+                1,
+                1,
+                0,
+                1,
+                1,
+                1,
+                0
               ]
             },
             {
@@ -2418,6 +2439,18 @@
             "Update your schedule if your availability changes through your Volunteer Information Page (VIP). You can log on to Call Out or Unassign yourself from a shift up to a week before the shift takes place. If your availability changes with less than a week's notice, please email censusvolunteercoordinators@burningman.org (if you are not yet on-playa) or stop by Census Lab to remove yourself using the tablet.",
             "Read all emails from Census carefully, as they will have details about your arrival and on-playa training (if applicable).",
             "That's it!"
+          ],
+          "links": [
+            {
+              "text": "https://forms.gle/GntfQNMsnp3k54Yc6",
+              "href": "https://forms.gle/GntfQNMsnp3k54Yc6",
+              "kind": "external"
+            },
+            {
+              "text": "censusvolunteercoordinators@burningman.org",
+              "href": "mailto:censusvolunteercoordinators@burningman.org",
+              "kind": "email"
+            }
           ]
         },
         {
@@ -2440,7 +2473,8 @@
         {
           "type": "image",
           "src": "/training/assets/93afd831-Training_completion_button.png",
-          "alt": ""
+          "alt": "",
+          "href": "/training/confirmation/AH73H"
         }
       ],
       "updatedAt": "2026-07-20T23:31:50Z",

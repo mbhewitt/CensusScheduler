@@ -824,7 +824,17 @@
                 "Anything you need for an hour or two of self-care: water, sunglasses, a snack, etc.",
                 "A stack of Census stickers",
                 "Mechanical pencils & ribbon to attach them, as backup for the Field Note Journals",
-                "If available\n\nOne hard copy of Last year’s Population Analysis\nMaterials for any interactive activities available to bring with you"
+                "If available",
+                "One hard copy of Last year’s Population Analysis",
+                "Materials for any interactive activities available to bring with you"
+              ],
+              "indent": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                1
               ]
             },
             {
@@ -1325,6 +1335,13 @@
             "If it sounds like fun, find and decorate your own lab coat using Census team colors (hot pink and black). Please don’t use other colors, we want you to be easily identifiable as a Census volunteer!",
             "Update your schedule if your availability changes. You can log into Shiftboard to Call Out or Unassign from a shift up to 5 days before the shift takes place. If your availability changes with less than 5 days’ notice please email censusvolunteercoordinators@burningman.org (if you are not yet on-playa) or stop by Census Lab to remove yourself using the tablet.",
             "Read all emails from Census carefully, as they will have details about your arrival."
+          ],
+          "links": [
+            {
+              "text": "censusvolunteercoordinators@burningman.org",
+              "href": "mailto:censusvolunteercoordinators@burningman.org",
+              "kind": "email"
+            }
           ]
         },
         {
@@ -1343,7 +1360,8 @@
         {
           "type": "image",
           "src": "/training/assets/8c32309d-Training_completion_button.png",
-          "alt": ""
+          "alt": "",
+          "href": "/training/confirmation/XQ9VD"
         }
       ],
       "updatedAt": "2026-07-20T22:31:09Z",

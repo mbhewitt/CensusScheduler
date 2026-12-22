@@ -56,27 +56,43 @@ import type {
 // than dead links, since they cannot load from the Census Lab.
 const OFFLINE_SAFE = new Set(["asset", "course", "email"]);
 
-const ParagraphLinks = ({ links }: { links: ILink[] }) => (
-  <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ mb: 1.5 }}>
-    {links.map((link, i) =>
-      OFFLINE_SAFE.has(link.kind) ? (
-        <Button
-          key={i}
-          size="small"
-          href={link.href}
-          {...(link.kind === "course" ? { component: NextLink } : {})}
-          sx={{ textTransform: "none" }}
-        >
-          {link.text || "Open"}
-        </Button>
-      ) : (
-        <Typography key={i} variant="caption" color="text.secondary">
-          {link.text} (needs internet)
-        </Typography>
-      )
-    )}
-  </Stack>
-);
+const ParagraphLinks = ({ links }: { links: ILink[] }) => {
+  // Open-web links work off playa, as they do on Hive (new tab).
+  const offPlaya = useIsOnPlaya() === false;
+  return (
+    <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ mb: 1.5 }}>
+      {links.map((link, i) =>
+        OFFLINE_SAFE.has(link.kind) ? (
+          <Button
+            key={i}
+            size="small"
+            href={link.href}
+            {...(link.kind === "course" ? { component: NextLink } : {})}
+            sx={{ textTransform: "none" }}
+          >
+            {link.text || "Open"}
+          </Button>
+        ) : offPlaya ? (
+          <Button
+            key={i}
+            endIcon={<OpenInNewIcon />}
+            href={link.href}
+            rel="noopener noreferrer"
+            size="small"
+            sx={{ textTransform: "none" }}
+            target="_blank"
+          >
+            {link.text || "Open"}
+          </Button>
+        ) : (
+          <Typography key={i} variant="caption" color="text.secondary">
+            {link.text} (needs internet)
+          </Typography>
+        )
+      )}
+    </Stack>
+  );
+};
 
 const BlockView = ({ block }: { block: IBlock }) => {
   switch (block.type) {
@@ -102,24 +118,38 @@ const BlockView = ({ block }: { block: IBlock }) => {
 
     case "list":
       return (
-        <List
-          disablePadding
-          sx={{ listStyle: block.ordered ? "decimal" : "disc", pl: 4, mb: 1.5 }}
-        >
-          {block.items.map((item, i) => (
-            <ListItem key={i} disablePadding sx={{ display: "list-item" }}>
-              <ListItemText primary={item} />
-            </ListItem>
-          ))}
-        </List>
+        <>
+          <List
+            disablePadding
+            sx={{
+              listStyle: block.ordered ? "decimal" : "disc",
+              pl: 4,
+              mb: 1.5,
+            }}
+          >
+            {block.items.map((item, i) => (
+              <ListItem
+                key={i}
+                disablePadding
+                sx={{
+                  display: "list-item",
+                  ...(block.indent?.[i] ? { listStyle: "circle", ml: 3 } : {}),
+                }}
+              >
+                <ListItemText primary={item} />
+              </ListItem>
+            ))}
+          </List>
+          {block.links?.length ? <ParagraphLinks links={block.links} /> : null}
+        </>
       );
 
-    case "image":
-      return (
+    case "image": {
+      const image = (
         <Box
           component="img"
           src={block.src}
-          alt={block.alt}
+          alt={block.alt || (block.href ? "Record training completion" : "")}
           loading="lazy"
           sx={{
             display: "block",
@@ -131,6 +161,15 @@ const BlockView = ({ block }: { block: IBlock }) => {
           }}
         />
       );
+      // Hive's "record training completion" picture is a link.
+      return block.href ? (
+        <NextLink href={block.href} prefetch={false}>
+          {image}
+        </NextLink>
+      ) : (
+        image
+      );
+    }
 
     case "quote":
       return (

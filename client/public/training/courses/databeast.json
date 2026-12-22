@@ -76,6 +76,18 @@
           "Complete OnPlaya, Driver orientation before your first shift.",
           "Be comfortable with Burning Man (BM) radio and procedures",
           "Complete PrePlaya. BM Org-Wide Radio Training Video & Art of Radio Guide"
+        ],
+        "links": [
+          {
+            "text": "Org-Wide Radio Training Video",
+            "href": "http://vimeo.com/101945669",
+            "kind": "external"
+          },
+          {
+            "text": "Art of Radio Guide",
+            "href": "http://tinyurl.com/ArtOfRadio",
+            "kind": "external"
+          }
         ]
       },
       {
@@ -212,7 +224,8 @@
                 "Unplug DataBeast from charging cable (labeled Electric cord)",
                 "Secure any open windows or doors",
                 "Confirm back ladder is stowed in the UP/Closed position",
-                "Operate winch to Raise & Lower ladder Winch is operated by 12V battery on top deck. Be sure there is an extra battery if operation slows down",
+                "Operate winch to Raise & Lower ladder",
+                "Winch is operated by 12V battery on top deck. Be sure there is an extra battery if operation slows down",
                 "Before heading out, wait until you hear a “Clear to Go” radio call from the Shift Lead Onboard the DataBeast",
                 "Shift to Neutral",
                 "Insert key",
@@ -220,6 +233,20 @@
                 "Wait until until air pressure builds. Time varies based on period of inactivity. Beeping will stop when it's warmed up.",
                 "Push Yellow button to release air brakes",
                 "Shift into drive - 5mph limit"
+              ],
+              "indent": [
+                0,
+                0,
+                0,
+                0,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
               ]
             },
             {
@@ -531,6 +558,13 @@
             "Update your schedule if your availability changes. You can log into Shiftboard to Call Out or Unassign from a shift up to 5 days before the shift takes place. If your availability changes with less than 5 days’ notice please email censusvolunteercoordinators@burningman.org (if you are not yet on-playa) or stop by Census Lab to remove yourself using the tablet.",
             "Read all emails from Census carefully, as they will have details about your arrival.",
             "QUESTIONS? Contact: censusvolunteercoordinators@burningman.org"
+          ],
+          "links": [
+            {
+              "text": "censusvolunteercoordinators@burningman.org",
+              "href": "mailto:censusvolunteercoordinators@burningman.org",
+              "kind": "email"
+            }
           ]
         },
         {
@@ -549,7 +583,8 @@
         {
           "type": "image",
           "src": "/training/assets/9a051874-Training_completion_button.png",
-          "alt": ""
+          "alt": "",
+          "href": "/training/confirmation/PZBWG"
         }
       ],
       "updatedAt": "2026-07-20T22:29:35Z",
