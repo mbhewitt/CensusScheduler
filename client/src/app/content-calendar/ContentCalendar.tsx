@@ -19,9 +19,12 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { useSnackbar } from "notistack";
 import { useState } from "react";
 import useSWR from "swr";
 
+import { SnackbarText } from "@/components/general/SnackbarText";
+import { useConfirm } from "@/components/general/useConfirm";
 import { Hero } from "@/components/layout/Hero";
 import type { ICalendarEntry } from "@/lib/contentCalendar.logic";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
@@ -51,6 +54,8 @@ export const ContentCalendar = () => {
   );
   const [edit, setEdit] = useState<Draft | null>(null);
   const [problem, setProblem] = useState("");
+  const { confirm, confirmDialog } = useConfirm();
+  const { enqueueSnackbar } = useSnackbar();
 
   const send = async (method: string, url: string, body?: object) => {
     setProblem("");
@@ -71,6 +76,34 @@ export const ContentCalendar = () => {
       ? await send("PATCH", `/api/content-calendar?id=${entryId}`, fields)
       : await send("POST", "/api/content-calendar", { ...fields, year });
     if (ok) setEdit(null);
+  };
+  // UX-06: ask with what is saved, not what is half-typed in the dialog
+  const askDelete = () => {
+    const saved = data?.entries.find((e) => e.entryId === edit?.entryId);
+    if (!saved) return;
+    confirm({
+      body: (
+        <>
+          Delete <strong>{saved.title}</strong> from the {year} calendar? There
+          is no undo.
+          {saved.checklistItem &&
+            ` The checklist item “${saved.checklistItem}” stops being hidden.`}
+        </>
+      ),
+      confirmLabel: "Delete entry",
+      onConfirm: async () => {
+        if (await send("DELETE", `/api/content-calendar?id=${saved.entryId}`)) {
+          setEdit(null);
+          enqueueSnackbar(
+            <SnackbarText>
+              <strong>{saved.title}</strong> deleted
+            </SnackbarText>,
+            { variant: "success" }
+          );
+        }
+      },
+      title: "Delete entry",
+    });
   };
   const field = (key: keyof Draft, label: string, extra = {}) => (
     <TextField
@@ -221,15 +254,7 @@ export const ContentCalendar = () => {
         </DialogContent>
         <DialogActions>
           {edit?.entryId && (
-            <Button
-              color="error"
-              onClick={async () =>
-                (await send(
-                  "DELETE",
-                  `/api/content-calendar?id=${edit.entryId}`
-                )) && setEdit(null)
-              }
-            >
+            <Button color="error" onClick={askDelete}>
               Delete
             </Button>
           )}
@@ -239,6 +264,7 @@ export const ContentCalendar = () => {
           </Button>
         </DialogActions>
       </Dialog>
+      {confirmDialog}
     </>
   );
 };

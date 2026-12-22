@@ -96,6 +96,7 @@ const decisions = async (
     await sendFormInvites({ roleId: option.roleId, shiftboardId: who });
   }
 
+  let emailed = false;
   if (option?.email && person[0].email) {
     const category = `form-decision:${formId}:${decision.key}:${option.value}`;
     const [sent] = await pool.query<RowDataPacket[]>(
@@ -120,9 +121,10 @@ const decisions = async (
         subject,
         to: person[0].email,
       });
+      emailed = true;
     }
   }
-  return res.status(200).json({ ok: true });
+  return res.status(200).json({ emailed, ok: true });
 };
 
 export default withAuth(decisions);
