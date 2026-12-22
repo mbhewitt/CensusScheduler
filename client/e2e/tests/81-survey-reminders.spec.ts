@@ -33,6 +33,7 @@ test.describe("survey reminders follow the event dates", () => {
       page.getByText("The dates for the next event aren't set yet")
     ).toBeVisible();
     await expect(page.locator('a[href$=".ics"]')).toHaveCount(0);
+    await expect(page.getByText("Reminder didn't open?")).toHaveCount(0);
     expect(
       (await request.get("/census-reminders/survey-all.ics")).status()
     ).toBe(404);

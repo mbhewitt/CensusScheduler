@@ -27,7 +27,7 @@ import { formatLongDateTime } from "@/utils/formatDateTime";
 
 const BASE = "/census-reminders/survey-";
 const SHARE_TEXT =
-  "Help count Black Rock City! Add a reminder to fill out the Black Rock City Census survey:";
+  "Help count Black Rock City (BRC)! Add a reminder to fill out the BRC Census survey:";
 
 interface IReminders {
   qr: null | { png: string; svg: string };
@@ -100,7 +100,8 @@ export const CensusSurveyReminders = () => {
                     color="primary"
                     size="large"
                     startIcon={<CalendarIcon />}
-                    sx={{ mb: 1 }}
+                    // card links colour their spans pink, which hides the icon
+                    sx={{ "& .MuiButton-startIcon": { color: "inherit" }, mb: 1 }}
                   >
                     Add the recommended reminders
                   </Button>
@@ -211,21 +212,23 @@ export const CensusSurveyReminders = () => {
         )}
 
         {/* Fallback */}
-        <Box component="section">
-          <Card>
-            <CardContent>
-              <Typography variant="h6" sx={{ mb: 1 }}>
-                Reminder didn&apos;t open?
-              </Typography>
-              <Typography color="text.secondary" component="div" variant="body2">
-                <EditableContent
-                  fallbackHtml={"<p>Tapping a link above downloads a small <code>.ics</code> calendar file. On most phones it opens your calendar app automatically — just tap <strong>Add</strong>. If it doesn't open on its own, open the downloaded file from your Downloads or Files app, or try a different calendar app. On a computer, open the downloaded file with Apple Calendar, Google Calendar (import), or Outlook.</p>"}
-                  slug="reminders.fallback"
-                />
-              </Typography>
-            </CardContent>
-          </Card>
-        </Box>
+        {reminders.length > 0 && (
+          <Box component="section">
+            <Card>
+              <CardContent>
+                <Typography variant="h6" sx={{ mb: 1 }}>
+                  Reminder didn&apos;t open?
+                </Typography>
+                <Typography color="text.secondary" component="div" variant="body2">
+                  <EditableContent
+                    fallbackHtml={"<p>Tapping a link above downloads a small <code>.ics</code> calendar file. On most phones it opens your calendar app automatically — just tap <strong>Add</strong>. If it doesn't open on its own, open the downloaded file from your Downloads or Files app, or try a different calendar app. On a computer, open the downloaded file with Apple Calendar, Google Calendar (import), or Outlook.</p>"}
+                    slug="reminders.fallback"
+                  />
+                </Typography>
+              </CardContent>
+            </Card>
+          </Box>
+        )}
       </Container>
     </>
   );
