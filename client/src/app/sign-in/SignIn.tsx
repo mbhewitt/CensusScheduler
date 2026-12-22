@@ -208,7 +208,6 @@ export const SignIn = () => {
           sx={{
             margin: "auto",
             maxWidth: theme.spacing(50),
-            width: "100%",
           }}
         >
           {oauthError && (
