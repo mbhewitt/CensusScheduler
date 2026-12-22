@@ -8,6 +8,10 @@ services:
         MYSQL_VERSION: "11.8"
     container_name: census-database
     image: burning-man/census-database
+    # #951: the box hands out even AUTO_INCREMENT ids, prod odd ones
+    command:
+      - --auto-increment-increment=2
+      - --auto-increment-offset=2
     environment:
       MYSQL_ROOT_PASSWORD: admin
     security_opt:
@@ -38,6 +42,9 @@ services:
     container_name: census-app
     env_file:
       - ./client/.env.production
+    environment:
+      # #951: the box mints even ids, prod odd ones
+      - NODE_ID_PARITY=even
     image: burning-man/census-app
     security_opt:
       - apparmor:unconfined

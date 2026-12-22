@@ -96,6 +96,9 @@ NEXT_PUBLIC_OKTA_ENABLED = "true"
 # off-playa: passcode auth disabled, Okta is the only sign-in path.
 # On-playa boxes (no internet) must leave this unset or "true".
 NEXT_PUBLIC_PIN_ENABLED = "false"
+
+# new ids are odd here, even on the on-playa box (two-way sync)
+NODE_ID_PARITY = "odd"
 EOF
 sudo chown census:census /home/census/CensusScheduler/client/.env.production
 sudo chmod 600 /home/census/CensusScheduler/client/.env.production
@@ -293,6 +296,34 @@ Okta app's whitelist — talk to the BM Okta admin.
 | Rotate Okta secret | edit `client/.env.production`, restart the container |
 | TLS renewal | automatic via certbot's systemd timer; force with `sudo certbot renew` |
 | DB shell | `mysql -u census -h general2.cqnwnqf5ezh1.us-west-2.rds.amazonaws.com -p census` (password in `/home/census/dbinfo.txt`) |
+
+## Before two-way sync with the on-playa box (#951)
+
+Both servers must stop minting the same ids before anything syncs. Do this off
+season, never during an event. The box needs nothing by hand:
+`docker-compose-playa.yaml` sets even ids for the app and the database.
+
+1. Add `NODE_ID_PARITY = "odd"` to `client/.env.production` and recreate the
+   container (see Routine ops).
+2. Change three settings in the RDS instance's parameter group (not the
+   default group, which cannot be edited: create a custom one of the same
+   engine family and attach it), then reboot the instance:
+
+   | Parameter | Value |
+   |---|---|
+   | `log_bin_trust_function_creators` | `1` |
+   | `auto_increment_increment` | `2` |
+   | `auto_increment_offset` | `1` |
+
+   These apply to **every database on the instance**, not only `census`. Check
+   what else lives there before changing them.
+3. Check, from the DB shell:
+
+   ```sql
+   SHOW GLOBAL VARIABLES WHERE Variable_name IN
+     ('log_bin_trust_function_creators', 'auto_increment_increment',
+      'auto_increment_offset');
+   ```
 
 ## Things that will bite you
 

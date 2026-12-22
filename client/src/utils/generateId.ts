@@ -1,8 +1,9 @@
 import { RowDataPacket } from "mysql2";
 
 import { pool } from "lib/database";
+import { randomId } from "@/utils/randomId";
 
-const randomNum = () => Math.floor(Math.random() * 1000000 + 1);
+const randomNum = () => randomId(0, 1_000_000);
 
 const checkIsIdExists = async (query: string, id: number) => {
   const [dbIdList] = await pool.query<RowDataPacket[]>(query, [id]);
