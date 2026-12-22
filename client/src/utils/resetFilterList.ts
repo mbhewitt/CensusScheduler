@@ -1,3 +1,6 @@
+// #636: the Volunteers list's search and filters
+export const VOLUNTEERS_LIST_STATE_KEY = "volunteersListState";
+
 export const resetFilterList = () => {
   const filterListStateStorage = JSON.parse(
     sessionStorage.getItem("filterListState") ?? "[]"
@@ -18,4 +21,5 @@ export const resetFilterList = () => {
   // call this — so a new user on a shared tablet never inherits the previous
   // user's Shifts filters (incl. "my shifts only").
   sessionStorage.removeItem("shiftsAgendaFilter");
+  sessionStorage.removeItem(VOLUNTEERS_LIST_STATE_KEY);
 };

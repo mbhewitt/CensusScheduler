@@ -1,9 +1,22 @@
 "use client";
 
 import { Chat as ChatIcon } from "@mui/icons-material";
-import { Box, Chip, Container, Typography } from "@mui/material";
+import {
+  Box,
+  Chip,
+  Container,
+  TableCell,
+  TableRow,
+  Typography,
+  useMediaQuery,
+} from "@mui/material";
 import { green, grey, red } from "@mui/material/colors";
-import { FilterType } from "mui-datatables";
+import {
+  debounceSearchRender,
+  FilterType,
+  MUIDataTableOptions,
+} from "mui-datatables";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
 
@@ -17,6 +30,7 @@ import {
   setCellHeaderPropsCenter,
   setCellPropsCenter,
 } from "@/utils/setCellPropsCenter";
+import { VOLUNTEERS_LIST_STATE_KEY } from "@/utils/resetFilterList";
 
 const sortCompareShiftCount = (order: string) => {
   return (
@@ -38,6 +52,8 @@ export const Volunteers = () => {
   // other hooks
   // ------------------------------------------------------------
   const router = useRouter();
+  // the same breakpoint the shared DataTable stacks rows at
+  const isMobile = useMediaQuery("(max-width:600px)");
 
   // fetching, mutation, and revalidation
   // ------------------------------------------------------------
@@ -97,21 +113,7 @@ export const Volunteers = () => {
     {
       name: "Absent",
       options: {
-        customFilterListOptions: {
-          render: (value: string) => `Absent: ${value}`,
-        },
-        filterOptions: {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          logic: (value: any, filterValue: string[]) => {
-            const count = value.props.label || Number(value.props.children);
-            const show = filterValue.indexOf("One or more") >= 0 && count > 0;
-
-            // returning false means that the value will display
-            return !show;
-          },
-          names: ["One or more"],
-        },
-        filterType: "checkbox" as FilterType,
+        filter: false,
         setCellHeaderProps: setCellHeaderPropsCenter,
         setCellProps: setCellPropsCenter,
         sortCompare: sortCompareShiftCount,
@@ -121,21 +123,7 @@ export const Volunteers = () => {
     {
       name: "Remaining",
       options: {
-        customFilterListOptions: {
-          render: (value: string) => `Remaining: ${value}`,
-        },
-        filterOptions: {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          logic: (value: any, filterValue: string[]) => {
-            const count = value.props.label || Number(value.props.children);
-            const show = filterValue.indexOf("One or more") >= 0 && count > 0;
-
-            // returning false means that the value will display
-            return !show;
-          },
-          names: ["One or more"],
-        },
-        filterType: "checkbox" as FilterType,
+        filter: false,
         setCellHeaderProps: setCellHeaderPropsCenter,
         setCellProps: setCellPropsCenter,
         sortCompare: sortCompareShiftCount,
@@ -145,6 +133,8 @@ export const Volunteers = () => {
     {
       name: "Notes",
       options: {
+        // #636: opening the row shows the note; keep only the filter
+        display: false,
         customFilterListOptions: {
           render: (value: string) => `Notes: ${value}`,
         },
@@ -221,7 +211,61 @@ export const Volunteers = () => {
       ];
     }
   );
-  const optionListCustom = {
+  // #636: the search and filters survive opening a volunteer and coming back.
+  // Read after the data check above, so this only runs in the browser.
+  const saved: { filterList?: string[][]; searchText?: string | null } =
+    JSON.parse(sessionStorage.getItem(VOLUNTEERS_LIST_STATE_KEY) ?? "{}");
+  const columnListSaved = columnList.map((column, index) => ({
+    ...column,
+    options: { ...column.options, filterList: saved.filterList?.[index] },
+  }));
+
+  const optionListCustom: MUIDataTableOptions = {
+    onTableChange: (_, { filterList, searchText }) => {
+      sessionStorage.setItem(
+        VOLUNTEERS_LIST_STATE_KEY,
+        JSON.stringify({ filterList, searchText })
+      );
+    },
+    // #636: everyone on one page; search is the way to find a person
+    pagination: false,
+    // re-drawing everyone on each key stalls typing, so wait for a pause
+    customSearchRender: debounceSearchRender(300),
+    searchAlwaysOpen: true,
+    searchPlaceholder: "Search by name",
+    // no autofocus (it would raise the keyboard on tablets and phones);
+    // type=search gives the browser's own clear button
+    searchProps: {
+      autoFocus: false,
+      inputProps: { "aria-label": "Search by name" },
+      type: "search",
+    } as MUIDataTableOptions["searchProps"],
+    searchText: saved.searchText ?? "",
+    // with everyone on one page, a phone gets two lines per person instead of
+    // a seven-line card
+    ...(isMobile && {
+      customRowRender: (_: unknown, dataIndex: number) => {
+        const v = data[dataIndex];
+        return (
+          <TableRow hover key={v.shiftboardId}>
+            <TableCell sx={{ p: 0 }}>
+              <Link href={`/volunteers/${v.shiftboardId}/info`}>
+                <Box sx={{ px: 2, py: 1.5 }}>
+                  <Typography component="div" sx={{ fontWeight: 600 }}>
+                    {v.playaName} &quot;{v.worldName}&quot;
+                  </Typography>
+                  <Typography component="div" variant="body2">
+                    Attended {v.attendedCount} · CSP {v.csp} · Absent{" "}
+                    {v.absentCount} · Remaining {v.remainingCount}
+                    {v.isNotes && " · Has notes"}
+                  </Typography>
+                </Box>
+              </Link>
+            </TableCell>
+          </TableRow>
+        );
+      },
+    }),
     onRowClick: (row: string[]) => {
       router.push(`/volunteers/${row[0]}/info`);
     },
@@ -253,7 +297,7 @@ export const Volunteers = () => {
       <Container component="main">
         <Box component="section">
           <DataTable
-            columnList={columnList}
+            columnList={columnListSaved}
             dataTable={dataTable}
             optionListCustom={optionListCustom}
           />
