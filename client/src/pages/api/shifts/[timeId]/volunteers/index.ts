@@ -31,6 +31,7 @@ import { actorStore, requestActor } from "@/lib/actor";
 import { isAdmin } from "@/lib/authz";
 import { hiddenFilterSql, hiddenFromSql } from "@/lib/exclusions";
 import { sendFormInvites } from "@/lib/formInvites";
+import { enrollTrainee } from "@/lib/traineeEnroll";
 import { isProvisionedDevice } from "@/lib/device";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { canEach } from "@/lib/permissions";
@@ -73,6 +74,7 @@ const shiftVolunteers = async (
           pt.position_details,
           COALESCE(NULLIF(stp.position_alias, ''), pt.position) AS position,
           pt.prerequisite_id,
+          pt.enroll_position_id,
           pt.role_id,
           pt.max_per_volunteer,
           pt.min_scheduled_csp,
@@ -173,6 +175,7 @@ const shiftVolunteers = async (
       }
       const resShiftPositionList = dbShiftPositionList.map(
         ({
+          enroll_position_id,
           max_per_volunteer,
           min_scheduled_csp,
           position_details,
@@ -193,7 +196,8 @@ const shiftVolunteers = async (
             positionDetails: position_details,
             positionId: position_type_id,
             positionName: position,
-            prerequisiteId: prerequisite_id ?? 0,
+            // #807: nothing to pick when the training is added for them
+            prerequisiteId: enroll_position_id ? 0 : (prerequisite_id ?? 0),
             roleRequiredId: role_id ?? 0,
             slotsFilled: 0,
             slotsTotal: slots,
@@ -432,6 +436,28 @@ const shiftVolunteers = async (
       const warnings = [...check.warnings];
       // #807: a given role may be a form's invite role
       if (gaveRoles) await sendFormInvites({ shiftboardId });
+
+      // #807: a lead position signs them up for its training too
+      try {
+        const training = await enrollTrainee(shiftboardId, timePositionId);
+        if (training === "none") {
+          warnings.push("Added, but there is no lead training left to add.");
+        } else if (training) {
+          await notifyAssignment(
+            pool,
+            shiftboardId,
+            training,
+            session.shiftboardId,
+            viaPumpkin
+          );
+        }
+      } catch (err) {
+        console.error(
+          `[trainee] enrollTrainee failed for shiftboard_id=${shiftboardId} time_position_id=${timePositionId}:`,
+          err
+        );
+        warnings.push("Added, but the lead training could not be added.");
+      }
 
       // Auto-set arrival date from this (possibly SAP-eligible) signup so the
       // SAP fires without the volunteer having to fill the arrival form.

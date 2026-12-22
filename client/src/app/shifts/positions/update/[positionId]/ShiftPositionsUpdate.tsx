@@ -100,6 +100,7 @@ export const ShiftPositionsUpdate = ({
         hiddenRole: { name: hiddenRoleName },
         startTimeOffset,
         grantRoleIds,
+        enrollPositionId,
       } = dataCurrent;
 
       reset({
@@ -113,6 +114,7 @@ export const ShiftPositionsUpdate = ({
         hiddenRole: { name: hiddenRoleName },
         startTimeOffset,
         grantRoleIds,
+        enrollPositionId: enrollPositionId ?? "",
       });
     }
   }, [dataCurrent, reset]);
@@ -148,6 +150,7 @@ export const ShiftPositionsUpdate = ({
           },
           startTimeOffset: v.startTimeOffset,
           grantRoleIds: v.grantRoleIds,
+          enrollPositionId: v.enrollPositionId || null,
         };
       };
       const body = bodyOf(formValues);

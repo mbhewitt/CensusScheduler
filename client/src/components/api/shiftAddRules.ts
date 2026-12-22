@@ -114,6 +114,7 @@ export async function checkShiftAdd(
        pt.max_per_volunteer,
        pt.min_scheduled_csp,
        pt.prerequisite_id,
+       pt.enroll_position_id,
        COALESCE(NULLIF(stp.position_alias, ''), pt.position) AS position,
        r.role AS role_required,
        (SELECT COUNT(*)
@@ -351,8 +352,10 @@ export async function checkShiftAdd(
 
   // Training prerequisite: a warning only (as in the dialog), never a block.
   const prerequisiteId = Number(position.prerequisite_id ?? 0);
+  // #807: a linked trainee position is signed up for them
   if (
     prerequisiteId !== 0 &&
+    !position.enroll_position_id &&
     !otherShiftList.some(
       (s) =>
         Number(s.shift_category_id) === prerequisiteId &&
@@ -401,6 +404,17 @@ export async function insertSignup(
       removed_at=NULL,
       signed_up_at=NOW()`,
     [isCheckedIn, shiftboardId, timePositionId]
+  );
+  // #807: signing someone up again clears an earlier "excused from training"
+  await db.query(
+    `UPDATE op_volunteer_shifts AS vs
+     JOIN op_shift_time_position AS stp
+       ON stp.time_position_id = vs.time_position_id
+     JOIN op_shift_time_position AS added
+       ON added.position_type_id = stp.position_type_id
+     SET vs.changed_by = ${actor()}, vs.excused = false
+     WHERE added.time_position_id = ? AND vs.shiftboard_id = ? AND vs.excused`,
+    [timePositionId, shiftboardId]
   );
   return grantPositionRoles(db, shiftboardId, timePositionId);
 }

@@ -9,6 +9,7 @@ import { actor } from "@/lib/actor";
 import { toDescriptionHtml } from "@/lib/content";
 import {
   grantRoleIds,
+  enrollProblem,
   grantRolesProblem,
   savePositionGrantRoles,
 } from "@/lib/positionRoles";
@@ -32,6 +33,7 @@ const shiftPositions = async (
         `SELECT
           pt.critical,
           pt.end_time_offset,
+          pt.enroll_position_id,
           pt.lead,
           pt.position_details,
           pt.position_type_id,
@@ -54,6 +56,7 @@ const shiftPositions = async (
         ({
           critical,
           end_time_offset,
+          enroll_position_id,
           lead,
           position_details,
           position,
@@ -68,6 +71,7 @@ const shiftPositions = async (
           > = {
             critical: Boolean(critical),
             endTimeOffset: end_time_offset,
+            enrollPositionId: enroll_position_id ?? null,
             lead: Boolean(lead),
             details: position_details,
             name: position,
@@ -108,6 +112,7 @@ const shiftPositions = async (
         hiddenRole: { id: hiddenRoleId } = { id: 0 },
         startTimeOffset,
         grantRoleIds: grantIds,
+        enrollPositionId,
       }: IReqShiftPositionItem = JSON.parse(req.body);
       // #852: the form's required fields
       if (!isName(positionName)) {
@@ -121,6 +126,14 @@ const shiftPositions = async (
         grantIds
       );
       if (problem) return res.status(problem.statusCode).json(problem);
+      const linkProblem = await enrollProblem(
+        session.shiftboardId,
+        Number(positionId),
+        enrollPositionId
+      );
+      if (linkProblem) {
+        return res.status(linkProblem.statusCode).json(linkProblem);
+      }
 
       await pool.query<RowDataPacket[]>(
         // must use backticks for "lead" keyword
@@ -139,6 +152,14 @@ const shiftPositions = async (
         ]
       );
       await savePositionGrantRoles(Number(positionId), grantIds);
+      // undefined = leave the link alone
+      if (enrollPositionId !== undefined) {
+        await pool.query(
+          `UPDATE op_position_type SET changed_by=${actor()}, enroll_position_id=?
+           WHERE position_type_id=?`,
+          [enrollPositionId, positionId]
+        );
+      }
 
       return res.status(200).json({
         statusCode: 200,

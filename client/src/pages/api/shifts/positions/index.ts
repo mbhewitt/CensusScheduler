@@ -7,7 +7,11 @@ import type {
 } from "@/components/types/shifts/positions";
 import { actor } from "@/lib/actor";
 import { toDescriptionHtml } from "@/lib/content";
-import { grantRolesProblem, savePositionGrantRoles } from "@/lib/positionRoles";
+import {
+  enrollProblem,
+  grantRolesProblem,
+  savePositionGrantRoles,
+} from "@/lib/positionRoles";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { generateId } from "@/utils/generateId";
 import { isName } from "@/lib/setupRules";
@@ -60,6 +64,7 @@ const shiftPositions = async (
         hiddenRole: { id: hiddenRoleId } = { id: 0 },
         startTimeOffset,
         grantRoleIds: grantIds,
+        enrollPositionId,
       }: IReqShiftPositionItem = JSON.parse(req.body);
       // #852: the form's required fields
       if (!isName(positionName)) {
@@ -73,6 +78,14 @@ const shiftPositions = async (
         grantIds
       );
       if (problem) return res.status(problem.statusCode).json(problem);
+      const linkProblem = await enrollProblem(
+        session.shiftboardId,
+        null,
+        enrollPositionId
+      );
+      if (linkProblem) {
+        return res.status(linkProblem.statusCode).json(linkProblem);
+      }
       const positionIdNew = await generateId(
         `SELECT position_type_id
         FROM op_position_type
@@ -97,6 +110,13 @@ const shiftPositions = async (
       );
 
       await savePositionGrantRoles(Number(positionIdNew), grantIds);
+      if (enrollPositionId) {
+        await pool.query(
+          `UPDATE op_position_type SET changed_by=${actor()}, enroll_position_id=?
+           WHERE position_type_id=?`,
+          [enrollPositionId, positionIdNew]
+        );
+      }
 
       return res.status(201).json({
         statusCode: 201,
