@@ -95,7 +95,8 @@ const ALLOWLIST = [
   "/api/volunteers/account",
 
   // Volunteer dropdown for sign-in autocomplete — needed for on-playa
-  // passcode UI. Off-playa Okta-only mode will gate this via PR #275.
+  // passcode UI. The handler answers only signed-in users and provisioned
+  // devices.
   "/api/volunteers/dropdown",
 
   // Health / static
