@@ -143,6 +143,38 @@ EOF
 
 ---
 
+## Persistent directories
+
+The app writes some files to disk, not to the database. Each directory below
+must be mounted on the app service, or its files are lost when the container is
+rebuilt. The database backup does not include them, so back them up separately.
+
+| Path in the container | Holds | Set another path with |
+|---|---|---|
+| `/data/census/photos` | uploaded photos (when they are not stored in Google Drive) | `PHOTOS_DIR` |
+| `/data/census/saps` | uploaded Setup Access Pass (SAP) files | `SAP_FILES_DIR` |
+
+If training content is loaded into the app (#978, #1005), its pictures, audio
+and guides are a third one: `/data/census/training` (`TRAINING_MEDIA_DIR`).
+
+Mount them under the `census` service in `docker-compose-prod.yaml`, with the
+directory on the box on the left:
+
+```yaml
+    volumes:
+      - <photos-directory>:/data/census/photos
+      - <saps-directory>:/data/census/saps
+```
+
+On a box that is already running, see what is mounted before changing anything,
+and keep the directories it has:
+
+```bash
+docker inspect census-app --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{println}}{{end}}'
+```
+
+---
+
 ## Step 5 — Seed the database
 
 If RDS is already populated, skip this step.
