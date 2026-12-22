@@ -59,8 +59,8 @@ export const helpChecklistPage: IHelpPage = {
           text: "The title of your home page. Everything below is about you: what Census needs from you before the event and where you stand.",
         },
         {
-          name: "Season message",
-          text: "The message at the top of the page follows the time of year: when next year's volunteer shifts will be released, that shifts are open or all filled (with a link to the shift list), that the event is happening now, or, for about two months after the event, the survey with buttons to take it, set yourself a reminder and share it. On the Census Lab tablets and other on-playa devices the survey button offers to email you the link and there is no share button.",
+          name: "Shifts-released notice (blue banner)",
+          text: "A blue notice shown to everyone on this page letting you know when next year's volunteer shifts will be released. It is informational only; there is nothing to click.",
         },
       ],
     },
