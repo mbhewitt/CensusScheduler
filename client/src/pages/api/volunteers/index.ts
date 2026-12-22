@@ -31,8 +31,10 @@ const volunteers = async (
           v.world_name,
           -- #840: not checked in counts as Absent once the shift has ended,
           -- Remaining before that; NULL = volunteer with no shifts.
+          -- #446: a canceled shift isn't counted as any of them (its CSP
+          -- still is, Mew 11/27).
           CASE
-            WHEN vs.shiftboard_id IS NULL THEN NULL
+            WHEN vs.shiftboard_id IS NULL OR st.canceled THEN NULL
             WHEN vs.checked_in=1 THEN 'attended'
             WHEN st.end_time < CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles')
               THEN 'absent'
