@@ -297,6 +297,17 @@ test.describe.serial("training content store (#978)", () => {
       expect(await status(url), url).not.toBe(200);
       expect(await status(url, admin), url).not.toBe(200);
     }
+    // the route's own address serves nothing, as before there was a route
+    for (const url of [
+      "/api/training/content/index.json",
+      "/api/training/content/courses/sample.json",
+      "/api/training/content/assets/sample-duck.png",
+      "/api/training/content/assets/sample-quack.mp3",
+      "/api/training/content/guides/sample-guide.pdf",
+    ]) {
+      expect(await status(url), url).not.toBe(200);
+      expect(await status(url, admin), url).toBe(404);
+    }
     const post = await request.post("/training/assets/sample-duck.png", {
       headers: admin,
     });
