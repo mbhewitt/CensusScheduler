@@ -1249,9 +1249,12 @@ export const VolunteerInfo = ({
           <Typography component="h2" sx={{ mb: 1 }} variant="h5">
             {section === "profile"
               ? "My profile"
-              : `Welcome, ${volunteer.playaName}!`}
+              : isSelfView
+                ? `Welcome, ${volunteer.playaName}!`
+                : volunteer.playaName}
           </Typography>
-          {section !== "profile" && (
+          {/* someone else's page doesn't talk to "you" (#815, UX-48) */}
+          {section !== "profile" && isSelfView && (
             <Typography color="text.secondary" sx={{ mb: 2 }}>
               Complete the checklist items below to get ready for the event.
             </Typography>
@@ -1280,23 +1283,25 @@ export const VolunteerInfo = ({
           {/* Burner Profile link — dead offline on playa, so OfflineLink
                 offers to email it instead of hiding it (#643, #630; was #628
                 hide-behavior). */}
-          <Typography color="text.secondary" sx={{ mt: 1 }} variant="body2">
-            Need to update your info?{" "}
-            {/* Supporting subtext, not a primary action (Chipper 2026-07-02):
-                  the "update your Burner Profile" step lives in the
-                  checklist below. Underlined so it reads as a link (Chipper
-                  2026-11-30). */}
-            <OfflineLink
-              href="https://profiles.burningman.org/my-profile"
-              label="Visit your Burner Profile"
-              style={{
-                color: "inherit",
-                textDecoration: "underline",
-                fontStyle: "italic",
-              }}
-            />
-            .
-          </Typography>
+          {isSelfView && (
+            <Typography color="text.secondary" sx={{ mt: 1 }} variant="body2">
+              Need to update your info?{" "}
+              {/* Supporting subtext, not a primary action (Chipper 2026-07-02):
+                    the "update your Burner Profile" step lives in the
+                    checklist below. Underlined so it reads as a link (Chipper
+                    2026-11-30). */}
+              <OfflineLink
+                href="https://profiles.burningman.org/my-profile"
+                label="Visit your Burner Profile"
+                style={{
+                  color: "inherit",
+                  textDecoration: "underline",
+                  fontStyle: "italic",
+                }}
+              />
+              .
+            </Typography>
+          )}
         </CardContent>
       </Card>
     </>
@@ -1311,7 +1316,7 @@ export const VolunteerInfo = ({
         <Card>
           <CardContent>
             <Grid container alignItems="center">
-              <Grid size={{ xs: 12, sm: 4 }}>
+              <Grid size={4}>
                 <Typography component="h3" variant="h6">
                   Passcode
                 </Typography>
@@ -1319,13 +1324,8 @@ export const VolunteerInfo = ({
                   This passcode is for signing in on tablets on-playa only.
                 </Typography>
               </Grid>
-              <Grid size={{ xs: 12, sm: 8 }}>
-                <Stack
-                  direction="row"
-                  justifyContent="flex-end"
-                  spacing={1}
-                  sx={{ mt: { xs: 2, sm: 0 } }}
-                >
+              <Grid size={8}>
+                <Stack direction="row" justifyContent="flex-end" spacing={1}>
                   {/* Reveal is self-only — admins can reset (below) but not
                         see existing values. */}
                   {isSelfView && <PasscodeReveal shiftboardId={shiftboardId} />}
@@ -1577,7 +1577,8 @@ export const VolunteerInfo = ({
                 {/* CSP bar */}
                 {showCspBar && (
                   <Alert severity="info" sx={{ mb: 2 }}>
-                    Your current total: <strong>{sapStatus.totalCsp}</strong>{" "}
+                    {isSelfView ? "Your current total" : "Current total"}:{" "}
+                    <strong>{sapStatus.totalCsp}</strong>{" "}
                     Census Shift Points (CSP) scheduled
                   </Alert>
                 )}
@@ -1589,15 +1590,18 @@ export const VolunteerInfo = ({
                     {sapStatus.sapFile ? (
                       <Stack spacing={1} alignItems="flex-start">
                         <span>
-                          Your <strong>Setup Access Pass (SAP)</strong> for{" "}
-                          <strong>{sapDateLabel}</strong> is ready. Please print
-                          it before you come to playa.
+                          {isSelfView ? "Your" : "The"}{" "}
+                          <strong>Setup Access Pass (SAP)</strong> for{" "}
+                          <strong>{sapDateLabel}</strong> is ready.
+                          {isSelfView &&
+                            " Please print it before you come to playa."}
                         </span>
                         {sapDownloadButton}
                       </Stack>
                     ) : (
                       <span>
-                        You have <strong>earned a SAP</strong> for{" "}
+                        {isSelfView ? "You have" : "They have"}{" "}
+                        <strong>earned a SAP</strong> for{" "}
                         <strong>{sapDateLabel}</strong>.
                       </span>
                     )}

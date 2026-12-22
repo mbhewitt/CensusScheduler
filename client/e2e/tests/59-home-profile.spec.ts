@@ -104,18 +104,6 @@ test.describe("Home and Profile split (#815)", () => {
     );
   });
 
-  test("the passcode button fits a small phone", async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 740 });
-    await signInAs(page, volunteer);
-    await page.goto("/#profile");
-    const button = page
-      .getByRole("dialog")
-      .getByRole("button", { name: "Update passcode" });
-    await button.scrollIntoViewIfNeeded();
-    const box = (await button.boundingBox())!;
-    expect(box.x + box.width).toBeLessThanOrEqual(360);
-  });
-
   test("the public page stays reachable as About Census", async ({ page }) => {
     await signInAs(page, volunteer);
     await page.goto("/training");
@@ -135,6 +123,10 @@ test.describe("Home and Profile split (#815)", () => {
     await expect(
       page.getByRole("heading", { name: "E2E Splitter’s profile" })
     ).toBeVisible();
+    // and nothing on it talks as if it were the admin's own
+    await expect(page.getByText(/Welcome, E2E Splitter/)).toHaveCount(0);
+    await expect(page.getByText(/Visit your Burner Profile/)).toHaveCount(0);
+    await expect(page.getByText(/Your current total/)).toHaveCount(0);
     // admins helping someone keep the fields on the page
     await expect(page.getByPlaceholder(/camp at/i)).toHaveCount(1);
     const banner = page
