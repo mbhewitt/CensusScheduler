@@ -15,6 +15,7 @@ import {
   Tabs,
   Typography,
 } from "@mui/material";
+import NextLink from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
@@ -549,6 +550,13 @@ export const SamplingGame = () => {
         >
           <Tab label="🚗 Gate" value="gate" />
           <Tab label="✈ Airport" value="airport" />
+          {/* its own page (#959), listed with the other two modules */}
+          <Tab
+            component={NextLink}
+            href="/training/traffic-tamer"
+            label="🚩 Traffic Tamer"
+            value="tamer"
+          />
         </Tabs>
         {!state || !turn ? (
           <LinearProgress />

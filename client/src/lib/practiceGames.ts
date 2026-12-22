@@ -14,4 +14,11 @@ export const PRACTICE_GAMES: PracticeGame[] = [
     href: "/training/sampling-game",
     title: "Random Sampling practice game",
   },
+  {
+    blurb:
+      "The Gate Traffic Tamer's job: where to stand, how to signal, and what to do when a vehicle will not stop.",
+    courses: ["random-sampling"],
+    href: "/training/traffic-tamer",
+    title: "Traffic Tamer practice",
+  },
 ];
