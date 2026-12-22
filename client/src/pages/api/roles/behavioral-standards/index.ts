@@ -85,4 +85,4 @@ const contact = async (
   }
 };
 
-export default withAuth(contact);
+export default withAuth(contact, { unsignedOk: true });
