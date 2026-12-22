@@ -6,7 +6,9 @@ import {
   Card,
   CardActions,
   CardContent,
+  Checkbox,
   Container,
+  FormControlLabel,
   Table,
   TableBody,
   TableCell,
@@ -14,6 +16,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useSnackbar } from "notistack";
+import { useState } from "react";
 import useSWR from "swr";
 
 import { SnackbarText } from "@/components/general/SnackbarText";
@@ -42,6 +45,9 @@ export const Drafts = () => {
   const { enqueueSnackbar } = useSnackbar();
   const { data, error, mutate } = useSWR<IDraft[]>("/api/drafts", fetcherGet);
 
+  // #421: drafts whose publisher unticked "email the people signed up"
+  const [quiet, setQuiet] = useState<number[]>([]);
+
   const act = async (d: IDraft, publish: boolean) => {
     if (
       !publish &&
@@ -50,7 +56,7 @@ export const Drafts = () => {
       return;
     }
     try {
-      if (publish) await publishDraft(d);
+      if (publish) await publishDraft(d, { notify: !quiet.includes(d.id) });
       else
         await fetcherTrigger(`/api/drafts?id=${d.id}`, {
           arg: { method: "DELETE" },
@@ -151,6 +157,26 @@ export const Drafts = () => {
                   </Table>
                 )}
               </CardContent>
+              {d.method === "PATCH" &&
+                /^\/api\/shifts\/(types|positions)\/\d+$/.test(d.path) &&
+                rows.some((r) => /(^|\.)details$/.test(r.key)) && (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={!quiet.includes(d.id)}
+                        onChange={(e) =>
+                          setQuiet(
+                            e.target.checked
+                              ? quiet.filter((id) => id !== d.id)
+                              : [...quiet, d.id]
+                          )
+                        }
+                      />
+                    }
+                    label="Email people signed up for upcoming shifts that the description changed"
+                    sx={{ mx: 1 }}
+                  />
+                )}
               <CardActions>
                 <Button onClick={() => act(d, true)} variant="contained">
                   Publish

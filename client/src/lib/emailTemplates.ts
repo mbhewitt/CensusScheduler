@@ -67,6 +67,14 @@ export const EMAIL_TEMPLATES = [
     subject: "Census: {{shiftName}} moved to {{day}} {{time}}",
   },
   {
+    // #421: one email per person, however many of their shifts changed
+    fields: ["name", "shifts", "link"],
+    html: "<p>Hi {{name}},</p><p>The description of a Census shift you're signed up for has changed. Please take another look.</p><p>{{shifts}}</p><p>Your schedule: {{link}}</p>",
+    label: "Shift or position description changed",
+    slug: "email.description-change",
+    subject: "Census: a shift description changed",
+  },
+  {
     fields: ["name", "form", "opens", "link"],
     html: "<p>Hi {{name}},</p><p>You're invited to fill in {{form}}.{{opens}}</p><p>You'll find it on your Census checklist: {{link}}</p>",
     label: "Invited to fill in a form",

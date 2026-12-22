@@ -14,6 +14,7 @@ import {
 } from "@/components/types/shifts/types";
 import { actor, actorDevice } from "@/lib/actor";
 import { toDescriptionHtml } from "@/lib/content";
+import { notifyDescriptionChange } from "@/lib/descriptionNotify";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { canFlipCanceled } from "@/lib/permissions";
 import { withWriteGuard } from "@/lib/withWriteGuard";
@@ -265,7 +266,7 @@ const shiftTypeUpdate = async (
       }
       let dbTimeIdExist = 0;
       const [[dbTypeBefore]] = await pool.query<RowDataPacket[]>(
-        `SELECT default_checked_in FROM op_shift_name WHERE shift_name_id=?`,
+        `SELECT default_checked_in, shift_details FROM op_shift_name WHERE shift_name_id=?`,
         [typeId]
       );
 
@@ -651,6 +652,14 @@ const shiftTypeUpdate = async (
           typeId: Number(typeId),
         });
       }
+
+      // #421, after the writes so dropped times are not counted; best-effort
+      await notifyDescriptionChange(
+        req,
+        { shiftNameId: String(typeId) },
+        dbTypeBefore?.shift_details ?? null,
+        toDescriptionHtml(details)
+      ).catch((err) => console.error("[description-notify]", err));
 
       return res.status(200).json({
         statusCode: 200,
