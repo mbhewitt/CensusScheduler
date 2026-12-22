@@ -200,6 +200,10 @@ export const Header = () => {
         )
           ? pageListAdmin.filter(({ path }) => path === "/data-entry")
           : []),
+        // #744: coordinators and Managers review shift notes
+        ...(permissions?.has("shift_notes:view") && !isAdmin
+          ? pageListAdmin.filter(({ path }) => path === "/shift-notes")
+          : []),
         ...(permissions?.has("volunteer_passcode:reset") && !isAdmin
           ? pageListAdmin.filter(({ path }) => path === "/passcode-reset")
           : []),

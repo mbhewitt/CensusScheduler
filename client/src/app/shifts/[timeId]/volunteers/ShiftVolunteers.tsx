@@ -8,6 +8,7 @@ import {
   MoreHoriz as MoreHorizIcon,
   PersonAddAlt1 as PersonAddAlt1Icon,
   PersonRemove as PersonRemoveIcon,
+  Star as StarIcon,
   WorkHistory as WorkHistoryIcon,
 } from "@mui/icons-material";
 import {
@@ -38,6 +39,12 @@ import useSWR, { KeyedMutator } from "swr";
 import useSWRMutation from "swr/mutation";
 
 import { FormattedText } from "@/components/general/FormattedText";
+import {
+  NotesButton,
+  relevantNotes,
+  RosterNotesDialog,
+} from "@/app/shifts/[timeId]/volunteers/RosterNotes";
+import { ShiftNotes } from "@/app/shifts/[timeId]/volunteers/ShiftNotes";
 import { ShiftVolunteersDialogAdd } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogAdd";
 import { ShiftVolunteersDialogEdit } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogEdit";
 import { ShiftVolunteersDialogRemove } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogRemove";
@@ -159,6 +166,9 @@ export const ShiftVolunteers = ({
   });
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
+  // #765: whose notes are open; null = the roster digest
+  const [notesFor, setNotesFor] = useState<null | number>(null);
+  const [isNotesOpen, setIsNotesOpen] = useState(false);
 
   // fetching, mutation, and revalidation
   // ------------------------------------------------------------
@@ -216,12 +226,14 @@ export const ShiftVolunteers = ({
                 isExcluded: false,
                 notes,
                 pastReviews: [],
+                personNotes: [],
                 playaName,
                 positionName,
                 rating,
                 shiftboardId,
                 timePositionId,
                 worldName,
+                written: null,
               });
 
               mutateShiftVolunteersItem(dataMutate);
@@ -298,8 +310,19 @@ export const ShiftVolunteers = ({
   // #940: the server says what this viewer may do to others on this shift
   const can = dataShiftVolunteersItem.can;
   const hasReviewColumn = dataShiftVolunteersItem.volunteerList.some(
-    (volunteerItem) => volunteerItem.canReview
+    (v) => v.canReview || v.personNotes.length || v.pastReviews.length
   );
+  // one entry per person, however many positions they hold
+  const people = [
+    ...new Map(
+      dataShiftVolunteersItem.volunteerList.map((v) => [v.shiftboardId, v])
+    ).values(),
+  ];
+  const toRead = people.filter((v) => relevantNotes(v).length > 0);
+  const openNotes = (id: null | number) => {
+    setNotesFor(id);
+    setIsNotesOpen(true);
+  };
   const isSuperAdmin = checkIsSuperAdmin(accountType, roleList);
 
   const handleCheckInToggle = async ({
@@ -594,8 +617,23 @@ export const ShiftVolunteers = ({
         // NOT tied to isCheckInAvailable / the check-in clock: a stale or frozen
         // clock (#739) must never hide the review control, and reviewing has no
         // walk-up window the way check-in does. See #749.
+        const person = dataShiftVolunteersItem.volunteerList.find(
+          (v) =>
+            v.shiftboardId === shiftboardId &&
+            v.timePositionId === timePositionId
+        )!;
         row.push(
-          canReview && (
+          <Stack
+            alignItems="center"
+            direction="row"
+            justifyContent="center"
+            key={`${shiftboardId}-reviews`}
+          >
+            <NotesButton
+              onClick={() => openNotes(shiftboardId)}
+              person={person}
+            />
+            {canReview && (
             <IconButton
               aria-label="Review"
               onClick={() => {
@@ -623,7 +661,8 @@ export const ShiftVolunteers = ({
                 <ChatIcon color="disabled" />
               )}
             </IconButton>
-          )
+            )}
+          </Stack>
         );
       }
       if (hasActionsColumn) {
@@ -918,6 +957,7 @@ export const ShiftVolunteers = ({
               </Card>
             );
           })()}
+          {can.viewNotes && <ShiftNotes timeId={Number(timeIdParam)} />}
         </Box>
         <Box component="section">
           <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
@@ -972,6 +1012,19 @@ export const ShiftVolunteers = ({
           <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
             Volunteers
           </Typography>
+          {toRead.length > 0 && (
+            <Button
+              color="warning"
+              onClick={() => openNotes(null)}
+              size="large"
+              startIcon={<StarIcon />}
+              sx={{ mb: 2 }}
+              variant="outlined"
+            >
+              Notes to read for {toRead.length}{" "}
+              {toRead.length === 1 ? "volunteer" : "volunteers"}
+            </Button>
+          )}
           {isMobile ? (
             <Stack spacing={1}>
               {dataShiftVolunteersItem.volunteerList.map(
@@ -1083,6 +1136,16 @@ export const ShiftVolunteers = ({
                             )}
                           </IconButton>
                         )}
+                        <NotesButton
+                          onClick={() => openNotes(shiftboardId)}
+                          person={
+                            dataShiftVolunteersItem.volunteerList.find(
+                              (v) =>
+                                v.shiftboardId === shiftboardId &&
+                                v.timePositionId === timePositionId
+                            )!
+                          }
+                        />
                         {(can.remove ||
                           isSelfRemoveAvailable(shiftboardId)) && (
                           <MoreMenu
@@ -1172,6 +1235,19 @@ export const ShiftVolunteers = ({
           volunteer={dialogCurrent.volunteer}
         />
 
+        <RosterNotesDialog
+          isDialogOpen={isNotesOpen}
+          isDigest={notesFor === null}
+          onClose={() => setIsNotesOpen(false)}
+          onSaved={() => mutateShiftVolunteersItem()}
+          people={
+            notesFor === null
+              ? toRead
+              : people.filter((v) => v.shiftboardId === notesFor)
+          }
+          timeId={Number(timeIdParam)}
+        />
+
         {/* review dialog */}
         <ShiftVolunteersDialogReview
           handleDialogClose={() => setIsDialogOpen(false)}
@@ -1187,6 +1263,15 @@ export const ShiftVolunteers = ({
           }
           shift={{ ...dialogCurrent.shift, timeId: timeIdParam }}
           volunteer={dialogCurrent.volunteer}
+          written={
+            dataShiftVolunteersItem.volunteerList.find(
+              (volunteerItem) =>
+                volunteerItem.shiftboardId ===
+                  dialogCurrent.volunteer.shiftboardId &&
+                volunteerItem.timePositionId ===
+                  dialogCurrent.shift.timePositionId
+            )?.written ?? null
+          }
         />
       </Container>
     </>

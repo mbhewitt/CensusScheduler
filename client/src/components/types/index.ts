@@ -42,3 +42,9 @@ export type TAccountActions =
   | "accountTypeAdmin"
   | "accountTypeAuthenticated"
   | "accountTypeUnauthenticated";
+
+// #766: who last wrote a review or note, and when (Pacific)
+export interface IAuthored {
+  at: string;
+  by: string;
+}

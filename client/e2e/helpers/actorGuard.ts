@@ -9,6 +9,7 @@ export const VERSIONED = [
   "op_form_decisions",
   "op_form_responses",
   "op_forms",
+  "op_notes",
   "op_position_trainings",
   "op_position_type",
   "op_qr_codes",
