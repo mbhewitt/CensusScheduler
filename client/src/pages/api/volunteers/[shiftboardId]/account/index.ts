@@ -9,6 +9,9 @@ import { pool } from "lib/database";
 import { withAuth } from "@/lib/withAuth";
 import { isAdmin, isOwnerOrAdmin } from "@/lib/authz";
 import { actor } from "@/lib/actor";
+import { extractActingAsToken } from "@/lib/actingAs";
+import { EraseRefused, eraseVolunteer } from "@/lib/eraseVolunteer";
+import { isOnPlayaRequest } from "@/lib/onPlaya";
 
 const volunteers = async (
   req: NextApiRequest,
@@ -170,6 +173,34 @@ const volunteers = async (
         statusCode: 200,
         message: "OK",
       });
+    }
+
+    // delete (#209): erase the account. It cannot be undone, so: your own
+    // only (no admin override), signed in as yourself (no bot acting for you),
+    // and not on a shared tablet, where a 4-digit passcode is all it takes.
+    // ------------------------------------------------------------
+    case "DELETE": {
+      const refuse = (statusCode: number, message: string) =>
+        res.status(statusCode).json({ statusCode, message });
+      if (session.shiftboardId !== Number(shiftboardId))
+        return refuse(403, "You can only delete your own account.");
+      if (
+        isOnPlayaRequest(req.cookies) ||
+        extractActingAsToken(req.headers.authorization)
+      )
+        return refuse(
+          403,
+          "Delete your account from your own device when you are off playa."
+        );
+      if (JSON.parse(req.body || "{}").confirm !== "DELETE")
+        return refuse(400, "Type DELETE to confirm.");
+      try {
+        await eraseVolunteer(session.shiftboardId);
+      } catch (error) {
+        if (error instanceof EraseRefused) return refuse(409, error.message);
+        throw error;
+      }
+      return res.status(200).json({ statusCode: 200, message: "OK" });
     }
 
     // default
