@@ -66,6 +66,8 @@ export interface IResVolunteerShiftItem {
     endTime: string;
     positionId: number;
     positionName: string;
+    // the shift's name ("Random Sampling"), the same as an open row's `type`
+    shiftName: string;
     startTime: string;
     timeId: number;
     timePositionId: number;
