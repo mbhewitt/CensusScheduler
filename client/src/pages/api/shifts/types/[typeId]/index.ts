@@ -263,6 +263,39 @@ const shiftTypeUpdate = async (
           message: "You can't cancel or restore this shift here.",
         });
       }
+      // #852: the form won't let you remove a time, or a position from a time,
+      // while volunteers are on it
+      const keptTimes = timeList.map(({ timeId }) => timeId);
+      const keptSlots = timeList.flatMap(({ positionList }) =>
+        positionList.map(({ timePositionId }) => timePositionId)
+      );
+      const [dropped] = await pool.query<RowDataPacket[]>(
+        `SELECT 1
+        FROM op_volunteer_shifts AS vs
+        JOIN op_shift_time_position AS stp
+        ON stp.time_position_id=vs.time_position_id
+        AND stp.remove_time_position=false
+        JOIN op_shift_times AS st
+        ON st.shift_times_id=stp.shift_times_id
+        AND st.remove_shift_time=false
+        WHERE st.shift_name_id=?
+        AND vs.remove_shift=false
+        AND (st.shift_times_id NOT IN (?) OR stp.time_position_id NOT IN (?))
+        LIMIT 1`,
+        // [0]: an empty list is a syntax error, and no row has id 0
+        [
+          typeId,
+          keptTimes.length ? keptTimes : [0],
+          keptSlots.length ? keptSlots : [0],
+        ]
+      );
+      if (dropped.length) {
+        return res.status(409).json({
+          statusCode: 409,
+          message:
+            "Volunteers are signed up for a time or position you removed. Remove them from it first.",
+        });
+      }
       let dbTimeIdExist = 0;
       const [[dbTypeBefore]] = await pool.query<RowDataPacket[]>(
         `SELECT default_checked_in FROM op_shift_name WHERE shift_name_id=?`,
