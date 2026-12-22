@@ -2,6 +2,7 @@ import type { RowDataPacket } from "mysql2";
 
 import { NOW_PT } from "@/lib/content";
 import { emailText } from "@/lib/emailTemplates";
+import { canEmailSql } from "@/lib/exclusions";
 import { pool } from "lib/database";
 import { enqueueEmail } from "lib/mail";
 
@@ -66,6 +67,7 @@ export const sendCalendarReminders = async ({ dryRun = false } = {}) => {
      JOIN op_volunteers v ON v.shiftboard_id = c.owner_id
        AND v.delete_volunteer = false AND COALESCE(v.email, '') <> ''
      WHERE c.status <> 'published'
+       AND ${canEmailSql("c.owner_id")}
        AND DATEDIFF(c.update_by, DATE(${NOW_PT})) IN (?)
        AND NOT EXISTS (SELECT 1 FROM op_email_queue q
          WHERE q.category = CONCAT('calendar-', c.entry_id, '-',
