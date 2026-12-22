@@ -15,9 +15,9 @@ import {
 // #648: the offline tablets don't ask for a Burner Profile review. This build
 // is the on-playa one.
 const volunteer = makeTestVolunteer({
-  passcode: "5901",
+  passcode: "6801",
   playaName: "E2E Playa Checklist",
-  shiftboardId: 9_059_001,
+  shiftboardId: 9_068_001,
 });
 
 test.describe("on-playa checklist (#648)", () => {
