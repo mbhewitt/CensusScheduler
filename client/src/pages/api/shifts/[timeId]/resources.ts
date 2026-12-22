@@ -28,7 +28,7 @@ export default withAuth(async (req, res: NextApiResponse, session) => {
       }));
     if (!view) return fail(403, "Not allowed");
     const assigned: IResShiftResources["assigned"] = [];
-    for (const { shifts, ...resource } of await resourcesWithShifts()) {
+    for (const { out: _, shifts, ...resource } of await resourcesWithShifts()) {
       const here = shifts.find((s) => s.timeId === timeId);
       if (here) {
         assigned.push({ ...resource, inUse: here.inUse, taken: here.quantity });

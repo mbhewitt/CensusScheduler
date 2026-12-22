@@ -25,6 +25,7 @@ import { useSnackbar } from "notistack";
 import { useState } from "react";
 import useSWR from "swr";
 
+import { ResourceCheckouts } from "@/app/resources/ResourceCheckouts";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
@@ -147,6 +148,7 @@ export const Resources = () => {
                   .filter(Boolean)
                   .join(" · ")}
               </Typography>
+              <ResourceCheckouts resource={r} send={send} />
               {r.shifts.map((s) => (
                 <Box
                   key={s.timeId}

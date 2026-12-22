@@ -7,6 +7,13 @@ export interface IResResource {
 }
 
 export interface IResResourceWithShifts extends IResResource {
+  // in someone's hands now
+  out: {
+    checkoutId: number;
+    playaName: string;
+    quantity: number;
+    since: string;
+  }[];
   shifts: {
     date: string;
     dateName: string;

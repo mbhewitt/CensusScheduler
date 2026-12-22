@@ -55,6 +55,13 @@ export const resourcesWithShifts = async (): Promise<
      WHERE rs.removed_at IS NULL
      ORDER BY st.start_time, sn.shift_name`
   );
+  const [out] = await pool.query<RowDataPacket[]>(
+    `SELECT c.checkout_id, c.resource_id, c.quantity, c.out_at, v.playa_name
+     FROM op_resource_checkouts AS c
+     JOIN op_volunteers AS v ON v.shiftboard_id = c.shiftboard_id
+     WHERE c.returned_at IS NULL
+     ORDER BY c.out_at, c.checkout_id`
+  );
   return (await loadResources()).map((resource) => {
     const mine = rows.filter((r) => Number(r.resource_id) === resource.id);
     const bookings = mine.map((r) => ({
@@ -64,6 +71,14 @@ export const resourcesWithShifts = async (): Promise<
     }));
     return {
       ...resource,
+      out: out
+        .filter((r) => Number(r.resource_id) === resource.id)
+        .map((r) => ({
+          checkoutId: Number(r.checkout_id),
+          playaName: r.playa_name,
+          quantity: r.quantity,
+          since: minute(r.out_at),
+        })),
       shifts: mine.map((r, i) => ({
         date: r.date ?? "",
         dateName: r.datename ?? "",
