@@ -3,7 +3,13 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import { isFormEditor, isOwnerOrAdmin } from "@/lib/authz";
 import { resultsFormIds } from "@/lib/formResults";
-import { canSeeSql, FORM_COLS, parseBody, toForm } from "@/lib/formsDb";
+import {
+  canSeeSql,
+  fillerView,
+  FORM_COLS,
+  parseBody,
+  toForm,
+} from "@/lib/formsDb";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
@@ -50,7 +56,8 @@ const forms = async (
         ORDER BY f.opens_at, f.form_id`,
         [who]
       );
-      return res.status(200).json(rows.map(toForm));
+      // a checklist only fills forms in; editors use ?all=1
+      return res.status(200).json(rows.map((r) => fillerView(toForm(r))));
     }
     case "POST": {
       if (!(await isFormEditor(session.shiftboardId)))
