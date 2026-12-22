@@ -15,6 +15,7 @@ import {
   Inventory2 as Inventory2Icon,
   LockReset as LockResetIcon,
   AdminPanelSettings as AdminPanelSettingsIcon,
+  AlternateEmail as AlternateEmailIcon,
   Notes as NotesIcon,
   AssignmentInd as AssignmentIndIcon,
   PhotoLibrary as PhotoLibraryIcon,
@@ -163,6 +164,12 @@ export const pageListSuperAdmin = [
     icon: <AdminPanelSettingsIcon />,
     label: "Permissions",
     path: "/permissions",
+  },
+  {
+    // #588: roles that wait for someone's first sign-in
+    icon: <AlternateEmailIcon />,
+    label: "Role roster",
+    path: "/role-roster",
   },
   {
     // access log + browser telemetry (roadmap item 9)
