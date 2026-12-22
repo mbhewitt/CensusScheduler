@@ -132,6 +132,9 @@ test.describe("Sign-in regression net", () => {
     expect(
       (await button.boundingBox())!.y - (await card.boundingBox())!.y
     ).toBeGreaterThanOrEqual(30);
+    // the card fits the phone
+    const box = (await card.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
     await page.screenshot({ path: "test-results/277b-390.png" });
   });
 });
