@@ -3,7 +3,7 @@ import sharp from "sharp";
 
 // What the QR code in an <img> data URI (SVG or PNG) says when scanned.
 export const decodeQr = async (dataUri: string): Promise<string | null> => {
-  const [meta, body] = dataUri.split(/,(.*)/s);
+  const [meta, body] = dataUri.split(/,([\s\S]*)/);
   const bytes = meta.includes(";base64")
     ? Buffer.from(body, "base64")
     : Buffer.from(decodeURIComponent(body));
