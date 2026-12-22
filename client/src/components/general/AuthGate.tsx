@@ -11,6 +11,7 @@ import type { Permission } from "@/lib/permissions.logic";
 import {
   ACCOUNT_TYPE_ADMIN,
   ACCOUNT_TYPE_AUTHENTICATED,
+  ACCOUNT_TYPE_FORM_EDITOR,
   ACCOUNT_TYPE_SUPER_ADMIN,
 } from "@/constants";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
@@ -18,6 +19,7 @@ import { SessionContext } from "@/state/session/context";
 import {
   checkIsAdmin,
   checkIsAuthenticated,
+  checkIsFormEditor,
   checkIsSuperAdmin,
 } from "@/utils/checkIsRoleExist";
 
@@ -61,6 +63,11 @@ export const AuthGate = ({
       break;
     case ACCOUNT_TYPE_ADMIN:
       isAuthorized = checkIsAdmin(accountType, roleList);
+      break;
+    case ACCOUNT_TYPE_FORM_EDITOR:
+      isAuthorized =
+        checkIsAdmin(accountType, roleList) ||
+        checkIsFormEditor(accountType, roleList);
       break;
     case ACCOUNT_TYPE_AUTHENTICATED:
       isAuthorized = checkIsAuthenticated(accountType, isAuthenticatedSession);

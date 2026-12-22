@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 
+import { closePool, getPool } from "../helpers/db";
 import { provisionTabletDevice } from "../helpers/device";
 
 // #533 regression: adding a position in the shift-type editor must reach the
@@ -7,6 +8,9 @@ import { provisionTabletDevice } from "../helpers/device";
 // is in the PATCH payload. (Set REAL_SAVE=1 to let the save hit the DB instead
 // of being mocked — confirms end-to-end persistence.)
 const TYPE_ID = 3; // "Gate Sampling" — has a category set + 10 times/positions
+// #1057 item 7: only positions not yet on the type can be added, and the seed
+// has just the one that is already on it
+const SPARE = { id: 9_000_610, name: "E2E Spare Position" };
 
 // Log in as the built-in super-admin ("Admin"/123456). Inlined (not the shared
 // signInAsBuiltinAdmin fixture) with generous timeouts, because Next dev
@@ -27,6 +31,22 @@ async function signIn(page: Page) {
 
 test.describe("Shift-type editor: adding a position (#533)", () => {
   test.setTimeout(120_000);
+
+  const dropSpare = () =>
+    getPool().query("DELETE FROM op_position_type WHERE position_type_id = ?", [
+      SPARE.id,
+    ]);
+  test.beforeAll(async () => {
+    await dropSpare();
+    await getPool().query(
+      "INSERT INTO op_position_type (position_type_id, position, create_position) VALUES (?, ?, 1)",
+      [SPARE.id, SPARE.name]
+    );
+  });
+  test.afterAll(async () => {
+    await dropSpare();
+    await closePool();
+  });
 
   test("an added position is present in the save (PATCH) payload", async ({
     page,

@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 
 import { isDraftPath, jsonDiff } from "../../src/lib/drafts";
@@ -46,4 +48,25 @@ test("only setup routes are drafted", () => {
     "/api/shifts/types/12/../../volunteers",
   ])
     assert.ok(!isDraftPath(p), p);
+});
+
+// #1068: a route that only takes publishes has to be a path Drafts accepts,
+// or its screen can't save it at all
+test("every draft-only route is a draft path", () => {
+  const api = new URL("../../src/pages/api/", import.meta.url).pathname;
+  const routes = readdirSync(api, { encoding: "utf8", recursive: true })
+    .filter((f) => f.endsWith(".ts"))
+    .filter((f) =>
+      /withWriteGuard\([^;]*draft: true/.test(
+        readFileSync(join(api, f), "utf8")
+      )
+    )
+    .map(
+      (f) => `/api/${f.replace(/(\/index)?\.ts$/, "").replace(/\[\w+\]/g, "1")}`
+    );
+  assert.ok(routes.length >= 10, `only found ${routes.length}`);
+  assert.deepEqual(
+    routes.filter((path) => !isDraftPath(path)),
+    []
+  );
 });

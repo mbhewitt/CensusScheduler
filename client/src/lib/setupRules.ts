@@ -10,7 +10,11 @@ export const shiftTypeProblem = (body: {
   information?: { category?: { id?: unknown }; name?: unknown };
   timeList?: {
     endTime?: unknown;
-    positionList?: { sapPoints?: unknown; slots?: unknown }[];
+    positionList?: {
+      positionId?: unknown;
+      sapPoints?: unknown;
+      slots?: unknown;
+    }[];
     startTime?: unknown;
   }[];
 }): null | string => {
@@ -21,6 +25,11 @@ export const shiftTypeProblem = (body: {
     const start = Date.parse(String(t.startTime));
     const end = Date.parse(String(t.endTime));
     if (!(start < end)) return "Each time must end after it starts.";
+    const positions = (t.positionList ?? []).map((p) => p.positionId);
+    if (
+      new Set(positions.filter(Boolean)).size < positions.filter(Boolean).length
+    )
+      return "A time lists the same position twice.";
     for (const p of t.positionList ?? []) {
       const slots = Number(p.slots);
       const csp = Number(p.sapPoints);

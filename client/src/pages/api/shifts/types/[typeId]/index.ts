@@ -20,6 +20,7 @@ import { withWriteGuard } from "@/lib/withWriteGuard";
 import { handleTimeListAdd } from "@/pages/api/shifts/types";
 import { generateId } from "@/utils/generateId";
 import { shiftTypeProblem } from "@/lib/setupRules";
+import { deletedPositionAdded } from "@/lib/shiftTimes";
 import { pool } from "lib/database";
 
 const shiftTypeUpdate = async (
@@ -250,6 +251,13 @@ const shiftTypeUpdate = async (
         },
         timeList,
       }: IReqShiftTypeItem = JSON.parse(req.body);
+      const deleted = await deletedPositionAdded(Number(typeId), timeList);
+      if (deleted) {
+        return res.status(409).json({
+          statusCode: 409,
+          message: `The position ${deleted} has been deleted. Remove it from the times first.`,
+        });
+      }
       // before any write: a cancel flip needs shift:cancel (#940 R7)
       if (
         !(await canFlipCanceled(

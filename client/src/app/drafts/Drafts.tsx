@@ -18,7 +18,8 @@ import useSWR from "swr";
 
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
-import { jsonDiff } from "@/lib/drafts";
+import type { IResShiftTypeDefaults } from "@/components/types/shifts/types";
+import { draftRows } from "@/lib/drafts";
 import { fetcherGet, fetcherTrigger, publishDraft } from "@/utils/fetcher";
 
 interface IDraft {
@@ -32,6 +33,9 @@ interface IDraft {
   savedAt: string;
 }
 
+const byId = (list: { id: number; name: string }[]) =>
+  Object.fromEntries(list.map(({ id, name }) => [id, name]));
+
 const pacific = (iso: string) =>
   new Date(iso).toLocaleString("en-US", { timeZone: "America/Los_Angeles" });
 
@@ -41,6 +45,16 @@ const pacific = (iso: string) =>
 export const Drafts = () => {
   const { enqueueSnackbar } = useSnackbar();
   const { data, error, mutate } = useSWR<IDraft[]>("/api/drafts", fetcherGet);
+  // the names behind the ids in a draft
+  const { data: defaults } = useSWR<IResShiftTypeDefaults>(
+    "/api/shifts/types/defaults",
+    fetcherGet
+  );
+  const names = defaults && {
+    category: byId(defaults.categoryList),
+    role: byId(defaults.roleList),
+    type: byId(defaults.typeList),
+  };
 
   const act = async (d: IDraft, publish: boolean) => {
     if (
@@ -93,75 +107,79 @@ export const Drafts = () => {
         {data && !data.length && (
           <Typography color="text.secondary">Nothing waiting.</Typography>
         )}
-        {data?.map((d) => {
-          const rows = jsonDiff(d.before, d.after);
-          return (
-            <Card key={d.id} sx={{ mb: 2 }}>
-              <CardContent>
-                <Typography variant="h6">{d.label}</Typography>
-                <Typography
-                  color="text.secondary"
-                  sx={{ mb: 1 }}
-                  variant="body2"
-                >
-                  Saved by {d.by}, {pacific(d.savedAt)}
-                </Typography>
-                {d.method === "DELETE" ? (
-                  <Typography color="error">Deletes it.</Typography>
-                ) : !rows.length ? (
-                  <Typography color="text.secondary">
-                    Same as what&apos;s published.
+        {names &&
+          data?.map((d) => {
+            const rows = draftRows(d.before, d.after, names);
+            return (
+              <Card key={d.id} sx={{ mb: 2 }}>
+                <CardContent>
+                  <Typography variant="h6">{d.label}</Typography>
+                  <Typography
+                    color="text.secondary"
+                    sx={{ mb: 1 }}
+                    variant="body2"
+                  >
+                    Saved by {d.by}, {pacific(d.savedAt)}
                   </Typography>
-                ) : (
-                  <Table size="small">
-                    <TableBody>
-                      {rows.map((r) => (
-                        <TableRow key={r.key}>
-                          <TableCell
-                            sx={{ width: "30%", wordBreak: "break-word" }}
-                          >
-                            {r.key}
-                          </TableCell>
-                          <TableCell sx={{ wordBreak: "break-word" }}>
-                            {r.before !== null && (
-                              <Box
-                                component="del"
-                                sx={{ bgcolor: "#fde2e1", color: "#8b1a14" }}
-                              >
-                                {r.before || "(empty)"}
-                              </Box>
-                            )}
-                            {r.before !== null && r.after !== null && " → "}
-                            {r.after !== null && (
-                              <Box
-                                component="ins"
-                                sx={{
-                                  bgcolor: "#dff3e0",
-                                  color: "#1d5c2a",
-                                  textDecoration: "none",
-                                }}
-                              >
-                                {r.after || "(empty)"}
-                              </Box>
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                )}
-              </CardContent>
-              <CardActions>
-                <Button onClick={() => act(d, true)} variant="contained">
-                  Publish
-                </Button>
-                <Button color="error" onClick={() => act(d, false)}>
-                  Discard
-                </Button>
-              </CardActions>
-            </Card>
-          );
-        })}
+                  {d.method === "DELETE" ? (
+                    <Typography color="error">Deletes it.</Typography>
+                  ) : !rows.length ? (
+                    <Typography color="text.secondary">
+                      Same as what&apos;s published.
+                    </Typography>
+                  ) : (
+                    <Table size="small">
+                      <TableBody>
+                        {rows.map((r) => (
+                          <TableRow key={r.key}>
+                            <TableCell
+                              sx={{
+                                width: { xs: "55%", sm: "30%" },
+                                wordBreak: "break-word",
+                              }}
+                            >
+                              {r.key}
+                            </TableCell>
+                            <TableCell sx={{ wordBreak: "break-word" }}>
+                              {r.before !== null && (
+                                <Box
+                                  component="del"
+                                  sx={{ bgcolor: "#fde2e1", color: "#8b1a14" }}
+                                >
+                                  {r.before || "(empty)"}
+                                </Box>
+                              )}
+                              {r.before !== null && r.after !== null && " → "}
+                              {r.after !== null && (
+                                <Box
+                                  component="ins"
+                                  sx={{
+                                    bgcolor: "#dff3e0",
+                                    color: "#1d5c2a",
+                                    textDecoration: "none",
+                                  }}
+                                >
+                                  {r.after || "(empty)"}
+                                </Box>
+                              )}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  )}
+                </CardContent>
+                <CardActions>
+                  <Button onClick={() => act(d, true)} variant="contained">
+                    Publish
+                  </Button>
+                  <Button color="error" onClick={() => act(d, false)}>
+                    Discard
+                  </Button>
+                </CardActions>
+              </Card>
+            );
+          })}
       </Container>
     </>
   );

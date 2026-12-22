@@ -80,7 +80,9 @@ export const ShiftTypesPositionDialogAdd = ({
         <Grid size={12}>
           <DialogContentText>
             <Typography component="span">
-              Position will be added to all shift times.
+              {positionListDefaults.length
+                ? "Position will be added to all shift times."
+                : "Every position is already on this shift type."}
             </Typography>
           </DialogContentText>
         </Grid>
