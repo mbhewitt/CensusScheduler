@@ -203,7 +203,10 @@ export const VolunteerInfo = ({
     data: allRolesData,
   }: {
     data: IResRoleRowItem[];
-  } = useSWR(`/api/roles`, fetcherGet);
+  } = useSWR(
+    checkIsAdmin(accountType, roleListSession) ? "/api/roles" : null,
+    fetcherGet
+  );
 
   // yearly forms open now (#844), each a checklist item
   const { data: openForms }: { data: IForm[] | undefined } = useSWR(
