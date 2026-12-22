@@ -23,6 +23,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 
+import { useGuardedClose } from "@/components/general/useGuardedClose";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { Hero } from "@/components/layout/Hero";
@@ -449,6 +450,7 @@ const FormList = ({ data, onSaved }: { data: IData; onSaved: () => void }) => {
     null | (EntryFormRow & { canEdit?: boolean })
   >(null);
   const [message, setMessage] = useState("");
+  const guard = useGuardedClose(!!open, () => setOpen(null));
   const fields = data.fields ?? [];
   const forms = [...data.forms].reverse(); // newest first
 
@@ -494,7 +496,7 @@ const FormList = ({ data, onSaved }: { data: IData; onSaved: () => void }) => {
       <Dialog
         fullWidth
         maxWidth="md"
-        onClose={() => setOpen(null)}
+        onClose={guard.onClose}
         open={!!open}
       >
         {open && (
@@ -502,7 +504,7 @@ const FormList = ({ data, onSaved }: { data: IData; onSaved: () => void }) => {
             <DialogTitle>
               {open.envelope.site} {open.envelope.shiftDate} · form {open.seq}
             </DialogTitle>
-            <DialogContent>
+            <DialogContent onInput={guard.onInput}>
               {message && <Alert severity="error">{message}</Alert>}
               {open.canEdit ? (
                 <Stack spacing={1}>
@@ -559,6 +561,7 @@ const FormList = ({ data, onSaved }: { data: IData; onSaved: () => void }) => {
           </>
         )}
       </Dialog>
+      {guard.prompt}
     </>
   );
 };

@@ -23,6 +23,7 @@ import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 
 import type { IQrCode } from "@/components/types/qr";
+import { useGuardedClose } from "@/components/general/useGuardedClose";
 import { factFrom } from "@/lib/facts";
 import { fetcherGet } from "@/utils/fetcher";
 
@@ -66,6 +67,7 @@ export const QrEditor = ({ open, burnYear, editing, onClose, onSaved }: Props) =
   const [settings, setSettings] = useState<QrSettings>(defaultSettings("calendar", burnYear, surveyLink));
   const [preview, setPreview] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const guard = useGuardedClose(open, onClose);
   const uploadRef = useRef<HTMLInputElement>(null);
   // Whether the admin has hand-edited the filename (so we stop auto-filling it).
   const filenameTouched = useRef(false);
@@ -156,266 +158,269 @@ export const QrEditor = ({ open, burnYear, editing, onClose, onSaved }: Props) =
   const wifi = settings.wifi;
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle>{editing ? "Edit QR code" : "New QR code"}</DialogTitle>
-      <DialogContent>
-        <Stack direction={{ xs: "column", md: "row" }} spacing={3} sx={{ mt: 1 }}>
-          {/* form */}
-          <Stack spacing={2} sx={{ flex: 1 }}>
-            <ToggleButtonGroup
-              exclusive
-              size="small"
-              value={qrType}
-              onChange={(_, v) => v && changeType(v)}
-            >
-              <ToggleButton value="calendar">Calendar</ToggleButton>
-              <ToggleButton value="link">Link</ToggleButton>
-              <ToggleButton value="wifi">WiFi</ToggleButton>
-              <ToggleButton value="text">Text</ToggleButton>
-            </ToggleButtonGroup>
+    <>
+      <Dialog open={open} onClose={guard.onClose} maxWidth="md" fullWidth>
+        <DialogTitle>{editing ? "Edit QR code" : "New QR code"}</DialogTitle>
+        <DialogContent onInput={guard.onInput}>
+          <Stack direction={{ xs: "column", md: "row" }} spacing={3} sx={{ mt: 1 }}>
+            {/* form */}
+            <Stack spacing={2} sx={{ flex: 1 }}>
+              <ToggleButtonGroup
+                exclusive
+                size="small"
+                value={qrType}
+                onChange={(_, v) => v && changeType(v)}
+              >
+                <ToggleButton value="calendar">Calendar</ToggleButton>
+                <ToggleButton value="link">Link</ToggleButton>
+                <ToggleButton value="wifi">WiFi</ToggleButton>
+                <ToggleButton value="text">Text</ToggleButton>
+              </ToggleButtonGroup>
 
-            {qrType === "calendar" && cal && (
-              <>
+              {qrType === "calendar" && cal && (
+                <>
+                  <TextField
+                    label="Title"
+                    size="small"
+                    value={cal.title}
+                    onChange={(e) => patch({ calendar: { ...cal, title: e.target.value } })}
+                  />
+                  <Stack direction="row" spacing={2}>
+                    <TextField
+                      label="Date"
+                      type="date"
+                      size="small"
+                      slotProps={{ inputLabel: { shrink: true } }}
+                      value={cal.date}
+                      onChange={(e) => patch({ calendar: { ...cal, date: e.target.value } })}
+                    />
+                    <TextField
+                      label="Time (Pacific)"
+                      type="time"
+                      size="small"
+                      slotProps={{ inputLabel: { shrink: true } }}
+                      value={cal.time}
+                      onChange={(e) => patch({ calendar: { ...cal, time: e.target.value } })}
+                    />
+                  </Stack>
+                  <Stack direction="row" spacing={2}>
+                    <TextField
+                      label="Duration (min)"
+                      type="number"
+                      size="small"
+                      value={cal.durationMinutes}
+                      onChange={(e) =>
+                        patch({ calendar: { ...cal, durationMinutes: Number(e.target.value) } })
+                      }
+                    />
+                    <TextField
+                      label="Reminder (min before)"
+                      type="number"
+                      size="small"
+                      value={cal.reminderMinutes}
+                      onChange={(e) =>
+                        patch({ calendar: { ...cal, reminderMinutes: Number(e.target.value) } })
+                      }
+                    />
+                  </Stack>
+                  <TextField
+                    label="Location (plain text or URL)"
+                    size="small"
+                    value={cal.location}
+                    onChange={(e) => patch({ calendar: { ...cal, location: e.target.value } })}
+                  />
+                  <TextField
+                    label="Description"
+                    size="small"
+                    multiline
+                    minRows={2}
+                    helperText="Optional. A URL can go here."
+                    value={cal.description ?? ""}
+                    onChange={(e) => patch({ calendar: { ...cal, description: e.target.value } })}
+                  />
+                </>
+              )}
+
+              {qrType === "link" && (
                 <TextField
-                  label="Title"
+                  label="URL"
                   size="small"
-                  value={cal.title}
-                  onChange={(e) => patch({ calendar: { ...cal, title: e.target.value } })}
+                  value={settings.link ?? ""}
+                  onChange={(e) => patch({ link: e.target.value })}
                 />
-                <Stack direction="row" spacing={2}>
-                  <TextField
-                    label="Date"
-                    type="date"
-                    size="small"
-                    slotProps={{ inputLabel: { shrink: true } }}
-                    value={cal.date}
-                    onChange={(e) => patch({ calendar: { ...cal, date: e.target.value } })}
-                  />
-                  <TextField
-                    label="Time (Pacific)"
-                    type="time"
-                    size="small"
-                    slotProps={{ inputLabel: { shrink: true } }}
-                    value={cal.time}
-                    onChange={(e) => patch({ calendar: { ...cal, time: e.target.value } })}
-                  />
-                </Stack>
-                <Stack direction="row" spacing={2}>
-                  <TextField
-                    label="Duration (min)"
-                    type="number"
-                    size="small"
-                    value={cal.durationMinutes}
-                    onChange={(e) =>
-                      patch({ calendar: { ...cal, durationMinutes: Number(e.target.value) } })
-                    }
-                  />
-                  <TextField
-                    label="Reminder (min before)"
-                    type="number"
-                    size="small"
-                    value={cal.reminderMinutes}
-                    onChange={(e) =>
-                      patch({ calendar: { ...cal, reminderMinutes: Number(e.target.value) } })
-                    }
-                  />
-                </Stack>
+              )}
+
+              {qrType === "text" && (
                 <TextField
-                  label="Location (plain text or URL)"
-                  size="small"
-                  value={cal.location}
-                  onChange={(e) => patch({ calendar: { ...cal, location: e.target.value } })}
-                />
-                <TextField
-                  label="Description"
+                  label="Text"
                   size="small"
                   multiline
-                  minRows={2}
-                  helperText="Optional. A URL can go here."
-                  value={cal.description ?? ""}
-                  onChange={(e) => patch({ calendar: { ...cal, description: e.target.value } })}
+                  minRows={3}
+                  value={settings.text ?? ""}
+                  onChange={(e) => patch({ text: e.target.value })}
                 />
-              </>
-            )}
+              )}
 
-            {qrType === "link" && (
-              <TextField
-                label="URL"
-                size="small"
-                value={settings.link ?? ""}
-                onChange={(e) => patch({ link: e.target.value })}
-              />
-            )}
+              {qrType === "wifi" && wifi && (
+                <>
+                  <TextField
+                    label="SSID"
+                    size="small"
+                    value={wifi.ssid}
+                    onChange={(e) => patch({ wifi: { ...wifi, ssid: e.target.value } })}
+                  />
+                  <TextField
+                    label="Password"
+                    size="small"
+                    value={wifi.password}
+                    disabled={wifi.encryption === "nopass"}
+                    onChange={(e) => patch({ wifi: { ...wifi, password: e.target.value } })}
+                  />
+                  <TextField
+                    select
+                    label="Encryption"
+                    size="small"
+                    value={wifi.encryption}
+                    onChange={(e) =>
+                      patch({
+                        wifi: { ...wifi, encryption: e.target.value as typeof wifi.encryption },
+                      })
+                    }
+                  >
+                    <MenuItem value="WPA">WPA/WPA2</MenuItem>
+                    <MenuItem value="WEP">WEP</MenuItem>
+                    <MenuItem value="nopass">None</MenuItem>
+                  </TextField>
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={wifi.hidden}
+                        onChange={(e) => patch({ wifi: { ...wifi, hidden: e.target.checked } })}
+                      />
+                    }
+                    label="Hidden network"
+                  />
+                </>
+              )}
 
-            {qrType === "text" && (
-              <TextField
-                label="Text"
-                size="small"
-                multiline
-                minRows={3}
-                value={settings.text ?? ""}
-                onChange={(e) => patch({ text: e.target.value })}
-              />
-            )}
-
-            {qrType === "wifi" && wifi && (
-              <>
+              {/* styling */}
+              <Typography variant="subtitle2" sx={{ pt: 1 }}>
+                Styling
+              </Typography>
+              <Stack direction="row" spacing={2} alignItems="center">
                 <TextField
-                  label="SSID"
+                  label="Foreground"
+                  type="color"
                   size="small"
-                  value={wifi.ssid}
-                  onChange={(e) => patch({ wifi: { ...wifi, ssid: e.target.value } })}
+                  sx={{ width: 100 }}
+                  value={settings.fgColor}
+                  onChange={(e) => patch({ fgColor: e.target.value })}
                 />
                 <TextField
-                  label="Password"
+                  label="Background"
+                  type="color"
                   size="small"
-                  value={wifi.password}
-                  disabled={wifi.encryption === "nopass"}
-                  onChange={(e) => patch({ wifi: { ...wifi, password: e.target.value } })}
+                  sx={{ width: 100 }}
+                  value={settings.bgColor}
+                  onChange={(e) => patch({ bgColor: e.target.value })}
                 />
+              </Stack>
+              <Stack direction="row" spacing={2}>
                 <TextField
                   select
-                  label="Encryption"
+                  label="Border"
                   size="small"
-                  value={wifi.encryption}
-                  onChange={(e) =>
-                    patch({
-                      wifi: { ...wifi, encryption: e.target.value as typeof wifi.encryption },
-                    })
-                  }
+                  sx={{ width: 140 }}
+                  value={settings.border ? "on" : "off"}
+                  onChange={(e) => patch({ border: e.target.value === "on" })}
                 >
-                  <MenuItem value="WPA">WPA/WPA2</MenuItem>
-                  <MenuItem value="WEP">WEP</MenuItem>
-                  <MenuItem value="nopass">None</MenuItem>
+                  <MenuItem value="on">With border</MenuItem>
+                  <MenuItem value="off">No border</MenuItem>
                 </TextField>
                 <FormControlLabel
                   control={
                     <Checkbox
-                      checked={wifi.hidden}
-                      onChange={(e) => patch({ wifi: { ...wifi, hidden: e.target.checked } })}
+                      checked={settings.logo}
+                      onChange={(e) => patch({ logo: e.target.checked })}
                     />
                   }
-                  label="Hidden network"
+                  label="Census logo"
                 />
-              </>
-            )}
+              </Stack>
 
-            {/* styling */}
-            <Typography variant="subtitle2" sx={{ pt: 1 }}>
-              Styling
-            </Typography>
-            <Stack direction="row" spacing={2} alignItems="center">
               <TextField
-                label="Foreground"
-                type="color"
+                label="Filename (download name)"
                 size="small"
-                sx={{ width: 100 }}
-                value={settings.fgColor}
-                onChange={(e) => patch({ fgColor: e.target.value })}
-              />
-              <TextField
-                label="Background"
-                type="color"
-                size="small"
-                sx={{ width: 100 }}
-                value={settings.bgColor}
-                onChange={(e) => patch({ bgColor: e.target.value })}
-              />
-            </Stack>
-            <Stack direction="row" spacing={2}>
-              <TextField
-                select
-                label="Border"
-                size="small"
-                sx={{ width: 140 }}
-                value={settings.border ? "on" : "off"}
-                onChange={(e) => patch({ border: e.target.value === "on" })}
-              >
-                <MenuItem value="on">With border</MenuItem>
-                <MenuItem value="off">No border</MenuItem>
-              </TextField>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={settings.logo}
-                    onChange={(e) => patch({ logo: e.target.checked })}
-                  />
-                }
-                label="Census logo"
-              />
-            </Stack>
-
-            <TextField
-              label="Filename (download name)"
-              size="small"
-              value={filename}
-              helperText="Must be unique. No extension needed."
-              onChange={(e) => {
-                filenameTouched.current = true;
-                setFilename(e.target.value);
-              }}
-            />
-
-            <input
-              ref={uploadRef}
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) handleUpload(f);
-                if (uploadRef.current) uploadRef.current.value = "";
-              }}
-            />
-            <Button
-              variant="text"
-              startIcon={<UploadFileIcon />}
-              onClick={() => uploadRef.current?.click()}
-              sx={{ alignSelf: "flex-start" }}
-            >
-              Upload an existing QR to decode &amp; edit
-            </Button>
-          </Stack>
-
-          {/* preview */}
-          <Box sx={{ width: 240, textAlign: "center" }}>
-            <Typography variant="subtitle2" sx={{ mb: 1 }}>
-              Preview
-            </Typography>
-            {preview ? (
-              <Image
-                src={preview}
-                alt="QR preview"
-                width={220}
-                height={220}
-                unoptimized
-                style={{ border: "1px solid #ddd" }}
-              />
-            ) : (
-              <Box
-                sx={{
-                  width: 220,
-                  height: 220,
-                  border: "1px dashed #ccc",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  color: "text.secondary",
-                  mx: "auto",
+                value={filename}
+                helperText="Must be unique. No extension needed."
+                onChange={(e) => {
+                  filenameTouched.current = true;
+                  setFilename(e.target.value);
                 }}
+              />
+
+              <input
+                ref={uploadRef}
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) handleUpload(f);
+                  if (uploadRef.current) uploadRef.current.value = "";
+                }}
+              />
+              <Button
+                variant="text"
+                startIcon={<UploadFileIcon />}
+                onClick={() => uploadRef.current?.click()}
+                sx={{ alignSelf: "flex-start" }}
               >
-                Fill in fields
-              </Box>
-            )}
-          </Box>
-        </Stack>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>Cancel</Button>
-        <Button variant="contained" disabled={saving || !filename.trim()} onClick={handleSave}>
-          {saving ? "Saving…" : editing ? "Save" : "Create"}
-        </Button>
-      </DialogActions>
-    </Dialog>
+                Upload an existing QR to decode &amp; edit
+              </Button>
+            </Stack>
+
+            {/* preview */}
+            <Box sx={{ width: 240, textAlign: "center" }}>
+              <Typography variant="subtitle2" sx={{ mb: 1 }}>
+                Preview
+              </Typography>
+              {preview ? (
+                <Image
+                  src={preview}
+                  alt="QR preview"
+                  width={220}
+                  height={220}
+                  unoptimized
+                  style={{ border: "1px solid #ddd" }}
+                />
+              ) : (
+                <Box
+                  sx={{
+                    width: 220,
+                    height: 220,
+                    border: "1px dashed #ccc",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "text.secondary",
+                    mx: "auto",
+                  }}
+                >
+                  Fill in fields
+                </Box>
+              )}
+            </Box>
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button variant="contained" disabled={saving || !filename.trim()} onClick={handleSave}>
+            {saving ? "Saving…" : editing ? "Save" : "Create"}
+          </Button>
+        </DialogActions>
+      </Dialog>
+      {guard.prompt}
+    </>
   );
 };
