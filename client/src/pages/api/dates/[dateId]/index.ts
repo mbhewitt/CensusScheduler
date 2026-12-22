@@ -10,25 +10,38 @@ import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
 
 // #254: shift times carry their own "YYYY-MM-DD HH:mm", so a new day on the
-// date row has to move them too. People on a shift that hadn't started are
-// told, as for any reschedule (#731).
+// date row has to move them too. A time belongs to the day it starts, and one
+// that runs past midnight keeps its length. People on a shift that hadn't
+// started are told, as for any reschedule (#731).
+const STAMPED = "'____-__-__ %'";
+const END_DATE_ID = `IF(end_time LIKE ${STAMPED}, (SELECT date_id FROM op_dates WHERE date = LEFT(end_time, 10) AND delete_date=false LIMIT 1), end_date_id)`;
+
 const moveShiftTimes = async (dateId: number, date: string) => {
   const [upcoming] = await pool.query<RowDataPacket[]>(
     `SELECT shift_times_id, start_time, end_time
     FROM op_shift_times
-    WHERE (start_date_id=? OR end_date_id=?)
+    WHERE start_date_id=?
     AND remove_shift_time=false AND canceled=false
     AND start_time > DATE_FORMAT(CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles'), '%Y-%m-%d %H:%i')`,
-    [dateId, dateId]
+    [dateId]
   );
+  // end first: counting the days it spans needs the old start_time
   await pool.query(
     `UPDATE op_shift_times
     SET
       changed_by = ${actor()}, update_shift_time=true,
-      start_time=IF(start_date_id=? AND start_time LIKE '____-__-__ %', CONCAT(?, SUBSTRING(start_time, 11)), start_time),
-      end_time=IF(end_date_id=? AND end_time LIKE '____-__-__ %', CONCAT(?, SUBSTRING(end_time, 11)), end_time)
-    WHERE (start_date_id=? OR end_date_id=?) AND remove_shift_time=false`,
-    [dateId, date, dateId, date, dateId, dateId]
+      end_time=IF(start_time LIKE ${STAMPED} AND end_time LIKE ${STAMPED}, CONCAT(DATE_ADD(?, INTERVAL DATEDIFF(LEFT(end_time, 10), LEFT(start_time, 10)) DAY), SUBSTRING(end_time, 11)), end_time),
+      start_time=IF(start_time LIKE ${STAMPED}, CONCAT(?, SUBSTRING(start_time, 11)), start_time),
+      end_date_id=${END_DATE_ID}
+    WHERE start_date_id=? AND remove_shift_time=false`,
+    [date, date, dateId]
+  );
+  // one that only ends on this day stays put, and no longer ends on this date
+  await pool.query(
+    `UPDATE op_shift_times
+    SET changed_by = ${actor()}, end_date_id=${END_DATE_ID}
+    WHERE end_date_id=? AND NOT start_date_id <=> ? AND remove_shift_time=false`,
+    [dateId, dateId]
   );
   for (const t of upcoming) {
     await pool.query(

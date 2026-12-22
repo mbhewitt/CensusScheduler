@@ -31,7 +31,7 @@ const setDate = (request: APIRequestContext, date: string) =>
   });
 const time = async () => {
   const [[row]] = await getPool().query<RowDataPacket[]>(
-    "SELECT start_time, end_time, rescheduled_at FROM op_shift_times WHERE shift_times_id = ?",
+    "SELECT start_time, end_time, end_date_id, rescheduled_at FROM op_shift_times WHERE shift_times_id = ?",
     [FUTURE_SHIFT.shiftTimesId]
   );
   return row;
@@ -115,6 +115,39 @@ test.describe("A date's new day moves its shift times (#254)", () => {
     expect((await time()).start_time).toBe(`${day(60)} 10:00`);
     expect((await time()).rescheduled_at).toBeNull();
     expect(await queued()).toEqual([]);
+  });
+
+  test("past midnight keeps its length; only ending that day stays put", async ({
+    request,
+  }) => {
+    const db = getPool();
+    await putShiftOn(day(30));
+    await db.execute(
+      "UPDATE op_shift_times SET end_time = ?, end_date_id = NULL WHERE shift_times_id = ?",
+      [`${day(31)} 02:00`, FUTURE_SHIFT.shiftTimesId]
+    );
+    expect((await setDate(request, day(45))).status()).toBe(200);
+    expect(await time()).toMatchObject({
+      start_time: `${day(45)} 10:00`,
+      end_time: `${day(46)} 02:00`,
+    });
+
+    // started the day before and ends on this one
+    await db.execute(
+      "UPDATE op_shift_times SET start_date_id = NULL, start_time = ?, end_time = ?, end_date_id = ? WHERE shift_times_id = ?",
+      [
+        `${day(44)} 22:00`,
+        `${day(45)} 02:00`,
+        DATE_ID,
+        FUTURE_SHIFT.shiftTimesId,
+      ]
+    );
+    expect((await setDate(request, day(47))).status()).toBe(200);
+    expect(await time()).toMatchObject({
+      start_time: `${day(44)} 22:00`,
+      end_time: `${day(45)} 02:00`,
+      end_date_id: null,
+    });
   });
 
   test("a date that isn't one is refused", async ({ request }) => {
