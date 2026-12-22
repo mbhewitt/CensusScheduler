@@ -8,7 +8,13 @@
 
 import { test, expect, request } from "@playwright/test";
 
-import { closePool, cleanupAllTestData, getPool, insertVolunteer } from "../helpers/db";
+import {
+  closePool,
+  cleanupAllTestData,
+  getPool,
+  insertVolunteer,
+} from "../helpers/db";
+import { clearCourses, loadCourse } from "../helpers/sampleCourse";
 import { buildSessionCookieHeader } from "../helpers/session";
 import { IDS, makeTestVolunteer } from "../fixtures/test-data";
 
@@ -26,6 +32,7 @@ const seedVolunteer = makeTestVolunteer({
 test.describe("Training confirmation endpoint", () => {
   test.beforeAll(async () => {
     await cleanupAllTestData();
+    await loadCourse("basics", 0); // a course with no quizzes
     await insertVolunteer(seedVolunteer);
     // ensure the training role/training row exist (idempotent re-seed)
     const db = getPool();
@@ -52,6 +59,7 @@ test.describe("Training confirmation endpoint", () => {
       `DELETE FROM op_volunteer_roles WHERE shiftboard_id = ? AND role_id = ?`,
       [seedVolunteer.shiftboardId, TRAINING_ROLE_ID]
     );
+    await clearCourses();
     await cleanupAllTestData();
     await closePool();
   });
@@ -67,9 +75,7 @@ test.describe("Training confirmation endpoint", () => {
 
   test("GET with valid code returns training + alreadyConfirmed=false", async () => {
     const ctx = await authedContext();
-    const res = await ctx.get(
-      `/api/training/confirmation/${TRAINING_CODE}`
-    );
+    const res = await ctx.get(`/api/training/confirmation/${TRAINING_CODE}`);
     expect(res.status()).toBe(200);
     const body = await res.json();
     await ctx.dispose();
@@ -107,16 +113,17 @@ test.describe("Training confirmation endpoint", () => {
     });
     expect([200, 201]).toContain(post.status());
 
-    const get = await ctx.get(
-      `/api/training/confirmation/${TRAINING_CODE}`
-    );
+    const get = await ctx.get(`/api/training/confirmation/${TRAINING_CODE}`);
     expect(get.status()).toBe(200);
     const body = await get.json();
     expect(body.alreadyConfirmed).toBe(true);
 
-    const post2 = await ctx.post(`/api/training/confirmation/${TRAINING_CODE}`, {
-      data: { shiftboardId: seedVolunteer.shiftboardId },
-    });
+    const post2 = await ctx.post(
+      `/api/training/confirmation/${TRAINING_CODE}`,
+      {
+        data: { shiftboardId: seedVolunteer.shiftboardId },
+      }
+    );
     expect([200, 201]).toContain(post2.status());
 
     await ctx.dispose();

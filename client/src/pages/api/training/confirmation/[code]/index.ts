@@ -25,7 +25,8 @@ import { courseQuizzes } from "@/lib/trainingQuiz";
 const quizzesLeftFor = async (code: string, shiftboardId: number) => {
   const slug = TRAINING_CODE_TO_SLUG[code];
   const course = slug ? await getCourse(slug) : null;
-  if (!course) return [];
+  // a course we know about but can't read must not count as "no quizzes" (#978)
+  if (!course) return slug ? ["this course (not loaded here yet)"] : [];
   const [passed] = await pool.query<RowDataPacket[]>(
     `SELECT quiz_id FROM op_training_quiz_pass
     WHERE shiftboard_id = ? AND course = ?`,

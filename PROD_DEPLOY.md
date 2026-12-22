@@ -294,7 +294,7 @@ Okta app's whitelist — talk to the BM Okta admin.
 | What | How |
 |---|---|
 | Pull a new code release | Prod tracks `main`. `cd /home/census/CensusScheduler && git fetch origin && git pull --ff-only origin main` (or `git checkout <ref>` for a non-main release), then `docker compose --file docker-compose-prod.yaml build && docker compose --file docker-compose-prod.yaml up -d`. `.env.production` and `docker-compose-prod.yaml` are untracked on the box, so a pull leaves them intact. Then `docker image prune -af && docker builder prune -af --filter until=168h`. |
-| Load training content (#978) | With migration 201 applied: `docker exec census-app yarn training:import --dry-run`, then without `--dry-run`. That loads the copy in the image; for another content directory, `docker cp <dir> census-app:/tmp/content` and pass `/tmp/content`. Snapshot: `docker exec census-app yarn training:export /tmp/out && docker cp census-app:/tmp/out .` |
+| Load training content (#978) | With migration 201 applied: `docker cp <content-dir> census-app:/tmp/content`, then `docker exec census-app yarn training:import /tmp/content --dry-run`, then without `--dry-run`. The repository holds no course content, so keep the directory somewhere private. Snapshot: `docker exec census-app yarn training:export /tmp/out && docker cp census-app:/tmp/out .` |
 | Tail app logs | `sudo docker logs -f census-app` |
 | Container restart only (env change) | `sudo -u census docker compose --file docker-compose-prod.yaml up -d --force-recreate` |
 | Rotate Okta secret | edit `client/.env.production`, restart the container |
