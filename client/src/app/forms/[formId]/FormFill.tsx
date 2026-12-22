@@ -342,9 +342,9 @@ export const FormFill = ({ formId }: { formId: number }) => {
             >
               <Question
                 onChange={(v) => {
-                    setIsDirty(true);
-                    setAnswers({ ...answers, [q.id]: v });
-                  }}
+                  setIsDirty(true);
+                  setAnswers({ ...answers, [q.id]: v });
+                }}
                 q={q}
                 value={answers[q.id]}
               />
