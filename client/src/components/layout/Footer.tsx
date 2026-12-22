@@ -267,7 +267,7 @@ export const Footer = () => {
               color: theme.palette.common.white,
             }}
           >
-            2027.G.00960.C
+            2027.I.00979.C
           </Typography>
         </Stack>
       </Container>
