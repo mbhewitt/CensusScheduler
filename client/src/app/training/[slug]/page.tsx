@@ -16,8 +16,9 @@ export const generateMetadata = async ({ params }: ITrainingCoursePageProps) => 
 };
 
 const TrainingCoursePage = async ({ params }: ITrainingCoursePageProps) => {
-  // Public everywhere now (per Chipper 2026-08-29). The completion step
-  // (/training/confirmation/[code]) stays gated to credit a signed-in volunteer.
+  // Who may read a course is decided in the middleware (lib/trainingAccess).
+  // The completion step (/training/confirmation/[code]) stays gated to credit a
+  // signed-in volunteer.
   const { slug } = await params;
   const course = await getCourse(slug);
 

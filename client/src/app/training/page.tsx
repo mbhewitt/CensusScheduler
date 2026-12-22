@@ -1,6 +1,8 @@
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { Training } from "@/app/training/Training";
+import { mayReadAllTraining, OPEN_COURSE } from "@/lib/trainingAccess";
 import { getCourseIndex } from "@/lib/trainingContent";
 
 export const metadata = {
@@ -8,12 +10,26 @@ export const metadata = {
 };
 
 const TrainingPage = async () => {
-  // Public everywhere now (per Chipper 2026-08-29): anyone can review the
-  // bundled courses, on or off playa. Only the completion step stays gated.
+  // On-playa anyone can review the bundled courses. Off-playa a signed-out
+  // visitor gets Welcome, and the other courses as titles only (#992).
+  const mayReadAll = mayReadAllTraining(
+    Object.fromEntries(
+      (await cookies()).getAll().map((c) => [c.name, c.value])
+    )
+  );
   const courses = await getCourseIndex();
   if (courses.length === 0) notFound();
 
-  return <Training courses={courses} />;
+  if (mayReadAll) return <Training courses={courses} />;
+
+  return (
+    <Training
+      courses={courses.filter((c) => c.slug === OPEN_COURSE)}
+      signInTitles={courses
+        .filter((c) => c.slug !== OPEN_COURSE)
+        .map((c) => c.title)}
+    />
+  );
 };
 
 export default TrainingPage;
