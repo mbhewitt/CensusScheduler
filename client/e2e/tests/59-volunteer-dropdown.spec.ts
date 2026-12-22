@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import {
   makeTestVolunteer,
+  ROLE_ADMIN_ID,
   ROLE_BEHAVIORAL_STANDARDS_ID,
 } from "../fixtures/test-data";
 import {
@@ -24,6 +25,8 @@ const listed = makeTestVolunteer({
   shiftboardId: 9_059_001,
 });
 
+const admin = makeTestVolunteer({ shiftboardId: 9_059_002 });
+
 interface IRow {
   playaName: string;
   roleList: { id: number }[];
@@ -36,6 +39,8 @@ test.describe("volunteer dropdown", () => {
     await cleanupAllTestData();
     await insertVolunteer(listed);
     await assignRole(listed.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
+    await insertVolunteer(admin);
+    await assignRole(admin.shiftboardId, ROLE_ADMIN_ID);
   });
 
   test.afterAll(async () => {
@@ -57,7 +62,7 @@ test.describe("volunteer dropdown", () => {
     }
   });
 
-  test("a provisioned device gets names without roles; signed in gets all", async ({
+  test("a provisioned device gets names without roles; an Admin gets roles", async ({
     request,
   }) => {
     const row = async (cookie: string) => {
@@ -76,7 +81,7 @@ test.describe("volunteer dropdown", () => {
     expect(onTablet.playaName).toBe("E2E Dropdown");
     expect(onTablet.roleList).toEqual([]);
 
-    const signedIn = await row(buildSessionCookieHeader(listed.shiftboardId));
+    const signedIn = await row(buildSessionCookieHeader(admin.shiftboardId));
     expect(signedIn.roleList.map(({ id }) => id)).toEqual([
       ROLE_BEHAVIORAL_STANDARDS_ID,
     ]);
