@@ -72,6 +72,7 @@ test.describe.serial("Lab data entry (#734)", () => {
     await assignRole(keyer, ROLE_BEHAVIORAL_STANDARDS_ID);
     await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_SUPER_ADMIN_ID);
     await assignRole(statistician.shiftboardId, ROLE_STATISTICIAN_ID);
+    await assignRole(statistician.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
   });
   test.afterAll(async () => {
     const db = getPool();

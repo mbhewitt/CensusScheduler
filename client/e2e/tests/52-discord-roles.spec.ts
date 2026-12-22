@@ -5,6 +5,7 @@ import {
   makeTestVolunteer,
   ROLE_SUPER_ADMIN_ID,
   SHIFT_VOLUNTEER,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
 } from "../fixtures/test-data";
 import {
   assignRole,
@@ -37,6 +38,7 @@ test.describe("Discord role sync feed (#414)", () => {
       await insertVolunteer(v);
     await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_SUPER_ADMIN_ID);
     await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_FORM_EDITOR_ID);
+    await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
     await assignRole(SHIFT_VOLUNTEER.shiftboardId, ROLE_CORE_CREW_ID);
     const db = getPool();
     await db.execute(

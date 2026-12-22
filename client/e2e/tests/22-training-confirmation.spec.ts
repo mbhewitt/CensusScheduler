@@ -8,9 +8,19 @@
 
 import { test, expect, request } from "@playwright/test";
 
-import { closePool, cleanupAllTestData, getPool, insertVolunteer } from "../helpers/db";
+import {
+  closePool,
+  cleanupAllTestData,
+  getPool,
+  insertVolunteer,
+  assignRole,
+} from "../helpers/db";
 import { buildSessionCookieHeader } from "../helpers/session";
-import { IDS, makeTestVolunteer } from "../fixtures/test-data";
+import {
+  IDS,
+  makeTestVolunteer,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
+} from "../fixtures/test-data";
 
 const TRAINING_CODE = "XQDDG";
 const TRAINING_ROLE_ID = 2000001;
@@ -27,6 +37,7 @@ test.describe("Training confirmation endpoint", () => {
   test.beforeAll(async () => {
     await cleanupAllTestData();
     await insertVolunteer(seedVolunteer);
+    await assignRole(seedVolunteer.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
     // ensure the training role/training row exist (idempotent re-seed)
     const db = getPool();
     await db.execute(
