@@ -7,6 +7,7 @@ import {
 import {
   Alert,
   Autocomplete,
+  Box,
   Button,
   Card,
   CardActions,
@@ -14,10 +15,13 @@ import {
   CircularProgress,
   Container,
   IconButton,
+  Link as MuiLink,
   Stack,
   TextField,
+  Typography,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSnackbar } from "notistack";
 import { useContext, useEffect, useState } from "react";
@@ -25,6 +29,7 @@ import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 
+import { EditableContent } from "@/components/content/EditableContent";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
@@ -39,6 +44,7 @@ import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import { isPwaStandalone } from "@/utils/isPwa";
 import { resetFilterList } from "@/utils/resetFilterList";
 import { safeReturnTo } from "@/utils/safeReturnTo";
+import { signInError } from "@/utils/signInError";
 
 interface IFormValues {
   volunteer: null | IVolunteerOption;
@@ -93,6 +99,7 @@ export const SignIn = () => {
   const theme = useTheme();
 
   const oauthError = searchParams?.get("error");
+  const failure = oauthError ? signInError(oauthError) : null;
   const isOAuthConfigured = process.env.NEXT_PUBLIC_OKTA_ENABLED === "true";
   const isPinEnabled = process.env.NEXT_PUBLIC_PIN_ENABLED !== "false";
   // Passcode is offered iff this browser is an authed tablet (has the trusted
@@ -209,16 +216,41 @@ export const SignIn = () => {
   // ------------------------------------------------------------
   return (
     <>
-      <Container component="main" sx={{ pt: 3 }}>
+      <Container component="main" sx={{ py: 3 }}>
+        {/* UX-22: say where this is and what signing in is for */}
+        <Box
+          sx={{
+            maxWidth: theme.spacing(50),
+            mx: "auto",
+            textAlign: "center",
+          }}
+        >
+          <Typography component="h1" variant="h4">
+            Black Rock City Census
+          </Typography>
+          <EditableContent
+            fallbackHtml="<p>Sign in to choose volunteer shifts, see your schedule and finish your volunteer checklist.</p>"
+            slug="signin.intro"
+          />
+        </Box>
         <Card
           sx={{
             margin: "auto",
-            width: theme.spacing(50),
+            maxWidth: theme.spacing(50),
           }}
         >
-          {oauthError && (
+          {failure && (
             <Alert severity="error" sx={{ m: 2, mb: 0 }}>
-              Sign in failed: {decodeURIComponent(oauthError).replace(/_/g, " ")}
+              {failure.message}{" "}
+              <MuiLink component={Link} href="/contact" underline="always">
+                Contact us
+              </MuiLink>{" "}
+              if it keeps happening.
+              {failure.code && (
+                <Typography component="div" variant="caption">
+                  Error code: {failure.code}
+                </Typography>
+              )}
             </Alert>
           )}
           {!isOAuthConfigured && !isPinEnabled && (
@@ -240,6 +272,33 @@ export const SignIn = () => {
               >
                 Sign in to Census
               </Button>
+            </CardContent>
+          )}
+          {/* #816: a new volunteer joins through the same Burner Profile
+              sign-in, but needs to be told so */}
+          {showOkta && (
+            <CardContent sx={{ borderTop: 1, borderColor: "divider" }}>
+              <EditableContent
+                fallbackHtml={`<h2>New here?</h2><ol><li>Census uses your Burner Profile, your account with Burning Man Project. If you don't have one, <a href="https://profiles.burningman.org/signup" target="_blank" rel="noopener noreferrer">create a Burner Profile</a> (opens a new tab).</li><li>Come back here and choose Join.</li><li>Your volunteer checklist then shows what to do next.</li></ol>`}
+                slug="signin.new"
+              />
+              <Button
+                fullWidth
+                href={oktaHref}
+                size="large"
+                startIcon={<PersonAddAlt1Icon />}
+                variant="outlined"
+              >
+                Join
+              </Button>
+              <Typography
+                color="text.secondary"
+                sx={{ mt: 1, textAlign: "center" }}
+                variant="body2"
+              >
+                Creates your BRC (Black Rock City) Census account using your
+                Burner Profile.
+              </Typography>
             </CardContent>
           )}
           {showPasscode && (

@@ -27,6 +27,7 @@ import {
   MenuItem,
   Stack,
   Toolbar,
+  Typography,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import Image from "next/image";
@@ -267,21 +268,45 @@ export const Header = () => {
             <IconButton aria-label="Open menu" onClick={handleDrawerOpen}>
               <MenuIcon sx={{ color: theme.palette.common.white }} />
             </IconButton>
-            <Box
+            {/* UX-54: names the app and goes home */}
+            <Stack
+              alignItems="center"
+              aria-label="Census home"
+              component={Link}
+              direction={{ xs: "column", sm: "row" }}
+              href="/"
+              justifyContent="center"
+              spacing={{ xs: 0.25, sm: 2 }}
               sx={{
-                height: theme.spacing(5),
+                color: theme.palette.common.white,
+                minWidth: 0,
                 mx: theme.spacing(2),
-                position: "relative",
+                textDecoration: "none",
                 width: 1,
               }}
             >
-              <Image
-                alt="burning man project logo"
-                fill
-                priority
-                src="/general/logo-header.svg"
-              />
-            </Box>
+              <Box
+                sx={{
+                  height: { xs: 20, sm: 28, md: 40 },
+                  position: "relative",
+                  width: { xs: 1, sm: 290, md: 410 },
+                }}
+              >
+                <Image alt="" fill priority src="/general/logo-header.svg" />
+              </Box>
+              <Typography
+                component="span"
+                // the theme paints all Typography brown, invisible up here
+                sx={{
+                  color: "inherit",
+                  fontWeight: 700,
+                  letterSpacing: 2,
+                  lineHeight: 1.2,
+                }}
+              >
+                CENSUS
+              </Typography>
+            </Stack>
             {isAuthenticated ? (
               <IconButton
                 aria-label="Account menu"
