@@ -1002,7 +1002,7 @@ Type the item's short code. While the **Release** time is in the future, the ite
 - **burner-profile**: Review and update your Burner Profile
 - **passcode**: Record your passcode for on-playa access
 - **training**: Complete required training courses
-- **sap-requirements**: Sign up for pre-event shifts to earn a Census SAP for early entry
+- **sap-requirements** (Setup Access Pass): Sign up for pre-event shifts to earn a Census SAP for early entry
 - **camp-steward-shift**: Sign up for one or two Camp Steward shifts
 - **staff**: Staff, early entry confirmed
 - **view-my-shifts**: View my current shifts

@@ -57,7 +57,7 @@ In the filter, turn on **My Shifts**. Your own upcoming shifts have a **Remove**
 - **Overlaps your … shift**: you are already signed up for something at that time.
 - **Canceled**: the shift will not happen.
 
-**CSP** means Census Shift Points, the number each shift carries. Census adds them up, for example to check early-entry requirements.
+Census Shift Points (CSP) measure shift work: each shift carries a number of them. Census adds them up, for example to check early-entry requirements.
 `,
       },
     ],
@@ -74,7 +74,7 @@ In the filter, turn on **My Shifts**. Your own upcoming shifts have a **Remove**
         md: `
 This page is one shift. From the top: the day, time and kind of shift; the button to sign up; details such as where to meet; **Positions**; and **Volunteers**.
 
-- **Positions**: each job on this shift. **Filled / Total** is places taken out of all places. **CSP** is the Census Shift Points the position carries.
+- **Positions**: each job on this shift. **Filled / Total** is places taken out of all places. Census Shift Points (**CSP**) is what the position carries.
 - **Volunteers**: who is signed up, by playa name and default world name, and in which position.
 
 Tap a column heading to sort. To go back to the list, use the menu (☰, top left) and **Shifts**.

@@ -58,7 +58,7 @@ In the order shown:
 - [Publishing](/publishing): when sign-ups and other things open and close. See [publishing windows](help:publishing.windows).
 - [Permissions](/permissions): who may do what. See [permissions](help:permissions.page).
 - [Logs](/logs): who used the app, what went wrong, and what was changed. See [logs](help:admin.logs).
-- [SAPs](/saps): Setup Access Passes. See [SAPs](help:admin.saps).
+- Setup Access Passes, shown as [SAPs](/saps). See [SAPs](help:admin.saps).
 - [Planning](/planning): a separate Census app. See **Planning** below.
 - [Printing](/printing): labels and shift sheets. See [printing](help:admin.printing).
 - [QR Codes](/qr-codes): make and download QR codes. See [QR codes](help:admin.qr-codes).
@@ -163,7 +163,7 @@ There is no download or print button here. Printed lists are on [Printing](/prin
 ### The columns
 - **Playa name** and **Default world name**: the two names on their account.
 - **Attended**: the number of their shifts they are checked in for.
-- **CSP**: Census Shift Points, added up over every shift they are still signed up for. It counts shifts not yet worked, shifts they missed, and shifts from any year the app holds. It is not only points earned this year.
+- Census Shift Points (**CSP**): added up over every shift they are still signed up for. It counts shifts not yet worked, shifts they missed, and shifts from any year the app holds. It is not only points earned this year.
 - **Absent**: shifts that have ended and they were not checked in. Shown as a number on red.
 - **Remaining**: shifts that have not ended yet and they are not checked in. Shown as a number on green.
 - **Notes**: a speech bubble. Pink means there is a note about this person. Grey means there is none. Read the note on their page.
@@ -259,7 +259,7 @@ What a person may do changes at once. Their menu changes the next time they sign
 - **LeadInvite** and **Census Driver**: they are asked which lead or driver shifts they can work. See [lead shifts](help:lead-shifts.schedule).
 - The signed Behavioral Standards role: needed before a first shift. If you add it by hand, the person is not asked to sign. If you remove it, they are asked again.
 - The training roles (on a person's page, names such as **Training: Census Basics**): that training shows as completed.
-- **Staff**: their checklist shows **Staff — Early entry confirmed** and no shift point totals, and they are treated differently on [SAPs](/saps).
+- **Staff**: their checklist shows **Staff — Early entry confirmed** and no shift point totals, and they are treated differently on the Setup Access Pass screen, [SAPs](/saps).
 - **OtherSAP**: they are getting their Setup Access Pass from another group. **SAPs** shows **External SAP**.
 - **CounterCultureCamp**, **CensusLabCamp** and other roles that carry a points target: their checklist gets a **Meet shift requirements for …** line.
 
@@ -1150,7 +1150,7 @@ Load the year's batch of passes, give a pass to each person who should have one,
         id: "screen",
         md: `
 ### What is on the screen, top to bottom
-- The **SAPs** picture heading.
+- The Setup Access Pass picture heading, **SAPs**.
 - **Setup Access Pass management — … Upload the year's batch PDF, then assign and deliver passes. A downloaded or emailed SAP is locked.** The year is shown after the dash.
 - **Upload SAP batch PDF**. Once passes are loaded, red words beside it read **The … SAPs have been uploaded**.
 - **People**: one row for each person.
@@ -1162,7 +1162,7 @@ The page refreshes itself about every two and a half minutes, but not while you 
 ### The People columns
 - **Name**: playa name, with the world name in quotes. Tap a name to open their page. **off-book** marks someone added by email. **Staff** marks staff.
 - **First shift**: the day of their first shift that earns shift points, or a dash.
-- **To-do**: what they still lack. **Missing BS, 2 trainings, 4 CSP, 1 day** means Behavioral Standards not signed, two trainings, four shift points and one required day. Point at it (or press and hold) for the details. **Complete**, with a green tick, means nothing is missing. **External SAP** means they get a pass from another group. A dash means nothing is tracked (off-book).
+- **To-do**: what they still lack, counting Census Shift Points. **Missing BS, 2 trainings, 4 CSP, 1 day** means Behavioral Standards not signed, two trainings, four shift points and one required day. Point at it (or press and hold) for the details. **Complete**, with a green tick, means nothing is missing. **External SAP** means they get a pass from another group. A dash means nothing is tracked (off-book).
 - **SAP date**: the date of the pass they have, or a box to choose one.
 - **Assign**: a tick box, or a lock once delivered.
 - **Deliver**: buttons to send or save the pass.
@@ -1182,7 +1182,7 @@ The list is in order of first shift, earliest first, then people with none, by n
       {
         id: "upload",
         md: `
-### Load the passes
+### Load the Setup Access Passes
 1. Tap **Upload SAP batch PDF** and choose the PDF.
 2. Wait while it says **Uploading…**.
 3. A message says **Ingested …, … duplicate(s)**, and also **unreadable page(s)** if some pages could not be read.
@@ -1194,7 +1194,7 @@ Uploading the same file again is safe: passes already loaded are counted as dupl
       {
         id: "assign",
         md: `
-### Choose the date
+### Choose the date of a Setup Access Pass
 The **SAP date** box offers:
 - **Auto**, with a day name: the pass date for the day before their first shift, or the latest one left before that.
 - **None** or **Staff**: shown in place of **Auto** for people who would not normally get one.
@@ -1256,7 +1256,7 @@ Type in **Notes** (**Note / exception…**). It saves by itself a moment after y
       {
         id: "pool",
         md: `
-### All SAPs
+### Every Setup Access Pass: All SAPs
 Columns **Date**, **Ticket ID**, **Disposition** and **Assignee**. **Disposition** is **unassigned**, **assigned**, **received (download)**, **received (email)** or **burned**.
 `,
       },
@@ -1279,7 +1279,7 @@ You can look. Uploading, choosing dates, assigning, delivering, adding people an
       {
         id: "problems",
         md: `
-### If something goes wrong
+### If something goes wrong with a Setup Access Pass
 - **Not SAP-eligible for Auto (first shift Mon-or-later or external SAP). Choose a specific date to override.**: choose a date in **SAP date**, then tick again.
 - **No suitable SAP available for Auto — choose a date manually**: pick a date that has passes left.
 - **No available SAP for …**: that date has run out. Pick another, or upload more.

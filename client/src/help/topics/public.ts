@@ -193,7 +193,7 @@ How you get back here: your initials, or **Sign in**, are at the top right of ev
         md: `
 The bottom of the screen has **Quick links**: the same everyday places as the [☰ menu](help:general.menu), so you do not have to scroll back up. Tap one to open it. There is no sign-in or sign-out down here.
 
-Under the links are the year, **BRC Census** and the version of the app, a short code made of numbers and letters. If you report a problem, include that code.
+Under the links are the year, the Black Rock City Census name (**BRC Census**) and the version of the app, a short code made of numbers and letters. If you report a problem, include that code.
 `,
       },
       {
@@ -750,7 +750,7 @@ How you get back here: [Reports](/reports), then tap the report.
       {
         id: "what",
         md: `
-[Census survey reminders](/census-survey-reminders) adds a calendar reminder to your own phone or computer, so you remember to fill out the BRC Census survey after the event. Anyone can use it. No sign-in is needed, and Census does not ask who you are.
+[Census survey reminders](/census-survey-reminders) adds a calendar reminder to your own phone or computer, so you remember to fill out the Black Rock City (BRC) Census survey after the event. Anyone can use it. No sign-in is needed, and Census does not ask who you are.
 
 The reminders on this screen are for 2026.
 `,

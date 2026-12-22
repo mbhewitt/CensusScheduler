@@ -488,7 +488,7 @@ This is shared setup. Publishing a change here affects volunteers who are alread
 
 **Times**
 - **Add time**: see [how to add a time](help:types.add-time).
-- One **Time** card for each date and time: **Day**, **Start time**, **End time**, **Meal**, **Instance**, **Notes**, and for each position **Alias**, **Slots** and **CSP**.
+- One **Time** card for each date and time: **Day**, **Start time**, **End time**, **Meal**, **Instance**, **Notes**, and for each position **Alias**, **Slots** and Census Shift Points (**CSP**).
 - The pencil on a card: [change the time](help:types.update-time). The **X**: [remove the time](help:types.remove-time).
 
 At the bottom: **Cancel**, and **Create shift type** or **Update shift type**.
@@ -520,7 +520,7 @@ On this page, removing a position does not take it off times you have already ad
 ### What publishing does to people already signed up
 - **A time's day, start or end changed**: they are emailed the old and new time with an updated calendar invitation. They can drop the shift without penalty, and not checking in to it does not count against them.
 - **A time canceled or restored**: they are emailed. They stay on the shift's list.
-- **Name, category, details, meal, notes, instance, position names, Slots or CSP changed**: nobody is emailed.
+- **Name, category, details, meal, notes, instance, position names, Slots or Census Shift Points (CSP) changed**: nobody is emailed.
 - **Slots lowered below the number signed up**: nobody is removed. The position shows more people than places, such as 3 / 2.
 - **A time or position removed**: the page blocks this while people are on it. It does **not** check again at publishing. Anyone who signed up after you saved is taken off with it, with no email. Check the shift's list just before you publish.
 - **Check in by default turned on**: everyone already signed up for any shift of this type, past or coming, is marked checked in. Turning it off does not undo that.
@@ -544,7 +544,7 @@ These show when you **publish**, not when you save:
 - **A name is required.** or **A category is required.**
 - **Each time must end after it starts.**
 - **Slots must be 1–1000.**
-- **CSP must be 0–100.**
+- Census Shift Points: **CSP must be 0–100.**
 - **You can't cancel or restore this shift here.**: see [changing a time](help:types.update-time).
 - **Database error**: often an **Instance** already used by another shift. Publishing is not all or nothing, so some changes may already be in. Open the type and check, then fix and save again.
 
@@ -584,7 +584,7 @@ You are changing the shift type. The position goes on **all of its times**.
 - "Fields below will apply to all existing times, and they each can be customized."
 - **Alias** (needed): the name volunteers see. It starts as the position's name.
 - **Slots** (needed): how many places. It starts at 1.
-- **CSP** (needed): the Census Shift Points the position carries. It starts at 1.
+- Census Shift Points, **CSP** (needed): how many the position carries. It starts at 1.
 - **Cancel** and **Add position**.
 `,
       },
@@ -593,7 +593,7 @@ You are changing the shift type. The position goes on **all of its times**.
         md: `
 ### Steps
 1. Choose the **Position**.
-2. Check **Alias**, **Slots** and **CSP**.
+2. Check **Alias**, **Slots** and Census Shift Points (**CSP**).
 3. Tap **Add position**. You see "… position has been added". **Nothing is saved yet.**
 4. Change single times if needed, with the pencil on a time card.
 5. Tap **Create shift type** or **Update shift type**, then publish on [Drafts](/drafts).
@@ -609,7 +609,7 @@ To undo before saving, tap the **X** on the position's card.
         id: "errors",
         md: `
 ### If something goes wrong
-**Position is required**, **Alias is required**, **Slots is required**, **CSP is required**: fill in that box. Slots must be 1 to 1000 and CSP 0 to 100, or publishing fails.
+**Position is required**, **Alias is required**, **Slots is required**, or Census Shift Points missing, **CSP is required**: fill in that box. Slots must be 1 to 1000 and CSP 0 to 100, or publishing fails.
 `,
       },
       {
@@ -686,7 +686,7 @@ You are adding a new date and time to this shift type. Volunteers can sign up fo
 - **Meal**: **None**, **Breakfast before**, **Breakfast after**, **Lunch before**, **Lunch after**, **Dinner before** or **Dinner after**.
 - **Instance** (needed): a short label for this one time. It must differ from every other shift's, in every shift type. The window only checks this type. Follow the pattern of the existing ones.
 - **Notes**: shown with the shift.
-- **Positions**: for each, **Alias**, **Slots** and **CSP**. On a type you are changing they start as the position's name, 1 and 1. **Set them before you add the time.**
+- **Positions**: for each, **Alias**, **Slots** and Census Shift Points (**CSP**). On a type you are changing they start as the position's name, 1 and 1. **Set them before you add the time.**
 - **Cancel** and **Add time**.
 `,
       },
@@ -711,7 +711,7 @@ To undo before saving, tap the **X** on the time's card.
 - **Day is required**, **Start time is required**, **End time is required**, **Instance is required**: fill it in.
 - **Start time must occur before end time** or **End time must occur after start time**: fix the times.
 - **Instance must be unique**: another time in this type uses it.
-- **Alias is required**, **Slots is required**, **CSP is required**: fill in that box.
+- **Alias is required**, **Slots is required**, or Census Shift Points missing, **CSP is required**: fill in that box.
 `,
       },
       {
@@ -743,7 +743,7 @@ This is one date and time of a shift type. Changes affect the volunteers signed 
 ### What is in the window
 - **Day**, **Start time**, **End time**, **Meal**, **Instance**, **Notes**: as when [adding a time](help:types.add-time).
 - **Cancel this shift (notifies all assigned volunteers)**: ticked means canceled.
-- **Positions**: **Alias**, **Slots** and **CSP** for this time only.
+- **Positions**: **Alias**, **Slots** and Census Shift Points (**CSP**) for this time only.
 - **Cancel** (closes the window; it does not cancel the shift) and **Update time**.
 `,
       },
@@ -903,7 +903,7 @@ You are changing **one shift**, for everyone on it. The other times of this shif
 - **Day**, **Start**, **End**. A day that is not on the Dates page is added there when the change is published.
 - A warning, when you move a shift that has people: "Once published, moving it emails the … people on it the new time with an updated calendar invite. They can drop it without penalty, and not checking in to it won't count against them."
 - **Notes**.
-- For each position: **Slots** (the line under it says how many are filled) and **CSP**.
+- For each position: **Slots** (the line under it says how many are filled) and Census Shift Points (**CSP**).
 - **Canceled (emails the people on it)**.
 - "Name, details, meal and positions are on the shift type.", with a link to [the shift type](help:types.edit).
 - **Cancel** and **Save**. **Save** is grey while **Day**, **Start** or **End** is empty.
@@ -921,7 +921,7 @@ You are changing **one shift**, for everyone on it. The other times of this shif
 ### When it is published
 - New day, start or end: the people on it are emailed, unless you also canceled or restored it.
 - Canceled or restored: they are emailed and stay on the list.
-- Notes, Slots or CSP: no email. Fewer slots than people removes nobody.
+- Notes, Slots or Census Shift Points (CSP): no email. Fewer slots than people removes nobody.
 - No email for a shift whose day has passed.
 
 The window always opens with the published values. Saving again replaces your earlier draft of this shift. A waiting draft of the **whole shift type** can overwrite this change, or be overwritten by it: publish or discard it first.
@@ -1000,7 +1000,7 @@ You see every draft: shifts, roles, publishing windows and published forms.
 - One card for each change, newest first, with a title such as **New shift type "…"**, **Position "…"**, **Delete shift category "…"** or **Shift …** (one edited shift).
 - **Saved by …**, with the date and time (Pacific).
 - What will change. **Deletes it.** means a delete. **Same as what's published.** means nothing would change. Otherwise each line shows a field, the old value struck through, and the new value. **(empty)** means nothing there.
-- The field names are short forms. **timeList** is the times and **positionList** the positions, counted from 0. **slots** is Slots and **sapPoints** is CSP. Some values are numbers standing for a category or role.
+- The field names are short forms. **timeList** is the times and **positionList** the positions, counted from 0. **slots** is Slots and **sapPoints** is Census Shift Points (CSP). Some values are numbers standing for a category or role.
 - **Publish** and **Discard** on each card.
 `,
       },

@@ -87,7 +87,7 @@ Each saves by itself: the choices at once, the camping box when you tap outside 
         id: "sap",
         md: `
 ### Census Shift Points and early entry
-Each shift carries **Census Shift Points (CSP)**. If your checklist shows a point total, or an item **Sign up for pre-event shifts to earn a Census SAP**, the item lists what is still needed. **SAP** is a Setup Access Pass, which lets you in before the gates open.
+Each shift carries **Census Shift Points (CSP)**. If your checklist shows a point total, or the Setup Access Pass item **Sign up for pre-event shifts to earn a Census SAP**, the item lists what is still needed. **SAP** is a Setup Access Pass, which lets you in before the gates open.
 
 For **Sign up for pre-event shifts to earn a Census SAP** you need at least 12 points, plus a shift on each day listed as **Shift on …**, and the Behavioral Standards and any required training. A line turns green when it is met. Points count when you sign up. Changing your arrival date changes the days.
 
