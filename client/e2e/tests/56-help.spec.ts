@@ -312,8 +312,10 @@ test.describe("In-app help", () => {
 
     pages.sort((a, b) => Number(b === "/sign-in") - Number(a === "/sign-in"));
     let signedIn = false;
-    // topic titles a panel put on screen: the count for the report
-    const seen = new Set<string>();
+    // what the panels put on screen, for the report: topics shown open, and
+    // topics only listed as a closed heading under them
+    const opened = new Set<string>();
+    const listed = new Set<string>();
     for (const to of pages) {
       // the sign-in page is only itself to someone signed out: it comes first
       if (to !== "/sign-in" && !signedIn) {
@@ -331,13 +333,18 @@ test.describe("In-app help", () => {
         .soft(help, to)
         .not.toHaveAccessibleName("Help: Finding your way around");
       await expect.soft(help.getByRole("progressbar"), to).toHaveCount(0);
+      const heading = await help.locator("h2").first().innerText();
+      opened.add(heading.replace(/^Help: /, "").trim());
       const titles = await help
-        .locator("h2, .MuiAccordionSummary-content")
+        .locator(".MuiAccordionSummary-content")
         .allInnerTexts();
-      titles.forEach((t) => seen.add(t.replace(/^Help: /, "").trim()));
+      titles.forEach((t) => listed.add(t.trim()));
       await page.keyboard.press("Escape");
     }
-    console.log(`help crawl: ${pages.length} pages, ${seen.size} topics shown`);
+    console.log(
+      `help crawl: ${pages.length} pages, ${opened.size} topics open, ` +
+        `${new Set([...opened, ...listed]).size} on screen or listed`
+    );
   });
 
   test("the words for people who are not signed in reach them", async () => {
