@@ -23,6 +23,7 @@ function readConfig(): MailConfig {
     workerDisabled: process.env.MAIL_WORKER_DISABLED === "1",
     ratePerMinute: parseIntEnv("MAIL_RATE_PER_MINUTE", 1),
     ratePerDay: parseIntEnv("MAIL_RATE_PER_DAY", 100),
+    ratePerDayTest: parseIntEnv("MAIL_RATE_PER_DAY_TEST", 20),
     workerTickMs: parseIntEnv("MAIL_WORKER_TICK_MS", 30_000),
   };
 }
@@ -62,6 +63,6 @@ export function bootstrapMailWorker(): void {
   const store = createMysqlStore(pool);
   startWorker(store, cfg, transport);
   console.warn(
-    `[mail:worker] started — tickMs=${cfg.workerTickMs} ratePerMinute=${cfg.ratePerMinute} ratePerDay=${cfg.ratePerDay} dryRun=${cfg.dryRun} smtp=${cfg.smtpHost}:${cfg.smtpPort}${cfg.smtpUser ? ` auth=${cfg.smtpUser} secure=${cfg.smtpSecure}` : ""}${cfg.overrideTo ? ` overrideTo=${cfg.overrideTo}` : ""}`
+    `[mail:worker] started — tickMs=${cfg.workerTickMs} ratePerMinute=${cfg.ratePerMinute} ratePerDay=${cfg.ratePerDay} ratePerDayTest=${cfg.ratePerDayTest} dryRun=${cfg.dryRun} smtp=${cfg.smtpHost}:${cfg.smtpPort}${cfg.smtpUser ? ` auth=${cfg.smtpUser} secure=${cfg.smtpSecure}` : ""}${cfg.overrideTo ? ` overrideTo=${cfg.overrideTo}` : ""}`
   );
 }

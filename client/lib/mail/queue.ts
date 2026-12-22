@@ -2,7 +2,15 @@ import type { Pool } from "mysql2/promise";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
 
 import { nextAttemptDelaySeconds } from "./backoff";
-import type { EmailRow, EnqueueArgs, MailConfig } from "./types";
+import type { EmailRow, EnqueueArgs, MailConfig, SendKind } from "./types";
+
+// #601: test sends go through the same queue and worker, so they exercise the
+// real path, but are counted and capped apart from real mail.
+const KIND_SQL: Record<SendKind, string> = {
+  any: "",
+  real: "AND category NOT LIKE '%test%'",
+  test: "AND category LIKE '%test%'",
+};
 
 // Kept local to the mail layer so queue.ts has no dep on src/constants.ts
 // (which is React-side). Must stay in sync with
@@ -159,7 +167,10 @@ interface QueueRowPacket extends RowDataPacket {
 // (e.g. across multi-instance deployment, or overlapping ticks if a send
 // runs longer than the interval) can't grab the same row twice. The
 // per-tick lock window is tiny — just the SELECT + UPDATE round-trip.
-export async function claimNextDue(pool: Pool): Promise<EmailRow | null> {
+export async function claimNextDue(
+  pool: Pool,
+  kind: SendKind = "any"
+): Promise<EmailRow | null> {
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
@@ -168,7 +179,7 @@ export async function claimNextDue(pool: Pool): Promise<EmailRow | null> {
               ics_attachment, ics_filename, attachment, attachment_filename,
               category, attempts, state
          FROM op_email_queue
-        WHERE state = 'queued' AND next_attempt_at <= NOW()
+        WHERE state = 'queued' AND next_attempt_at <= NOW() ${KIND_SQL[kind]}
         ORDER BY next_attempt_at ASC, id ASC
         LIMIT 1
         FOR UPDATE`
@@ -279,12 +290,14 @@ interface CountPacket extends RowDataPacket {
 
 export async function recentSentCount(
   pool: Pool,
-  withinSeconds: number
+  withinSeconds: number,
+  kind: SendKind = "any"
 ): Promise<number> {
   const [rows] = await pool.execute<CountPacket[]>(
     `SELECT COUNT(*) AS n
        FROM op_email_queue
-      WHERE state='sent' AND sent_at > DATE_SUB(NOW(), INTERVAL ? SECOND)`,
+      WHERE state='sent' AND sent_at > DATE_SUB(NOW(), INTERVAL ? SECOND)
+        ${KIND_SQL[kind]}`,
     [withinSeconds]
   );
   return rows[0]?.n ?? 0;

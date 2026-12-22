@@ -15,12 +15,12 @@ import type { QueueStore } from "./types";
 // store with no DB dependency.
 export function createMysqlStore(pool: Pool): QueueStore {
   return {
-    claimNextDue: () => claimNextDue(pool),
+    claimNextDue: (kind) => claimNextDue(pool, kind),
     markSent: (id) => markSent(pool, id),
     markTransientFailure: (id, attempts, reason) =>
       markTransientFailure(pool, id, attempts, reason),
     markDead: (id, reason) => markDead(pool, id, reason),
     isBounced: (to) => isBounced(pool, to),
-    recentSentCount: (s) => recentSentCount(pool, s),
+    recentSentCount: (s, kind) => recentSentCount(pool, s, kind),
   };
 }
