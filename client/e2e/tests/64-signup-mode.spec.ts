@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 import dayjs from "dayjs";
+import timezone from "dayjs/plugin/timezone";
+import utc from "dayjs/plugin/utc";
 
 import {
   ADMIN_VOLUNTEER,
@@ -19,6 +21,11 @@ import { buildSessionCookieHeader } from "../helpers/session";
 
 // #807 section 3: "no sign-up" positions, and lead positions are assigned
 // except a last-minute pick-up (Mew 2026-10-18, option a).
+
+// shift times are Pacific wall clock; CI machines run on UTC
+dayjs.extend(utc);
+dayjs.extend(timezone);
+const now = () => dayjs().tz("America/Los_Angeles");
 const at = (when: dayjs.Dayjs) => when.format("YYYY-MM-DD HH:mm");
 const shift = (id: number, name: string, start: dayjs.Dayjs) => ({
   categoryId: 9_000_820,
@@ -34,9 +41,9 @@ const shift = (id: number, name: string, start: dayjs.Dayjs) => ({
   timePositionId: id,
   slots: 3,
 });
-const closed = shift(9_000_821, "E2E Closed Position", dayjs().add(20, "day"));
-const leadLater = shift(9_000_822, "E2E Lead Later", dayjs().add(10, "day"));
-const leadSoon = shift(9_000_823, "E2E Lead Soon", dayjs().add(30, "minute"));
+const closed = shift(9_000_821, "E2E Closed Position", now().add(20, "day"));
+const leadLater = shift(9_000_822, "E2E Lead Later", now().add(10, "day"));
+const leadSoon = shift(9_000_823, "E2E Lead Soon", now().add(30, "minute"));
 
 const volunteer = makeTestVolunteer({
   shiftboardId: 9_000_820,
