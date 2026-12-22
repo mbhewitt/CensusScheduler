@@ -20,6 +20,7 @@ import { useContext, useEffect, useState } from "react";
 import { VolunteerInfo } from "@/app/volunteers/[shiftboardId]/info/VolunteerInfo";
 import { EditableContent } from "@/components/content/EditableContent";
 import { SeasonBanner } from "@/components/general/SeasonBanner";
+import { SeasonPicker } from "@/components/general/SeasonPicker";
 import { Hero } from "@/components/layout/Hero";
 import { useDeviceProvisioned } from "@/hooks/useDeviceProvisioned";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
@@ -91,6 +92,7 @@ export const Home = ({ isPublicView = false }: { isPublicView?: boolean }) => {
         <Box component="section">
           <Box sx={{ mb: 2, "& h2": { typography: "h4" } }}>
             <SeasonBanner />
+            <SeasonPicker />
           </Box>
           {isOnPlaya ? (
             <EditableContent

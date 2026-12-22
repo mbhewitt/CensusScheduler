@@ -1,9 +1,15 @@
 // Which message the Home page leads with (#784), from data the app already
 // has. Pure, so it can be unit tested; /api/season supplies the data.
-export type TSeason = "event" | "full" | "off" | "open" | "survey";
+export const SEASONS = ["off", "open", "full", "event", "survey"] as const;
+export type TSeason = (typeof SEASONS)[number];
+
+// op_content slug holding the editors' choice: a season, else automatic
+export const SEASON_SETTING = "setting.home.season";
 
 export interface ISeason {
-  season: TSeason;
+  auto: TSeason; // what the data suggests
+  chosen: TSeason | "auto"; // the editors' choice
+  season: TSeason; // what Home shows
   surveyLink: string;
   year: number;
 }
@@ -45,20 +51,29 @@ const pickSeason = ({
 
 const seasonYear = (season: TSeason, data: ISeasonData) => {
   const { eventEnd, eventStart, nextShift, today } = data;
-  if (season === "open" || season === "full") {
-    if (nextShift) return yearOf(nextShift);
-  }
   if (season === "survey" && eventEnd) return yearOf(eventEnd);
-  // after this year's event, "off season" is about the next one
-  if (season === "off" && eventEnd && today > eventEnd) {
+  if (season === "event") return yearOf(eventStart ?? today);
+  if ((season === "open" || season === "full") && nextShift) {
+    return yearOf(nextShift);
+  }
+  // otherwise the upcoming event: after this year's, that's the next one
+  if (eventEnd && today > eventEnd) {
     return Math.max(yearOf(eventEnd) + 1, yearOf(today));
   }
   return yearOf(eventStart ?? today);
 };
 
-export const getSeasonFor = (data: ISeasonData): ISeason => {
-  const season = pickSeason(data);
+export const getSeasonFor = (data: ISeasonData, setting = ""): ISeason => {
+  const auto = pickSeason(data);
+  const chosen = SEASONS.find((s) => s === setting) ?? "auto";
+  // a survey message needs a link to point at
+  const season =
+    chosen === "auto" || (chosen === "survey" && !data.surveyLink)
+      ? auto
+      : chosen;
   return {
+    auto,
+    chosen,
     season,
     surveyLink: data.surveyLink,
     year: seasonYear(season, data),

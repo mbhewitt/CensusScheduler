@@ -3,11 +3,13 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import { NOW_PT } from "@/lib/content";
 import { getFact } from "@/lib/facts";
-import { getSeasonFor } from "@/lib/season";
+import { getSeasonFor, SEASON_SETTING } from "@/lib/season";
 import { EMBARGOED_UNTIL_SQL, PUBLISH_CLOSED_SQL } from "@/lib/shiftRelease";
+import { htmlToText } from "@/utils/richText";
 import { pool } from "lib/database";
 
-// GET /api/season → { season, year, surveyLink } for the Home message (#784).
+// GET /api/season → { season, auto, chosen, year, surveyLink } for the Home
+// message (#784). Editors choose through /api/content/setting.home.season.
 // Public (middleware): signed-out Home shows it. Nothing about people.
 const season = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method !== "GET") {
@@ -41,17 +43,24 @@ const season = async (req: NextApiRequest, res: NextApiResponse) => {
        AND ${EMBARGOED_UNTIL_SQL} IS NULL AND NOT ${PUBLISH_CLOSED_SQL}`
   );
   const link = await getFact(pool, "fact.survey.link");
+  const [[setting]] = await pool.query<RowDataPacket[]>(
+    "SELECT html FROM op_content WHERE slug = ? AND valid_to IS NULL AND NOT is_draft",
+    [SEASON_SETTING]
+  );
 
   return res.status(200).json(
-    getSeasonFor({
-      eventEnd: dates.eventEnd,
-      eventStart: dates.eventStart,
-      nextShift: shifts.nextShift,
-      openPositions: Number(shifts.openPositions ?? 0),
-      surveyLink:
-        link && !/^https?:\/\//i.test(link) ? `https://${link}` : link,
-      today: dates.today,
-    })
+    getSeasonFor(
+      {
+        eventEnd: dates.eventEnd,
+        eventStart: dates.eventStart,
+        nextShift: shifts.nextShift,
+        openPositions: Number(shifts.openPositions ?? 0),
+        surveyLink:
+          link && !/^https?:\/\//i.test(link) ? `https://${link}` : link,
+        today: dates.today,
+      },
+      htmlToText(setting?.html ?? "")
+    )
   );
 };
 

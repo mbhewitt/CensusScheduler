@@ -57,7 +57,7 @@ const endEvent = async (daysAgo: number) => {
 };
 const clearContent = () =>
   getPool().execute(
-    "DELETE FROM op_content WHERE slug = 'fact.survey.link' OR slug LIKE 'home.season.%'"
+    "DELETE FROM op_content WHERE slug IN ('fact.survey.link', 'setting.home.season') OR slug LIKE 'home.season.%'"
   );
 const season = async (request: APIRequestContext) =>
   (await request.get("/api/season")).json();
@@ -149,5 +149,35 @@ test.describe("Home season (#784)", () => {
     ).json();
     expect(draft.html).toContain('href="{survey}"');
     expect(draft.html).toContain("The {year} Census");
+  });
+
+  test("an editor can pin the message and go back to automatic", async ({
+    browser,
+    page,
+  }) => {
+    await signInAs(page, volunteer);
+    await page.goto("/home");
+    const picker = page.getByRole("combobox", { name: /Home message/ });
+    await expect(picker).toContainText("Automatic");
+    await picker.click();
+    await page.getByRole("option", { name: "Survey" }).click();
+    await expect(
+      page.getByRole("heading", { name: /Census is counted/ })
+    ).toBeVisible();
+
+    // everyone sees it, signed out too
+    const visitor = await browser.newContext();
+    expect(await season(visitor.request)).toMatchObject({
+      auto: "off",
+      chosen: "survey",
+      season: "survey",
+    });
+    await visitor.close();
+
+    await picker.click();
+    await page.getByRole("option", { name: /Automatic/ }).click();
+    await expect(
+      page.getByRole("heading", { name: /will be released in June/ })
+    ).toBeVisible();
   });
 });

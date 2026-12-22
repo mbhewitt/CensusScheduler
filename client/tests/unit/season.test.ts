@@ -39,3 +39,18 @@ test("Home season follows event dates, open shifts and the survey link", () => {
     "off 2027"
   );
 });
+
+test("editors can pin a season; anything else means automatic", () => {
+  const pinned = getSeasonFor(base, "open");
+  assert.equal(pinned.season, "open");
+  assert.equal(pinned.auto, "off");
+  assert.equal(pinned.year, 2027);
+  assert.equal(getSeasonFor(base, "auto").season, "off");
+  assert.equal(getSeasonFor(base, "nonsense").chosen, "auto");
+  assert.equal(getSeasonFor(base, "survey").year, 2026);
+  // no link to point at: stay automatic
+  assert.equal(
+    getSeasonFor({ ...base, surveyLink: "" }, "survey").season,
+    "off"
+  );
+});
