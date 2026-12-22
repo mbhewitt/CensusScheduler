@@ -19,6 +19,7 @@ import {
   AssignmentInd as AssignmentIndIcon,
   PhotoLibrary as PhotoLibraryIcon,
   Print as PrintIcon,
+  Sensors as SensorsIcon,
   QrCode2 as QrCode2Icon,
   QuestionAnswer as QuestionAnswerIcon,
   ReceiptLong as ReceiptLongIcon,
@@ -180,6 +181,12 @@ export const pageListSuperAdmin = [
     icon: <Inventory2Icon />,
     label: "Planning",
     path: "/planning",
+  },
+  {
+    // #702: DataBeast, radios, clickers
+    icon: <SensorsIcon />,
+    label: "Resources",
+    path: "/resources",
   },
   {
     // label + shift-roster PDF downloads live on this page

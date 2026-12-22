@@ -9,6 +9,7 @@ export const PERMISSIONS = {
   "entry:lead": "Fix survey forms keyed on shifts you lead",
   "entry:view": "See all keyed survey forms",
   "permissions:manage": "Edit permissions",
+  "resources:view": "See a shift's resources",
   "reviews:view": "See reviews",
   "reviews:write": "Leave reviews",
   "shift:cancel": "Cancel a shift",
