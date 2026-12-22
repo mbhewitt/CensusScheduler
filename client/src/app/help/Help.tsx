@@ -120,7 +120,7 @@ export const Help = () => {
         sx={{ mb: 2 }}
         variant="outlined"
       >
-        Print all of it
+        Print the whole manual
       </Button>
       {tasks.has(TABLET_TASK) && (
         <Button
