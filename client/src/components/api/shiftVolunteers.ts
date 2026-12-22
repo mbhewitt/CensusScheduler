@@ -3,7 +3,11 @@ import { Pool } from "mysql2/promise";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import type { IReqReviewValues, IReqSwitchValues } from "@/components/types";
-import { UPDATE_TYPE_CHECK_IN, UPDATE_TYPE_REVIEW } from "@/constants";
+import {
+  CHECK_IN_BEFORE_HOURS,
+  UPDATE_TYPE_CHECK_IN,
+  UPDATE_TYPE_REVIEW,
+} from "@/constants";
 import { extractActingAsToken } from "@/lib/actingAs";
 import { canOnPosition } from "@/lib/permissions";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
@@ -163,6 +167,27 @@ export const shiftVolunteerUpdate = async (
     case UPDATE_TYPE_CHECK_IN: {
       const { isCheckedIn, shiftboardId, timePositionId }: IReqSwitchValues =
         JSON.parse(req.body);
+
+      // #852: the roster shows nobody a check-in switch until
+      // CHECK_IN_BEFORE_HOURS before the start; shift times are playa-local
+      if (isCheckedIn) {
+        const [early] = await pool.query<RowDataPacket[]>(
+          `SELECT 1
+          FROM op_shift_time_position AS stp
+          JOIN op_shift_times AS st
+          ON st.shift_times_id=stp.shift_times_id
+          WHERE stp.time_position_id=?
+          AND CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles')
+            < DATE_SUB(st.start_time, INTERVAL ? HOUR)`,
+          [timePositionId, CHECK_IN_BEFORE_HOURS]
+        );
+        if (early.length) {
+          return res.status(403).json({
+            statusCode: 403,
+            message: "Check-in opens one hour before the shift starts.",
+          });
+        }
+      }
 
       await pool.query<RowDataPacket[]>(
         `UPDATE op_volunteer_shifts
