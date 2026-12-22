@@ -36,6 +36,7 @@ import NextLink from "next/link";
 import { useContext, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 
+import { PocketCard } from "@/app/training/PocketCard";
 import { EditableContent } from "@/components/content/EditableContent";
 import { Hero } from "@/components/layout/Hero";
 import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
@@ -485,12 +486,14 @@ export const TrainingCourse = ({
   confirmationCode,
   basicsHiveUrl,
   isRoleCourse = false,
+  cardHtml = "",
 }: {
   course: Pick<Course, "slug" | "sourceUrl" | "title">;
   pages: OutlinePage[];
   confirmationCode?: string;
   basicsHiveUrl?: string | null;
   isRoleCourse?: boolean;
+  cardHtml?: string; // the pocket card, if any
 }) => {
   const { completed, done, loaded } = useTrainingProgress(course.slug);
   const open = (i: number) =>
@@ -610,6 +613,10 @@ export const TrainingCourse = ({
           <Box component="section" sx={{ mb: 4 }}>
             <CompletionCta code={confirmationCode} courseTitle={course.title} />
           </Box>
+        )}
+
+        {cardHtml && (
+          <PocketCard html={cardHtml} slug={course.slug} title={course.title} />
         )}
       </Container>
     </>

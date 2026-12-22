@@ -123,6 +123,12 @@ Every **node** (overview, section, lesson, quiz) has the same base shape:
 { "type": "table",     "rows": [["cell", "cell"], ["cell", "cell"]] }
 ```
 
+Any block may also carry `"key": "steps" | "numbers" | "call"`. Those blocks,
+gathered under "Key steps", "Key numbers" and "Who to call", are the course's
+printable one-page pocket card. Keep it to one page and put no personal names,
+emails or phone numbers on it. Trainers can also rewrite the card in the app
+(`training.<slug>.card`).
+
 `links[].kind` is one of:
 
 | kind | count | resolves offline? |

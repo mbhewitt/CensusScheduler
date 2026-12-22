@@ -1,9 +1,12 @@
+import type { RowDataPacket } from "mysql2";
 import { notFound } from "next/navigation";
 
 import { TrainingCourse } from "@/app/training/TrainingCourse";
 import { slugToTrainingCode } from "@/lib/training";
+import { cardHtml } from "@/lib/trainingCard";
 import { getCourse } from "@/lib/trainingContent";
 import { outlineOf } from "@/lib/trainingPages";
+import { pool } from "lib/database";
 
 interface ITrainingCoursePageProps {
   params: Promise<{ slug: string }>;
@@ -16,6 +19,20 @@ export const generateMetadata = async ({
   const course = await getCourse(slug);
 
   return { title: course ? `Census | ${course.title}` : "Census | Training" };
+};
+
+// A trainer's published card, if there is one: rendered here so the saved
+// offline copy of the page has it. No database = the generated card.
+const publishedCard = async (slug: string) => {
+  try {
+    const [rows] = await pool.query<RowDataPacket[]>(
+      "SELECT html FROM op_content WHERE slug = ? AND valid_to IS NULL AND NOT is_draft",
+      [`training.${slug}.card`]
+    );
+    return rows[0]?.html as string | undefined;
+  } catch {
+    return undefined;
+  }
 };
 
 const TrainingCoursePage = async ({ params }: ITrainingCoursePageProps) => {
@@ -48,6 +65,7 @@ const TrainingCoursePage = async ({ params }: ITrainingCoursePageProps) => {
       confirmationCode={confirmationCode}
       basicsHiveUrl={basicsHiveUrl}
       isRoleCourse={isRoleCourse}
+      cardHtml={(await publishedCard(course.slug)) ?? cardHtml(course)}
     />
   );
 };

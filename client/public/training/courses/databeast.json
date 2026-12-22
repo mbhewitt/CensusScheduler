@@ -135,7 +135,8 @@
                 "Seat Belt use is required by BM.org for passenger & driver.",
                 "Headlights must be used after sunset.",
                 "Don’t exceed 5 mph while in the city. 10 mph between Greeters and Sampling Point."
-              ]
+              ],
+              "key": "numbers"
             },
             {
               "type": "heading",
@@ -158,7 +159,8 @@
                 "While transporting volunteers, there must be a Sampling Shift Lead or Census Lab Host Volunteer in the cab responsible for navigation and being a spotter for pedestrians, bikes, vehicles, etc. Also during transportation, they will operate the Drivers Radio, to communicate with a Shift Lead onboard the DataBeast riding with the volunteers & to Lighthouse before traveling along Gate Road.",
                 "Gate Sampling Shifts: Because the Data Beast moves outside of the flags on Gate Road, Lighthouse must be notified before the vehicle moves into this “off limits” area. The Shift Lead is responsible to ensure radio communications are made to Lighthouse after stopping at Greeters, prior to driving to the Census Sampling Point and before returning to Greeters.",
                 "Check OUT & RETURN Keys & Radio, inside the office container. Write a COMMENT if FUEL is low or you have any tire or mechanical issues"
-              ]
+              ],
+              "key": "call"
             },
             {
               "type": "heading",
@@ -312,14 +314,16 @@
                 "Roll Up Windows",
                 "Secure Doors & Raise Stairs",
                 "Plug DataBeast into charging cable (labeled Electric cord)"
-              ]
+              ],
+              "key": "steps"
             },
             {
               "type": "list",
               "ordered": false,
               "items": [
                 "Check IN Keys & Radio, inside the office container. REMEMBER to write a COMMENT if FUEL is low or you have any tire or mechanical issues."
-              ]
+              ],
+              "key": "steps"
             }
           ],
           "updatedAt": "2026-07-04T22:11:50Z"
