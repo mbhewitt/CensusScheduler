@@ -14,4 +14,11 @@ export const PRACTICE_GAMES: PracticeGame[] = [
     href: "/training/sampling-game",
     title: "Random Sampling practice game",
   },
+  {
+    blurb:
+      "Role-play the unusual moments: refusals, children, Traffic Tamers, skips and conflicts.",
+    courses: ["random-sampling"],
+    href: "/training/special-circumstances",
+    title: "Special Circumstances role-play",
+  },
 ];

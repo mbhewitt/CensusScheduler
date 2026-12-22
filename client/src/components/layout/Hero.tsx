@@ -55,7 +55,15 @@ export const Hero = ({ help, imageStyles, text }: IHeroProps) => {
         <Container>
           <Typography
             component="h1"
-            sx={{ color: theme.palette.common.white, py: 1 }}
+            sx={{
+              color: theme.palette.common.white,
+              py: 1,
+              // one very long word ("Circumstances") is wider than a phone at
+              // full size
+              ...(/\S{13}/.test(text) && {
+                fontSize: { sm: "3.75rem", xs: "2.5rem" },
+              }),
+            }}
             variant="h2"
           >
             {text}

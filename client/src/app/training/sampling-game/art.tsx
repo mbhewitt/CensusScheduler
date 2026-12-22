@@ -336,6 +336,17 @@ export const Sampler = ({
 export type Spot = "away" | "gone" | "past" | "stopped";
 const STOP_X = 250; // the vehicle's front stops here, at the cone
 
+const VEHICLE_NAME: Record<VehicleKind, string> = {
+  artcar: "An art car",
+  boxtruck: "A box truck",
+  le: "A law enforcement vehicle",
+  pickup: "A pickup",
+  rv: "An RV",
+  sedan: "A sedan",
+  van: "A van",
+  water: "A water truck",
+};
+
 export const GateScene = ({
   color,
   kind,
@@ -357,7 +368,9 @@ export const GateScene = ({
     <Box
       component="svg"
       role="img"
-      aria-label={kind ? `A ${kind} in lane ${lane}` : `Lane ${lane}`}
+      aria-label={
+        kind ? `${VEHICLE_NAME[kind]} in lane ${lane}` : `Lane ${lane}`
+      }
       sx={{ display: "block", maxHeight: 260, width: "100%" }}
       viewBox="0 0 400 220"
     >

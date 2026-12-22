@@ -23,6 +23,7 @@ import {
   GateScene,
   type Spot,
 } from "@/app/training/sampling-game/art";
+import { ChatLog, Replies, useChat } from "@/app/training/sampling-game/chat";
 import { PaperForm } from "@/app/training/sampling-game/PaperForm";
 import { Hero } from "@/components/layout/Hero";
 import {
@@ -56,10 +57,6 @@ import {
 // the top of their forms. Airport: passengers come to your table. Progress
 // saves to the account after each turn (see /api/training/game).
 
-type Msg =
-  | { by: number; kind: "npc"; text: string }
-  | { kind: "you"; ok: boolean; text: string }
-  | { kind: "note"; ok: boolean; text: string };
 type Phase = "arrive" | "decide" | "talk" | "forms" | "done";
 
 const api = (m: GameModule) => `/api/training/game/${m}`;
@@ -67,7 +64,6 @@ const save = (m: GameModule, state: GameState) =>
   fetch(api(m), { body: JSON.stringify({ state }), method: "PUT" })
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null);
-const TYPE_MS = 750;
 const DRIVE_MS = 1300;
 
 const LEARNED = 3;
@@ -99,8 +95,8 @@ export const SamplingGame = () => {
   const [spot, setSpot] = useState<Spot>("gone");
   const [pose, setPose] = useState<"idle" | "stop" | "wave">("idle");
   const [shown, setShown] = useState(0); // what the clicker reads
-  const [chat, setChat] = useState<Msg[]>([]);
-  const [typing, setTyping] = useState(false);
+  const { chat, clearTimers, later, note, say, setChat, setTyping, typing } =
+    useChat();
   const [beat, setBeat] = useState(0);
   const [options, setOptions] = useState<Option[]>([]);
   const [forms, setForms] = useState<FormFields[]>([]);
@@ -126,35 +122,11 @@ export const SamplingGame = () => {
   const [lead, setLead] = useState<null | { go: () => void; text: string }>(
     null
   );
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const end = useRef<HTMLDivElement>(null);
 
-  const later = (ms: number, f: () => void) => {
-    timers.current.push(setTimeout(f, ms));
-  };
-  const clearTimers = () => {
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-  };
-  useEffect(() => clearTimers, []);
   useEffect(() => {
     end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [chat, typing, phase]);
-
-  // say lines one after another, as if typed, then carry on
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const say = useCallback((lines: Line[], then: () => void) => {
-    let t = 0;
-    lines.forEach((l) => {
-      later(t, () => setTyping(true));
-      t += TYPE_MS;
-      later(t, () => {
-        setTyping(false);
-        setChat((c) => [...c, { by: l.by, kind: "npc", text: l.text }]);
-      });
-    });
-    later(t + 50, then);
-  }, []);
 
   const start = useCallback(
     (mod: GameModule, s: GameState) => {
@@ -227,9 +199,6 @@ export const SamplingGame = () => {
   // right on what the situation is about, and every key step reached
   const isClean = (t: Turn) =>
     !slips.current.length && keyDone.current === keyBeats(t).length;
-
-  const note = (ok: boolean, text: string) =>
-    setChat((c) => [...c, { kind: "note", ok, text }]);
 
   const finish = (t: Turn, right: boolean) => {
     if (!state) return;
@@ -466,66 +435,7 @@ export const SamplingGame = () => {
       : badForms.length
         ? `${badForms.map((i) => `Form ${i + 1}`).join(" and ")} ${badForms.length > 1 ? "have" : "has"} a problem${problems.some((p) => p.form < 0) ? ", and something's missing across the forms" : ""}. Find it, or tap Hint.`
         : "Something's missing across the forms. Find it, or tap Hint.";
-  const chatList = (
-    <Stack spacing={1} sx={{ mb: 1 }}>
-      {chat.map((c, i) =>
-        c.kind === "note" ? (
-          <Alert key={i} severity={c.ok ? "success" : "warning"} sx={{ py: 0 }}>
-            {c.text}
-          </Alert>
-        ) : c.kind === "you" ? (
-          <Box key={i} sx={{ alignSelf: "flex-end", maxWidth: "85%" }}>
-            <Box
-              sx={{
-                bgcolor: c.ok ? "#ea008b" : "#f5f5f5",
-                borderRadius: "14px 14px 2px 14px",
-                color: c.ok ? "#fff" : "#999",
-                px: 1.5,
-                py: 1,
-                textDecoration: c.ok ? "none" : "line-through",
-              }}
-            >
-              {c.text}
-            </Box>
-          </Box>
-        ) : (
-          <Stack
-            alignItems="flex-end"
-            direction="row"
-            key={i}
-            spacing={1}
-            sx={{ maxWidth: "85%" }}
-          >
-            <Box sx={{ fontSize: 28, lineHeight: 1 }}>{who(c.by).face}</Box>
-            <Box>
-              <Typography color="text.secondary" variant="caption">
-                {who(c.by).name}
-              </Typography>
-              <Box
-                sx={{
-                  bgcolor: "#f7f2eb",
-                  border: "1px solid #e5dccd",
-                  borderRadius: "14px 14px 14px 2px",
-                  px: 1.5,
-                  py: 1,
-                }}
-              >
-                {c.text}
-              </Box>
-            </Box>
-          </Stack>
-        )
-      )}
-      {typing && (
-        <Typography
-          color="text.secondary"
-          sx={{ fontSize: 22, letterSpacing: 3, pl: 5 }}
-        >
-          …
-        </Typography>
-      )}
-    </Stack>
-  );
+  const chatList = <ChatLog chat={chat} typing={typing} who={who} />;
 
   return (
     <>
@@ -749,23 +659,7 @@ export const SamplingGame = () => {
             )}
 
             {phase === "talk" && options.length > 0 && (
-              <Stack spacing={1} sx={{ mb: 1 }}>
-                <Typography variant="subtitle2">You say…</Typography>
-                {options.map((o) => (
-                  <Button
-                    key={o.text}
-                    onClick={() => choose(o)}
-                    sx={{
-                      justifyContent: "flex-start",
-                      textAlign: "left",
-                      textTransform: "none",
-                    }}
-                    variant="outlined"
-                  >
-                    {o.text}
-                  </Button>
-                ))}
-              </Stack>
+              <Replies onPick={choose} options={options} />
             )}
 
             {phase === "done" && (
