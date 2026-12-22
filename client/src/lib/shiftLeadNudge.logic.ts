@@ -115,9 +115,9 @@ export function buildNudgeEmail(agg: ShiftAgg, ev: ShiftEval) {
 
   // the reasons alone, for the editable email.lead-nudge template (#795)
   const details = textLines.slice(2).join("\n").trim();
-  textLines.push(`Open the shift: ${link}`, "", "Thanks for leading! — BRC Census");
+  textLines.push(`Open the shift: ${link}`, "", "Thanks for leading! — Black Rock City Census");
   htmlParts.push(
-    `<p><a href="${link}">Open the shift</a></p><p>Thanks for leading!<br/>— BRC Census</p>`
+    `<p><a href="${link}">Open the shift</a></p><p>Thanks for leading!<br/>— Black Rock City Census</p>`
   );
 
   return {
@@ -161,8 +161,8 @@ export function buildConsolidatedEmail(
       `<li><strong>${esc(agg.name)}</strong> (${esc(when)}) — ${esc(reasonStr)} · <a href="${link}">open</a></li>`
     );
   }
-  textLines.push("", "Thanks! — BRC Census");
+  textLines.push("", "Thanks! — Black Rock City Census");
   const bodyHtml =
-    `<p>${esc(intro)}</p><ul>${htmlItems.join("")}</ul><p>Thanks!<br/>— BRC Census</p>`;
+    `<p>${esc(intro)}</p><ul>${htmlItems.join("")}</ul><p>Thanks!<br/>— Black Rock City Census</p>`;
   return { subject, bodyText: textLines.join("\n"), bodyHtml };
 }

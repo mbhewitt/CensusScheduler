@@ -1195,7 +1195,7 @@ const smallSheets = (
       );
     }
   }
-  pdf.footer("All CSP-earning positions; blank line = open slot");
+  pdf.footer("Positions with Census Shift Points (CSP); blank line = open slot");
 };
 
 interface CheckInRow extends RowDataPacket {

@@ -37,6 +37,7 @@ import { io } from "socket.io-client";
 import useSWR, { KeyedMutator } from "swr";
 import useSWRMutation from "swr/mutation";
 
+import { CspLegend } from "@/components/general/CspLegend";
 import { FormattedText } from "@/components/general/FormattedText";
 import { ShiftVolunteersDialogAdd } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogAdd";
 import { ShiftVolunteersDialogEdit } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogEdit";
@@ -923,6 +924,7 @@ export const ShiftVolunteers = ({
           <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
             Positions
           </Typography>
+          <CspLegend />
           {isMobile ? (
             <Stack spacing={1}>
               {dataShiftVolunteersItem.positionList.map(

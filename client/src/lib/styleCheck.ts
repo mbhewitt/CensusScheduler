@@ -19,6 +19,9 @@ export interface ICopyIssue {
 const ACRONYMS: Record<string, string> = {
   BRC: "Black Rock City",
   CSP: "Census Shift Points",
+  DPW: "Department of Public Works",
+  LNT: "Leave No Trace",
+  MOOP: "Matter Out Of Place",
   SAP: "Setup Access Pass",
 };
 
@@ -75,11 +78,6 @@ export const checkCopy = (text: string): ICopyIssue[] => {
   for (const [short, long] of Object.entries(ACRONYMS)) {
     const first = text.search(new RegExp(`\\b${short}s?\\b`));
     if (first < 0 || text.slice(0, first).includes(long)) continue;
-    if (
-      text.slice(first).startsWith(`${short}`) &&
-      text.includes(`${long} (${short})`)
-    )
-      continue;
     add({
       kind: "style",
       match: short,

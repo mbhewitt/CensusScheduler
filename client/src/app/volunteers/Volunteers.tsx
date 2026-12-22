@@ -7,6 +7,7 @@ import { FilterType } from "mui-datatables";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
 
+import { CspLegend } from "@/components/general/CspLegend";
 import { DataTable } from "@/components/general/DataTable";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
@@ -252,6 +253,7 @@ export const Volunteers = () => {
       />
       <Container component="main">
         <Box component="section">
+          <CspLegend />
           <DataTable
             columnList={columnList}
             dataTable={dataTable}

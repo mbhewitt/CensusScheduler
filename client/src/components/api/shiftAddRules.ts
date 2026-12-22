@@ -343,7 +343,7 @@ export async function checkShiftAdd(
         message:
           shiftboardId === actorShiftboardId
             ? `${position.position} is a thank-you for active volunteers — please sign up for at least one work shift before adding it.`
-            : `${position.position} is a thank-you for active volunteers — ${scheduledCsp} CSP scheduled, at least ${minScheduledCsp} needed.`,
+            : `${position.position} is a thank-you for active volunteers — ${scheduledCsp} Census Shift Points (CSP) scheduled, at least ${minScheduledCsp} needed.`,
       });
     }
   }
