@@ -101,6 +101,7 @@ export const ShiftPositionsUpdate = ({
         startTimeOffset,
         grantRoleIds,
         enrollPositionId,
+        noSignup,
       } = dataCurrent;
 
       reset({
@@ -115,6 +116,7 @@ export const ShiftPositionsUpdate = ({
         startTimeOffset,
         grantRoleIds,
         enrollPositionId: enrollPositionId ?? "",
+        noSignup,
       });
     }
   }, [dataCurrent, reset]);
@@ -138,6 +140,7 @@ export const ShiftPositionsUpdate = ({
           details: v.details,
           endTimeOffset: v.endTimeOffset,
           lead: v.lead,
+          noSignup: v.noSignup,
           name: v.name,
           prerequisite: {
             id: prerequisiteIdFound,

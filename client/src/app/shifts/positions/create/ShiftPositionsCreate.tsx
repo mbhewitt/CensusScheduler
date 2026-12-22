@@ -84,6 +84,7 @@ export const ShiftPositionsCreate = () => {
         details: formValues.details,
         endTimeOffset: formValues.endTimeOffset,
         lead: formValues.lead,
+        noSignup: formValues.noSignup,
         name: formValues.name,
         prerequisite: {
           id: prerequisiteIdFound,

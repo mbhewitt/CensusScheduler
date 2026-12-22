@@ -21,6 +21,8 @@ export interface IReqShiftPositionItem {
   grantRoleIds?: number[];
   // #807: trainee position signed up alongside this one; null = none
   enrollPositionId?: number | null;
+  // #807: nobody signs up; only the system or an Admin adds people
+  noSignup?: boolean;
 }
 export interface IResShiftPositionItem {
   critical: boolean;
@@ -40,6 +42,7 @@ export interface IResShiftPositionItem {
   startTimeOffset: number;
   grantRoleIds: number[];
   enrollPositionId: number | null;
+  noSignup: boolean;
 }
 
 // detaults

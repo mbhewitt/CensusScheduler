@@ -71,6 +71,9 @@ export const SESSION_STATE_STORAGE = "sessionStateStorage";
 
 // check-in hours
 export const CHECK_IN_BEFORE_HOURS = 1;
+// #807 (Mew 2026-10-18): lead positions are assigned; a Shift Lead may take an
+// empty one themselves from this long before the shift starts
+export const LEAD_SELF_SIGNUP_BEFORE_MIN = 60;
 export const CHECK_OUT_AFTER_HOURS = 2;
 
 // No-login (walk-up) check-in window on a provisioned tablet: a shift can be

@@ -36,6 +36,7 @@ export interface IFormValues {
   startTimeOffset: number;
   grantRoleIds: number[];
   enrollPositionId: number | "";
+  noSignup: boolean;
 }
 interface IShiftPositionsFormProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -92,6 +93,7 @@ export const defaultValues: IFormValues = {
   hiddenRole: { name: "" },
   grantRoleIds: [],
   enrollPositionId: "",
+  noSignup: false,
   startTimeOffset: 0,
 };
 export const ShiftPositionsForm = ({
@@ -181,6 +183,22 @@ export const ShiftPositionsForm = ({
                           />
                         }
                         label="Lead"
+                      />
+                    )}
+                  />
+                  <Controller
+                    control={control}
+                    name="noSignup"
+                    render={({ field: { value, ...field } }) => (
+                      <FormControlLabel
+                        control={
+                          <Checkbox
+                            {...field}
+                            checked={value}
+                            color="secondary"
+                          />
+                        }
+                        label="No sign-up (added automatically)"
                       />
                     )}
                   />

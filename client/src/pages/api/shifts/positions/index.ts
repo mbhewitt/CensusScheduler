@@ -65,6 +65,7 @@ const shiftPositions = async (
         startTimeOffset,
         grantRoleIds: grantIds,
         enrollPositionId,
+        noSignup,
       }: IReqShiftPositionItem = JSON.parse(req.body);
       // #852: the form's required fields
       if (!isName(positionName)) {
@@ -110,6 +111,12 @@ const shiftPositions = async (
       );
 
       await savePositionGrantRoles(Number(positionIdNew), grantIds);
+      if (noSignup) {
+        await pool.query(
+          "UPDATE op_position_type SET no_signup=true WHERE position_type_id=?",
+          [positionIdNew]
+        );
+      }
       if (enrollPositionId) {
         await pool.query(
           "UPDATE op_position_type SET enroll_position_id=? WHERE position_type_id=?",

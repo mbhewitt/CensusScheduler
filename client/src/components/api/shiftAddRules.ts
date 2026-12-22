@@ -4,6 +4,7 @@ import type { Pool, PoolConnection } from "mysql2/promise";
 import {
   CHECK_IN_BEFORE_HOURS,
   CHECK_OUT_AFTER_HOURS,
+  LEAD_SELF_SIGNUP_BEFORE_MIN,
   ROLE_BEHAVIORAL_STANDARDS_ID,
 } from "@/constants";
 import { actor, actorDevice } from "@/lib/actor";
@@ -29,6 +30,8 @@ export interface IShiftAddBlocker {
     | "canceled"
     | "excluded"
     | "role-required"
+    | "no-signup"
+    | "lead-assigned"
     | "full"
     | "time-conflict"
     | "max-per-volunteer"
@@ -115,6 +118,11 @@ export async function checkShiftAdd(
        pt.min_scheduled_csp,
        pt.prerequisite_id,
        pt.enroll_position_id,
+       pt.no_signup,
+       (COALESCE(pt.\`lead\`, 0) = 1 AND
+         CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles')
+           < DATE_SUB(st.start_time, INTERVAL ? MINUTE)) AS lead_locked,
+       COALESCE(pt.\`lead\`, 0) AS is_lead,
        COALESCE(NULLIF(stp.position_alias, ''), pt.position) AS position,
        r.role AS role_required,
        (SELECT COUNT(*)
@@ -153,6 +161,7 @@ export async function checkShiftAdd(
      WHERE stp.time_position_id = ?
        AND stp.remove_time_position = false`,
     [
+      LEAD_SELF_SIGNUP_BEFORE_MIN,
       shiftboardId,
       shiftboardId,
       CHECK_IN_BEFORE_HOURS,
@@ -206,17 +215,38 @@ export async function checkShiftAdd(
 
   // Findings that block a non-admin and only warn an admin.
   const findings: IShiftAddBlocker[] = [];
+  // may this person put OTHER people on this position? (its shift's leads,
+  // VCs, Managers, Admins)
+  const addsOthers = await canOnPosition(
+    { shiftboardId: actorShiftboardId },
+    "shift_volunteers:add",
+    { onPlaya: isOnPlaya, timePositionId }
+  );
+  const isSelf = shiftboardId === actorShiftboardId;
+  // #807: lead positions are assigned, except a last-minute pick-up
+  if (isSelf && !addsOthers && position.lead_locked) {
+    findings.push({
+      code: "lead-assigned",
+      message:
+        "Lead positions are assigned. An empty one can be taken from an hour before the shift starts.",
+    });
+  }
+  // #807: filled automatically
+  if (position.no_signup) {
+    findings.push({
+      code: "no-signup",
+      message: "Nobody signs up for this position; it is filled for them.",
+    });
+  }
   // #852, the roster's timing rule (getCheckInType): before the shift anyone
   // signs up; while it runs only on playa; after it, only someone who adds
   // other people to this shift (its leads, VCs, Managers).
+  // #807: that lead pick-up works off playa too, until the shift is over
   if (
     !position.is_future &&
     (position.is_past || !isOnPlaya) &&
-    !(await canOnPosition(
-      { shiftboardId: actorShiftboardId },
-      "shift_volunteers:add",
-      { onPlaya: isOnPlaya, timePositionId }
-    ))
+    !(isSelf && position.is_lead && !position.is_past) &&
+    !addsOthers
   ) {
     findings.push({
       code: "started",
