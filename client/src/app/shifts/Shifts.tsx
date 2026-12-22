@@ -15,6 +15,7 @@ import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { Hero } from "@/components/layout/Hero";
 import type { IResShiftRowItem } from "@/components/types/shifts";
+import { useLoadError } from "@/hooks/useLoadError";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { fetcherGet } from "@/utils/fetcher";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
@@ -265,7 +266,8 @@ export const Shifts = () => {
 
   // logic
   // ------------------------------------------------------------
-  if (error) return <ErrorPage />;
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow) return <ErrorPage />;
   if (!data) return <Loading />;
 
   dayjs.extend(isSameOrAfter);

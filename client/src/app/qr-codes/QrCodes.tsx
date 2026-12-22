@@ -34,6 +34,7 @@ import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { Hero } from "@/components/layout/Hero";
 import type { IQrCode, IResQrList } from "@/components/types/qr";
+import { useLoadError } from "@/hooks/useLoadError";
 import { fetcherGet } from "@/utils/fetcher";
 
 import { QrEditor } from "./QrEditor";
@@ -57,7 +58,8 @@ export const QrCodes = () => {
   const [dlAnchor, setDlAnchor] = useState<null | HTMLElement>(null);
   const [dlRow, setDlRow] = useState<IQrCode | null>(null);
 
-  if (error) return <ErrorPage />;
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow) return <ErrorPage />;
   if (!data) return <Loading />;
 
   const burnYear = data.burnYear ?? new Date().getFullYear();

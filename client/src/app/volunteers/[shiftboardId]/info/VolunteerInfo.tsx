@@ -41,6 +41,7 @@ import { useTheme } from "@mui/material/styles";
 import Link from "next/link";
 
 import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
+import { useLoadError } from "@/hooks/useLoadError";
 import { trainingMaterialHref, WELCOME_HIVE_URL } from "@/lib/training";
 import { useSnackbar } from "notistack";
 import { useCallback, useContext, useEffect, useState } from "react";
@@ -476,7 +477,8 @@ export const VolunteerInfo = ({
 
   // logic
   // ------------------------------------------------------------
-  if (error) return <ErrorPage />;
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow) return <ErrorPage />;
   if (!data) return <Loading />;
 
   const {

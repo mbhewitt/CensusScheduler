@@ -30,6 +30,7 @@ import { MoreMenu } from "@/components/general/MoreMenu";
 import { Hero } from "@/components/layout/Hero";
 import type { IResShiftPositionRowItem } from "@/components/types/shifts/positions";
 import { DraftBanner } from "@/components/drafts/DraftBanner";
+import { useLoadError } from "@/hooks/useLoadError";
 import { fetcherGet } from "@/utils/fetcher";
 import {
   setCellHeaderPropsCenter,
@@ -71,7 +72,8 @@ export const ShiftPositions = () => {
 
   // logic
   // ------------------------------------------------------------
-  if (error) return <ErrorPage />;
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow) return <ErrorPage />;
   if (!data) return <Loading />;
 
   // prepare datatable

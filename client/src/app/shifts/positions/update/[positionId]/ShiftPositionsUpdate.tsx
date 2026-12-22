@@ -40,6 +40,7 @@ import type {
   IResShiftPositionDefaults,
   IResShiftPositionItem,
 } from "@/components/types/shifts/positions";
+import { useLoadError } from "@/hooks/useLoadError";
 import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 interface IShiftPositionsUpdateProps {
@@ -117,7 +118,11 @@ export const ShiftPositionsUpdate = ({
 
   // logic
   // ------------------------------------------------------------
-  if (errorDefaults || errorCurrent) return <ErrorPage />;
+  const nothingToShow = useLoadError(
+    [errorDefaults, dataDefaults],
+    [errorCurrent, dataCurrent]
+  );
+  if (nothingToShow) return <ErrorPage />;
   if (!dataDefaults || !dataCurrent) return <Loading />;
 
   // form submission

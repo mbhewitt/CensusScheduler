@@ -26,6 +26,7 @@ import useSWR from "swr";
 import { ErrorPage } from "@/components/general/ErrorPage";
 import { Loading } from "@/components/general/Loading";
 import { Hero } from "@/components/layout/Hero";
+import { useLoadError } from "@/hooks/useLoadError";
 import type { EntryAccess } from "@/lib/dataEntry";
 import {
   BLANK,
@@ -571,7 +572,8 @@ export const DataEntry = () => {
     fetcherGet
   );
 
-  if (error) return <ErrorPage />;
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow) return <ErrorPage />;
   if (!data) return <Loading />;
   const { access } = data;
   const tabs: [View, string][] = [

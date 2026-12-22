@@ -24,6 +24,7 @@ import type {
   IResDateRowItem,
   IResDateDeleteRowItem,
 } from "@/components/types/dates";
+import { useLoadError } from "@/hooks/useLoadError";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import { formatDateYear } from "@/utils/formatDateTime";
 import Link from "next/link";
@@ -60,7 +61,8 @@ export const DatesDialogDelete = ({
 
   // logic
   // ------------------------------------------------------------
-  if (error)
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow)
     return (
       <DialogContainer
         handleDialogClose={handleDialogClose}

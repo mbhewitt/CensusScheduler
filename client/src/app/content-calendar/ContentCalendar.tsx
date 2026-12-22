@@ -23,6 +23,7 @@ import { useState } from "react";
 import useSWR from "swr";
 
 import { Hero } from "@/components/layout/Hero";
+import { useLoadError } from "@/hooks/useLoadError";
 import type { ICalendarEntry } from "@/lib/contentCalendar.logic";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
@@ -51,6 +52,8 @@ export const ContentCalendar = () => {
   );
   const [edit, setEdit] = useState<Draft | null>(null);
   const [problem, setProblem] = useState("");
+
+  const nothingToShow = useLoadError([error, data]);
 
   const send = async (method: string, url: string, body?: object) => {
     setProblem("");
@@ -93,7 +96,7 @@ export const ContentCalendar = () => {
         text="Content calendar"
       />
       <Container component="main" sx={{ mb: 6 }}>
-        {error ? (
+        {nothingToShow ? (
           <Typography>
             Only content editors, form editors and Admins use the calendar.
           </Typography>

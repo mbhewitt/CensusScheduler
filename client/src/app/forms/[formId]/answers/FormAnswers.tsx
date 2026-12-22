@@ -29,6 +29,7 @@ import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
 import type { IResRoleRowItem } from "@/components/types/roles";
+import { useLoadError } from "@/hooks/useLoadError";
 import {
   choicesOf,
   type FormAnswers as Answers,
@@ -121,7 +122,8 @@ export const FormAnswers = ({
     [byScore, decidedFilter, form, rows, filter]
   );
 
-  if (formError || rowsError) return <ErrorPage />;
+  const nothingToShow = useLoadError([formError, formData], [rowsError, rows]);
+  if (nothingToShow) return <ErrorPage />;
   if (!form || !rows) return <Loading />;
 
   const answerable = form.questions.filter((q) => q.type !== "info");

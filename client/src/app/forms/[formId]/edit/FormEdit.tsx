@@ -32,6 +32,7 @@ import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
 import type { IResRoleRowItem } from "@/components/types/roles";
 import { DraftBanner } from "@/components/drafts/DraftBanner";
+import { useLoadError } from "@/hooks/useLoadError";
 import {
   choicesOf,
   type IForm,
@@ -59,7 +60,8 @@ export const FormEdit = ({ formId }: { formId: number }) => {
     if (data) setForm(data.form);
   }, [data]);
 
-  if (error) return <ErrorPage />;
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow) return <ErrorPage />;
   if (!form) return <Loading />;
 
   const setQ = (i: number, patch: Partial<IFormQuestion>) =>

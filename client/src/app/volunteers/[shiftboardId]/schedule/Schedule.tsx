@@ -37,6 +37,7 @@ import { Hero } from "@/components/layout/Hero";
 import type { IResShiftRowItem } from "@/components/types/shifts";
 import type { IResVolunteerShiftItem } from "@/components/types/volunteers";
 import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
+import { useLoadError } from "@/hooks/useLoadError";
 import { fetcherGet } from "@/utils/fetcher";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
 
@@ -398,7 +399,11 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
     />
   );
 
-  if (errorMine || errorOpen) {
+  const nothingToShow = useLoadError(
+    [errorMine, dataMine],
+    [errorOpen, dataOpen]
+  );
+  if (nothingToShow) {
     return (
       <>
         {hero}

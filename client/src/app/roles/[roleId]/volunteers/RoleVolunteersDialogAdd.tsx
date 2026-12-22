@@ -27,6 +27,7 @@ import type {
 } from "@/components/types/roles";
 import type { IResVolunteerDefaultItem } from "@/components/types/volunteers";
 import { SESSION_ROLE_ITEM_ADD } from "@/constants";
+import { useLoadError } from "@/hooks/useLoadError";
 import { SessionContext } from "@/state/session/context";
 import { ensure } from "@/utils/ensure";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
@@ -98,7 +99,8 @@ export const RoleVolunteersDialogAdd = ({
 
   // logic
   // ------------------------------------------------------------
-  if (error)
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow)
     return (
       <DialogContainer
         handleDialogClose={handleDialogClose}

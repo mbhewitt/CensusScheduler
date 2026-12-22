@@ -36,6 +36,7 @@ import {
   ROLE_BEHAVIORAL_STANDARDS_ID,
   SESSION_ROLE_ITEM_ADD,
 } from "@/constants";
+import { useLoadError } from "@/hooks/useLoadError";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { ensure } from "@/utils/ensure";
@@ -88,7 +89,8 @@ export const BehavioralStandards = ({
 
   // logic
   // ------------------------------------------------------------
-  if (error) return <ErrorPage />;
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow) return <ErrorPage />;
   if (!data) return <Loading />;
 
   const handleDecline = async () => {

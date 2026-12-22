@@ -44,6 +44,7 @@ import type {
   IResVolunteerShiftItem,
 } from "@/components/types/volunteers";
 import { SHIFT_DURING, SHIFT_FUTURE, SHIFT_PAST } from "@/constants";
+import { useLoadError } from "@/hooks/useLoadError";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { checkIsAdmin, checkIsAuthenticated } from "@/utils/checkIsRoleExist";
@@ -247,12 +248,13 @@ export const ShiftVolunteersDialogAdd = ({
 
   // logic
   // ------------------------------------------------------------
-  if (
-    errorShiftList ||
-    errorTrainingVolunteerDetails ||
-    errorVolunteerList ||
-    errorVolunteerShiftList
-  ) {
+  const nothingToShow = useLoadError(
+    [errorShiftList, dataTrainingList],
+    [errorTrainingVolunteerDetails, dataTrainingVolunteerDetails],
+    [errorVolunteerList, dataVolunteerList],
+    [errorVolunteerShiftList, dataVolunteerShiftList]
+  );
+  if (nothingToShow) {
     return (
       <DialogContainer
         handleDialogClose={handleDialogClose}

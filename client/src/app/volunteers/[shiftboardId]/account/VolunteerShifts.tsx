@@ -50,6 +50,7 @@ import {
   UPDATE_TYPE_CHECK_IN,
 } from "@/constants";
 import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
+import { useLoadError } from "@/hooks/useLoadError";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { checkIsAdmin } from "@/utils/checkIsRoleExist";
@@ -229,7 +230,8 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
   // logic
   // ------------------------------------------------------------
   // #982: a failed refresh keeps the list that already loaded
-  if (error && !data)
+  const nothingToShow = useLoadError([error, data]);
+  if (nothingToShow)
     return (
       <>
         <Typography component="h2" sx={{ mb: 1 }} variant="h4">

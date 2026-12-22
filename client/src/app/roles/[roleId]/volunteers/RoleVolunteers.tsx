@@ -36,6 +36,7 @@ import type {
   IResRoleVolunteerItem,
 } from "@/components/types/roles";
 import { ROLE_SUPER_ADMIN_ID } from "@/constants";
+import { useLoadError } from "@/hooks/useLoadError";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { checkIsSuperAdmin } from "@/utils/checkIsRoleExist";
@@ -100,7 +101,11 @@ export const RoleVolunteers = ({ roleId }: IRoleVolunteersProps) => {
 
   // logic
   // ------------------------------------------------------------
-  if (errorRoleItem || errorRoleVolunteerList) return <ErrorPage />;
+  const nothingToShow = useLoadError(
+    [errorRoleItem, dataRoleItem],
+    [errorRoleVolunteerList, dataRoleVolunteerList]
+  );
+  if (nothingToShow) return <ErrorPage />;
   if (!dataRoleItem || !dataRoleVolunteerList) return <Loading />;
 
   // prepare datatable
