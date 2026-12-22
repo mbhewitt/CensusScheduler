@@ -52,14 +52,6 @@ export const CENSUS_STATS: ICensusStat[] = [
     quote:
       "The median age was 35 in 2018, an increase from 33 (in 2013 and 2015) and 34 (in 2014, 2016, and 2017).",
   },
-  {
-    href: "/reports/2025/intro.html",
-    id: "2025-sample",
-    quote:
-      "The random sample is designed with a goal of surveying 5% to 10% of the population",
-    report: "Black Rock City Census 2025 Population Report, Introduction",
-    year: 2025,
-  },
 ];
 
 export const censusStat = (id: null | string | undefined) =>
