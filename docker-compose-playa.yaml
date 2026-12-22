@@ -39,6 +39,8 @@ services:
     env_file:
       - ./client/.env.production
     image: burning-man/census-app
+    volumes:
+      - census-saps:/data/census/saps # uploaded SAP PDFs (SAP_FILES_DIR, #570)
     security_opt:
       - apparmor:unconfined
     ports:
@@ -67,3 +69,6 @@ services:
       - "80:80"
       - "443:443"
     restart: always
+
+volumes:
+  census-saps:
