@@ -19,6 +19,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { useFieldHelp } from "@/components/content/useFieldHelp";
 import { useEffect } from "react";
 import {
   Control,
@@ -67,6 +68,8 @@ export const ShiftTypesPositionDialogAdd = ({
       setValue("positionAdd", positionItem);
     }
   }, [isDialogOpen, positionItem, setValue]);
+
+  const help = useFieldHelp();
 
   // render
   // ------------------------------------------------------------
@@ -137,11 +140,10 @@ export const ShiftTypesPositionDialogAdd = ({
                     );
                   })}
                 </Select>
-                {Boolean(errors.positionAdd?.name) && (
-                  <FormHelperText error>
-                    {errors.positionAdd?.name?.message}
-                  </FormHelperText>
-                )}
+                <FormHelperText error={Boolean(errors.positionAdd?.name)}>
+                  {errors.positionAdd?.name?.message ??
+                    help("type-add-position")}
+                </FormHelperText>
               </FormControl>
             )}
             rules={{
@@ -263,6 +265,9 @@ export const ShiftTypesPositionDialogAdd = ({
           />
         </Grid>
         <Grid size={12}>
+          <FormHelperText>{help("type-add-position-fixed")}</FormHelperText>
+        </Grid>
+        <Grid size={12}>
           <DialogContentText>
             <Typography component="span">
               Fields below will apply to all existing times, and they each can
@@ -279,7 +284,9 @@ export const ShiftTypesPositionDialogAdd = ({
                 {...field}
                 error={Boolean(errors.positionAdd?.alias)}
                 fullWidth
-                helperText={errors.positionAdd?.alias?.message}
+                helperText={
+                  errors.positionAdd?.alias?.message ?? help("time-alias")
+                }
                 label="Alias"
                 required
                 variant="standard"
@@ -296,7 +303,9 @@ export const ShiftTypesPositionDialogAdd = ({
                 {...field}
                 error={Boolean(errors.positionAdd?.slots)}
                 fullWidth
-                helperText={errors.positionAdd?.slots?.message}
+                helperText={
+                  errors.positionAdd?.slots?.message ?? help("time-slots")
+                }
                 label="Slots"
                 required
                 type="number"
@@ -317,7 +326,9 @@ export const ShiftTypesPositionDialogAdd = ({
                 {...field}
                 error={Boolean(errors.positionAdd?.sapPoints)}
                 fullWidth
-                helperText={errors.positionAdd?.sapPoints?.message}
+                helperText={
+                  errors.positionAdd?.sapPoints?.message ?? help("time-csp")
+                }
                 label="CSP"
                 required
                 type="number"

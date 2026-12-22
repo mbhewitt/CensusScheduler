@@ -21,6 +21,8 @@ import {
   MenuItem,
   Select,
   Stack,
+  Tab,
+  Tabs,
   TextField,
   Typography,
 } from "@mui/material";
@@ -30,7 +32,7 @@ import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import { useSnackbar } from "notistack";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Control,
   Controller,
@@ -55,6 +57,7 @@ import { ShiftTypesPositionDialogAdd } from "@/app/shifts/types/type/ShiftTypesP
 import { ShiftTypesTimeDialogAdd } from "@/app/shifts/types/type/ShiftTypesTimeDialogAdd";
 import { ShiftTypesTimeDialogUpdate } from "@/app/shifts/types/type/ShiftTypesTimeDialogUpdate";
 import { DescriptionField } from "@/components/content/DescriptionField";
+import { useFieldHelp } from "@/components/content/useFieldHelp";
 import { FormattedText } from "@/components/general/FormattedText";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { IResDateRowItem } from "@/components/types/dates";
@@ -412,12 +415,36 @@ export const ShiftTypesForm = ({
     );
   };
 
+  const help = useFieldHelp();
+  // one part of the form at a time (#399); all stay filled in while hidden
+  const [tab, setTab] = useState(0);
+  // a save refused for a name or category shows where
+  useEffect(() => {
+    if (errors.information) setTab(0);
+  }, [errors.information]);
+
   // render
   // ------------------------------------------------------------
   return (
     <>
+      <Tabs
+        aria-label="Parts of the shift type"
+        onChange={(_, value) => setTab(value)}
+        sx={{ mb: 2 }}
+        value={tab}
+        variant="fullWidth"
+      >
+        <Tab
+          label="About this shift type"
+          sx={errors.information ? { color: "error.main" } : undefined}
+        />
+        <Tab label="Its positions" />
+        <Tab label="Days and times" />
+      </Tabs>
+
       {/* information */}
       <Box
+        hidden={tab !== 0}
         sx={{
           mb: 3,
         }}
@@ -437,7 +464,9 @@ export const ShiftTypesForm = ({
                       {...field}
                       error={Boolean(errors.information?.name)}
                       fullWidth
-                      helperText={errors.information?.name?.message}
+                      helperText={
+                        errors.information?.name?.message ?? help("type-name")
+                      }
                       label="Name"
                       required
                       variant="standard"
@@ -486,11 +515,12 @@ export const ShiftTypesForm = ({
                           )
                         )}
                       </Select>
-                      {errors.information?.category?.name && (
-                        <FormHelperText error>
-                          {errors.information.category?.name.message}
-                        </FormHelperText>
-                      )}
+                      <FormHelperText
+                        error={Boolean(errors.information?.category?.name)}
+                      >
+                        {errors.information?.category?.name?.message ??
+                          help("type-category")}
+                      </FormHelperText>
                     </FormControl>
                   )}
                   rules={{
@@ -519,6 +549,9 @@ export const ShiftTypesForm = ({
                           </MenuItem>
                         ))}
                       </Select>
+                      <FormHelperText>
+                        {help("type-hidden-role")}
+                      </FormHelperText>
                     </FormControl>
                   )}
                 />
@@ -529,6 +562,7 @@ export const ShiftTypesForm = ({
                   name="information.details"
                   render={({ field }) => (
                     <DescriptionField
+                      helperText={help("type-details")}
                       history={
                         historyId ? { id: historyId, kind: "type" } : undefined
                       }
@@ -539,8 +573,8 @@ export const ShiftTypesForm = ({
                   )}
                 />
               </Grid>
-              <Grid size={6}>
-                <FormGroup row>
+              <Grid size={12}>
+                <FormGroup>
                   <Controller
                     control={control}
                     name="information.isCore"
@@ -557,6 +591,9 @@ export const ShiftTypesForm = ({
                       />
                     )}
                   />
+                  <FormHelperText sx={{ mb: 1, mt: 0 }}>
+                    {help("type-core")}
+                  </FormHelperText>
                   <Controller
                     control={control}
                     name="information.isOffPlaya"
@@ -573,6 +610,9 @@ export const ShiftTypesForm = ({
                       />
                     )}
                   />
+                  <FormHelperText sx={{ mb: 1, mt: 0 }}>
+                    {help("type-off-playa")}
+                  </FormHelperText>
                   <Controller
                     control={control}
                     name="information.isCheckInDefault"
@@ -589,6 +629,9 @@ export const ShiftTypesForm = ({
                       />
                     )}
                   />
+                  <FormHelperText sx={{ mb: 1, mt: 0 }}>
+                    {help("type-check-in-default")}
+                  </FormHelperText>
                 </FormGroup>
               </Grid>
             </Grid>
@@ -598,6 +641,7 @@ export const ShiftTypesForm = ({
 
       {/* positions */}
       <Box
+        hidden={tab !== 1}
         sx={{
           mb: 3,
         }}
@@ -630,6 +674,9 @@ export const ShiftTypesForm = ({
             Add position
           </Button>
         </Stack>
+        <Typography color="text.secondary" sx={{ mb: 1 }} variant="body2">
+          {help("type-positions")}
+        </Typography>
         {positionFields.map((positionItem, positionIndex) => {
           return (
             <Card
@@ -797,6 +844,7 @@ export const ShiftTypesForm = ({
 
       {/* times */}
       <Box
+        hidden={tab !== 2}
         sx={{
           mb: 3,
         }}
@@ -829,6 +877,9 @@ export const ShiftTypesForm = ({
             Add time
           </Button>
         </Stack>
+        <Typography color="text.secondary" sx={{ mb: 1 }} variant="body2">
+          {help("type-times")}
+        </Typography>
         {timeFields.map((timeItem, timeIndex) => {
           return (
             <Box key={timeItem.id} sx={{ mb: 3 }}>

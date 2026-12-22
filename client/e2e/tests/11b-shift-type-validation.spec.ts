@@ -23,7 +23,9 @@ async function signIn(page: Page) {
   await page.getByRole("option", { name: /Admin/i }).first().click();
   await page.locator('input[name="passcode"]').fill("123456");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL(/\/volunteers\/\d+\/(info|account)/, { timeout: 60_000 });
+  await page.waitForURL(/\/volunteers\/\d+\/(info|account)/, {
+    timeout: 60_000,
+  });
 }
 
 test.describe("Shift-type editor validation (#533)", () => {
@@ -40,7 +42,10 @@ test.describe("Shift-type editor validation (#533)", () => {
       page.getByRole("button", { name: "Update shift type" }).last()
     ).toBeVisible({ timeout: 30_000 });
 
-    await page.getByRole("button", { name: "Update shift type" }).last().click();
+    await page
+      .getByRole("button", { name: "Update shift type" })
+      .last()
+      .click();
 
     // the required Category must now be called out (previously: nothing happened)
     await expect(page.getByText("Category is required")).toBeVisible({
@@ -58,13 +63,16 @@ test.describe("Shift-type editor validation (#533)", () => {
   }) => {
     await signIn(page);
     await page.goto(`/shifts/types/update/${TYPE_OK}`);
-    await expect(
-      page.getByRole("button", { name: "Add time" })
-    ).toBeVisible({ timeout: 30_000 });
+    await page.getByRole("tab", { name: "Days and times" }).click();
+    await expect(page.getByRole("button", { name: "Add time" })).toBeVisible({
+      timeout: 30_000,
+    });
 
     await page.getByRole("button", { name: "Add time" }).click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog.getByRole("heading", { name: "Add time" })).toBeVisible();
+    await expect(
+      dialog.getByRole("heading", { name: "Add time" })
+    ).toBeVisible();
 
     // pick a Day so it's clearly the blank Instance driving the block
     await dialog.getByRole("combobox", { name: /Day/ }).click();
@@ -78,6 +86,8 @@ test.describe("Shift-type editor validation (#533)", () => {
     await expect(dialog.getByText(/Instance is required/i)).toBeVisible({
       timeout: 10_000,
     });
-    await expect(dialog.getByRole("heading", { name: "Add time" })).toBeVisible();
+    await expect(
+      dialog.getByRole("heading", { name: "Add time" })
+    ).toBeVisible();
   });
 });

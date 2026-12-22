@@ -10,6 +10,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { useFieldHelp } from "@/components/content/useFieldHelp";
 import { LocalizationProvider, TimePicker } from "@mui/x-date-pickers";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
@@ -67,6 +68,8 @@ export const ShiftTypesTimeDialogForm = ({
     fetcherGet
   );
 
+  const help = useFieldHelp();
+
   // logic
   // ------------------------------------------------------------
   const dateListDisplay = (dateList ?? [])
@@ -122,9 +125,9 @@ export const ShiftTypesTimeDialogForm = ({
                     </MenuItem>
                   ))}
                 </Select>
-                {errors.timeAdd?.date && (
-                  <FormHelperText>{errors.timeAdd.date.message}</FormHelperText>
-                )}
+                <FormHelperText>
+                  {errors.timeAdd?.date?.message ?? help("time-day")}
+                </FormHelperText>
               </FormControl>
             );
           }}
@@ -173,7 +176,8 @@ export const ShiftTypesTimeDialogForm = ({
                   textField: {
                     error: Boolean(errors.timeAdd?.startTime),
                     fullWidth: true,
-                    helperText: errors.timeAdd?.startTime?.message,
+                    helperText:
+                      errors.timeAdd?.startTime?.message ?? help("time-start"),
                     onBlur: (
                       event: React.FocusEvent<
                         HTMLInputElement | HTMLTextAreaElement
@@ -239,7 +243,8 @@ export const ShiftTypesTimeDialogForm = ({
                   textField: {
                     error: Boolean(errors.timeAdd?.endTime),
                     fullWidth: true,
-                    helperText: errors.timeAdd?.endTime?.message,
+                    helperText:
+                      errors.timeAdd?.endTime?.message ?? help("time-end"),
                     onBlur: (
                       event: React.FocusEvent<
                         HTMLInputElement | HTMLTextAreaElement
@@ -277,6 +282,7 @@ export const ShiftTypesTimeDialogForm = ({
                   </MenuItem>
                 ))}
               </Select>
+              <FormHelperText>{help("time-meal")}</FormHelperText>
             </FormControl>
           )}
         />
@@ -290,7 +296,9 @@ export const ShiftTypesTimeDialogForm = ({
               {...field}
               error={Boolean(errors.timeAdd?.instance)}
               fullWidth
-              helperText={errors.timeAdd?.instance?.message}
+              helperText={
+                errors.timeAdd?.instance?.message ?? help("time-instance")
+              }
               label="Instance"
               required
               variant="standard"
@@ -304,7 +312,13 @@ export const ShiftTypesTimeDialogForm = ({
           control={control}
           name="timeAdd.notes"
           render={({ field }) => (
-            <TextField {...field} fullWidth label="Notes" variant="standard" />
+            <TextField
+              {...field}
+              fullWidth
+              helperText={help("time-notes")}
+              label="Notes"
+              variant="standard"
+            />
           )}
         />
       </Grid>
@@ -326,6 +340,7 @@ export const ShiftTypesTimeDialogForm = ({
               />
             )}
           />
+          <FormHelperText>{help("time-canceled")}</FormHelperText>
         </Grid>
       )}
       {timePositionListAddFields && (
@@ -370,9 +385,12 @@ export const ShiftTypesTimeDialogForm = ({
                       }
                       fullWidth
                       helperText={
-                        errors.timeAdd?.positionList &&
-                        errors.timeAdd.positionList[timePositionAddIndex]?.alias
-                          ?.message
+                        (errors.timeAdd?.positionList &&
+                          errors.timeAdd.positionList[timePositionAddIndex]
+                            ?.alias?.message) ||
+                        (timePositionAddIndex === 0
+                          ? help("time-alias")
+                          : undefined)
                       }
                       label="Alias"
                       onBlur={(event) => {
@@ -418,9 +436,12 @@ export const ShiftTypesTimeDialogForm = ({
                       }
                       fullWidth
                       helperText={
-                        errors.timeAdd?.positionList &&
-                        errors.timeAdd.positionList[timePositionAddIndex]?.slots
-                          ?.message
+                        (errors.timeAdd?.positionList &&
+                          errors.timeAdd.positionList[timePositionAddIndex]
+                            ?.slots?.message) ||
+                        (timePositionAddIndex === 0
+                          ? help("time-slots")
+                          : undefined)
                       }
                       label="Slots"
                       onBlur={(event) => {
@@ -470,9 +491,12 @@ export const ShiftTypesTimeDialogForm = ({
                       }
                       fullWidth
                       helperText={
-                        errors.timeAdd?.positionList &&
-                        errors.timeAdd.positionList[timePositionAddIndex]
-                          ?.sapPoints?.message
+                        (errors.timeAdd?.positionList &&
+                          errors.timeAdd.positionList[timePositionAddIndex]
+                            ?.sapPoints?.message) ||
+                        (timePositionAddIndex === 0
+                          ? help("time-csp")
+                          : undefined)
                       }
                       label="CSP"
                       onBlur={(event) => {

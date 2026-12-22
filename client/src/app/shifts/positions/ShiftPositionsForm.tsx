@@ -7,6 +7,7 @@ import {
   FormControl,
   FormControlLabel,
   FormGroup,
+  FormHelperText,
   Grid,
   InputLabel,
   MenuItem,
@@ -16,6 +17,7 @@ import {
 import { Control, Controller, FieldErrors } from "react-hook-form";
 
 import { DescriptionField } from "@/components/content/DescriptionField";
+import { useFieldHelp } from "@/components/content/useFieldHelp";
 import type { IResShiftPositionDefaults } from "@/components/types/shifts/positions";
 import { COLOR_BURNING_MAN_BROWN } from "@/constants";
 import { ensure } from "@/utils/ensure";
@@ -96,6 +98,8 @@ export const ShiftPositionsForm = ({
   historyId,
   positionName,
 }: IShiftPositionsFormProps) => {
+  const help = useFieldHelp();
+
   // render
   // ------------------------------------------------------------
   return (
@@ -117,7 +121,7 @@ export const ShiftPositionsForm = ({
                       {...field}
                       error={Boolean(errors.name)}
                       fullWidth
-                      helperText={errors.name?.message}
+                      helperText={errors.name?.message ?? help("position-name")}
                       label="Name"
                       required
                       variant="standard"
@@ -146,7 +150,7 @@ export const ShiftPositionsForm = ({
                 />
               </Grid>
               <Grid size={6}>
-                <FormGroup row>
+                <FormGroup>
                   <Controller
                     control={control}
                     name="critical"
@@ -163,6 +167,9 @@ export const ShiftPositionsForm = ({
                       />
                     )}
                   />
+                  <FormHelperText sx={{ mb: 1, mt: 0 }}>
+                    {help("position-critical")}
+                  </FormHelperText>
                   <Controller
                     control={control}
                     name="lead"
@@ -179,6 +186,9 @@ export const ShiftPositionsForm = ({
                       />
                     )}
                   />
+                  <FormHelperText sx={{ mb: 1, mt: 0 }}>
+                    {help("position-lead")}
+                  </FormHelperText>
                 </FormGroup>
               </Grid>
               <Grid size={6}>
@@ -203,6 +213,7 @@ export const ShiftPositionsForm = ({
                           </MenuItem>
                         ))}
                       </Select>
+                      <FormHelperText>{help("position-role")}</FormHelperText>
                     </FormControl>
                   )}
                 />
@@ -228,6 +239,9 @@ export const ShiftPositionsForm = ({
                           </MenuItem>
                         ))}
                       </Select>
+                      <FormHelperText>
+                        {help("position-hidden-role")}
+                      </FormHelperText>
                     </FormControl>
                   )}
                 />
@@ -254,6 +268,9 @@ export const ShiftPositionsForm = ({
                           </MenuItem>
                         ))}
                       </Select>
+                      <FormHelperText>
+                        {help("position-prerequisite")}
+                      </FormHelperText>
                     </FormControl>
                   )}
                 />
@@ -266,6 +283,7 @@ export const ShiftPositionsForm = ({
                     <TextField
                       {...field}
                       fullWidth
+                      helperText={help("position-start-offset")}
                       label="Start time offset"
                       variant="standard"
                     />
@@ -280,6 +298,7 @@ export const ShiftPositionsForm = ({
                     <TextField
                       {...field}
                       fullWidth
+                      helperText={help("position-end-offset")}
                       label="End time offset"
                       variant="standard"
                     />
@@ -292,6 +311,7 @@ export const ShiftPositionsForm = ({
                   name="details"
                   render={({ field }) => (
                     <DescriptionField
+                      helperText={help("position-details")}
                       history={
                         historyId
                           ? { id: historyId, kind: "position" }
