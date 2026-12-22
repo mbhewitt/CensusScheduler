@@ -31,6 +31,7 @@ import {
 } from "@mui/material";
 import dayjs from "dayjs";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useSnackbar } from "notistack";
 import { Fragment, useContext, useEffect, useState } from "react";
 import { io } from "socket.io-client";
@@ -114,6 +115,38 @@ const BS_UNSIGNED_TEXT = "Has not signed Behavioral Standards";
 // #848: signed up before an exclusion role hid this shift from them
 const EXCLUDED_TEXT = "(excluded)";
 
+// #600: an email link ending ?add=1 goes straight to the Add dialog. A reader
+// who is not signed in signs in first and comes back to it.
+const AddFromLink = ({
+  isAuthenticated,
+  isAvailable,
+  isReady,
+  onAdd,
+}: {
+  isAuthenticated: boolean;
+  isAvailable: boolean;
+  isReady: boolean;
+  onAdd: () => void;
+}) => {
+  const { isHydrated } = useContext(SessionContext);
+  const router = useRouter();
+  useEffect(() => {
+    if (!isHydrated || !isReady) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("add") !== "1") return;
+    if (!isAuthenticated) {
+      const returnTo = encodeURIComponent(url.pathname + url.search);
+      router.replace(`/sign-in?returnTo=${returnTo}`);
+      return;
+    }
+    // once only: a reload, or removing yourself later, must not reopen it
+    url.searchParams.delete("add");
+    window.history.replaceState(window.history.state, "", url);
+    if (isAvailable) onAdd();
+  }, [isAuthenticated, isAvailable, isHydrated, isReady, onAdd, router]);
+  return null;
+};
+
 const socket = io();
 export const ShiftVolunteers = ({
   timeId: timeIdParam,
@@ -138,7 +171,8 @@ export const ShiftVolunteers = ({
   // on-playa (matches the server gate isOnPlayaRequest). undefined→false while
   // the device check resolves, so the walk-up affordances just appear a beat
   // later on a tablet rather than flashing wrong.
-  const isOnPlaya = useIsOnPlaya() === true;
+  const onPlayaCheck = useIsOnPlaya();
+  const isOnPlaya = onPlayaCheck === true;
 
   // state
   // ------------------------------------------------------------
@@ -442,6 +476,25 @@ export const ShiftVolunteers = ({
     isAuthenticated &&
     rowShiftboardId === shiftboardId &&
     checkInType !== SHIFT_PAST;
+
+  const openAddDialog = () => {
+    setDialogCurrent({
+      dialogItem: DialogList.Add,
+      shift: {
+        critical: false,
+        positionName: "",
+        timePositionId: 0,
+      },
+      volunteer: {
+        notes: "",
+        playaName: "",
+        rating: null,
+        shiftboardId: 0,
+        worldName: "",
+      },
+    });
+    setIsDialogOpen(true);
+  };
 
   // prepare datatable positions
   const columnListPositions = [
@@ -799,24 +852,7 @@ export const ShiftVolunteers = ({
             >
               <Button
                 disabled={!isVolunteerAddAvailable}
-                onClick={() => {
-                  setDialogCurrent({
-                    dialogItem: DialogList.Add,
-                    shift: {
-                      critical: false,
-                      positionName: "",
-                      timePositionId: 0,
-                    },
-                    volunteer: {
-                      notes: "",
-                      playaName: "",
-                      rating: null,
-                      shiftboardId: 0,
-                      worldName: "",
-                    },
-                  });
-                  setIsDialogOpen(true);
-                }}
+                onClick={openAddDialog}
                 size="large"
                 startIcon={<PersonAddAlt1Icon />}
                 type="button"
@@ -1150,6 +1186,12 @@ export const ShiftVolunteers = ({
         </Box>
 
         {/* add dialog */}
+        <AddFromLink
+          isAuthenticated={isAuthenticated}
+          isAvailable={isVolunteerAddAvailable}
+          isReady={onPlayaCheck !== undefined}
+          onAdd={openAddDialog}
+        />
         <ShiftVolunteersDialogAdd
           checkInType={checkInType}
           handleDialogClose={() => setIsDialogOpen(false)}
