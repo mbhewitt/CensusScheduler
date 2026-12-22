@@ -193,6 +193,11 @@ async function buildAccountResponse(shiftboardId: number) {
   };
 }
 
+// An Okta sign-in that takes over an account by email: on an account made by
+// sign-up or Okta, whoever made it chose the email and may not be this person,
+// so its passcode is cleared. Imported accounts (email locked) keep theirs.
+const PASSCODE_ON_ADOPT = "IF(create_volunteer, NULL, passcode)";
+
 // GET /api/auth/okta/callback — handle Okta OIDC callback
 const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
   if (req.method !== "GET") {
@@ -316,7 +321,8 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
         // link okta_id and sync profile
         await pool.query(
           `UPDATE op_volunteers
-          SET changed_by = ${actor()}, okta_id=?, playa_name=?, world_name=?
+          SET changed_by = ${actor()}, okta_id=?, playa_name=?, world_name=?,
+              passcode=${PASSCODE_ON_ADOPT}
           WHERE shiftboard_id=?`,
           [oktaId, playaName, worldName, shiftboardId]
         );
@@ -356,7 +362,8 @@ const oktaCallback = async (req: NextApiRequest, res: NextApiResponse) => {
             await pool.query(
               `UPDATE op_volunteers
               SET changed_by = ${actor()}, okta_id=?, playa_name=?, world_name=?,
-                  email_bounced_at=IF(email <=> ?, email_bounced_at, NULL), email=?
+                  email_bounced_at=IF(email <=> ?, email_bounced_at, NULL), email=?,
+                  passcode=${PASSCODE_ON_ADOPT}
               WHERE shiftboard_id=?`,
               [oktaId, playaName, worldName, email, email, shiftboardId]
             );
