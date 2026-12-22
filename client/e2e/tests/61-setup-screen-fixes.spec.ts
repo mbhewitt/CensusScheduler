@@ -220,13 +220,7 @@ test.describe("shift setup screens (#1057)", () => {
     // never answered: the dialog stays in its loading state
     await page.route("**/times/*/positions", () => {});
     await page.goto(`/shifts/types/update/${FUTURE_SHIFT.shiftNameId}`);
-    // the time card's own remove button is the only X after its heading
-    await page
-      .locator(".MuiCard-root")
-      .filter({ has: page.getByLabel("Instance") })
-      .first()
-      .locator('button:has([data-testid="CloseIcon"])')
-      .click();
+    await page.getByRole("button", { name: "Remove time" }).first().click();
     await expect(
       page.getByRole("dialog").getByRole("heading", { name: "Remove time" })
     ).toBeVisible();

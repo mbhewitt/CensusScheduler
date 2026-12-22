@@ -934,6 +934,7 @@ export const ShiftTypesForm = ({
                         <EditIcon />
                       </IconButton>
                       <IconButton
+                        aria-label="Remove time"
                         onClick={() => {
                           handleTimeRemove(
                             timeIndex,
@@ -1107,7 +1108,12 @@ export const ShiftTypesForm = ({
         control={control}
         errors={errors}
         getValues={getValues}
-        handleDialogClose={() => setIsDialogOpen(false)}
+        handleDialogClose={() => {
+          // #1057: a "Position is required" left behind greys out Save with
+          // nothing on screen to say why
+          clearErrors("positionAdd");
+          setIsDialogOpen(false);
+        }}
         isDialogOpen={
           dialogCurrent.dialogItem === DialogList.PositionAdd && isDialogOpen
         }
