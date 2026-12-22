@@ -18,6 +18,7 @@ import {
 import { buildSessionCookieHeader } from "../helpers/session";
 
 // #421: a changed description emails the people signed up, once each.
+const DATE_ID = 9_000_813;
 const VOLUNTEER = makeTestVolunteer({
   shiftboardId: 9_000_811,
   playaName: "E2E Reader",
@@ -71,11 +72,22 @@ test.describe("description change email (#421)", () => {
       VOLUNTEER.shiftboardId,
       FUTURE_SHIFT.timePositionId
     );
+    // the shift type form needs the time on a calendar date
+    const day = FUTURE_SHIFT.startTime.slice(0, 10);
+    await getPool().execute(
+      "INSERT IGNORE INTO op_dates (date_id, date, datename) VALUES (?, ?, 'E2E Day')",
+      [DATE_ID, day]
+    );
+    await getPool().execute(
+      "UPDATE op_shift_times SET start_date_id = (SELECT date_id FROM op_dates WHERE date = ? LIMIT 1), end_date_id = start_date_id WHERE shift_times_id = ?",
+      [day, FUTURE_SHIFT.shiftTimesId]
+    );
   });
 
   test.afterAll(async () => {
     await clearQueue();
     await cleanupAllTestData();
+    await getPool().execute("DELETE FROM op_dates WHERE date_id = ?", [DATE_ID]);
     await closePool();
   });
 
