@@ -6,9 +6,11 @@ import {
   Alert,
   Autocomplete,
   Button,
+  Checkbox,
   CircularProgress,
   DialogActions,
   FormControl,
+  FormControlLabel,
   FormHelperText,
   Grid,
   InputLabel,
@@ -20,7 +22,7 @@ import {
 import dayjs from "dayjs";
 import isBetween from "dayjs/plugin/isBetween";
 import { useSnackbar } from "notistack";
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
@@ -75,6 +77,8 @@ interface IShiftVolunteersDialogAddProps {
     timeId: number;
     volunteerList: IResShiftVolunteerRowItem[];
   };
+  // #605: switch this signup to another position of the same shift
+  switchFrom?: IResShiftVolunteerRowItem;
 }
 
 const defaultValues: IFormValues = {
@@ -94,7 +98,10 @@ export const ShiftVolunteersDialogAdd = ({
     timeId: timeIdShift,
     volunteerList,
   },
+  switchFrom,
 }: IShiftVolunteersDialogAddProps) => {
+  // #308: leaving a critical position has to be acknowledged
+  const [isAcknowledged, setIsAcknowledged] = useState(false);
   // context
   // ------------------------------------------------------------
   const {
@@ -187,7 +194,18 @@ export const ShiftVolunteersDialogAdd = ({
         dataVolunteerItem.shiftboardId === volunteerWatch.shiftboardId
     );
   useEffect(() => {
-    if (isAuthenticated && isDialogOpen) {
+    if (isDialogOpen) setIsAcknowledged(false);
+    if (switchFrom && isDialogOpen) {
+      reset({
+        timeIdTraining: "",
+        timePositionIdShift: "",
+        timePositionIdTraining: "",
+        volunteer: {
+          label: `${switchFrom.playaName} "${switchFrom.worldName}"`,
+          shiftboardId: switchFrom.shiftboardId,
+        },
+      });
+    } else if (isAuthenticated && isDialogOpen) {
       reset({
         timeIdTraining: "",
         timePositionIdShift: "",
@@ -208,6 +226,7 @@ export const ShiftVolunteersDialogAdd = ({
     playaName,
     reset,
     shiftboardId,
+    switchFrom,
     worldName,
   ]);
 
@@ -221,6 +240,7 @@ export const ShiftVolunteersDialogAdd = ({
     fetch(`/api/shifts/${timeIdShift}/volunteers/preflight`, {
       method: "POST",
       body: JSON.stringify({
+        replaceTimePositionId: switchFrom?.timePositionId,
         shiftboardId: volunteerId,
         timePositionId: timePositionIdShiftWatch,
       }),
@@ -243,7 +263,13 @@ export const ShiftVolunteersDialogAdd = ({
     return () => {
       isCurrent = false;
     };
-  }, [enqueueSnackbar, timeIdShift, timePositionIdShiftWatch, volunteerWatch]);
+  }, [
+    enqueueSnackbar,
+    switchFrom,
+    timeIdShift,
+    timePositionIdShiftWatch,
+    volunteerWatch,
+  ]);
 
   // logic
   // ------------------------------------------------------------
@@ -287,7 +313,10 @@ export const ShiftVolunteersDialogAdd = ({
   let positionListDisplay: React.JSX.Element[] = [];
   // Order the position dropdown (Mew 2026-08-20): most open slots first, then
   // most total slots, then position (alias) A→Z.
-  const positionListByOpen = [...positionList].sort((a, b) => {
+  const positionListByOpen = positionList.filter(
+    (item) => item.timePositionId !== switchFrom?.timePositionId
+  );
+  positionListByOpen.sort((a, b) => {
     const openDiff =
       b.slotsTotal - b.slotsFilled - (a.slotsTotal - a.slotsFilled);
     if (openDiff !== 0) return openDiff;
@@ -509,6 +538,15 @@ export const ShiftVolunteersDialogAdd = ({
     }
   }
 
+  if (switchFrom) {
+    volunteerListDisplay = [
+      {
+        label: `${switchFrom.playaName} "${switchFrom.worldName}"`,
+        shiftboardId: switchFrom.shiftboardId,
+      },
+    ];
+  }
+
   // form submission
   // ------------------------------------------------------------
   const onSubmit: SubmitHandler<IFormValues> = async (formValues) => {
@@ -533,9 +571,11 @@ export const ShiftVolunteersDialogAdd = ({
           ({ timePositionId: timePositionIdTraining }) =>
             timePositionIdTraining === formValues.timePositionIdTraining
         );
-      // add position
+      // add position (or switch to it)
       const body: IReqShiftVolunteerItem = {
+        acknowledgeCritical: isAcknowledged,
         id: ensure(timeIdShift),
+        replaceTimePositionId: switchFrom?.timePositionId,
         shiftboardId: ensure(formValues.volunteer?.shiftboardId),
         timePositionId: formValues.timePositionIdShift,
       };
@@ -568,7 +608,17 @@ export const ShiftVolunteersDialogAdd = ({
           <strong>
             {volunteerAdd.playaName} &quot;{volunteerAdd.worldName}&quot;
           </strong>{" "}
-          for <strong>{shiftPositionAdd.positionName}</strong> has been added
+          {switchFrom ? (
+            <>
+              has moved from <strong>{switchFrom.positionName}</strong> to{" "}
+              <strong>{shiftPositionAdd.positionName}</strong>
+            </>
+          ) : (
+            <>
+              for <strong>{shiftPositionAdd.positionName}</strong> has been
+              added
+            </>
+          )}
         </SnackbarText>,
         {
           variant: "success",
@@ -599,6 +649,7 @@ export const ShiftVolunteersDialogAdd = ({
 
   // render
   // ------------------------------------------------------------
+  const title = switchFrom ? "Change position" : "Add volunteer";
   let trainingDisplay: React.ReactNode;
 
   if (trainingItemFound) {
@@ -785,10 +836,35 @@ export const ShiftVolunteersDialogAdd = ({
     <DialogContainer
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
-      text="Add volunteer"
+      text={title}
     >
       <form autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
         <Grid container spacing={2}>
+          {switchFrom && (
+            <Grid size={12}>
+              <Typography>
+                Current position: <strong>{switchFrom.positionName}</strong>
+              </Typography>
+              {switchFrom.critical && (
+                <Alert severity="warning" sx={{ mt: 1 }}>
+                  {switchFrom.positionName} is a critical position — leaving it
+                  leaves a gap that must be refilled. The Census volunteer
+                  coordinators will be notified.
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={isAcknowledged}
+                        onChange={(event) =>
+                          setIsAcknowledged(event.target.checked)
+                        }
+                      />
+                    }
+                    label="I understand this leaves a critical position unfilled"
+                  />
+                </Alert>
+              )}
+            </Grid>
+          )}
           <Grid size={6}>
             <Controller
               control={control}
@@ -796,6 +872,7 @@ export const ShiftVolunteersDialogAdd = ({
               render={({ field }) => (
                 <Autocomplete
                   {...field}
+                  disabled={Boolean(switchFrom)}
                   fullWidth
                   isOptionEqualToValue={(option, value: IVolunteerOption) =>
                     option.shiftboardId === value.shiftboardId
@@ -817,6 +894,7 @@ export const ShiftVolunteersDialogAdd = ({
               rules={{
                 required: "Volunteer is required",
                 validate: (value) => {
+                  if (switchFrom) return true;
                   if (value) {
                     const isVolunteerSlotAvailable = volunteerList.every(
                       (volunteer) =>
@@ -932,7 +1010,11 @@ export const ShiftVolunteersDialogAdd = ({
             Cancel
           </Button>
           <Button
-            disabled={Object.keys(errors).length > 0 || isMutating}
+            disabled={
+              Object.keys(errors).length > 0 ||
+              isMutating ||
+              (Boolean(switchFrom?.critical) && !isAcknowledged)
+            }
             startIcon={
               isMutating ? (
                 <CircularProgress size="1rem" />
@@ -943,7 +1025,11 @@ export const ShiftVolunteersDialogAdd = ({
             type="submit"
             variant="contained"
           >
-            {addsOthers ? "Add volunteer" : "Add this shift"}
+            {switchFrom
+              ? title
+              : addsOthers
+                ? "Add volunteer"
+                : "Add this shift"}
           </Button>
         </DialogActions>
       </form>

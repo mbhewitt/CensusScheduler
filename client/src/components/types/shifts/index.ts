@@ -25,7 +25,11 @@ export interface IResShiftRowItem {
   type: string;
 }
 export interface IReqShiftVolunteerItem {
+  // #605: a position switch gives this one (same shift) up; leaving a critical
+  // position needs acknowledgeCritical
+  acknowledgeCritical?: boolean;
   id: number;
+  replaceTimePositionId?: number;
   shiftboardId: number;
   timePositionId: number | string;
 }

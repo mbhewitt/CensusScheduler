@@ -35,7 +35,9 @@ export interface IShiftAddBlocker {
     | "embargoed"
     | "publish-closed"
     | "started"
-    | "behavioral-standards";
+    | "behavioral-standards"
+    | "not-held"
+    | "already-held";
   message: string;
 }
 export interface IShiftAddCheck {
@@ -50,6 +52,8 @@ export interface IShiftAddCheck {
   worldName: string;
   positionName: string;
   shiftTimesId: number;
+  // #605 position switch: the position being given up
+  replaced: { critical: boolean; positionName: string } | null;
 }
 
 type Db = Pool | PoolConnection;
@@ -59,11 +63,15 @@ export async function checkShiftAdd(
   {
     actorShiftboardId,
     isOnPlaya,
+    replaceTimePositionId = 0,
     shiftboardId,
     timePositionId,
   }: {
     actorShiftboardId: number;
     isOnPlaya: boolean;
+    // #605: they give this position (same shift) up for the new one, so it
+    // doesn't count against them, and they must be allowed to drop it
+    replaceTimePositionId?: number;
     shiftboardId: number;
     timePositionId: number;
   }
@@ -77,6 +85,7 @@ export async function checkShiftAdd(
     worldName: "",
     positionName: "",
     shiftTimesId: 0,
+    replaced: null,
   };
   const actorIsAdmin = await isAdmin(actorShiftboardId);
 
@@ -202,6 +211,76 @@ export async function checkShiftAdd(
     return result;
   }
 
+  if (replaceTimePositionId) {
+    const [heldList] = await db.query<RowDataPacket[]>(
+      `SELECT
+         vs.time_position_id,
+         vs.checked_in,
+         pt.critical,
+         COALESCE(NULLIF(stp.position_alias, ''), pt.position) AS position
+       FROM op_volunteer_shifts vs
+       JOIN op_shift_time_position stp
+         ON stp.time_position_id = vs.time_position_id
+         AND stp.remove_time_position = false
+       JOIN op_position_type pt
+         ON pt.position_type_id = stp.position_type_id
+       WHERE vs.shiftboard_id = ?
+         AND vs.remove_shift = false
+         AND stp.shift_times_id = ?
+         AND vs.time_position_id IN (?, ?)`,
+      [
+        shiftboardId,
+        position.shift_times_id,
+        replaceTimePositionId,
+        timePositionId,
+      ]
+    );
+    const held = heldList.find(
+      (row) => row.time_position_id === replaceTimePositionId
+    );
+    // neither of these is an override: there would be nothing to switch
+    if (!held) {
+      result.blockers.push({
+        code: "not-held",
+        message: "There is no position on this shift to switch from.",
+      });
+      return result;
+    }
+    if (heldList.some((row) => row.time_position_id === timePositionId)) {
+      result.blockers.push({
+        code: "already-held",
+        message: "Already signed up for that position.",
+      });
+      return result;
+    }
+    if (
+      !(await canOnPosition(
+        { shiftboardId: actorShiftboardId },
+        "shift_volunteers:remove",
+        {
+          onPlaya: isOnPlaya,
+          subjectShiftboardId: shiftboardId,
+          timePositionId: replaceTimePositionId,
+        }
+      ))
+    ) {
+      result.blockers.push({
+        code: "admin-only",
+        message:
+          shiftboardId === actorShiftboardId
+            ? "Past shifts can only be changed by an admin."
+            : "You can't move other people on this shift.",
+      });
+      return result;
+    }
+    result.replaced = {
+      critical: Boolean(held.critical),
+      positionName: held.position,
+    };
+    // someone already checked in stays checked in
+    result.isCheckedIn ||= Boolean(held.checked_in);
+  }
+
   // Findings that block a non-admin and only warn an admin.
   const findings: IShiftAddBlocker[] = [];
   // #852, the roster's timing rule (getCheckInType): before the shift anyone
@@ -274,8 +353,8 @@ export async function checkShiftAdd(
        ON sn.shift_name_id = st.shift_name_id
      WHERE vs.shiftboard_id = ?
        AND vs.remove_shift = false
-       AND vs.time_position_id <> ?`,
-    [shiftboardId, timePositionId]
+       AND vs.time_position_id NOT IN (?, ?)`,
+    [shiftboardId, timePositionId, replaceTimePositionId]
   );
   const ms = (t: unknown) => (t ? new Date(t as string).getTime() : NaN);
   const start = ms(position.start_time);
@@ -369,6 +448,24 @@ export async function checkShiftAdd(
     result.blockers.push(...findings);
   }
   return result;
+}
+
+// The drop write, shared by the remove endpoint and a position switch (#605).
+export async function deleteSignup(
+  db: Db,
+  shiftboardId: number,
+  timePositionId: number
+) {
+  await db.query(
+    `UPDATE op_volunteer_shifts
+    SET
+      changed_by = ${actor()}, changed_device = ${actorDevice()}, add_shift=false,
+      remove_shift=true,
+      removed_at=NOW()
+    WHERE shiftboard_id=?
+    AND time_position_id=?`,
+    [shiftboardId, timePositionId]
+  );
 }
 
 // The signup write, shared by the add endpoint and lead-round publish (#760).

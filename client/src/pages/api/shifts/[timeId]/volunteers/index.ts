@@ -6,10 +6,12 @@ import { autoSetArrival } from "@/components/api/arrivalAutoSet";
 import { notifyAssignment } from "@/components/api/assignmentNotify";
 import {
   checkShiftAdd,
+  deleteSignup,
   insertSignup,
   type IShiftAddCheck,
 } from "@/components/api/shiftAddRules";
 import {
+  notifyDrop,
   shiftVolunteerRemove,
   shiftVolunteerUpdate,
 } from "@/components/api/shiftVolunteers";
@@ -21,6 +23,7 @@ import type {
 } from "@/components/types/shifts";
 import {
   ADD_SHIFT_VOLUNTEER_RES,
+  REMOVE_SHIFT_VOLUNTEER_RES,
   CHECK_IN_WINDOW_AFTER_MIN,
   CHECK_IN_WINDOW_BEFORE_MIN,
   ROLE_BEHAVIORAL_STANDARDS_ID,
@@ -367,6 +370,16 @@ const shiftVolunteers = async (
       ) {
         return res.status(400).json({ statusCode: 400, message: "Bad ids" });
       }
+      // #605: replaceTimePositionId = switch off that position of this shift
+      // in the same transaction
+      const replaceTimePositionId = Number(body.replaceTimePositionId ?? 0);
+      if (
+        !Number.isInteger(replaceTimePositionId) ||
+        replaceTimePositionId < 0 ||
+        replaceTimePositionId === timePositionId
+      ) {
+        return res.status(400).json({ statusCode: 400, message: "Bad ids" });
+      }
       const viaPumpkin = Boolean(
         extractActingAsToken(req.headers.authorization)
       );
@@ -383,13 +396,15 @@ const shiftVolunteers = async (
         await conn.query(
           `SELECT time_position_id
            FROM op_shift_time_position
-           WHERE time_position_id=?
+           WHERE time_position_id IN (?, ?)
+           ORDER BY time_position_id
            FOR UPDATE`,
-          [timePositionId]
+          [timePositionId, replaceTimePositionId]
         );
         check = await checkShiftAdd(conn, {
           actorShiftboardId: session.shiftboardId,
           isOnPlaya,
+          replaceTimePositionId,
           shiftboardId,
           timePositionId,
         });
@@ -411,12 +426,28 @@ const shiftVolunteers = async (
           });
         }
 
+        // #308, enforced here for switches: leaving a critical position needs
+        // the caller to say they know it leaves a gap
+        if (
+          check.replaced?.critical &&
+          body.acknowledgeCritical !== true
+        ) {
+          await conn.rollback();
+          return res.status(409).json({
+            statusCode: 409,
+            message: `${check.replaced.positionName} is a critical position. Confirm that you know it will be left unfilled.`,
+          });
+        }
+
         await insertSignup(
           conn,
           shiftboardId,
           timePositionId,
           check.isCheckedIn
         );
+        if (replaceTimePositionId) {
+          await deleteSignup(conn, shiftboardId, replaceTimePositionId);
+        }
         await conn.commit();
       } catch (err) {
         await conn.rollback();
@@ -428,6 +459,16 @@ const shiftVolunteers = async (
       // Side effects are best-effort, but a failure is reported back in
       // warnings[] (A4) so callers can say "added, but …" instead of success.
       const warnings = [...check.warnings];
+      if (replaceTimePositionId) {
+        warnings.push(
+          ...(await notifyDrop(pool, {
+            actorShiftboardId: session.shiftboardId,
+            shiftboardId,
+            timePositionId: replaceTimePositionId,
+            viaPumpkin,
+          }))
+        );
+      }
 
       // Auto-set arrival date from this (possibly SAP-eligible) signup so the
       // SAP fires without the volunteer having to fill the arrival form.
@@ -461,9 +502,15 @@ const shiftVolunteers = async (
 
       // Live refresh for open shift pages, emitted here so every caller
       // (dialog, pumpkin) gets it. No io yet = no page has connected.
-      (
-        res.socket as unknown as { server?: { io?: IOServer } }
-      ).server?.io?.emit(ADD_SHIFT_VOLUNTEER_RES, {
+      const io = (res.socket as unknown as { server?: { io?: IOServer } })
+        .server?.io;
+      if (replaceTimePositionId) {
+        io?.emit(REMOVE_SHIFT_VOLUNTEER_RES, {
+          shiftboardId,
+          timePositionId: replaceTimePositionId,
+        });
+      }
+      io?.emit(ADD_SHIFT_VOLUNTEER_RES, {
         // placeholder; clients revalidate right after (true = show nothing)
         bsSigned: true,
         isCheckedIn: check.isCheckedIn,
