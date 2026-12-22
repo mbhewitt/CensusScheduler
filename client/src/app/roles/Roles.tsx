@@ -97,17 +97,24 @@ export const Roles = () => {
     id,
     name,
   }: IRoleDisplay) => {
-    const { path, what } = {
-      discord: { path: "discord", what: "Discord sync" },
-      display: { path: "display", what: "account page display" },
-      positionSetup: { path: "position-setup", what: "position setup" },
+    // written out in full so tests/unit/apiParity sees each route is called
+    const { url, what } = {
+      discord: { url: `/api/roles/${id}/discord`, what: "Discord sync" },
+      display: {
+        url: `/api/roles/${id}/display`,
+        what: "account page display",
+      },
+      positionSetup: {
+        url: `/api/roles/${id}/position-setup`,
+        what: "position setup",
+      },
     }[field];
     try {
       const body: IReqRoleDisplayItem = {
         checked,
       };
 
-      await fetcherTrigger(`/api/roles/${id}/${path}`, {
+      await fetcherTrigger(url, {
         arg: {
           body,
           draft: {

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import {
   ADMIN_VOLUNTEER,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
   ROLE_ADMIN_ID,
   ROLE_SUPER_ADMIN_ID,
   makeTestVolunteer,
@@ -37,6 +38,10 @@ test.describe.serial("role display vs position setup (#597)", () => {
     await insertVolunteer(ADMIN_VOLUNTEER);
     await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_ADMIN_ID);
     await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_SUPER_ADMIN_ID);
+    await assignRole(
+      ADMIN_VOLUNTEER.shiftboardId,
+      ROLE_BEHAVIORAL_STANDARDS_ID
+    );
     await insertRole(ROLE_ID, ROLE);
     await assignRole(volunteer.shiftboardId, ROLE_ID);
   });
