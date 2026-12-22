@@ -99,6 +99,7 @@ export const ShiftPositionsUpdate = ({
         role: { name: roleName },
         hiddenRole: { name: hiddenRoleName },
         startTimeOffset,
+        grantRoleIds,
       } = dataCurrent;
 
       reset({
@@ -111,6 +112,7 @@ export const ShiftPositionsUpdate = ({
         role: { name: roleName },
         hiddenRole: { name: hiddenRoleName },
         startTimeOffset,
+        grantRoleIds,
       });
     }
   }, [dataCurrent, reset]);
@@ -145,6 +147,7 @@ export const ShiftPositionsUpdate = ({
             id: hiddenRoleIdFound,
           },
           startTimeOffset: v.startTimeOffset,
+          grantRoleIds: v.grantRoleIds,
         };
       };
       const body = bodyOf(formValues);

@@ -7,11 +7,20 @@ import type {
 } from "@/components/types/shifts/positions";
 import { actor } from "@/lib/actor";
 import { toDescriptionHtml } from "@/lib/content";
+import {
+  grantRoleIds,
+  grantRolesProblem,
+  savePositionGrantRoles,
+} from "@/lib/positionRoles";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { isName } from "@/lib/setupRules";
 import { pool } from "lib/database";
 
-const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
+const shiftPositions = async (
+  req: NextApiRequest,
+  res: NextApiResponse,
+  session: { shiftboardId: number }
+) => {
   const { positionId } = req.query;
 
   switch (req.method) {
@@ -53,7 +62,10 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
           hidden_role,
           shift_category,
         }: RowDataPacket) => {
-          const resShiftPositionItem: IResShiftPositionItem = {
+          const resShiftPositionItem: Omit<
+            IResShiftPositionItem,
+            "grantRoleIds"
+          > = {
             critical: Boolean(critical),
             endTimeOffset: end_time_offset,
             lead: Boolean(lead),
@@ -75,7 +87,10 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
         }
       );
 
-      return res.status(200).json(resShiftPositionFirst);
+      return res.status(200).json({
+        ...resShiftPositionFirst,
+        grantRoleIds: await grantRoleIds(Number(positionId)),
+      });
     }
 
     // patch
@@ -92,6 +107,7 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
         role: { id: roleId },
         hiddenRole: { id: hiddenRoleId } = { id: 0 },
         startTimeOffset,
+        grantRoleIds: grantIds,
       }: IReqShiftPositionItem = JSON.parse(req.body);
       // #852: the form's required fields
       if (!isName(positionName)) {
@@ -99,6 +115,12 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
           .status(400)
           .json({ statusCode: 400, message: "A name is required." });
       }
+      const problem = await grantRolesProblem(
+        session.shiftboardId,
+        Number(positionId),
+        grantIds
+      );
+      if (problem) return res.status(problem.statusCode).json(problem);
 
       await pool.query<RowDataPacket[]>(
         // must use backticks for "lead" keyword
@@ -116,6 +138,7 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
           positionId,
         ]
       );
+      await savePositionGrantRoles(Number(positionId), grantIds);
 
       return res.status(200).json({
         statusCode: 200,

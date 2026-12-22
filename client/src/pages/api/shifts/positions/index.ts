@@ -7,12 +7,17 @@ import type {
 } from "@/components/types/shifts/positions";
 import { actor } from "@/lib/actor";
 import { toDescriptionHtml } from "@/lib/content";
+import { grantRolesProblem, savePositionGrantRoles } from "@/lib/positionRoles";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { generateId } from "@/utils/generateId";
 import { isName } from "@/lib/setupRules";
 import { pool } from "lib/database";
 
-const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
+const shiftPositions = async (
+  req: NextApiRequest,
+  res: NextApiResponse,
+  session: { shiftboardId: number }
+) => {
   switch (req.method) {
     // get
     // ------------------------------------------------------------
@@ -54,6 +59,7 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
         role: { id: roleId },
         hiddenRole: { id: hiddenRoleId } = { id: 0 },
         startTimeOffset,
+        grantRoleIds: grantIds,
       }: IReqShiftPositionItem = JSON.parse(req.body);
       // #852: the form's required fields
       if (!isName(positionName)) {
@@ -61,6 +67,12 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
           .status(400)
           .json({ statusCode: 400, message: "A name is required." });
       }
+      const problem = await grantRolesProblem(
+        session.shiftboardId,
+        null,
+        grantIds
+      );
+      if (problem) return res.status(problem.statusCode).json(problem);
       const positionIdNew = await generateId(
         `SELECT position_type_id
         FROM op_position_type
@@ -83,6 +95,8 @@ const shiftPositions = async (req: NextApiRequest, res: NextApiResponse) => {
           startTimeOffset,
         ]
       );
+
+      await savePositionGrantRoles(Number(positionIdNew), grantIds);
 
       return res.status(201).json({
         statusCode: 201,

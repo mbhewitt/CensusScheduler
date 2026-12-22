@@ -333,6 +333,10 @@ export async function cleanupAllTestData(): Promise<void> {
   await db.execute("DELETE FROM op_shift_name WHERE shift_name_id >= ?", [
     base,
   ]);
+  await db.execute(
+    "DELETE FROM op_position_grant_roles WHERE position_type_id >= ?",
+    [base]
+  );
   await db.execute("DELETE FROM op_position_type WHERE position_type_id >= ?", [
     base,
   ]);

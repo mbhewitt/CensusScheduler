@@ -5,6 +5,7 @@ import { autoSetArrival } from "@/components/api/arrivalAutoSet";
 import { notifyRoundAssignments } from "@/components/api/assignmentNotify";
 import { checkShiftAdd, insertSignup } from "@/components/api/shiftAddRules";
 import { isAdmin } from "@/lib/authz";
+import { sendFormInvites } from "@/lib/formInvites";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
@@ -56,12 +57,19 @@ const publishHandler = async (
         skipped.push(`${shiftboardId} / ${timePositionId}: ${why}`);
         continue;
       }
-      await insertSignup(conn, shiftboardId, timePositionId, check.isCheckedIn);
+      const gaveRoles = await insertSignup(
+        conn,
+        shiftboardId,
+        timePositionId,
+        check.isCheckedIn
+      );
       await conn.query(
         "DELETE FROM op_lead_assignments WHERE shiftboard_id = ? AND time_position_id = ?",
         [shiftboardId, timePositionId]
       );
       await conn.commit();
+      // #807: a given role may be a form's invite role
+      if (gaveRoles) await sendFormInvites({ shiftboardId });
       added.set(shiftboardId, [
         ...(added.get(shiftboardId) ?? []),
         timePositionId,

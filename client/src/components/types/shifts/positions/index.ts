@@ -17,6 +17,8 @@ export interface IReqShiftPositionItem {
     id: number;
   };
   startTimeOffset: number;
+  // #807: given on sign-up or assignment
+  grantRoleIds?: number[];
 }
 export interface IResShiftPositionItem {
   critical: boolean;
@@ -34,11 +36,13 @@ export interface IResShiftPositionItem {
     name: string;
   };
   startTimeOffset: number;
+  grantRoleIds: number[];
 }
 
 // detaults
 // ------------------------------------------------------------
 export interface IResShiftPositionDefaults {
+  grantRoleList: IResShiftPositionRoleItem[];
   positionList: IResShiftPositionRowItem[];
   prerequisiteList: IResShiftPositionPrerequisiteItem[];
   roleList: IResShiftPositionRoleItem[];
