@@ -85,6 +85,18 @@ export const Saps = () => {
   );
   const { data: poolData } = useSWR<IResSapPool>(POOL_URL, fetcherGet);
 
+  // UX-44: hundreds of rows at the burn: search, and 50 to a page
+  const [peopleQuery, setPeopleQuery] = useState("");
+  const [sapQuery, setSapQuery] = useState("");
+  const foundPeople = (peopleData?.people ?? []).filter((p) =>
+    matches(peopleQuery, p.name, p.worldName, p.email)
+  );
+  const foundSaps = (poolData?.saps ?? []).filter((s) =>
+    matches(sapQuery, s.ticketId, s.sapDate, s.assignee, s.disposition)
+  );
+  const peoplePaged = usePaged(foundPeople);
+  const sapPaged = usePaged(foundSaps);
+
   // Per-row chosen date in the dropdown (defaults to "auto").
   const [dateChoice, setDateChoice] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<Record<string, boolean>>({});
@@ -121,18 +133,6 @@ export const Saps = () => {
     }, REFRESH_MS);
     return () => clearInterval(id);
   }, [mutate, uploading]);
-
-  // UX-44: hundreds of rows at the burn: search, and 50 to a page
-  const [peopleQuery, setPeopleQuery] = useState("");
-  const [sapQuery, setSapQuery] = useState("");
-  const foundPeople = (peopleData?.people ?? []).filter((p) =>
-    matches(peopleQuery, p.name, p.worldName, p.email)
-  );
-  const foundSaps = (poolData?.saps ?? []).filter((s) =>
-    matches(sapQuery, s.ticketId, s.sapDate, s.assignee, s.disposition)
-  );
-  const peoplePaged = usePaged(foundPeople);
-  const sapPaged = usePaged(foundSaps);
 
   if (peopleError) return <ErrorPage />;
   if (!peopleData) return <Loading />;
