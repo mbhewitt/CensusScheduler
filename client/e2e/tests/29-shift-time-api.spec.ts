@@ -7,9 +7,14 @@ import {
   getPool,
   insertFullShift,
   insertVolunteer,
+  assignRole,
 } from "../helpers/db";
 import { buildSessionCookieHeader } from "../helpers/session";
-import { FUTURE_SHIFT, makeTestVolunteer } from "../fixtures/test-data";
+import {
+  FUTURE_SHIFT,
+  makeTestVolunteer,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
+} from "../fixtures/test-data";
 
 // Mew 2026-11-28: Pumpkin creates and modifies shifts through
 // POST /api/shifts/types/{typeId}/times and PATCH …/times/{timeId}.
@@ -70,6 +75,7 @@ test.describe("Single shift-time API (Pumpkin)", () => {
     await cleanupCreated();
     await insertFullShift(MEETING);
     await insertVolunteer(volunteer);
+    await assignRole(volunteer.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
   });
 
   test.afterAll(async () => {

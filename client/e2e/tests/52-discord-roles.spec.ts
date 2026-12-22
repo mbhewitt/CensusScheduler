@@ -40,6 +40,7 @@ test.describe("Discord role sync feed (#414)", () => {
     await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_FORM_EDITOR_ID);
     await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
     await assignRole(SHIFT_VOLUNTEER.shiftboardId, ROLE_CORE_CREW_ID);
+    await assignRole(SHIFT_VOLUNTEER.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
     const db = getPool();
     await db.execute(
       "UPDATE op_volunteers SET discord_user_id = ? WHERE shiftboard_id = ?",

@@ -71,6 +71,7 @@ test.describe.serial("Lab data entry (#734)", () => {
     // a data-entry laptop is a provisioned device, so on-playa rules apply
     await assignRole(keyer, ROLE_BEHAVIORAL_STANDARDS_ID);
     await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_SUPER_ADMIN_ID);
+    await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
     await assignRole(statistician.shiftboardId, ROLE_STATISTICIAN_ID);
     await assignRole(statistician.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
   });
