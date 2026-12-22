@@ -84,7 +84,8 @@ export async function signUnsubscribeLinks(
   const url = `${plainUrl}?t=${unsubscribeToken(Number(mine.shiftboard_id), mine.email)}`;
   // the exact link only, never a longer path or one that has a query already
   const bare = new RegExp(
-    `${plainUrl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w/?#])`,
+    // a sentence may end right after the link, so "." only counts before a word
+    `${plainUrl.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w/?#-]|\\.\\w)`,
     "g"
   );
   return bodies.map((b) => b?.replace(bare, url));

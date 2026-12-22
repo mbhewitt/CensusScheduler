@@ -70,8 +70,9 @@ test("only the bare link to a single known address is signed", async () => {
     `go: ${url}\n`,
     `<a href="${url}">x</a>`,
   ]);
+  assert.deepEqual(await sign([`see ${PLAIN}.`]), [`see ${url}.`]);
   // longer paths and links that already have a query are left alone
-  const other = `${PLAIN}-help ${PLAIN}/x ${PLAIN}?a=1`;
+  const other = `${PLAIN}-help ${PLAIN}.html ${PLAIN}/x ${PLAIN}?a=1`;
   assert.deepEqual(await sign([other]), [other]);
   // nobody, or a different account than the recipient: left for sign-in
   assert.deepEqual(await sign([PLAIN], {}, []), [PLAIN]);
