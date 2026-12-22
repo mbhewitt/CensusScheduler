@@ -26,6 +26,13 @@ const statistician = makeTestVolunteer({
   email: "e2e-viewer@test.local",
   passcode: "7560",
 });
+const outsider = makeTestVolunteer({
+  shiftboardId: 9_000_759,
+  playaName: "E2E Outsider",
+  worldName: "Outside Tester",
+  email: "e2e-outsider@test.local",
+  passcode: "7590",
+});
 const keyer = SHIFT_VOLUNTEER.shiftboardId;
 const laptop = buildDeviceCookieValue("e2e-laptop-56", undefined, "data-entry");
 const year = 2026;
@@ -54,7 +61,9 @@ test.describe("Data entry: who sees what (#1061)", () => {
   test.beforeAll(async ({ playwright }) => {
     await cleanupAllTestData();
     await wipe();
-    for (const v of [SHIFT_VOLUNTEER, statistician]) await insertVolunteer(v);
+    for (const v of [SHIFT_VOLUNTEER, statistician, outsider])
+      await insertVolunteer(v);
+    await assignRole(outsider.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
     await assignRole(keyer, ROLE_DATA_ENTRY_ID);
     await assignRole(keyer, ROLE_BEHAVIORAL_STANDARDS_ID);
     await assignRole(statistician.shiftboardId, ROLE_STATISTICIAN_ID);
@@ -97,6 +106,14 @@ test.describe("Data entry: who sees what (#1061)", () => {
     await page.goto("/data-entry");
     await expect(
       page.getByText("only on the lab's data-entry laptops")
+    ).toBeVisible();
+  });
+
+  test("someone with no data entry access is told so", async ({ page }) => {
+    await signInAs(page, outsider);
+    await page.goto("/data-entry");
+    await expect(
+      page.getByText("You do not have access to data entry.")
     ).toBeVisible();
   });
 

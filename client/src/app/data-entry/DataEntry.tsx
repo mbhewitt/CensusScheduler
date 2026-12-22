@@ -613,7 +613,9 @@ export const DataEntry = () => {
           <Alert severity="info">
             {access.export
               ? "Use the downloads below."
-              : "Keying survey forms works only on the lab's data-entry laptops."}
+              : access.laptopNeeded
+                ? "Keying survey forms works only on the lab's data-entry laptops."
+                : "You do not have access to data entry."}
           </Alert>
         ) : (
           <Tabs onChange={(_, v) => setTab(v)} sx={{ mb: 2 }} value={current}>

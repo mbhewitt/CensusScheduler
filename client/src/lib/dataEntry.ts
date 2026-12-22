@@ -21,6 +21,7 @@ export interface EntryAccess {
   device: boolean; // this is a data-entry laptop
   export: boolean;
   key: boolean; // key and fix their own forms (on a laptop)
+  laptopNeeded: boolean; // may key or lead, but this is not such a laptop
   lead: boolean; // fix forms from shifts they lead (on a laptop)
   view: boolean; // see every form, read-only
 }
@@ -41,6 +42,7 @@ export const entryAccess = async (
     device,
     export: exp,
     key: device && key,
+    laptopNeeded: !device && (key || lead),
     lead: device && lead,
     view,
   };
