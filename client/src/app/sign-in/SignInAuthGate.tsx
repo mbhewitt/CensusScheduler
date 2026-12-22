@@ -8,6 +8,7 @@ import { Loading } from "@/components/general/Loading";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { checkIsAuthenticated } from "@/utils/checkIsRoleExist";
+import { safeReturnTo } from "@/utils/safeReturnTo";
 
 export const SignInAuthGate = () => {
   // context
@@ -36,12 +37,7 @@ export const SignInAuthGate = () => {
 
   useEffect(() => {
     if (isAuthenticated) {
-      const returnTo = searchParams?.get("returnTo");
-      if (returnTo && returnTo.startsWith("/")) {
-        router.push(returnTo);
-      } else {
-        router.push(`/volunteers/${shiftboardId}/info`);
-      }
+      router.push(safeReturnTo(searchParams?.get("returnTo"), shiftboardId));
     }
   }, [isAuthenticated, router, searchParams, shiftboardId]);
 
