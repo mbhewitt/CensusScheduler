@@ -112,7 +112,10 @@ test.describe("drafts (#907)", () => {
     await expect(card.locator("del")).toHaveText(FUTURE_SHIFT.categoryName);
     await expect(card.locator("ins")).toHaveText("E2E Draft 2");
     await card.getByRole("button", { name: "Publish" }).click();
-    await expect(page.getByText(/published/)).toBeVisible();
+    // the toast, not the page's intro, which also says "published"
+    await expect(page.locator("#notistack-snackbar")).toHaveText(
+      / published$/
+    );
     await expect.poll(categoryName).toBe("E2E Draft 2");
     await expect(card).toHaveCount(0);
   });
