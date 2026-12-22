@@ -35,7 +35,7 @@ const setUp = () => {
   mkdirSync(join(root, "bin"));
   writeFileSync(
     join(root, "bin", "sudo"),
-    `#!/bin/sh\necho "$@" >> "${root}/sudo.log"\n`
+    `#!/bin/sh\necho "$@" >> "${root}/sudo.log"\n# read stdin like docker exec -i, or the writer dies of a broken pipe\ncat > /dev/null\n`
   );
   chmodSync(join(root, "bin", "sudo"), 0o755);
 
