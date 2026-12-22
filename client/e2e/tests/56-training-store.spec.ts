@@ -20,9 +20,9 @@ const admin = { cookie: buildSessionCookieHeader(1) };
 const TABLES = ["op_training_docs", "op_training_keys", "op_training_media"];
 const read = (...p: string[]) => fs.readFileSync(path.join(...p), "utf8");
 
-// yarn training:import / training:export, against the test database. Not
-// spawnSync: a blocked worker misses the server closing idle connections.
-const run = async (...args: string[]) => {
+// the training:* scripts, against the test database. Not spawnSync: a blocked
+// worker misses the server closing idle connections.
+const script = async (file: string, args: string[]) => {
   const env = { ...process.env };
   for (const k of ["HOST", "PORT", "DATABASE", "USER", "PASSWORD"]) {
     const v = process.env[`TEST_MYSQL_${k}`];
@@ -31,7 +31,7 @@ const run = async (...args: string[]) => {
   try {
     const { stderr, stdout } = await promisify(execFile)(
       "npx",
-      ["tsx", "scripts/training-content.ts", ...args],
+      ["tsx", file, ...args],
       { cwd: client, env }
     );
     return { ok: true, out: `${stdout}${stderr}` };
@@ -40,6 +40,8 @@ const run = async (...args: string[]) => {
     return { ok: false, out: `${stdout}${stderr}` };
   }
 };
+const run = (...args: string[]) =>
+  script("scripts/training-content.ts", args);
 const ok = async (...args: string[]) => {
   const r = await run(...args);
   expect(r.ok, r.out).toBe(true);
@@ -374,5 +376,63 @@ test.describe.serial("training content store (#978)", () => {
       "SELECT path FROM op_training_docs WHERE path = 'courses/sample.json'"
     );
     expect(rows).toHaveLength(0);
+  });
+
+  test("a Google Doc pulls into a draft; importing it publishes (#956)", async ({
+    page,
+    request,
+  }) => {
+    await clear();
+    await ok("import", sample);
+    // someone has published an edit of the first page's text on the site
+    await getPool().execute(
+      `INSERT INTO op_content (slug, html, is_draft, valid_from)
+       VALUES ('training.sample.9100001', '<p>E2E edited</p>', FALSE, NOW())`
+    );
+    const doc = path.join(client, "e2e/fixtures/training-doc/Sample.html");
+    const pull = async (draft: string) => {
+      const r = await script("scripts/training-from-doc.ts", [
+        doc,
+        "sample",
+        draft,
+      ]);
+      expect(r.ok, r.out).toBe(true);
+      return r.out;
+    };
+    const draft = tmp();
+    const out = await pull(draft);
+    expect(out).toContain('+ new page "After the pond"');
+    expect(out).toContain("+ Bring a clicker, a towel and a hat.");
+    expect(out).toContain("the site keeps showing that text:\n  Overview");
+
+    // a draft publishes nothing
+    const url = "/training/courses/sample.json";
+    const live = async () => (await request.get(url)).text();
+    expect(await live()).toBe(read(sample, "courses/sample.json"));
+    const again = await script("scripts/training-from-doc.ts", [
+      doc,
+      "sample",
+      draft,
+    ]);
+    expect(again.out).toContain("is not empty");
+
+    await ok("import", draft);
+    const course = JSON.parse(await live());
+    const [gear] = course.sections[0].lessons;
+    expect(gear.id).toBe(9100003);
+    expect(course.ungroupedQuizzes[0].id).toBe(9100004);
+    const image = gear.blocks.find((b: { type: string }) => b.type === "image");
+    expect((await request.get(image.src)).status()).toBe(200);
+    const index = await (await request.get("/training/index.json")).json();
+    expect(index.courses[0].counts.lessons).toBe(2);
+
+    await page.goto("/training/sample");
+    await expect(
+      page.getByText("Bring a clicker, a towel and a hat.")
+    ).toBeVisible();
+    await expect(page.getByText("Write the tally down.")).toBeVisible();
+    await expect(page.getByText("Editor note")).toHaveCount(0);
+
+    expect(await pull(tmp())).toContain("no changes");
   });
 });

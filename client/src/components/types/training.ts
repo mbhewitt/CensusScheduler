@@ -36,6 +36,8 @@ export interface INode {
   attachments: { name: string; href: string }[];
   blocks: IBlock[];
   updatedAt: string;
+  /** the Google Doc heading the page was pulled from (#956) */
+  docHeading?: string;
 }
 
 export type IQuiz = INode & { questions: IQuestion[] };
