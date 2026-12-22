@@ -52,6 +52,7 @@ import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
 import type { IReqSwitchValues, ISwitchValues } from "@/components/types";
 import { DraftBanner } from "@/components/drafts/DraftBanner";
+import { PositionDescription } from "@/app/shifts/[timeId]/volunteers/PositionDescription";
 import type {
   IResShiftPositionCountItem,
   IResShiftVolunteerInformation,
@@ -447,7 +448,19 @@ export const ShiftVolunteers = ({
   const columnListPositions = [
     {
       name: "Name",
-      options: { sortThirdClickReset: true },
+      options: {
+        // the cell's value stays the name, so sorting still works
+        customBodyRenderLite: (dataIndex: number) => {
+          const position = dataShiftVolunteersItem.positionList[dataIndex];
+          return (
+            <>
+              {position.positionName}
+              <PositionDescription text={position.positionDetails} />
+            </>
+          );
+        },
+        sortThirdClickReset: true,
+      },
     },
     {
       name: "Filled / Total",
@@ -928,6 +941,7 @@ export const ShiftVolunteers = ({
               {dataShiftVolunteersItem.positionList.map(
                 ({
                   csp,
+                  positionDetails,
                   positionName,
                   slotsFilled,
                   slotsTotal,
@@ -954,6 +968,7 @@ export const ShiftVolunteers = ({
                     >
                       {slotsFilled} / {slotsTotal} · CSP {csp}
                     </Typography>
+                    <PositionDescription text={positionDetails} />
                   </Box>
                 )
               )}
