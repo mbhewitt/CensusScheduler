@@ -7,6 +7,7 @@ import type {
 } from "@/components/types/volunteers";
 import { ROLE_CORE_CREW_ID } from "@/constants";
 import { isAdmin } from "@/lib/authz";
+import { isProvisionedDevice } from "@/lib/device";
 import { readSessionFromRequest } from "@/lib/session";
 import { pool } from "lib/database";
 
@@ -15,6 +16,15 @@ const volunteers = async (req: NextApiRequest, res: NextApiResponse) => {
     // get
     // ------------------------------------------------------------
     case "GET": {
+      // Signed out, only a provisioned device (the passcode sign-in
+      // autocomplete) gets the list; the same check /api/sign-in makes.
+      const session = await readSessionFromRequest(req);
+      if (!session && !isProvisionedDevice(req.cookies)) {
+        return res
+          .status(401)
+          .json({ statusCode: 401, message: "Authentication required" });
+      }
+
       const { filter } = req.query;
       let dbVolunteerList: RowDataPacket[] = [];
 
@@ -110,7 +120,6 @@ const volunteers = async (req: NextApiRequest, res: NextApiResponse) => {
 
       // #852: signed out (the sign-in page, on-playa walk-ups) gets names
       // only; roles are for signed-in screens
-      const session = await readSessionFromRequest(req);
       if (!session) {
         return res
           .status(200)
