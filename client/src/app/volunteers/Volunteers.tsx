@@ -3,7 +3,7 @@
 import { Chat as ChatIcon } from "@mui/icons-material";
 import { Box, Chip, Container, Typography } from "@mui/material";
 import { green, grey, red } from "@mui/material/colors";
-import { FilterType } from "mui-datatables";
+import { FilterType, MUIDataTableOptions } from "mui-datatables";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
 
@@ -17,6 +17,7 @@ import {
   setCellHeaderPropsCenter,
   setCellPropsCenter,
 } from "@/utils/setCellPropsCenter";
+import { VOLUNTEERS_LIST_STATE_KEY } from "@/utils/resetFilterList";
 
 const sortCompareShiftCount = (order: string) => {
   return (
@@ -221,7 +222,30 @@ export const Volunteers = () => {
       ];
     }
   );
-  const optionListCustom = {
+  // #636: the search and filters survive opening a volunteer and coming back.
+  // Read after the data check above, so this only runs in the browser.
+  const saved: { filterList?: string[][]; searchText?: string | null } =
+    JSON.parse(sessionStorage.getItem(VOLUNTEERS_LIST_STATE_KEY) ?? "{}");
+  const columnListSaved = columnList.map((column, index) => ({
+    ...column,
+    options: { ...column.options, filterList: saved.filterList?.[index] },
+  }));
+
+  const optionListCustom: MUIDataTableOptions = {
+    onTableChange: (_, { filterList, searchText }) => {
+      sessionStorage.setItem(
+        VOLUNTEERS_LIST_STATE_KEY,
+        JSON.stringify({ filterList, searchText })
+      );
+    },
+    // #636: everyone on one page; search is the way to find a person
+    pagination: false,
+    searchAlwaysOpen: true,
+    searchPlaceholder: "Search by name",
+    // no autofocus (it would raise the keyboard on tablets and phones);
+    // type=search gives the browser's own clear button
+    searchProps: { autoFocus: false, type: "search" },
+    searchText: saved.searchText ?? "",
     onRowClick: (row: string[]) => {
       router.push(`/volunteers/${row[0]}/info`);
     },
@@ -253,7 +277,7 @@ export const Volunteers = () => {
       <Container component="main">
         <Box component="section">
           <DataTable
-            columnList={columnList}
+            columnList={columnListSaved}
             dataTable={dataTable}
             optionListCustom={optionListCustom}
           />
