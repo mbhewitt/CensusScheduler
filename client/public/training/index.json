@@ -79,6 +79,20 @@
         "questions": 0
       },
       "file": "/training/courses/data-entry.json"
+    },
+    {
+      "slug": "gate-sampling-lead",
+      "title": "Gate Sampling Shift Lead",
+      "summary": "For Gate Sampling Shift Leads: the whole shift, from binder pickup to handing in the data.",
+      "image": null,
+      "counts": {
+        "sections": 8,
+        "lessons": 57,
+        "quizzes": 8,
+        "questions": 20
+      },
+      "file": "/training/courses/gate-sampling-lead.json",
+      "appOnly": true
     }
   ]
 }

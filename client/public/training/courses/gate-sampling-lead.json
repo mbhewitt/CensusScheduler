@@ -1,0 +1,3090 @@
+{
+  "slug": "gate-sampling-lead",
+  "spaceId": 0,
+  "title": "Gate Sampling Shift Lead",
+  "titleFromHive": "",
+  "titleWasTruncatedInHive": false,
+  "summary": "For Gate Sampling Shift Leads: the whole shift, from binder pickup to handing in the data.",
+  "sourceUrl": "",
+  "exportedAt": "2026-12-21T00:00:00Z",
+  "overview": {
+    "id": 7100001,
+    "slug": "gate-sampling-lead-leading-a-gate-sampling-shift-7100001",
+    "title": "Leading a Gate sampling shift",
+    "position": 1,
+    "image": null,
+    "audio": [],
+    "attachments": [],
+    "blocks": [
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "What this course covers"
+      },
+      {
+        "type": "paragraph",
+        "text": "This course walks you through a Gate Sampling shift in the order you will live it: before the shift, check-in and the meal, the drive out, setting up, running it, problems, and closing."
+      },
+      {
+        "type": "paragraph",
+        "text": "Gate sampling is how BRC Census surveys people as they drive into BRC (Black Rock City). As a Shift Lead your key jobs are:"
+      },
+      {
+        "type": "list",
+        "ordered": false,
+        "items": [
+          "Protecting your team in a hazardous environment by making sure everyone follows safety procedures.",
+          "Making sure each volunteer feels welcomed, prepared, trusted, valued and proud of what they contribute.",
+          "Providing your team with the supplies they need to do their jobs well.",
+          "Safeguarding the data by doing your best to see that it is collected and recorded correctly."
+        ]
+      },
+      {
+        "type": "paragraph",
+        "text": "Before this course, work through the Random Sampling Guide and the Random Sampling training that all volunteers get. They give you the terms and the method this course builds on."
+      },
+      {
+        "type": "paragraph",
+        "text": "Some details, especially radio channels and protocols, may turn out to be different once we arrive on playa. Your Shift Lead Binder holds a copy of the guide with changes noted. Before every shift, check its Post-Arrival Updates section. Notes can be added there at any time during the event."
+      },
+      {
+        "type": "document",
+        "title": "Gate Sampling Shift Lead Guide 2026 (the full guide)",
+        "href": "/training/guides/gate-sampling-shift-lead-guide-2026.pdf",
+        "sizeKb": 1854
+      }
+    ],
+    "updatedAt": "2026-12-21T00:00:00Z",
+    "source": "Gate Sampling Shift Lead Guide 2026, p.2 Overview; p.3 Post-Arrival Updates"
+  },
+  "sections": [
+    {
+      "id": 7100002,
+      "slug": "gate-sampling-lead-before-your-shift-7100002",
+      "title": "Before your shift",
+      "position": 1,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Collect everything your shift needs from the Data Entry Office and the Data Beast.",
+            "Sign out radios correctly.",
+            "Check and restock the sampling bags and the Data Beast."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Gate Sampling Shift Lead Guide 2026, p.8-9 Preparing For Your Shift",
+      "lessons": [
+        {
+          "id": 7100003,
+          "slug": "gate-sampling-lead-arrive-early-and-collect-your-binder-7100003",
+          "title": "Arrive early and collect your binder",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Arrive at Census Lab 30-45 minutes before the shift starts so there is time to get your supplies in order."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "From the Data Entry Office"
+            },
+            {
+              "type": "paragraph",
+              "text": "Collect the Gate Shift Lead Binder. It holds your Shift Roster and Gate Sampling Checklist, your shift's Panda pass for meals, a copy of the guide and other key documents. In its zippered pocket are the keys to the Data Beast (the Census transport vehicle) and a stopwatch."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Read the shift roster"
+            },
+            {
+              "type": "paragraph",
+              "text": "The roster tells you:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "whether to stop at Commissary (the staff dining hall) before or after sampling",
+                "what the skip numbers are",
+                "the anticipated interval number",
+                "who the driver and the other shift leads are"
+              ]
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Labels and envelopes"
+            },
+            {
+              "type": "paragraph",
+              "text": "Find the data collection labels for your shift near the binders and add them to your Shift Lead Notebook. The Data Collection Envelopes for Gate shifts are inside the Data Beast office drawers. A typical shift needs 20 labels and 10 envelopes: 2 labels and 1 envelope per lane."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.8 Preparing For Your Shift, steps 1-3"
+        },
+        {
+          "id": 7100004,
+          "slug": "gate-sampling-lead-radios-sign-out-and-check-7100004",
+          "title": "Radios: sign out and check",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Sign out three to four radios, even if there are only two Shift Leads. Check that every radio is fully charged."
+            },
+            {
+              "type": "paragraph",
+              "text": "Radios run about $1500 apiece and we do not want them to go missing. Fill out the Radio Plan and Sign-Out Sheet every time a radio is removed from, or returned to, the charging station."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Who carries them"
+            },
+            {
+              "type": "paragraph",
+              "text": "Every Gate team goes out with 3 or 4 radios. One stays with each Shift Lead for the whole shift. If there is one more radio than there are leads, it can stay with the Data Beast driver."
+            },
+            {
+              "type": "paragraph",
+              "text": "In transit, the lead riding in the cab holds two radios: one stays on the Census home channel, the other is used to reach Gate, Lighthouse and other channels. Radio use and channels are covered later in this course."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "A note on driving"
+            },
+            {
+              "type": "paragraph",
+              "text": "It is not safe to use a radio while driving, so the driver does not handle radio traffic. A Shift Lead always rides in the cab to do it."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.8 step 4; p.13 Using the Radio"
+        },
+        {
+          "id": 7100005,
+          "slug": "gate-sampling-lead-sampling-bags-7100005",
+          "title": "Sampling bags",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The sampling bags are on the lower level of the Data Beast, in three labeled boxes along with the Traffic Tamer props. Bags are tagged 1a-10a and 1b-10b. If a bag is missing, report it to the Sampling Coordinator."
+            },
+            {
+              "type": "paragraph",
+              "text": "Make sure the bags are restocked before you leave. If the previous shift did not restock them, do it from the supplies in the Data Beast office drawers. Each bag should hold:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "1 clicker for each lane, typically in the 'a' bag, working and set to zero (test it)",
+                "about 70 blank sampling forms",
+                "about 6-10 mechanical pencils that work and have lead",
+                "about 80 stickers",
+                "about 100 data sheets with fun facts from last year",
+                "1 sampling script",
+                "1 interval card set"
+              ],
+              "key": "numbers"
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Marked-up forms"
+            },
+            {
+              "type": "paragraph",
+              "text": "If you find a marked-up form from a previous shift, check it carefully. If it holds participant data, hand it to the Sampling or Data Entry Coordinator. If someone only pre-marked the top of the form, it can be discarded."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.8-9 steps 5"
+        },
+        {
+          "id": 7100006,
+          "slug": "gate-sampling-lead-check-the-data-beast-7100006",
+          "title": "Check the Data Beast",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Check the Data Beast for MOOP (matter out of place: anything that should not be on the playa), then make sure it is stocked."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Drinking water"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Low, and your shift begins with a meal: refill it at Commissary.",
+                "Low, and your shift ends with a meal: ask a Census Lab resident for help getting it refilled before your shift."
+              ]
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Office drawers"
+            },
+            {
+              "type": "paragraph",
+              "text": "They should contain:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "extra stickers, data sheets and about 500 sampling forms for restocking bags after data collection",
+                "extra clickers and pencils",
+                "Traffic Tamer lighted traffic batons",
+                "extra personal lighting for samplers, for night shifts",
+                "emergency snacks, to be used only if the shift is delayed"
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.9 step 6"
+        },
+        {
+          "id": 7100007,
+          "slug": "gate-sampling-lead-recap-before-your-shift-7100007",
+          "title": "Recap: Before your shift",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Arrive 30-45 minutes early; binder, roster and labels come first.",
+                "Sign every radio in and out on the Radio Plan and Sign-Out Sheet.",
+                "Bags restocked, clickers at zero, water and drawers checked."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.8-9 Preparing For Your Shift"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7100008,
+          "slug": "gate-sampling-lead-check-yourself-before-your-shift-7100008",
+          "title": "Check yourself: Before your shift",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.8-9 Preparing For Your Shift",
+          "questions": [
+            {
+              "id": 7101001,
+              "text": "You open the sampling bags and find that the last shift did not restock them. You leave in 20 minutes. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110001,
+                  "text": "Take only the bags that still look full and close the other lanes"
+                },
+                {
+                  "id": 7110002,
+                  "text": "Ask the Sampling Coordinator to restock them while your shift is out"
+                },
+                {
+                  "id": 7110003,
+                  "text": "Go out as they are so you leave on time, and share forms between lanes if a team runs short"
+                },
+                {
+                  "id": 7110004,
+                  "text": "Restock the bags from the supplies in the Data Beast office drawers before you leave"
+                }
+              ],
+              "after": 7100005
+            },
+            {
+              "id": 7101002,
+              "text": "Restocking, you find a form from an earlier shift with a participant's answers filled in. What happens to it?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110005,
+                  "text": "Discard it, since that shift's envelopes are already closed"
+                },
+                {
+                  "id": 7110006,
+                  "text": "Put it back in the bag so this shift turns it in with its own forms"
+                },
+                {
+                  "id": 7110007,
+                  "text": "Hand it to the Sampling or Data Entry Coordinator"
+                },
+                {
+                  "id": 7110008,
+                  "text": "Add it to your own shift's envelope for that lane"
+                }
+              ],
+              "after": 7100005
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7100009,
+      "slug": "gate-sampling-lead-check-in-and-the-meal-7100009",
+      "title": "Check-in and the meal",
+      "position": 2,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Check volunteers in, check their gear and take the roll.",
+            "Handle having too few or too many people.",
+            "Get the whole team through Commissary and back on the Data Beast."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Gate Sampling Shift Lead Guide 2026, p.9-11 Beginning Your Shift; Visiting the Commissary",
+      "lessons": [
+        {
+          "id": 7100010,
+          "slug": "gate-sampling-lead-check-in-and-gear-7100010",
+          "title": "Check-in and gear",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "As volunteers arrive, remind them to check in on the tablet so their shift is recorded. You will practice this in the on-playa training."
+            },
+            {
+              "type": "paragraph",
+              "text": "Once they have arrived, make sure everyone has:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "a lab coat with a Census patch (they may borrow one from the rack if they do not have their own)",
+                "their Census name badge",
+                "a water bottle",
+                "goggles, a dust mask, chapstick and the like",
+                "closed-toed shoes",
+                "daytime: sunscreen and/or a hat",
+                "evening: a headlamp and other personal lighting"
+              ]
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Set the tone"
+            },
+            {
+              "type": "paragraph",
+              "text": "You set the tone for everyone on the shift. Be kind, friendly, welcoming and enthusiastic, and others will follow your lead. Everyone here, you included, is a volunteer."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.9 Beginning Your Shift, steps 1-2"
+        },
+        {
+          "id": 7100011,
+          "slug": "gate-sampling-lead-roll-call-7100011",
+          "title": "Roll call",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Do a roll call of all volunteers, and give one last reminder to check in on the tablet: if they miss this step, their volunteer work may not be recorded."
+            },
+            {
+              "type": "paragraph",
+              "text": "Check in with each sampler and make notes as needed on the shift roster. In the first column, \"P/L/C/NS\", note for each volunteer:"
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "P",
+                  "Present"
+                ],
+                [
+                  "L",
+                  "Late"
+                ],
+                [
+                  "C",
+                  "Cancel"
+                ],
+                [
+                  "NS",
+                  "No-show"
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "The fourth column gives an experience score for how many times they have sampled with us. It adds up the total number of shifts they have done, plus extra points if their last shift was this year."
+            },
+            {
+              "type": "paragraph",
+              "text": "The score is not the whole story. Also ask whether they feel prepared, have any concerns, or prefer a particular role."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.9-10 Beginning Your Shift, step 3"
+        },
+        {
+          "id": 7100012,
+          "slug": "gate-sampling-lead-too-few-or-too-many-7100012",
+          "title": "Too few or too many",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Check that you have the minimum number of samplers for the shift: typically 20, unless the shift is on a date where Gate is running with 5 lanes (see the page about lanes)."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Short of samplers"
+            },
+            {
+              "type": "paragraph",
+              "text": "Ask any member of Census Leadership you can find to help you recruit more Census Lab residents to fill in."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "More than you need"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Ask 2-5 of the extra people (depending on the size of the shift) to come as extra hands. They help give breaks and may step into the Traffic Tamer role.",
+                "With 6 or more extra, consider releasing a few so you do not have more volunteers than you need.",
+                "The Data Beast holds about 30 people comfortably. Once you hit capacity, release anyone beyond it."
+              ]
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Headcount"
+            },
+            {
+              "type": "paragraph",
+              "text": "After boarding the Data Beast, count everyone: samplers, Traffic Tamers, Shift Leads and the driver. Nothing may trail outside the Data Beast, and everyone's feet, hands and belongings must be safely inside its shelter."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.10 steps 4-5"
+        },
+        {
+          "id": 7100013,
+          "slug": "gate-sampling-lead-getting-to-commissary-7100013",
+          "title": "Getting to Commissary",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Each shift either begins or ends with a meal, inside the four-hour shift window, at Commissary, the staff dining hall. The top of the shift roster gives the meal plan."
+            },
+            {
+              "type": "paragraph",
+              "text": "Commissary is on 5:30 between E and G."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Meal before the shift"
+            },
+            {
+              "type": "paragraph",
+              "text": "Leave Census Lab and take the road around Center Camp Cafe toward 3:00, follow the side road (A) out to 5:30, turn right down 5:30 and park at 5:30 and E, next to the black partitions."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Meal after the shift"
+            },
+            {
+              "type": "paragraph",
+              "text": "Go up 6:00 (away from Greeters HQ and back toward Center Camp), turn right on E, then right on 5:30, and park at 5:30 and E, next to the black partitions."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "The Panda pass"
+            },
+            {
+              "type": "paragraph",
+              "text": "New in 2026: Commissary uses one Panda pass per shift in place of individual meal tickets (pogs). Use the shift roster to count how many meals you need, one per volunteer. One Shift Lead goes in first and shows the Panda pass to the staff while volunteers file in and are scanned."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.10 Visiting the Commissary"
+        },
+        {
+          "id": 7100014,
+          "slug": "gate-sampling-lead-running-the-meal-7100014",
+          "title": "Running the meal",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Tell volunteers what to expect before they go in."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Everyone must have nipples and bottom bits covered before entering (State of Nevada rules). Ask them to keep lab coats on so you can find and count them.",
+                "They wash their hands, get scanned in, get food and sit together.",
+                "Tell them the End Meal Time from the roster: the time everyone is gathered in the shaded area just outside the exit, done with dishes, porta-potties and water.",
+                "One lead watches people leave the food service area so nobody is left behind.",
+                "Warn the group about 15 minutes before End Meal Time. The nearest porta-potties are just outside the exit, to the left.",
+                "Ask everyone to check they have not left anything behind.",
+                "If your shift begins with a meal and water is low, refill at the station outside Commissary. Anyone with a Commissary ice pass can also get an ice block there.",
+                "Do one more headcount, driver included, before the Data Beast pulls away, with nothing trailing outside."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.10-11 Visiting the Commissary, steps 1-7"
+        },
+        {
+          "id": 7100015,
+          "slug": "gate-sampling-lead-recap-check-in-and-the-meal-7100015",
+          "title": "Recap: Check-in and the meal",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Tablet check-in, gear check, then P/L/C/NS on the roster.",
+                "Recruit if short; take a few extras; release beyond what the Data Beast holds.",
+                "Panda pass, covered up, a clear End Meal Time, and a headcount before moving."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.9-11 Beginning Your Shift; Visiting the Commissary"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7100016,
+          "slug": "gate-sampling-lead-check-yourself-check-in-and-the-meal-7100016",
+          "title": "Check yourself: Check-in and the meal",
+          "position": 7,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.9-11 Beginning Your Shift; Visiting the Commissary",
+          "questions": [
+            {
+              "id": 7101003,
+              "text": "It is ten minutes to departure and you are well under the minimum number of samplers. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110009,
+                  "text": "Wait for the missing people and leave whenever they arrive"
+                },
+                {
+                  "id": 7110010,
+                  "text": "Leave on time and give each sampler a whole lane to themselves, with the Shift Leads covering any lane left over"
+                },
+                {
+                  "id": 7110011,
+                  "text": "Ask any member of Census Leadership you can find to help recruit Census Lab residents to fill in"
+                },
+                {
+                  "id": 7110012,
+                  "text": "Cancel the shift and release the volunteers who did show up"
+                }
+              ],
+              "after": 7100012
+            },
+            {
+              "id": 7101004,
+              "text": "Eight more volunteers than you need have turned up, all keen. What is the guide's advice?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110013,
+                  "text": "Keep a few as extra hands for breaks and Traffic Taming, and consider releasing the rest"
+                },
+                {
+                  "id": 7110014,
+                  "text": "Release every extra person so the team is exactly the minimum"
+                },
+                {
+                  "id": 7110015,
+                  "text": "Open lanes 6-10 so everyone has a lane to sample"
+                },
+                {
+                  "id": 7110016,
+                  "text": "Take all of them, since more samplers always means more forms and nobody likes to be sent home"
+                }
+              ],
+              "after": 7100012
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7100017,
+      "slug": "gate-sampling-lead-the-drive-out-and-the-radio-7100017",
+      "title": "The drive out and the radio",
+      "position": 3,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Split the leads between the cab and the back of the Data Beast.",
+            "Use the radio the way Census does.",
+            "Make the Lighthouse and Gate calls word for word."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Gate Sampling Shift Lead Guide 2026, p.11-16 Traveling to the Sampling Point; Using the Radio",
+      "lessons": [
+        {
+          "id": 7100018,
+          "slug": "gate-sampling-lead-who-rides-where-7100018",
+          "title": "Who rides where",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Before you leave for the Sampling Point, decide who takes which role in transit."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "In the cab"
+            },
+            {
+              "type": "paragraph",
+              "text": "One Shift Lead who is comfortable with radios rides with the driver, holding two radios: one stays on the Census channel at all times, the other is used for Gate, Lighthouse and other channels."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "In the back"
+            },
+            {
+              "type": "paragraph",
+              "text": "The other lead or leads ride in the Data Beast, assigning samplers to lanes and quizzing them. At least one of them keeps a radio to talk to the cab."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Two leads: the one in back has a radio and watches both upstairs and downstairs. Ask the most experienced samplers to help quiz.",
+                "Three leads: one downstairs and one on top with the volunteers riding there. At least one should have a radio, ideally both."
+              ]
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Before the Data Beast moves"
+            },
+            {
+              "type": "paragraph",
+              "text": "Every time, the leads in back use their radios to confirm that all volunteers are present and seated inside, with nothing trailing outside."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.11-12 Traveling to the Sampling Point; p.13 Safety"
+        },
+        {
+          "id": 7100019,
+          "slug": "gate-sampling-lead-quiz-your-samplers-on-the-way-7100019",
+          "title": "Quiz your samplers on the way",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The drive is your review time."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Have volunteers practice the script with each other. Stress the critical points: \"confidential\" and \"voluntary\".",
+                "Ask about the safety rules: \"eyes front\", where the safe zone is, and \"vehicles should stop at the sampling point, not before\".",
+                "Review the terms: skip number, interval number, lane number.",
+                "Give examples such as \"two adults, one refusal\" or \"two adults, one child\" and have people call out what they would write on each part of the form."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "If they seem ready, ask them to think about which role suits them best for the rest of the drive: Traffic Tamer, the sampler who talks with participants, or the sampler who looks after the forms and the clicker."
+            },
+            {
+              "type": "paragraph",
+              "text": "Tell them you will try to honor preferences, but everyone should be ready to do any job if the need arises. This is also their chance to ask questions."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.12"
+        },
+        {
+          "id": 7100020,
+          "slug": "gate-sampling-lead-how-to-talk-on-the-radio-7100020",
+          "title": "How to talk on the radio",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "On the Census home channel, your handle (the name you go by on the radio) is your name or playa name. When you talk to Gate, Lighthouse or another team, your handle is \"Census\"."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Wait until the channel is clear, then call: \"<who you want>, <who you want>, <your handle>\".",
+                "To answer a call: \"<caller>, go for <your handle>\".",
+                "In a conversation, end each statement with \"over\" so the other person knows you are waiting.",
+                "When you are done: \"<your handle> out, channel clear\".",
+                "Switching channels: wait for a break, then say \"<your handle> going to <channel name>\" so people can find you.",
+                "On the new channel: wait for a break, then \"<your handle> on comms\"."
+              ],
+              "key": "call"
+            },
+            {
+              "type": "paragraph",
+              "text": "Leave out radio jargon (\"10-9\", \"what's your 20\"), even if you know it. Others may not."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Keep it short"
+            },
+            {
+              "type": "paragraph",
+              "text": "Long conversations turn into static and block everyone else in Census. If something is complicated, use the radio to ask for a face-to-face."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.13 General Protocol"
+        },
+        {
+          "id": 7100021,
+          "slug": "gate-sampling-lead-channels-and-a-worked-example-7100021",
+          "title": "Channels and a worked example",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "Who",
+                  "Where"
+                ],
+                [
+                  "Census home channel",
+                  "zone Org 2, channel 27"
+                ],
+                [
+                  "Gate (\"Gate Ops\")",
+                  "zone Org 2, channel 19"
+                ],
+                [
+                  "Lighthouse",
+                  "zone Org 2, channel 18"
+                ]
+              ],
+              "key": "call"
+            },
+            {
+              "type": "paragraph",
+              "text": "Radios have several zones with several channels each; switching is shown at Shift Lead training, and a printout of the radio instructions is in the binder. After a call on another channel, switch back home."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Example: only one light tower"
+            },
+            {
+              "type": "paragraph",
+              "text": "You arrive and find one light tower, not two. You cannot deploy samplers until there is enough light, so you raise a teammate at Census Lab on the home channel:"
+            },
+            {
+              "type": "quote",
+              "text": "\"<Teammate>, <Teammate>, <your handle>.\" ... \"<your handle>, go for <Teammate>.\" ... \"I am at the Census Sampling Point and there is only one light tower. Do you know where the second one is? Over.\""
+            },
+            {
+              "type": "paragraph",
+              "text": "They ask you to radio HEAT, on a zone and channel they give you. You say you are leaving for HEAT, wait for a break there, then:"
+            },
+            {
+              "type": "quote",
+              "text": "\"HEAT, HEAT, Census.\" ... \"We are about to deploy Census volunteers at our Sampling Point on Gate Road, but we only have one light tower here and we need two. Can you send one over, please? Over.\""
+            },
+            {
+              "type": "paragraph",
+              "text": "Close with \"Census clear, going back to home channel Census\", switch back, and tell your teammate the news."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.13-14 Channels to Know; Sample Radio Exchange"
+        },
+        {
+          "id": 7100022,
+          "slug": "gate-sampling-lead-lighthouse-protocol-7100022",
+          "title": "Lighthouse protocol",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Lighthouse is the channel Gate's Perimeter volunteers use to watch and approve traffic moving outside the usually approved areas. The Data Beast drives outside the flags on Gate Road, so Lighthouse must be told before it moves into that off-limits area. Skip this and Perimeter will intercept you, which delays the shift and is recorded as a BRC (Black Rock City) Census failure to follow procedure."
+            },
+            {
+              "type": "paragraph",
+              "text": "Use a radio that is not the one linking the cab and the back."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Switch to the Lighthouse channel.",
+                "Wait for a break, then say \"Lighthouse, Lighthouse, Census\".",
+                "When they acknowledge, at the start of the shift say: \"One Census vehicle traveling Greeters to Census on the East side\". At the end say: \"One Census vehicle traveling Census to Greeters on the East side\".",
+                "When they acknowledge the traffic, say \"Census clear, returning to home channel Census\".",
+                "Switch back to the Census channel."
+              ],
+              "key": "call"
+            },
+            {
+              "type": "paragraph",
+              "text": "\"East side\" is the side of Gate Road that Greeters HQ is on."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.15 Lighthouse-Census Radio Protocol"
+        },
+        {
+          "id": 7100023,
+          "slug": "gate-sampling-lead-gate-protocol-7100023",
+          "title": "Gate protocol",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Gate needs to know when Census volunteers are working in the lanes, and you need to know how exit traffic will move during your shift. Call Gate once the Data Beast reaches the Sampling Point, just before deploying samplers, and again at the end after the lanes are cleared."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Switch to the Gate channel.",
+                "Wait for a break, then say \"Gate, Gate, Census\" and wait for them to acknowledge.",
+                "Start of shift: \"Census is about to go on-shift on Gate Road. Could you confirm which lanes are open, and whether exiting traffic is in a lane or outside the flags? Over.\"",
+                "Once you have the answer: \"Copy that. Census volunteers will be deployed into the lanes shortly. Over.\"",
+                "End of shift: \"Census is going off shift, there are no volunteers in the lanes at the Census sampling point, over\".",
+                "When Gate acknowledges and the exchange is over: \"Census clear, returning to home channel Census\".",
+                "Switch back to the Census channel."
+              ],
+              "key": "call"
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.15-16 Gate-Census Radio Protocol"
+        },
+        {
+          "id": 7100024,
+          "slug": "gate-sampling-lead-recap-the-drive-out-and-the-radio-7100024",
+          "title": "Recap: The drive out and the radio",
+          "position": 7,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "One lead in the cab with two radios; the rest ride in back and quiz.",
+                "Home channel is Org 2, channel 27; say \"Census\" to other teams.",
+                "Lighthouse before the Data Beast moves; Gate before anyone enters the lanes and after they leave."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.11-16 Traveling to the Sampling Point; Using the Radio"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7100025,
+          "slug": "gate-sampling-lead-check-yourself-the-drive-out-and-the-radio-7100025",
+          "title": "Check yourself: The drive out and the radio",
+          "position": 8,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.11-16 Traveling to the Sampling Point; Using the Radio",
+          "questions": [
+            {
+              "id": 7101005,
+              "text": "The Data Beast is loaded and the driver is ready to head from Greeters to the Sampling Point. What has to happen on the radio first?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110017,
+                  "text": "Tell Gate that one Census vehicle is about to go on shift, and ask them which side of Gate Road to take"
+                },
+                {
+                  "id": 7110018,
+                  "text": "Tell Lighthouse: one Census vehicle traveling Greeters to Census on the East side"
+                },
+                {
+                  "id": 7110019,
+                  "text": "Ask the driver to call Lighthouse once the Data Beast is moving"
+                },
+                {
+                  "id": 7110020,
+                  "text": "Nothing: the route is agreed in advance, so no call is needed"
+                }
+              ],
+              "after": 7100022
+            },
+            {
+              "id": 7101006,
+              "text": "You have reached the Sampling Point and want to deploy. What do you ask Gate?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110021,
+                  "text": "What interval number they recommend for tonight's traffic"
+                },
+                {
+                  "id": 7110022,
+                  "text": "Which lanes are open, and whether exiting traffic is in a lane or outside the flags"
+                },
+                {
+                  "id": 7110023,
+                  "text": "How many minutes you have before they need the lanes back, and where to park the Data Beast meanwhile"
+                },
+                {
+                  "id": 7110024,
+                  "text": "Whether they can hold traffic while your samplers walk out"
+                }
+              ],
+              "after": 7100023
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7100026,
+      "slug": "gate-sampling-lead-setting-up-the-sampling-point-7100026",
+      "title": "Setting up the sampling point",
+      "position": 4,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Divide the set-up work between two or three leads.",
+            "Put out delineators safely and get the light towers on.",
+            "Pick the interval number, pair your samplers and deploy them."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Gate Sampling Shift Lead Guide 2026, p.16-21 Before Sampling Starts",
+      "lessons": [
+        {
+          "id": 7100027,
+          "slug": "gate-sampling-lead-the-lanes-7100027",
+          "title": "The lanes",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Stand at the Sampling Point looking at Gate Road with your back toward Greeter HQ. The lane nearest you is Lane 1, the farthest is Lane 10. Remind and quiz your samplers on this."
+            },
+            {
+              "type": "paragraph",
+              "text": "Flag lines mark the outer edges of Lanes 1 and 10, and a center line of flags runs between Lanes 5 and 6 for road maintenance. In light traffic Gate closes lanes in turn so they can be watered, which can change how dense the traffic is on either side of the center line."
+            },
+            {
+              "type": "paragraph",
+              "text": "Gate mostly sends traffic into lanes 1-5 and may sometimes open 6-10 at peak times, especially on opening day. We only sample lanes 1-5 and ignore 6-10."
+            },
+            {
+              "type": "paragraph",
+              "text": "Always follow the Gate radio protocol so you have up-to-date information before deploying anyone."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.16 A Note About Gate Road Lanes"
+        },
+        {
+          "id": 7100028,
+          "slug": "gate-sampling-lead-who-does-what-first-7100028",
+          "title": "Who does what first",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Several things happen before samplers can go into the lanes: (1) choose the interval number, (2) put out signs and delineators, (3) prepare samplers and Traffic Tamers."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Three leads"
+            },
+            {
+              "type": "paragraph",
+              "text": "One lead takes each step."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Two leads"
+            },
+            {
+              "type": "paragraph",
+              "text": "One lead takes step 1. The other takes step 2 with a small number of volunteers. Everyone else waits near the Data Beast and the shade structure until both are done: they can practice their scripts, refill water or use the porta-potty."
+            },
+            {
+              "type": "paragraph",
+              "text": "Remind volunteers that they stay outside the lanes until a Shift Lead tells them to deploy."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.16-17 Before Sampling Starts"
+        },
+        {
+          "id": 7100029,
+          "slug": "gate-sampling-lead-signs-delineators-and-light-towers-7100029",
+          "title": "Signs, delineators and light towers",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Set-up and tear-down are some of the most dangerous points of the whole process. Be thoughtful and remind the people around you to be careful."
+            },
+            {
+              "type": "quote",
+              "text": "If the sun has set, a Shift Lead must turn on the light towers on both sides of Gate Road before any other volunteer goes into the lanes for any reason."
+            },
+            {
+              "type": "paragraph",
+              "text": "Send only a small number of volunteers to set up, ideally Traffic Tamers or experienced samplers. Keep track of how many you sent and where."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Delineators, not cones"
+            },
+            {
+              "type": "paragraph",
+              "text": "Delineators are the large orange poles with a heavy rubber base. We have 45 of them and can deploy them as needed. The smaller traffic cones belong to Gate crews and mark lanes and boundaries. NEVER move the cones."
+            },
+            {
+              "type": "paragraph",
+              "text": "Space delineators evenly, about 7 ft apart, between the cones that run between the lanes, starting 14 ft from the sampling point and running toward the second set of signs. They deter drivers from changing lanes near you. They no longer need to be carried on and off the road for each shift, but if you use any to block a lane, put them back afterwards."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.17 Delineator and Sign Deployment"
+        },
+        {
+          "id": 7100030,
+          "slug": "gate-sampling-lead-very-light-traffic-closing-lanes-7100030",
+          "title": "Very light traffic: closing lanes",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "This only happens during very early pre-event shifts and will not apply to most shifts."
+            },
+            {
+              "type": "paragraph",
+              "text": "If traffic is light, Gate staff say all lanes are open, and your shift is lightly staffed, you can use delineators to close some lanes and funnel traffic to your sampling teams. Make a V-shaped funnel: about one delineator every 10 ft for 50 ft, 5 per lane."
+            },
+            {
+              "type": "paragraph",
+              "text": "Which lanes to block:"
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "Set-up",
+                  "Lanes 1-5",
+                  "Lanes 6-10"
+                ],
+                [
+                  "1 lane closed",
+                  "4",
+                  "9"
+                ],
+                [
+                  "2 lanes closed",
+                  "4 and 2",
+                  "9 and 7"
+                ],
+                [
+                  "3 lanes closed",
+                  "4, 2 and 5",
+                  "9, 7 and 10"
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Put any delineators you used this way back where they came from after the shift."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.17-18 In Light Traffic"
+        },
+        {
+          "id": 7100031,
+          "slug": "gate-sampling-lead-choose-the-interval-number-7100031",
+          "title": "Choose the interval number",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The interval number sets which vehicles get sampled. Judge traffic carefully, record it on the shift roster, and remember that conditions can differ on the two sides of the center flag line."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Stand in one place with the stopwatch and count the cars that pass in lanes 1-5 for 4 minutes. You do not need to track which lane each one is in.",
+                "If the count is odd, round up.",
+                "Find your count on the chart. With five lanes open and staffed, the usual case, use the five-lane figure."
+              ]
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "Cars in 4 minutes",
+                  "Interval, 5 lanes",
+                  "Interval, 4 lanes"
+                ],
+                [
+                  "2 to 10",
+                  "2",
+                  "2"
+                ],
+                [
+                  "12",
+                  "2",
+                  "3"
+                ],
+                [
+                  "14 to 16",
+                  "3",
+                  "3"
+                ],
+                [
+                  "18 to 20",
+                  "3",
+                  "4"
+                ],
+                [
+                  "22 to 26",
+                  "4",
+                  "5"
+                ],
+                [
+                  "28 to 32",
+                  "5",
+                  "6"
+                ],
+                [
+                  "34 to 36",
+                  "6",
+                  "7"
+                ],
+                [
+                  "38 to 40",
+                  "6",
+                  "8"
+                ],
+                [
+                  "42",
+                  "7",
+                  "8"
+                ],
+                [
+                  "44 to 46",
+                  "7",
+                  "9"
+                ],
+                [
+                  "48",
+                  "8",
+                  "9"
+                ],
+                [
+                  "50 to 52",
+                  "8",
+                  "10"
+                ]
+              ],
+              "key": "numbers"
+            },
+            {
+              "type": "paragraph",
+              "text": "The interval number is the smallest number that does not back traffic up beyond our sampling area. Four minutes is only a snapshot at the start of a two hour shift, so use your judgment and err toward a larger number. The full chart, for one to five lanes, is on page 21 of the guide."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.17 step 1; p.20-21 Determining the Interval Number"
+        },
+        {
+          "id": 7100032,
+          "slug": "gate-sampling-lead-pair-your-samplers-7100032",
+          "title": "Pair your samplers",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "First, have everyone take care of themselves: sunscreen, porta-potty, water. Say how long they have, so they are back at the Data Beast in time."
+            },
+            {
+              "type": "paragraph",
+              "text": "Then pair samplers into five teams of two. Extra volunteers can substitute for samplers or Traffic Tamers."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "The third column on page 1 of the roster shows the role each person signed up for: RS for Random Sampler, TT for Traffic Tamer. Keep to it when you can, and ask for willing switches if you must adjust.",
+                "\"TTo\" means Traffic Tamer only: do not assign that person as a sampler, even if you are adjusting. It typically means they missed sampler training.",
+                "Most pairs split the work: one counts vehicles and keeps the forms organized, the other talks more with participants. If someone is worried about either job, pair them so that each role is covered by someone comfortable with it.",
+                "Pair each new volunteer with a more experienced one when you can."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Decide, record and announce the lane assignments."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.18 step 3"
+        },
+        {
+          "id": 7100033,
+          "slug": "gate-sampling-lead-bags-cards-and-a-last-quiz-7100033",
+          "title": "Bags, cards and a last quiz",
+          "position": 7,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Each team collects the A and B bags with their lane number and checks what is inside.",
+                "Teams run through the sampling script one final time. On night shifts, get the Traffic Tamers' lighted batons from an office drawer in the Data Beast.",
+                "Quiz each team on their lane and, once decided, the interval number.",
+                "Once the interval is set, each team flips its interval card set to that number. One side shows the number large; the other shows its first 30 multiples, to make tracking easier.",
+                "Do one last quiz on the key point of the script: taking part is voluntary and confidential.",
+                "Remind teams NOT to zero their clickers at the end: a Shift Lead has to record the final numbers on the roster.",
+                "Ask for questions before anyone goes out."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.18-19 step 3"
+        },
+        {
+          "id": 7100034,
+          "slug": "gate-sampling-lead-final-reminders-and-deploy-7100034",
+          "title": "Final reminders and deploy",
+          "position": 8,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Once the interval, signs and teams are ready, remind everyone:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "If you cannot see 3 cones ahead because of a white-out or other conditions, stand next to the nearest cone.",
+                "Never move forward and back along Gate Road while in the lanes. Go to the safe zone.",
+                "Stay at the sampling line, or in your Traffic Tamer area.",
+                "Do not pre-sample or talk to cars further back. Wait until the first car in your lane reaches the sampling line.",
+                "Watch for oversized trailers and protrusions, and expect erratic driving.",
+                "Face oncoming traffic and make eye contact with drivers when you can.",
+                "Participants fill out the front and back of the form; the last questions do not apply to people arriving by Gate Road."
+              ]
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Each team repeats back its lane and interval numbers.",
+                "Deploy all sampling teams at once. They start counting as soon as they are in place.",
+                "Write the sampling start time in the box at the upper left of page 2 of the roster.",
+                "Send Traffic Tamers only after traffic has slowed: in light traffic, once the first few vehicles are being sampled; in heavy traffic, once a few are lined up in each lane."
+              ],
+              "key": "steps"
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.19 steps 4-8"
+        },
+        {
+          "id": 7100035,
+          "slug": "gate-sampling-lead-what-the-set-up-looks-like-7100035",
+          "title": "What the set-up looks like",
+          "position": 9,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "image",
+              "src": "/training/assets/gate-lead-sampling-point.jpg",
+              "alt": "Aerial view of Gate Road at the Census sampling point: the Data Beast parked beside the lane nearest it, teams of two standing between lanes at the cones, a lead with an umbrella watching from the side, and Traffic Tamers further down the lanes"
+            },
+            {
+              "type": "paragraph",
+              "text": "The photo shows the ten lanes of Gate Road, with a flag line separating lanes 1-5 from 6-10. Because of how traffic runs, we sample lanes 1-5 only, although that could change if traffic patterns do."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "The Data Beast is parked outside the lanes, closest to Lane 1.",
+                "Five teams of two stand between the lanes by the cones.",
+                "A Shift Lead, with an umbrella, watches from the side.",
+                "Further down the lanes, three Traffic Tamers stand between lanes near cones."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "This is the general layout of a Gate Road shift. Follow the safety guidelines carefully and come back to this picture when you need it."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.20 Typical Sampling Point Setup"
+        },
+        {
+          "id": 7100036,
+          "slug": "gate-sampling-lead-recap-setting-up-the-sampling-point-7100036",
+          "title": "Recap: Setting up the sampling point",
+          "position": 10,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Lights on first if the sun has set; move delineators, never cones.",
+                "Count 4 minutes in lanes 1-5, round up, and lean to the larger interval.",
+                "Teams repeat lane and interval, go out together; Traffic Tamers follow once traffic slows."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.16-21 Before Sampling Starts"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7100037,
+          "slug": "gate-sampling-lead-check-yourself-setting-up-the-sampling-point-7100037",
+          "title": "Check yourself: Setting up the sampling point",
+          "position": 11,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.16-21 Before Sampling Starts",
+          "questions": [
+            {
+              "id": 7101007,
+              "text": "You arrive for a night shift. It is dark and your co-lead starts sending two volunteers out to place delineators while the light towers are still off. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110025,
+                  "text": "Let them set up the near lanes first and turn the far tower on afterwards"
+                },
+                {
+                  "id": 7110026,
+                  "text": "Send a third volunteer along as a spotter so the lanes are set up while you find the tower controls"
+                },
+                {
+                  "id": 7110027,
+                  "text": "Let them go, as long as both are wearing headlamps and reflective gear"
+                },
+                {
+                  "id": 7110028,
+                  "text": "Stop them: a Shift Lead turns on the towers on both sides before any volunteer goes into the lanes"
+                }
+              ],
+              "after": 7100029
+            },
+            {
+              "id": 7101008,
+              "text": "Your four minute count in lanes 1-5 is 25 cars, with all five lanes staffed. What interval number do you start from?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110029,
+                  "text": "3, rounding down so that you collect more forms"
+                },
+                {
+                  "id": 7110030,
+                  "text": "4 (25 rounds up to 26), leaning higher if traffic looks likely to build"
+                },
+                {
+                  "id": 7110031,
+                  "text": "2, the lowest number, since you can raise it later if it backs up"
+                },
+                {
+                  "id": 7110032,
+                  "text": "5, because you divide the cars counted by the five lanes"
+                }
+              ],
+              "after": 7100031
+            },
+            {
+              "id": 7101009,
+              "text": "A volunteer marked \"TTo\" on the roster says they would love to try sampling, and you are one sampler short of five pairs. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110033,
+                  "text": "Keep them on Traffic Taming and ask another volunteer to switch to sampling"
+                },
+                {
+                  "id": 7110034,
+                  "text": "Give them the clicker half of a pair so they never talk to participants"
+                },
+                {
+                  "id": 7110035,
+                  "text": "Pair them with your most experienced sampler so they learn as they go"
+                },
+                {
+                  "id": 7110036,
+                  "text": "Let them sample after you quiz them on the script during the drive"
+                }
+              ],
+              "after": 7100032
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7100038,
+      "slug": "gate-sampling-lead-running-the-shift-7100038",
+      "title": "Running the shift",
+      "position": 5,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Split the watch between leads and spot the common errors.",
+            "Tell which vehicles to click and which to sample.",
+            "Act on traffic back-ups and look after your Traffic Tamers."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Gate Sampling Shift Lead Guide 2026, p.22-27 Coordinating the Random Sampling Process",
+      "lessons": [
+        {
+          "id": 7100039,
+          "slug": "gate-sampling-lead-watch-the-sampling-7100039",
+          "title": "Watch the sampling",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "You are responsible for all the data collected on this shift. Watch samplers as they talk with participants, check their work, and note each one's performance on the shift roster. If you spot an error, be kind and polite, correct it, and check again shortly. Look especially for:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "forgotten interval numbers, or multiplication mistakes with them",
+                "wrong lane numbers, especially if you are rotating people between lanes for breaks",
+                "form errors: the top of the form left blank, wrong marks for skips and vetoes, or participants not reminded that the form is double-sided"
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Do not only check the forms you see as you walk up. Forms are not collected until the end, so look in the bag: the clicker numbers should be multiples of the interval."
+            },
+            {
+              "type": "paragraph",
+              "text": "Samplers may ask for breaks, and you should also check in as you go round. Watch for anyone who sounds frustrated, looks tired, or seems especially flushed or affected by the heat."
+            },
+            {
+              "type": "paragraph",
+              "text": "If the driver stays with the Data Beast, check in with them a few times. They enjoy the company and may have noticed things worth knowing."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.22 Responsibilities During a Shift"
+        },
+        {
+          "id": 7100040,
+          "slug": "gate-sampling-lead-splitting-the-work-7100040",
+          "title": "Splitting the work",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Talk together as leads and make a plan that covers every responsibility."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Two leads"
+            },
+            {
+              "type": "paragraph",
+              "text": "It often works well for one to supervise about two thirds of the sampling teams and check in with the driver. The other supervises the remaining third, looks after the Traffic Tamers, and watches the traffic and anything else that could disrupt sampling."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Three leads"
+            },
+            {
+              "type": "paragraph",
+              "text": "It often works well for two to focus on the sampling teams. The third supports the Traffic Tamers, checks in with the driver, and watches the traffic and possible disruptions."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Avoid tunnel vision"
+            },
+            {
+              "type": "paragraph",
+              "text": "Do not get absorbed in one task. If you see dust on the horizon, radio your fellow leads. Check in face-to-face now and then, to keep an eye on each other and adjust who is doing what."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.24 Dividing Responsibilities"
+        },
+        {
+          "id": 7100041,
+          "slug": "gate-sampling-lead-click-or-not-what-you-can-see-7100041",
+          "title": "Click or not: what you can see",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "In general samplers click every vehicle that passes through their lane, then use the clicker number and interval number to decide whether to sample it. There are exceptions, especially before and early in the event. Samplers do not ask people whether they fall into one; they need to know what to do if someone tells them."
+            },
+            {
+              "type": "paragraph",
+              "text": "Exceptions you can see as the vehicle approaches:"
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "Vehicle",
+                  "What to do"
+                ],
+                [
+                  "Water truck",
+                  "Ignore: do not click or sample"
+                ],
+                [
+                  "Law enforcement",
+                  "Ignore: do not click or sample"
+                ],
+                [
+                  "Bus, such as Green Tortoise (not BxB, the Burner Express Bus)",
+                  "Click, and ask Shift Leads and neighboring lanes for support if it must be sampled"
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Heavy machinery and service vehicles are also treated as if they do not exist, though you may need to move delineators or volunteers so that we cause no delay."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.24-25 To Click or Not to Click?"
+        },
+        {
+          "id": 7100042,
+          "slug": "gate-sampling-lead-click-or-not-what-people-tell-you-7100042",
+          "title": "Click or not: what people tell you",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "These you only learn after the clicker has advanced."
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "Who",
+                  "What to do"
+                ],
+                [
+                  "Vendors",
+                  "Do not sample"
+                ],
+                [
+                  "Gate or Box Office crew returning from shift",
+                  "Do not sample"
+                ],
+                [
+                  "Returnees: everyone in the car already entered BRC this year",
+                  "Do not sample, whether or not they were sampled the first time"
+                ],
+                [
+                  "Some returnees, some entering for the first time",
+                  "Sample if required, treating the first-timers as the only passengers: no forms for returnees, and leave them out of the \"Person #__ of __\" count"
+                ],
+                [
+                  "Volunteers or Burning Man staff entering for the first time this year",
+                  "Click, and sample if required"
+                ]
+              ]
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "When you do not sample"
+            },
+            {
+              "type": "paragraph",
+              "text": "Even if the clicker number says to sample, wave them on. When the next vehicle pulls up, do not advance the clicker, but do sample it if the number calls for it. That keeps your interval right without sampling non-participants or biasing the sample."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.25 exceptions not known until clicked"
+        },
+        {
+          "id": 7100043,
+          "slug": "gate-sampling-lead-traffic-backing-up-7100043",
+          "title": "Traffic backing up",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "As a general rule, act if traffic backs up beyond halfway between the 2nd and 3rd banks of traffic signs. You may hear concerns sooner, from people in vehicles or other departments."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Enough to cause curiosity"
+            },
+            {
+              "type": "paragraph",
+              "text": "One or more leads can walk (carefully) down the lane and briefly explain sampling: the delay will be short, and please take the survey after the event. Do NOT tell drivers whether they will be sampled. If there is an open lane and they can safely change lanes, you may suggest it, but only if the vehicle is outside the area marked off by delineators."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Enough to cause a problem, or Gate radios"
+            },
+            {
+              "type": "paragraph",
+              "text": "If the back-up could cause a problem for other teams, or Gate radios a concern, ask samplers in the affected lanes to skip the next vehicle or vehicles they would otherwise sample."
+            },
+            {
+              "type": "paragraph",
+              "text": "Gate changes shifts at midnight, 6:00 AM, noon and 6:00 PM. Watch for sudden breaks or surges then. We typically try not to sample around those times."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.23 step 5"
+        },
+        {
+          "id": 7100044,
+          "slug": "gate-sampling-lead-if-the-interval-cannot-be-kept-7100044",
+          "title": "If the interval cannot be kept",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "The goal is as many forms as possible in the sampling time, ideally about 150 sampled vehicles per shift. The chart aims to get there in 1 hour 45 minutes. A lower interval gets there sooner but can cause a back-up."
+            },
+            {
+              "type": "paragraph",
+              "text": "The main requirement for a statistically valid sample: the sampling interval does not change during the shift, and every click-able vehicle that passes is counted."
+            },
+            {
+              "type": "paragraph",
+              "text": "A good interval choice should mean you never change it. Only do so if a change in conditions has made the original interval impossible to keep. If you must, the new interval has to be a multiple of the original, or there will be major problems."
+            },
+            {
+              "type": "paragraph",
+              "text": "Using a multiple is like adding skips: for example, going from 3 to 6 skips every other sample. Samplers need to fill out a skip form for every car they would have sampled on the original interval."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.26 Sampling Guidelines from Our Lead Analyst"
+        },
+        {
+          "id": 7100045,
+          "slug": "gate-sampling-lead-other-things-that-disrupt-a-shift-7100045",
+          "title": "Other things that disrupt a shift",
+          "position": 7,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Keep watching for anything that could disrupt sampling:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Law enforcement, water trucks, heavy machinery and service vehicles. Consider noting them on the roster, especially if something seems unusual or someone seems unhappy or has odd questions.",
+                "Anyone in a non-Census uniform near the sampling point. It is the Shift Leads' job to deal with Gate, Greeters, Perimeter and other Burning Man staff. Radio Census Lab if you do not know how to resolve something.",
+                "Weather that could put samplers at risk. If you are concerned, ask the driver or samplers on break to listen to BMIR (Burning Man Information Radio, 94.5 FM) for a rain warning.",
+                "Dust. Some is expected, but if it is heavy enough to cut visibility or cause a white-out, you will need to give instructions to keep everyone safe."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.23 step 6"
+        },
+        {
+          "id": 7100046,
+          "slug": "gate-sampling-lead-traffic-tamers-7100046",
+          "title": "Traffic Tamers",
+          "position": 8,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Traffic Tamers (TTs) work ahead of the samplers, near the Census signs and delineators, each covering several lanes: with two, one might take lanes 1-3 and the other 3-5, depending on exiting traffic. Before deploying them, remind them to:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "choose props for the conditions (light-up batons at night, streamlined props in wind)",
+                "stay in their area: no closer to the samplers than the Census Slow signs, no closer to Gate than the Census Ahead signs",
+                "face oncoming traffic (toward Gate) at all times, even while talking",
+                "move to the safe zone if they cannot see 3 cones ahead. The safe zone is outside the Gate Road flags on the Data Beast side; if it is not safe to cross to it, stand by a Census sign or delineator",
+                "stay out of the path of exiting traffic, and tell them beforehand where it will be"
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "When you walk to them, use the safe zone. Stand beside them facing traffic so they never turn their back on it. Check often: offer breaks and self-care reminders, rotate people who also want to sample, and thank those you cannot."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.26-27 Supervising Traffic Tamers"
+        },
+        {
+          "id": 7100047,
+          "slug": "gate-sampling-lead-recap-running-the-shift-7100047",
+          "title": "Recap: Running the shift",
+          "position": 9,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Check forms in the bag: clicker numbers are multiples of the interval.",
+                "Click what counts; when you cannot sample one, sample the next without clicking.",
+                "Past halfway between the 2nd and 3rd sign banks, act; change the interval only as a last resort."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.22-27 Coordinating the Random Sampling Process"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7100048,
+          "slug": "gate-sampling-lead-check-yourself-running-the-shift-7100048",
+          "title": "Check yourself: Running the shift",
+          "position": 10,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.22-27 Coordinating the Random Sampling Process",
+          "questions": [
+            {
+              "id": 7101010,
+              "text": "A sampler's clicker hits a sampling number. The driver says everyone in the car already entered BRC last Tuesday. What should the team do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110037,
+                  "text": "Wave them on, then click the next vehicle as usual and sample the next multiple"
+                },
+                {
+                  "id": 7110038,
+                  "text": "Sample them anyway, because the clicker number has already come up"
+                },
+                {
+                  "id": 7110039,
+                  "text": "Wave them on; do not click for the next vehicle, but sample it if the number calls for it"
+                },
+                {
+                  "id": 7110040,
+                  "text": "Sample only the passengers who were not surveyed on Tuesday"
+                }
+              ],
+              "branching": true,
+              "after": 7100042
+            },
+            {
+              "id": 7101011,
+              "text": "Traffic has backed up past the halfway point between the 2nd and 3rd banks of signs, and Gate radios that they are worried. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110041,
+                  "text": "Walk the queue telling drivers which of them will be sampled, so the others can move to a faster lane"
+                },
+                {
+                  "id": 7110042,
+                  "text": "Ask the samplers in the affected lanes to skip the next vehicle or vehicles they would otherwise sample"
+                },
+                {
+                  "id": 7110043,
+                  "text": "Raise the interval by one and tell every team the new number"
+                },
+                {
+                  "id": 7110044,
+                  "text": "Stop clicking in the backed-up lanes until the queue has cleared"
+                }
+              ],
+              "after": 7100043
+            },
+            {
+              "id": 7101012,
+              "text": "Mid-shift, traffic has swollen so much that an interval of 3 is impossible to keep, even with skips. What is the only kind of change you can make?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110045,
+                  "text": "Whatever the chart says for a fresh four minute count"
+                },
+                {
+                  "id": 7110046,
+                  "text": "A multiple of 3, such as 6, with a skip form for every car that would have been sampled at 3"
+                },
+                {
+                  "id": 7110047,
+                  "text": "Keep 3 in quiet lanes and use 6 only in the busy ones"
+                },
+                {
+                  "id": 7110048,
+                  "text": "4, the next number up, as long as every team switches at the same moment and it is noted on the roster"
+                }
+              ],
+              "after": 7100044
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7100049,
+      "slug": "gate-sampling-lead-feedback-conflict-and-other-people-7100049",
+      "title": "Feedback, conflict and other people",
+      "position": 6,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Give feedback that is kind and clear, and follow up.",
+            "Know when to step in, and what to tell leadership.",
+            "Handle other departments and impatient participants."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Gate Sampling Shift Lead Guide 2026, p.4-7 Representing BRC Census; p.36-37 Conflict Resolution",
+      "lessons": [
+        {
+          "id": 7100050,
+          "slug": "gate-sampling-lead-feedback-that-lands-7100050",
+          "title": "Feedback that lands",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Volunteers should feel appreciated, even while you help them fix a mistake. Sampling also needs precision, so sometimes you have to say something."
+            },
+            {
+              "type": "paragraph",
+              "text": "\"You're doing it wrong!\" lacks empathy. \"Do you think you might possibly have made a teeny tiny mistake in your count?\" is so gentle the message is lost. Be kind and clear about the problem:"
+            },
+            {
+              "type": "quote",
+              "text": "\"It got hectic for a little while there, didn't it? I just saw that you have a form for clicker numbers 3 and 9, but not for 6. Did a vehicle get clicked but not sampled, or is there a form hidden at the bottom of a bag?\""
+            },
+            {
+              "type": "paragraph",
+              "text": "Many people get anxious under close watch, so once you think you were understood, go back to your other work. Then circle back within a few minutes to make sure it is really fixed."
+            },
+            {
+              "type": "paragraph",
+              "text": "If you have had to raise the same thing twice with one team, stay close and watch for a while to find the cause. If it persists, consider rotating one volunteer to another team or role, or giving a break if fatigue or dehydration might be a factor."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.4 Interacting with Census Volunteers"
+        },
+        {
+          "id": 7100051,
+          "slug": "gate-sampling-lead-giving-feedback-safe-t-7100051",
+          "title": "Giving feedback: SAFE-T",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "As a shift lead you will give feedback to volunteers, and you may need to calm or resolve a conflict between Census volunteers (other leads included), participants or members of other departments. The Census guides borrow two tools from the Burning Man Rangers training, Conflict Resolution and De-escalation, on Hive (Burning Man's online community site). That course is recommended for all shift leads."
+            },
+            {
+              "type": "paragraph",
+              "text": "Check your feedback against SAFE-T before you give it:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "S, Specific: is it clear what the feedback is about? Vague criticism, or even praise, leaves a person unsure how, if, or even what needed changing.",
+                "A, Actionable: is it something the person can actually change? Think about what actions are possible before you speak.",
+                "F, Factual: is it objectively true? Never rely on assumption or hearsay. If you are not sure of the facts, pause.",
+                "E, Empathetic: is it given with the best of intentions? Your aim is to help the person improve. Consider how you would like to hear it.",
+                "T, Timely: soon enough that it is still relevant, but not so soon that the person is not ready to take it in."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.36 Conflict Resolution"
+        },
+        {
+          "id": 7100052,
+          "slug": "gate-sampling-lead-when-feedback-does-not-settle-it-7100052",
+          "title": "When feedback does not settle it",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Rarely, a volunteer feels strongly about the feedback or whether it was needed."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Politely ask them to wait a few minutes while you bring in a substitute to keep sampling. Tell your fellow leads; this may mean bringing someone in as sampler or Traffic Tamer.",
+                "Once the lanes are settled, talk outside them. The Data Beast is often ideal: water and shade help a lot.",
+                "Keep it no longer than a normal break, so you can get back to your duties."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Often a few minutes in the shade, some water and an attentive ear are enough. For procedure questions the binder helps, but mind how you use it: not \"look at page 10, I can prove you're wrong\", rather \"let's look at the guidelines to see how we should proceed\"."
+            },
+            {
+              "type": "paragraph",
+              "text": "If tempers rise and there is no quick fix, stay calm and kind:"
+            },
+            {
+              "type": "quote",
+              "text": "\"It's my job as Shift Lead to keep this shift running smoothly and to ensure that everyone is following correct procedures. I'm sorry, but we need to put this conversation on hold for the moment. I think we'll need to talk to Census Leadership about this situation when we get back to the Lab.\""
+            },
+            {
+              "type": "paragraph",
+              "text": "Find them other work meanwhile; switching from sampler to Traffic Tamer is often the best answer. If someone is belligerent, cannot calm down, or refuses to follow proper procedure, you may tell them to stay at the Data Beast until the shift is over."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.5 Interacting with Census Volunteers"
+        },
+        {
+          "id": 7100053,
+          "slug": "gate-sampling-lead-handling-conflict-flame-7100053",
+          "title": "Handling conflict: FLAME",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Step into a conflict only if it is necessary, safe, and you have some initial understanding of what is going on. Then FLAME gives you a path: Find out, Listen, Analyze, Mediate, Explain."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Find out. First, do nothing: watch before jumping to conclusions. Be aware of scene safety, your body language, your mindset and your assumptions.",
+                "Listen actively. Do not just wait for your turn to talk. Hear as many sides as you can, and take notes if that helps.",
+                "Analyze. Look around you, weigh what you have learned, and confer with others if needed.",
+                "Mediate. Let the people involved decide the resolution if possible. Point out where there is room to move. Guide rather than direct.",
+                "Explain the outcome to the people directly involved, even if they reached it themselves. Keep personal information private if possible."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "The order is flexible. You will often go back from Mediate to Listen, or from Analyze to Find out. Tense situations rarely follow a neat pattern, and each step brings everyone closer to understanding what happened."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.36-37 Conflict Resolution"
+        },
+        {
+          "id": 7100054,
+          "slug": "gate-sampling-lead-tension-notes-and-who-to-tell-7100054",
+          "title": "Tension, notes and who to tell",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Some pairs do not work smoothly together. Usually you can send one out for a break and put them in a new lane or role when they return. If you have seen unusual tension, use the break to check in with each of them privately: tell them you appreciate their work and want them to be comfortable."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Write it down"
+            },
+            {
+              "type": "paragraph",
+              "text": "Leadership relies on leads to know who stands out, for good reasons or bad. Often a quick roster note is enough: \"this person was awesome\" or \"needed several reminders about staying at the cones\". For something more complicated, ask a fellow lead to cover you and write it up while it is fresh: what you saw, what each person said, what you did and how it went."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Escalate"
+            },
+            {
+              "type": "paragraph",
+              "text": "If you have the slightest concern about whether someone should work another sampling shift (interpersonal, safety or repeated method errors), go to Census Management or a Volunteer Coordinator as soon as your shift is over. The \"Who's Who\" board shows who is who."
+            },
+            {
+              "type": "paragraph",
+              "text": "If there is an immediate risk that cannot wait, radio for \"a face-to-face at the sampling point with a member of Census leadership\" and someone will be sent out."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.5-6"
+        },
+        {
+          "id": 7100055,
+          "slug": "gate-sampling-lead-other-departments-7100055",
+          "title": "Other departments",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "You will meet Gate, Greeters, Commissary, Airport and others. Be friendly and professional. Many do not know that we exist or how we work now."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Greeters and our route"
+            },
+            {
+              "type": "paragraph",
+              "text": "Greeters may worry about the route to the Sampling Point, since most vehicles may not use it. Be firm that it is your authorized route, and politely ask to speak with their Shift Lead if they are still unsure. Unless playa conditions are unusual, do not alter it: it was agreed in advance by Census and Greeter leadership."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Gate asks you to change sampling"
+            },
+            {
+              "type": "paragraph",
+              "text": "If Gate wants vehicles let through faster for a while, it is fine to have samplers skip a few, and tell Gate you will sort it. Anything bigger, such as moving the sampling or changing how it is done, could invalidate the method or compromise safety. Give a polite, firm apology and pass it up:"
+            },
+            {
+              "type": "quote",
+              "text": "\"I'm sorry, but the Shift Lead Guide specifically tells us to do this a particular way. I can radio to my team to see if the Manager or Assistant Manager are around to make the call, but I can't make the change you're asking for without checking with someone in leadership first.\""
+            },
+            {
+              "type": "paragraph",
+              "text": "Document unusual interactions, good and bad: time, place or radio channel, names if known."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.6-7 Interacting with Other Departments"
+        },
+        {
+          "id": 7100056,
+          "slug": "gate-sampling-lead-participants-7100056",
+          "title": "Participants",
+          "position": 7,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Remember that participants may not know BRC Census exists, or may be surprised to find us out on Gate Road, since we collected forms at Center Camp for years."
+            },
+            {
+              "type": "paragraph",
+              "text": "Most are interested and cooperative. Some are impatient to get in. Answer with empathy and a short explanation:"
+            },
+            {
+              "type": "quote",
+              "text": "\"I know you're eager to get into BRC, and we're doing our best to keep this delay as short as possible. This process is required in order for our results to be as accurate as possible. Thanks for your patience!\""
+            },
+            {
+              "type": "paragraph",
+              "text": "With questions, balance friendliness and speed, and avoid holding up the line. Someone with a lot of questions can be told how to find Census Lab once they are in BRC."
+            },
+            {
+              "type": "paragraph",
+              "text": "You do not have to settle everything yourself. A roster note is often enough, and you can always find the Census Manager, Assistant Manager or a Volunteer Coordinator after your shift. If you are unsure whether something merits it, tell leadership sooner rather than later."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.7 Interacting with Participants"
+        },
+        {
+          "id": 7100057,
+          "slug": "gate-sampling-lead-recap-feedback-conflict-and-other-people-7100057",
+          "title": "Recap: Feedback, conflict and other people",
+          "position": 8,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Be kind and clear, then come back and check.",
+                "Substitute first, talk outside the lanes, and escalate what you cannot settle.",
+                "Hold the method politely; pass big requests up and write them down."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.4-7 Representing BRC Census; p.36-37 Conflict Resolution"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7100058,
+          "slug": "gate-sampling-lead-check-yourself-feedback-conflict-and-other-people-7100058",
+          "title": "Check yourself: Feedback, conflict and other people",
+          "position": 9,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.4-7 Representing BRC Census; p.36-37 Conflict Resolution",
+          "questions": [
+            {
+              "id": 7101013,
+              "text": "A sampler argues back, loudly, in the lanes, and then refuses to follow the procedure. You have already tried explaining. What can you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110049,
+                  "text": "Close their lane and stop sampling until leadership arrives"
+                },
+                {
+                  "id": 7110050,
+                  "text": "Let them finish the shift their way to avoid a scene in the lanes, then report it in full back at the Lab"
+                },
+                {
+                  "id": 7110051,
+                  "text": "Bring in a substitute, move the talk out of the lanes, and if they still refuse, have them remain at the Data Beast"
+                },
+                {
+                  "id": 7110052,
+                  "text": "Keep discussing it where you are until you agree, so their partner can hear the rule and back you up"
+                }
+              ],
+              "branching": true,
+              "after": 7100052
+            },
+            {
+              "id": 7101014,
+              "text": "A Gate staffer asks you to move your whole sampling operation further back for the rest of the shift. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110053,
+                  "text": "Move halfway as a compromise and note it on the roster"
+                },
+                {
+                  "id": 7110054,
+                  "text": "Refuse, and tell them Census Leadership cleared this spot with Gate before the event, so there is nothing to discuss"
+                },
+                {
+                  "id": 7110055,
+                  "text": "Move, since Gate is in charge of Gate Road and knows the traffic"
+                },
+                {
+                  "id": 7110056,
+                  "text": "Apologize politely, say you cannot change it on your own, and offer to radio for the Manager or Assistant Manager"
+                }
+              ],
+              "after": 7100055
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7100059,
+      "slug": "gate-sampling-lead-dark-weather-and-emergencies-7100059",
+      "title": "Dark, weather and emergencies",
+      "position": 7,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Run a shift safely in low light.",
+            "Decide what to do when rain threatens or falls.",
+            "Make an emergency call."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Gate Sampling Shift Lead Guide 2026, p.30-33 Appendices A-C",
+      "lessons": [
+        {
+          "id": 7100060,
+          "slug": "gate-sampling-lead-working-in-the-dark-7100060",
+          "title": "Working in the dark",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Read this if any part of your shift is in dawn, dark or dusk."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Light towers"
+            },
+            {
+              "type": "paragraph",
+              "text": "There should be two large light towers, one on either side of Gate Road, in line with the sampling point, with instructions attached to each."
+            },
+            {
+              "type": "quote",
+              "text": "If you do not see both towers when you arrive, do not deploy volunteers. Radio Census Lab for immediate help."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Volunteers"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Remind everyone to take extra care: headlight glare, dust, sleepy or distracted drivers.",
+                "Once a vehicle has stopped and the driver clearly sees them, volunteers should avoid shining lights into people's eyes, without compromising their own safety.",
+                "Offer spare gear from the Data Beast to anyone you think is not visible enough, and note who borrowed what so it comes back.",
+                "Every Traffic Tamer wears a reflective vest in addition to personal lighting, and in dark, dusk or dawn also gets light-up props and lighted batons."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.30 Appendix A: Volunteering in the Dark"
+        },
+        {
+          "id": 7100061,
+          "slug": "gate-sampling-lead-when-rain-threatens-7100061",
+          "title": "When rain threatens",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "It does not take much rain on the playa to trigger \"shelter in place\", when driving is not permitted. You will hear it on your radio. You may be stuck for hours until the playa dries, so have a plan in mind early. The team's safety comes first, especially when you are in a hurry."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "If it looks like rain"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Call for the Census Manager on the radio (or Census Lab if there is no reply).",
+                "Err on the side of caution: if it looks bad and you are not getting information quickly enough, move on to the rain instructions."
+              ]
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Light rain, blue sky, low wind"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Call the Census Manager (or Census Lab) for more information.",
+                "Pre-event, if delineators are blocking lanes, pull them between lanes or out to the side of Gate Road where our shade structure is. No need to lock them."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Never move the Data Beast without a headcount and a check that nothing, and no one, is hanging partly outside."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.31 Appendix B: In Case of Weather"
+        },
+        {
+          "id": 7100062,
+          "slug": "gate-sampling-lead-heavy-rain-lightning-or-high-wind-7100062",
+          "title": "Heavy rain, lightning or high wind",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "If the rain is heavy, the sky is dark, lightning strikes anywhere nearby, or winds are high (or your intuition says they will be):"
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Pre-event, pull any delineators blocking lanes in between the lanes. Do not worry about locking or storing them.",
+                "Load your crew into the bottom interior of the Data Beast. No one up high, because of lightning.",
+                "More than ten people: go to Gate HQ, outside the flags, to shelter with Gate. Once moving, radio Lighthouse: one Census vehicle traveling Census to Gate on the East side.",
+                "Fewer than ten, and you think you can get back to Census Lab safely: head toward Greeter HQ and radio Lighthouse once moving: one Census vehicle traveling Census to Greeters on the East side. At Greeter HQ, continue to the Lab only if it is safe and no shelter in place is declared; otherwise shelter with Greeters."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "If anyone at Gate or Greeters asks, say your team was working in the open on Gate Road and theirs was the closest safe place to shelter. At Gate, add that you are following the weather plan put in place by Census and Gate management."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.31-32 Appendix B"
+        },
+        {
+          "id": 7100063,
+          "slug": "gate-sampling-lead-emergencies-brc911-7100063",
+          "title": "Emergencies: BRC911",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "BRC911 is the radio channel for any emergency that needs outside help. BRC means Black Rock City. It is channel 1 on every zone."
+            },
+            {
+              "type": "paragraph",
+              "text": "If you can, keep two radio holders close together: one monitors your home Census channel, the other uses BRC911. Skip this if the emergency needs an immediate channel change."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Switch to BRC911 and wait for radio silence.",
+                "Say \"break break, emergency traffic\" with a very brief description of the emergency and where it is.",
+                "Once you have contact, be ready to give your name, your call sign (skip it if you do not have one), your department (Census), your location and the nature of the emergency.",
+                "Stay on BRC911 until the Rangers, Emergency Services or other teams arrive to help."
+              ],
+              "key": "call"
+            },
+            {
+              "type": "paragraph",
+              "text": "\"Census Sampling Point\" is not a well-known place, so describe where you are from known landmarks. For example:"
+            },
+            {
+              "type": "quote",
+              "text": "\"There is a vehicle stopped in the lanes on Gate Road, the driver says a passenger is hurt. They are in the third lane on the East side of Gate Road, near the Census shade structure between Gate and Greeters.\""
+            },
+            {
+              "type": "paragraph",
+              "text": "The binder also holds the Staff Manual's Contingency Plan and The Way It Is. With advance warning of dangerous conditions, cancel the shift and return to the Lab if you can; if they hit while you are out, shelter at the Data Beast or at the Gate complex if you can get there safely."
+            },
+            {
+              "type": "paragraph",
+              "text": "Then use your home channel to tell the Census Manager and/or Census Lab. That has to wait until you are clear of the incident and free to switch back, or another shift lead can make the call on their radio."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.33 Appendix C: In Case of Emergency"
+        },
+        {
+          "id": 7100064,
+          "slug": "gate-sampling-lead-recap-dark-weather-and-emergencies-7100064",
+          "title": "Recap: Dark, weather and emergencies",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "No two towers in the dark means no deployment.",
+                "Rain: call the Census Manager, headcount, and get low and inside.",
+                "BRC911, \"break break, emergency traffic\", then landmarks."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.30-33 Appendices A-C"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7100065,
+          "slug": "gate-sampling-lead-check-yourself-dark-weather-and-emergencies-7100065",
+          "title": "Check yourself: Dark, weather and emergencies",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.30-33 Appendices A-C",
+          "questions": [
+            {
+              "id": 7101015,
+              "text": "You arrive for a dusk shift and find only one light tower. What do you do?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110057,
+                  "text": "Do not deploy anyone, and radio Census Lab for immediate help"
+                },
+                {
+                  "id": 7110058,
+                  "text": "Deploy while there is still daylight and ask for the second tower meanwhile"
+                },
+                {
+                  "id": 7110059,
+                  "text": "Deploy with extra headlamps and reflective vests from the Data Beast"
+                },
+                {
+                  "id": 7110060,
+                  "text": "Sample only the lanes on the side that has the tower"
+                }
+              ],
+              "after": 7100060
+            },
+            {
+              "id": 7101016,
+              "text": "It is pre-event, you have 14 people out, the sky turns black and lightning strikes nearby. What is the plan?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110061,
+                  "text": "Get everyone onto the top deck for a proper headcount, then drive straight back to the Lab before the road turns"
+                },
+                {
+                  "id": 7110062,
+                  "text": "Head for Greeter HQ, because it is on the way home"
+                },
+                {
+                  "id": 7110063,
+                  "text": "Clear blocked lanes, get everyone into the bottom of the Data Beast, drive to Gate HQ and radio Lighthouse"
+                },
+                {
+                  "id": 7110064,
+                  "text": "Stay at the Sampling Point until a shelter in place order comes over the radio"
+                }
+              ],
+              "branching": true,
+              "after": 7100062
+            },
+            {
+              "id": 7101017,
+              "text": "A participant collapses beside a vehicle in your lanes. After switching to BRC911 and waiting for radio silence, what do you say first?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110065,
+                  "text": "\"Census Sampling Point needs a medic\", and switch back to the Census channel"
+                },
+                {
+                  "id": 7110066,
+                  "text": "\"BRC911, BRC911, Census\", then wait to be asked what you need"
+                },
+                {
+                  "id": 7110067,
+                  "text": "\"Break break, emergency traffic\", with a very brief description and location"
+                },
+                {
+                  "id": 7110068,
+                  "text": "Your name, call sign and department, then wait for an acknowledgement"
+                }
+              ],
+              "after": 7100063
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 7100066,
+      "slug": "gate-sampling-lead-closing-and-handing-off-7100066",
+      "title": "Closing and handing off",
+      "position": 8,
+      "image": null,
+      "audio": [],
+      "attachments": [],
+      "blocks": [
+        {
+          "type": "heading",
+          "level": 3,
+          "text": "By the end you can"
+        },
+        {
+          "type": "list",
+          "ordered": false,
+          "items": [
+            "Call the end of sampling and bring everyone in safely.",
+            "Label and collect the data so none of it is lost.",
+            "Finish at the Lab, reviews included."
+          ]
+        }
+      ],
+      "updatedAt": "2026-12-21T00:00:00Z",
+      "source": "Gate Sampling Shift Lead Guide 2026, p.27-29 Closing the Shift; Returning to Census Lab",
+      "lessons": [
+        {
+          "id": 7100067,
+          "slug": "gate-sampling-lead-calling-the-end-7100067",
+          "title": "Calling the end",
+          "position": 1,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "A shift has roughly 1 hour 45 minutes of sampling. The roster gives your closing time; if you change it, mark it there. Page 2 of the roster has estimated time frames for each part of the shift."
+            },
+            {
+              "type": "paragraph",
+              "text": "If traffic is high or the weather is hard, samplers tire sooner and you may need to end early. 150 sampled vehicles is the target, but pre-event, in light traffic or in hard conditions it may be out of reach."
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Bring people in"
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Once you and your co-leads decide to end, walk down the line and ask each team to finish its current sample and return to the Data Beast.",
+                "Then go to the Traffic Tamers and ask them to return too."
+              ],
+              "key": "steps"
+            },
+            {
+              "type": "heading",
+              "level": 3,
+              "text": "Then split the jobs"
+            },
+            {
+              "type": "paragraph",
+              "text": "One lead coordinates sign removal. One or two coordinate data and equipment collection in the office space of the Data Beast."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.27 Closing the Shift"
+        },
+        {
+          "id": 7100068,
+          "slug": "gate-sampling-lead-signs-and-lights-7100068",
+          "title": "Signs and lights",
+          "position": 2,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Choose a small number of volunteers who have no data or equipment to return. Traffic Tamers are ideal.",
+                "Remind them, and yourself, to be very careful moving equipment between lanes of traffic.",
+                "If the light towers were on, they stay on until every volunteer is done working in the lanes.",
+                "Leave delineators and cones where they are. Delineators no longer go back to the shade structure."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "If you closed lanes with delineators, return those to where they were before the shift."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.27 sign removal"
+        },
+        {
+          "id": 7100069,
+          "slug": "gate-sampling-lead-data-and-equipment-7100069",
+          "title": "Data and equipment",
+          "position": 3,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Note the time the shift ended in the box at the right of the roster, and thank your volunteers.",
+                "Volunteers come into the Data Beast with their sampling partner and their bags; leads and drivers help them up the ladder. Teams empty their completed forms at the benches.",
+                "Ask for each lane's clicker number. Write it on the roster, and twice on each data collection envelope (in the office drawers).",
+                "Note any method errors on both the roster and the envelope.",
+                "One envelope per lane, holding all its completed forms, with 2 labels for redundancy. Watch for envelope MOOP (matter out of place).",
+                "Put envelopes in the collection bin(s) for data entry back at the Lab.",
+                "Teams restock their bags with stickers, data sheets, forms and pencils. Check each clicker works, reset it to 0 and attach it to the 'A' bag.",
+                "Bags go into the labeled boxes on the lower level.",
+                "Collect Traffic Tamer props and borrowed lighting into the drawers; they walk off easily."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.28 data and equipment collection"
+        },
+        {
+          "id": 7100070,
+          "slug": "gate-sampling-lead-leaving-the-sampling-point-7100070",
+          "title": "Leaving the sampling point",
+          "position": 4,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "When signs and data are both done:"
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Radio Gate that Census samplers are no longer deployed on Gate Road.",
+                "If it is still light, take a group photo if everyone on the shift consents.",
+                "Once everyone is loaded, do a final headcount: samplers, Traffic Tamers, Shift Leads and driver. Feet, hands, lab coats and belongings are inside, nothing trailing.",
+                "Radio Lighthouse before the Data Beast starts to move.",
+                "On the ride back, the lead or leads with the volunteers ask for feedback and record it on page 2 of the roster as needed."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.28"
+        },
+        {
+          "id": 7100071,
+          "slug": "gate-sampling-lead-back-at-the-lab-7100071",
+          "title": "Back at the Lab",
+          "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Thank all the volunteers again.",
+                "Ask anyone who borrowed a lab coat to return it to the rack.",
+                "De-MOOP the Data Beast (clear out anything left behind), asking others to help as needed.",
+                "Move the envelopes from the bins to the designated box in the Data Entry Office, and return the bins to the Data Beast office.",
+                "Check the sampling bags were restocked, and finish any that were not. If supplies are low, tell someone in Census Leadership.",
+                "Return all radios to the charging station and note the time on the Radio Plan and Sign-Out Sheet.",
+                "Review your volunteers on the Census Tablet (next page).",
+                "Return the Gate Shift Lead Binder to the Data Entry Office."
+              ],
+              "key": "steps"
+            },
+            {
+              "type": "paragraph",
+              "text": "Questions before you come to the playa can go to censusvolunteercoordinators@burningman.org."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.28-29 Returning to Census Lab"
+        },
+        {
+          "id": 7100072,
+          "slug": "gate-sampling-lead-review-your-volunteers-7100072",
+          "title": "Review your volunteers",
+          "position": 6,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Once the volunteers have left, and before your shift ends, review each volunteer on the Census Tablet. Enter notes about how each person did: the notes are what make the review process better."
+            },
+            {
+              "type": "paragraph",
+              "text": "The ratings are:"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Consider for leadership",
+                "Exceeds expectations",
+                "Meets expectations (the default)",
+                "Needs coaching",
+                "Not a good fit (details are in the Tablet Manual)"
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "When you think you are done, look back over the list. If you marked everyone with the same rating, take the time to pick out a few standout volunteers and say more about them in the Notes field."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.29 Returning to Census Lab, step 7"
+        },
+        {
+          "id": 7100073,
+          "slug": "gate-sampling-lead-recap-closing-and-handing-off-7100073",
+          "title": "Recap: Closing and handing off",
+          "position": 7,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Samplers finish their current sample first; lights stay on until the lanes are empty.",
+                "Clicker numbers on the roster and twice on every envelope; 2 labels, 1 envelope per lane.",
+                "Gate, headcount, Lighthouse, then radios, reviews and binder at the Lab."
+              ]
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.27-29 Closing the Shift; Returning to Census Lab"
+        }
+      ],
+      "quizzes": [
+        {
+          "id": 7100074,
+          "slug": "gate-sampling-lead-check-yourself-closing-and-handing-off-7100074",
+          "title": "Check yourself: Closing and handing off",
+          "position": 8,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Gate Sampling Shift Lead Guide 2026, p.27-29 Closing the Shift; Returning to Census Lab",
+          "questions": [
+            {
+              "id": 7101018,
+              "text": "It is dark and time to close. The sign crew is nearly done, and someone offers to switch off the near light tower to save time. What do you say?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110069,
+                  "text": "Fine, once all the sampling teams are back in the Data Beast"
+                },
+                {
+                  "id": 7110070,
+                  "text": "Lights stay on until every volunteer is finished working in the lanes"
+                },
+                {
+                  "id": 7110071,
+                  "text": "Fine, as long as the far tower stays on"
+                },
+                {
+                  "id": 7110072,
+                  "text": "Fine, if the remaining volunteers are wearing reflective vests"
+                }
+              ],
+              "after": 7100068
+            },
+            {
+              "id": 7101019,
+              "text": "Teams are emptying bags and one is about to reset its clicker to zero. What must happen first?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110073,
+                  "text": "Nothing: the last completed form already shows the final number"
+                },
+                {
+                  "id": 7110074,
+                  "text": "The clicker is moved from the B bag to the A bag"
+                },
+                {
+                  "id": 7110075,
+                  "text": "The lane's final clicker number is written on the roster and twice on its envelope"
+                },
+                {
+                  "id": 7110076,
+                  "text": "The forms in that lane are counted and the count replaces the clicker number"
+                }
+              ],
+              "after": 7100069
+            },
+            {
+              "id": 7101020,
+              "text": "You finish your reviews and notice that everyone is marked Meets expectations. What does the guide ask?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7110077,
+                  "text": "Mark the newest volunteers as Needs coaching"
+                },
+                {
+                  "id": 7110078,
+                  "text": "Pick out a few standout volunteers and say more about them in the Notes"
+                },
+                {
+                  "id": 7110079,
+                  "text": "Spread the ratings out so that some are higher and some lower"
+                },
+                {
+                  "id": 7110080,
+                  "text": "Leave it: Meets expectations is the default, so nothing is needed"
+                }
+              ],
+              "after": 7100072
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "sections": 8,
+    "lessons": 57,
+    "quizzes": 8,
+    "questions": 20
+  }
+}

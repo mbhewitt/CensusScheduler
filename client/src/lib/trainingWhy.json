@@ -1,0 +1,24 @@
+{
+  "gate-sampling-lead": {
+    "7101001": "Bags must be restocked before you leave; if the previous shift did not do it, you do, from the office drawers. (Gate guide p.8, Preparing For Your Shift)",
+    "7101002": "A form with participant data goes to the Sampling or Data Entry Coordinator. Only a form that was just pre-marked at the top can be discarded. (Gate guide p.8, Preparing For Your Shift)",
+    "7101003": "The guide's step for a short shift is to have Census Leadership help recruit Lab residents. (Gate guide p.10, Beginning Your Shift)",
+    "7101004": "Ask 2-5 to come as extra hands; with 6 or more extra, consider releasing some. (Gate guide p.10, Beginning Your Shift)",
+    "7101005": "Lighthouse is notified before the Data Beast moves outside the flags, or Perimeter will intercept it. The Gate call comes later, at the Sampling Point, and the driver never uses the radio while driving. (Gate guide p.15, Lighthouse-Census Radio Protocol)",
+    "7101006": "The scripted start-of-shift call confirms open lanes and where exiting traffic is, because both affect where your people can safely stand. (Gate guide p.15, Gate-Census Radio Protocol)",
+    "7101007": "Both light towers go on before anyone else enters the lanes for any reason. (Gate guide p.17, Safety Considerations)",
+    "7101008": "Round an odd count up, read the five-lane figure and err on the side of a larger interval. The interval must not change during the shift. (Gate guide p.21, Interval Number Chart)",
+    "7101009": "TTo means Traffic Tamer only, even when you need to adjust assignments; it typically means they missed sampler training. (Gate guide p.18, Sampler and Traffic Tamer Preparation)",
+    "7101010": "When everyone is returning, nobody is sampled; the next vehicle takes the held number so the interval stays intact and the sample is not biased. (Gate guide p.25, To Click or Not to Click?)",
+    "7101011": "A skip relieves the queue without breaking the interval. Every click-able vehicle is still counted, and drivers are never told whether they will be sampled. (Gate guide p.23, Responsibilities During a Shift)",
+    "7101012": "The new interval must be a multiple of the original, and the missed samples are recorded as skips. (Gate guide p.26, Sampling Guidelines from Our Lead Analyst)",
+    "7101013": "Get a substitute in first, talk somewhere safe, and someone who refuses proper procedure may be told to remain at the Data Beast. Census Leadership is told afterwards. (Gate guide p.5, Interacting with Census Volunteers)",
+    "7101014": "Relocating could invalidate the method or compromise safety, so it goes to leadership. Skipping a few vehicles to ease a back-up is the change you can make yourself. (Gate guide p.6-7, Interacting with Other Departments)",
+    "7101015": "Any dawn, dark or dusk shift needs both towers before volunteers are deployed. (Gate guide p.30, Appendix A)",
+    "7101016": "With more than ten people you shelter with Gate, low in the Data Beast, and tell Lighthouse once you are moving. (Gate guide p.31, Appendix B)",
+    "7101017": "Break in with the emergency and where it is; give your name, department and detail once contact is made, and stay on the channel until help arrives. (Gate guide p.33, Appendix C)",
+    "7101018": "Sign removal is one of the most dangerous moments, so towers stay on until all volunteers are out of the lanes. (Gate guide p.27, Closing the Shift)",
+    "7101019": "The final count is data; it is recorded before the clicker is zeroed for the next shift. (Gate guide p.28, data and equipment collection)",
+    "7101020": "Notes are what improve the review process; identify standouts rather than leaving everyone identical. (Gate guide p.29, Returning to Census Lab)"
+  }
+}
