@@ -175,7 +175,7 @@ SELECT 9000000 + t.seq, t.type_id, CONCAT('demo-', t.seq),
   CONCAT(d.date, ' ', t.hhmm, ':00'),
   DATE_FORMAT(CONCAT(d.date, ' ', t.hhmm, ':00') + INTERVAL t.hours HOUR, '%Y-%m-%d %H:%i:%s'),
   d.datename, d.date_id, d.date_id,
-  IF(t.hours >= 4, 'Commissary', NULL),
+  IF(t.hours < 4, '', IF(t.hhmm < '13:00', 'Lunch after', 'Dinner before')),
   IF(t.datename LIKE 'Pre%' OR t.datename LIKE 'Early%', 'Arriving before the gates open needs a Setup Access Pass (SAP).', NULL),
   t.canceled, 1, 0
 FROM demo_t t JOIN op_dates d ON d.datename = t.datename;
@@ -188,12 +188,18 @@ INSERT INTO op_shift_times
    meal, notes, add_shift_time, remove_shift_time)
 SELECT 9000099, 9000001, 'demo-99', DATE_FORMAT(@s, '%Y-%m-%d %H:%i:00'),
   DATE_FORMAT(@s + INTERVAL 4 HOUR, '%Y-%m-%d %H:%i:00'), datename, date_id, date_id,
-  'Commissary', 'Bring water, goggles and a dust mask.', 1, 0
+  'Dinner after', 'Bring water, goggles and a dust mask.', 1, 0
 FROM op_dates WHERE date = DATE(@s) LIMIT 1;
 
 INSERT INTO op_shift_time_position (time_position_id, shift_times_id, position_type_id, slots, sap_points, add_time_position, remove_time_position)
 SELECT 9000000 + t.seq * 10 + p.idx, 9000000 + t.seq, p.pos_id, p.slots, p.csp, 1, 0
 FROM demo_t t JOIN demo_p p ON p.type_id = t.type_id;
+
+-- what the shift type editor reads: the HH:mm text (as migration 004) and a name per slot
+UPDATE op_shift_times SET start_time_text = DATE_FORMAT(start_time, '%H:%i'), end_time_text = DATE_FORMAT(end_time, '%H:%i')
+WHERE shift_times_id >= 9000000;
+UPDATE op_shift_time_position stp JOIN op_position_type pt ON pt.position_type_id = stp.position_type_id
+SET stp.position_alias = pt.position WHERE stp.time_position_id >= 9000000;
 
 -- ---------------------------------------------------------------- sign-ups
 -- by shift number: every 4th empty, the next full, the rest about half
