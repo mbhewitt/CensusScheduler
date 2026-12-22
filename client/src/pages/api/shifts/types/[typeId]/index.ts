@@ -628,58 +628,63 @@ const shiftTypeUpdate = async (
               }
             )
           );
-          await Promise.all(
-            timePositionListAdd.map(
-              async ({ alias, positionId, sapPoints, slots, timeId }) => {
-                const [dbTimePosition] = await db.query<RowDataPacket[]>(
-                  `SELECT time_position_id
-                FROM op_shift_time_position
-                WHERE shift_times_id=?
-                AND position_type_id=?`,
-                  [timeId, positionId]
-                );
-                const [dbTimePositionFirst] = dbTimePosition;
+          // one at a time: in parallel, a failure could leave a sibling's INSERT
+          // queued behind the ROLLBACK, where it would be saved on its own
+          for (const {
+            alias,
+            positionId,
+            sapPoints,
+            slots,
+            timeId,
+          } of timePositionListAdd) {
+            const [dbTimePosition] = await db.query<RowDataPacket[]>(
+              `SELECT time_position_id
+            FROM op_shift_time_position
+            WHERE shift_times_id=?
+            AND position_type_id=?`,
+              [timeId, positionId]
+            );
+            const [dbTimePositionFirst] = dbTimePosition;
 
-                // if time position exists already
-                // then update add_time_position and remove_time_position fields
-                if (dbTimePositionFirst) {
-                  await db.query<RowDataPacket[]>(
-                    `UPDATE op_shift_time_position
-                  SET
-                    changed_by = ${actor()}, add_time_position=true,
-                    position_alias=?,
-                    sap_points=?,
-                    slots=?,
-                    remove_time_position=false
-                  WHERE time_position_id=?`,
-                    [alias, sapPoints, slots, dbTimePositionFirst.time_position_id]
-                  );
-                  // else insert them into the table
-                } else {
-                  const timePositionIdNew = await generateId(
-                    `SELECT time_position_id
-                  FROM op_shift_time_position
-                  WHERE time_position_id=?`,
-                    db
-                  );
+            // if time position exists already
+            // then update add_time_position and remove_time_position fields
+            if (dbTimePositionFirst) {
+              await db.query<RowDataPacket[]>(
+                `UPDATE op_shift_time_position
+              SET
+                changed_by = ${actor()}, add_time_position=true,
+                position_alias=?,
+                sap_points=?,
+                slots=?,
+                remove_time_position=false
+              WHERE time_position_id=?`,
+                [alias, sapPoints, slots, dbTimePositionFirst.time_position_id]
+              );
+              // else insert them into the table
+            } else {
+              const timePositionIdNew = await generateId(
+                `SELECT time_position_id
+              FROM op_shift_time_position
+              WHERE time_position_id=?`,
+                db
+              );
 
-                  await db.query(
-                    `INSERT INTO op_shift_time_position (
-                    changed_by, add_time_position,
-                    position_alias,
-                    position_type_id,
-                    sap_points,
-                    shift_times_id,
-                    slots,
-                    time_position_id
-                  )
-                  VALUES (${actor()}, true, ?, ?, ?, ?, ?, ?)`,
-                    [alias, positionId, sapPoints, timeId, slots, timePositionIdNew]
-                  );
-                }
-              }
-            )
-          );
+              await db.query(
+                `INSERT INTO op_shift_time_position (
+                changed_by, add_time_position,
+                position_alias,
+                position_type_id,
+                sap_points,
+                shift_times_id,
+                slots,
+                time_position_id
+              )
+              VALUES (${actor()}, true, ?, ?, ?, ?, ?, ?)`,
+                [alias, positionId, sapPoints, timeId, slots, timePositionIdNew]
+              );
+            }
+          }
+
           // Insert brand-new shift times (and their positions) LAST — after the
           // reads and remove-pass above — and await it so the writes are committed
           // before we respond (#515). handleTimeListAdd is itself sequential.
