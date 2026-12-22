@@ -1,7 +1,16 @@
 import { expect, test } from "@playwright/test";
 
-import { makeTestVolunteer, signInAs } from "../fixtures/test-data";
-import { cleanupAllTestData, closePool, insertVolunteer } from "../helpers/db";
+import {
+  makeTestVolunteer,
+  ROLE_BEHAVIORAL_STANDARDS_ID,
+  signInAs,
+} from "../fixtures/test-data";
+import {
+  assignRole,
+  cleanupAllTestData,
+  closePool,
+  insertVolunteer,
+} from "../helpers/db";
 
 // UX-20: a refused permission reads as "no access", with a way on, not as
 // "something went wrong on our end".
@@ -13,6 +22,8 @@ test.describe("No access state", () => {
     await cleanupAllTestData();
     await insertVolunteer(VIEWER);
     await insertVolunteer(OTHER);
+    // or a late redirect to the agreement page takes the test's page away
+    await assignRole(VIEWER.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
   });
 
   test.afterAll(async () => {
