@@ -815,6 +815,12 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
           rating: dialogCurrent.volunteer.rating,
           shiftboardId,
         }}
+        written={
+          data.find(
+            (item) =>
+              item.shift.timePositionId === dialogCurrent.shift.timePositionId
+          )?.volunteer.written ?? null
+        }
       />
     </>
   );
