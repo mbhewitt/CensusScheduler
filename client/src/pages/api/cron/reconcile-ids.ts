@@ -51,6 +51,11 @@ const reconcileIds = async (req: NextApiRequest, res: NextApiResponse) => {
             [to, from]
           );
         }
+        // Shiftboard knows them, so they are not a new person (#780)
+        await conn.query(
+          `UPDATE op_volunteers SET changed_by = ${actor()}, create_volunteer = false WHERE shiftboard_id = ?`,
+          [to]
+        );
         await conn.commit();
       } catch (err) {
         await conn.rollback();

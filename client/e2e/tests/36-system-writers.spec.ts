@@ -146,6 +146,11 @@ test.describe("system writers via the API (#875)", () => {
     const live = await run(false);
     expect(live.fixed).toContainEqual(pair);
     expect(await owner()).toBe(CANONICAL);
+    const [adopted] = await db.query<RowDataPacket[]>(
+      "SELECT create_volunteer FROM op_volunteers WHERE shiftboard_id = ?",
+      [CANONICAL]
+    );
+    expect(adopted[0].create_volunteer).toBe(0); // #780: not a new person
     const [shifts] = await db.query<RowDataPacket[]>(
       "SELECT changed_by FROM op_volunteer_shifts WHERE shiftboard_id = ?",
       [CANONICAL]
