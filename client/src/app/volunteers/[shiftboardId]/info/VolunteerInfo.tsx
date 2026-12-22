@@ -597,7 +597,12 @@ export const VolunteerInfo = ({
             aria-label="Early entry source"
             onChange={(e) => handleOtherSapToggle(e.target.value === "other")}
             size="small"
-            sx={{ minWidth: { xs: "100%", sm: 300 } }}
+            sx={{
+              maxWidth: "100%",
+              minWidth: { sm: 300 },
+              width: { xs: "100%", sm: "auto" },
+              "& .MuiSelect-select": { whiteSpace: "normal" },
+            }}
             value={hasOtherSap ? "other" : "census"}
           >
             <MenuItem value="census">
@@ -1237,8 +1242,8 @@ export const VolunteerInfo = ({
         </Typography>
         <Card>
           <CardContent>
-            <Grid container alignItems="center">
-              <Grid size={4}>
+            <Grid container alignItems="center" rowSpacing={2}>
+              <Grid size={{ xs: 12, sm: 4 }}>
                 <Typography component="h3" variant="h6">
                   Passcode
                 </Typography>
@@ -1246,8 +1251,14 @@ export const VolunteerInfo = ({
                   This passcode is for signing in on tablets on-playa only.
                 </Typography>
               </Grid>
-              <Grid size={8}>
-                <Stack direction="row" justifyContent="flex-end" spacing={1}>
+              <Grid size={{ xs: 12, sm: 8 }}>
+                <Stack
+                  direction="row"
+                  flexWrap="wrap"
+                  justifyContent={{ xs: "flex-start", sm: "flex-end" }}
+                  spacing={1}
+                  useFlexGap
+                >
                   {/* Reveal is self-only — admins can reset (below) but not
                         see existing values. */}
                   {isSelfView && <PasscodeReveal shiftboardId={shiftboardId} />}
@@ -1680,12 +1691,12 @@ export const VolunteerInfo = ({
                 <Card sx={{ mb: 2 }}>
                   <CardContent>
                     <Grid container>
-                      <Grid size={4}>
+                      <Grid size={{ xs: 12, sm: 4 }}>
                         <Typography component="h3" variant="h6">
                           Notes
                         </Typography>
                       </Grid>
-                      <Grid size={8}>
+                      <Grid size={{ xs: 12, sm: 8 }}>
                         <form
                           autoComplete="off"
                           onSubmit={handleSubmit(onNotesSubmit)}

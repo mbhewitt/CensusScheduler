@@ -147,13 +147,13 @@ export const Contact = () => {
       <Container component="main">
         <Box component="section">
           <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
-            Off-playa contact form
+            Contact Census
           </Typography>
           <Card>
             <form autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
               <CardContent>
                 <Grid container spacing={2}>
-                  <Grid size={6}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
                     <Controller
                       control={control}
                       name="name"
@@ -176,7 +176,7 @@ export const Contact = () => {
                       }}
                     />
                   </Grid>
-                  <Grid size={6}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
                     <Controller
                       control={control}
                       name="email"
@@ -200,7 +200,7 @@ export const Contact = () => {
                       }}
                     />
                   </Grid>
-                  <Grid size={6}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
                     <Controller
                       control={control}
                       name="to"

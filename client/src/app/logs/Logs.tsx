@@ -10,6 +10,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableContainer,
   TableHead,
   TableRow,
   Tabs,
@@ -90,7 +91,13 @@ export const Logs = () => {
         text="Logs"
       />
       <Container component="main" sx={{ mb: 6 }}>
-        <Tabs onChange={(_, v) => setKind(v)} sx={{ mb: 2 }} value={kind}>
+        <Tabs
+          allowScrollButtonsMobile
+          onChange={(_, v) => setKind(v)}
+          sx={{ mb: 2 }}
+          value={kind}
+          variant="scrollable"
+        >
           <Tab label="Access" value="access" />
           <Tab label="Telemetry" value="telemetry" />
           <Tab label="Change history" value="history" />
@@ -122,36 +129,38 @@ const EventLog = ({ kind }: { kind: "access" | "telemetry" }) => {
       <Typography color="text.secondary" sx={{ mb: 1 }} variant="body2">
         {data ? `${data.length} rows (newest 500 at most)` : "Loading…"}
       </Typography>
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell>When (Pacific)</TableCell>
-            <TableCell>Who</TableCell>
-            <TableCell>Tablet</TableCell>
-            {COLUMNS[kind].map((c) => (
-              <TableCell key={c}>{c}</TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {data?.map((r) => (
-            <TableRow key={r.id}>
-              <TableCell sx={{ whiteSpace: "nowrap" }}>
-                {pacific(String(r.at))}
-              </TableCell>
-              <TableCell>
-                {r.playaName ?? (r.shiftboardId ? `#${r.shiftboardId}` : "—")}
-              </TableCell>
-              <TableCell>{r.device ?? "—"}</TableCell>
+      <TableContainer>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>When (Pacific)</TableCell>
+              <TableCell>Who</TableCell>
+              <TableCell>Tablet</TableCell>
               {COLUMNS[kind].map((c) => (
-                <TableCell key={c} sx={{ wordBreak: "break-word" }}>
-                  {r[c] ?? ""}
-                </TableCell>
+                <TableCell key={c}>{c}</TableCell>
               ))}
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHead>
+          <TableBody>
+            {data?.map((r) => (
+              <TableRow key={r.id}>
+                <TableCell sx={{ whiteSpace: "nowrap" }}>
+                  {pacific(String(r.at))}
+                </TableCell>
+                <TableCell>
+                  {r.playaName ?? (r.shiftboardId ? `#${r.shiftboardId}` : "—")}
+                </TableCell>
+                <TableCell>{r.device ?? "—"}</TableCell>
+                {COLUMNS[kind].map((c) => (
+                  <TableCell key={c} sx={{ wordBreak: "break-word" }}>
+                    {r[c] ?? ""}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
     </>
   );
 };
@@ -238,69 +247,71 @@ const History = () => {
       <Typography color="text.secondary" sx={{ mb: 1 }} variant="body2">
         {data ? `${data.length} versions (newest 200 at most)` : "Loading…"}
       </Typography>
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell>Saved (Pacific)</TableCell>
-            <TableCell>By</TableCell>
-            <TableCell>Tablet</TableCell>
-            <TableCell>Row</TableCell>
-            <TableCell>What changed</TableCell>
-            <TableCell />
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {data?.map((v) => (
-            <TableRow key={`${keyText(v.key)}@${v.at}`}>
-              <TableCell sx={{ whiteSpace: "nowrap" }}>
-                {pacific(v.savedAt)}
-              </TableCell>
-              <TableCell>{v.by}</TableCell>
-              <TableCell>{v.device ?? "—"}</TableCell>
-              <TableCell>{keyText(v.key)}</TableCell>
-              <TableCell sx={{ wordBreak: "break-word" }}>
-                {v.created && (
-                  <Typography variant="caption">created </Typography>
-                )}
-                {v.deleted && (
-                  <Typography color="error" variant="caption">
-                    deleted after this version{" "}
-                  </Typography>
-                )}
-                {v.changes.map((d) => (
-                  <Box key={d.col}>
-                    <b>{d.col}</b>:{" "}
-                    {d.before !== null && (
-                      <Box
-                        component="del"
-                        sx={{ bgcolor: "#fde2e1", color: "#8b1a14" }}
-                      >
-                        {d.before}
-                      </Box>
-                    )}
-                    {d.before !== null && " → "}
-                    <Box
-                      component="ins"
-                      sx={{
-                        bgcolor: "#dff3e0",
-                        color: "#1d5c2a",
-                        textDecoration: "none",
-                      }}
-                    >
-                      {d.after ?? "(empty)"}
-                    </Box>
-                  </Box>
-                ))}
-              </TableCell>
-              <TableCell>
-                <Button onClick={() => revert(v)} size="small">
-                  Revert to this
-                </Button>
-              </TableCell>
+      <TableContainer>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>Saved (Pacific)</TableCell>
+              <TableCell>By</TableCell>
+              <TableCell>Tablet</TableCell>
+              <TableCell>Row</TableCell>
+              <TableCell>What changed</TableCell>
+              <TableCell />
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHead>
+          <TableBody>
+            {data?.map((v) => (
+              <TableRow key={`${keyText(v.key)}@${v.at}`}>
+                <TableCell sx={{ whiteSpace: "nowrap" }}>
+                  {pacific(v.savedAt)}
+                </TableCell>
+                <TableCell>{v.by}</TableCell>
+                <TableCell>{v.device ?? "—"}</TableCell>
+                <TableCell>{keyText(v.key)}</TableCell>
+                <TableCell sx={{ wordBreak: "break-word" }}>
+                  {v.created && (
+                    <Typography variant="caption">created </Typography>
+                  )}
+                  {v.deleted && (
+                    <Typography color="error" variant="caption">
+                      deleted after this version{" "}
+                    </Typography>
+                  )}
+                  {v.changes.map((d) => (
+                    <Box key={d.col}>
+                      <b>{d.col}</b>:{" "}
+                      {d.before !== null && (
+                        <Box
+                          component="del"
+                          sx={{ bgcolor: "#fde2e1", color: "#8b1a14" }}
+                        >
+                          {d.before}
+                        </Box>
+                      )}
+                      {d.before !== null && " → "}
+                      <Box
+                        component="ins"
+                        sx={{
+                          bgcolor: "#dff3e0",
+                          color: "#1d5c2a",
+                          textDecoration: "none",
+                        }}
+                      >
+                        {d.after ?? "(empty)"}
+                      </Box>
+                    </Box>
+                  ))}
+                </TableCell>
+                <TableCell>
+                  <Button onClick={() => revert(v)} size="small">
+                    Revert to this
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
     </>
   );
 };

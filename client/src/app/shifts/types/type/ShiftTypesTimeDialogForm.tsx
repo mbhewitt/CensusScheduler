@@ -81,7 +81,7 @@ export const ShiftTypesTimeDialogForm = ({
   // ------------------------------------------------------------
   return (
     <Grid container spacing={2}>
-      <Grid size={3}>
+      <Grid size={{ xs: 6, sm: 3 }}>
         <Controller
           control={control}
           name="timeAdd.date"
@@ -130,7 +130,7 @@ export const ShiftTypesTimeDialogForm = ({
           }}
         />
       </Grid>
-      <Grid size={3}>
+      <Grid size={{ xs: 6, sm: 3 }}>
         <Controller
           control={control}
           name="timeAdd.startTime"
@@ -196,7 +196,7 @@ export const ShiftTypesTimeDialogForm = ({
           )}
         />
       </Grid>
-      <Grid size={3}>
+      <Grid size={{ xs: 6, sm: 3 }}>
         <Controller
           control={control}
           name="timeAdd.endTime"
@@ -262,8 +262,8 @@ export const ShiftTypesTimeDialogForm = ({
           )}
         />
       </Grid>
-      <Grid size={3} />
-      <Grid size={3}>
+      <Grid size={{ xs: 6, sm: 3 }} sx={{ display: { xs: "none", sm: "block" } }} />
+      <Grid size={{ xs: 6, sm: 3 }}>
         <Controller
           control={control}
           name="timeAdd.meal"
@@ -281,7 +281,7 @@ export const ShiftTypesTimeDialogForm = ({
           )}
         />
       </Grid>
-      <Grid size={6}>
+      <Grid size={{ xs: 12, sm: 6 }}>
         <Controller
           control={control}
           name="timeAdd.instance"
@@ -298,7 +298,7 @@ export const ShiftTypesTimeDialogForm = ({
           )}
         />
       </Grid>
-      <Grid size={6} />
+      <Grid size={{ xs: 12, sm: 6 }} sx={{ display: { xs: "none", sm: "block" } }} />
       <Grid size={12}>
         <Controller
           control={control}
@@ -339,7 +339,7 @@ export const ShiftTypesTimeDialogForm = ({
         (timePositionAddItem, timePositionAddIndex) => {
           return (
             <Grid container size={12} key={timePositionAddItem.id}>
-              <Grid size={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <Controller
                   control={control}
                   name={`timeAdd.positionList.${timePositionAddIndex}.name`}
@@ -354,8 +354,8 @@ export const ShiftTypesTimeDialogForm = ({
                   )}
                 />
               </Grid>
-              <Grid size={6} />
-              <Grid size={6}>
+              <Grid size={{ xs: 12, sm: 6 }} sx={{ display: { xs: "none", sm: "block" } }} />
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <Controller
                   control={control}
                   name={`timeAdd.positionList.${timePositionAddIndex}.alias`}
@@ -403,7 +403,7 @@ export const ShiftTypesTimeDialogForm = ({
                   )}
                 />
               </Grid>
-              <Grid size={3}>
+              <Grid size={{ xs: 6, sm: 3 }}>
                 <Controller
                   control={control}
                   name={`timeAdd.positionList.${timePositionAddIndex}.slots`}
@@ -455,7 +455,7 @@ export const ShiftTypesTimeDialogForm = ({
                   }}
                 />
               </Grid>
-              <Grid size={3}>
+              <Grid size={{ xs: 6, sm: 3 }}>
                 <Controller
                   control={control}
                   name={`timeAdd.positionList.${timePositionAddIndex}.sapPoints`}

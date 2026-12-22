@@ -13,6 +13,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableContainer,
   TableHead,
   TableRow,
   TableSortLabel,
@@ -388,7 +389,7 @@ export const FormAnswers = ({
           </Stack>
         )}
 
-        <Box sx={{ overflowX: "auto" }}>
+        <TableContainer>
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -486,7 +487,7 @@ export const FormAnswers = ({
               ))}
             </TableBody>
           </Table>
-        </Box>
+        </TableContainer>
       </Container>
     </>
   );

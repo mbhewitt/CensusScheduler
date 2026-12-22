@@ -39,7 +39,7 @@ test.describe("Contact Form", () => {
     await page.goto("/contact");
 
     await expect(
-      page.getByText("Off-playa contact form")
+      page.getByText("Contact Census")
     ).toBeVisible({ timeout: 10_000 });
   });
 

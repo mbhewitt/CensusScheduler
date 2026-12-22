@@ -428,7 +428,7 @@ export const ShiftTypesForm = ({
         <Card>
           <CardContent>
             <Grid container spacing={2}>
-              <Grid size={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <Controller
                   control={control}
                   name="information.name"
@@ -465,7 +465,7 @@ export const ShiftTypesForm = ({
                   }}
                 />
               </Grid>
-              <Grid size={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <Controller
                   control={control}
                   name="information.category.name"
@@ -498,7 +498,7 @@ export const ShiftTypesForm = ({
                   }}
                 />
               </Grid>
-              <Grid size={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <Controller
                   control={control}
                   name="information.hiddenRole.name"
@@ -539,7 +539,7 @@ export const ShiftTypesForm = ({
                   )}
                 />
               </Grid>
-              <Grid size={6}>
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <FormGroup row>
                   <Controller
                     control={control}
@@ -640,7 +640,7 @@ export const ShiftTypesForm = ({
             >
               <CardContent>
                 <Grid container spacing={2}>
-                  <Grid size={6}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
                     <Controller
                       control={control}
                       name={`positionList.${positionIndex}.name`}
@@ -655,7 +655,7 @@ export const ShiftTypesForm = ({
                       )}
                     />
                   </Grid>
-                  <Grid size={4}>
+                  <Grid size={{ xs: 10, sm: 4 }}>
                     <FormGroup row>
                       <Controller
                         control={control}
@@ -713,7 +713,7 @@ export const ShiftTypesForm = ({
                       <CloseIcon />
                     </IconButton>
                   </Grid>
-                  <Grid size={6}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
                     <Controller
                       control={control}
                       name={`positionList.${positionIndex}.role`}
@@ -728,7 +728,7 @@ export const ShiftTypesForm = ({
                       )}
                     />
                   </Grid>
-                  <Grid size={6}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
                     <Controller
                       control={control}
                       name={`positionList.${positionIndex}.prerequisite`}
@@ -743,7 +743,7 @@ export const ShiftTypesForm = ({
                       )}
                     />
                   </Grid>
-                  <Grid size={6}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
                     <Controller
                       control={control}
                       name={`positionList.${positionIndex}.startTimeOffset`}
@@ -758,7 +758,7 @@ export const ShiftTypesForm = ({
                       )}
                     />
                   </Grid>
-                  <Grid size={6}>
+                  <Grid size={{ xs: 12, sm: 6 }}>
                     <Controller
                       control={control}
                       name={`positionList.${positionIndex}.endTimeOffset`}
@@ -842,7 +842,7 @@ export const ShiftTypesForm = ({
               >
                 <CardContent>
                   <Grid container spacing={2}>
-                    <Grid size={3}>
+                    <Grid size={{ xs: 6, sm: 3 }}>
                       <Controller
                         control={control}
                         name={`timeList.${timeIndex}.date`}
@@ -867,7 +867,7 @@ export const ShiftTypesForm = ({
                         )}
                       />
                     </Grid>
-                    <Grid size={3}>
+                    <Grid size={{ xs: 6, sm: 3 }}>
                       <Controller
                         control={control}
                         name={`timeList.${timeIndex}.startTime`}
@@ -890,7 +890,7 @@ export const ShiftTypesForm = ({
                         )}
                       />
                     </Grid>
-                    <Grid size={3}>
+                    <Grid size={{ xs: 6, sm: 3 }}>
                       <Controller
                         control={control}
                         name={`timeList.${timeIndex}.endTime`}
@@ -919,7 +919,7 @@ export const ShiftTypesForm = ({
                         display: "flex",
                         justifyContent: "flex-end",
                       }}
-                      size={3}
+                      size={{ xs: 6, sm: 3 }}
                     >
                       <IconButton
                         onClick={() => {
@@ -948,7 +948,7 @@ export const ShiftTypesForm = ({
                         <CloseIcon />
                       </IconButton>
                     </Grid>
-                    <Grid size={3}>
+                    <Grid size={{ xs: 6, sm: 3 }}>
                       <Controller
                         control={control}
                         name={`timeList.${timeIndex}.meal`}
@@ -971,7 +971,7 @@ export const ShiftTypesForm = ({
                         )}
                       />
                     </Grid>
-                    <Grid size={6}>
+                    <Grid size={{ xs: 12, sm: 6 }}>
                       <Controller
                         control={control}
                         name={`timeList.${timeIndex}.instance`}
@@ -1023,7 +1023,7 @@ export const ShiftTypesForm = ({
                       >
                         <CardContent>
                           <Grid container spacing={2}>
-                            <Grid size={6}>
+                            <Grid size={{ xs: 12, sm: 6 }}>
                               <Controller
                                 control={control}
                                 name={`timeList.${timeIndex}.positionList.${timePositionIndex}.name`}
@@ -1038,8 +1038,8 @@ export const ShiftTypesForm = ({
                                 )}
                               />
                             </Grid>
-                            <Grid size={6} />
-                            <Grid size={6}>
+                            <Grid size={{ xs: 12, sm: 6 }} sx={{ display: { xs: "none", sm: "block" } }} />
+                            <Grid size={{ xs: 12, sm: 6 }}>
                               <Controller
                                 control={control}
                                 name={`timeList.${timeIndex}.positionList.${timePositionIndex}.alias`}
@@ -1055,7 +1055,7 @@ export const ShiftTypesForm = ({
                                 )}
                               />
                             </Grid>
-                            <Grid size={3}>
+                            <Grid size={{ xs: 6, sm: 3 }}>
                               <Controller
                                 control={control}
                                 name={`timeList.${timeIndex}.positionList.${timePositionIndex}.slots`}
@@ -1072,7 +1072,7 @@ export const ShiftTypesForm = ({
                                 )}
                               />
                             </Grid>
-                            <Grid size={3}>
+                            <Grid size={{ xs: 6, sm: 3 }}>
                               <Controller
                                 control={control}
                                 name={`timeList.${timeIndex}.positionList.${timePositionIndex}.sapPoints`}
