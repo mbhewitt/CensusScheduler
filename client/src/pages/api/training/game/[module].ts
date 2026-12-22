@@ -2,6 +2,8 @@ import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { actor } from "@/lib/actor";
+import { TOUR_IDS } from "@/lib/databeastTour";
+import { cleanMastered, hasAll } from "@/lib/masteredSet";
 import { cleanState, type GameModule, isComplete } from "@/lib/samplingGame";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
@@ -35,6 +37,8 @@ const sampling = (m: GameModule, role: number) =>
 
 const MODULES: Record<string, ReturnType<typeof module_>> = {
   airport: sampling("airport", 2000049), // migration 042
+  // migration 249
+  "databeast-tour": module_(2000249, cleanMastered(TOUR_IDS), hasAll(TOUR_IDS)),
   gate: sampling("gate", 2000048),
 };
 
