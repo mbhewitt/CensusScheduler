@@ -4,6 +4,7 @@ import {
   CheckBox as CheckBoxIcon,
   CheckBoxOutlineBlank as CheckBoxOutlineBlankIcon,
   Download as DownloadIcon,
+  Edit as EditIcon,
   ExpandMore as ExpandMoreIcon,
   Link as LinkIcon,
   LinkOff as LinkOffIcon,
@@ -107,6 +108,10 @@ interface IVolunteerInfoProps {
   // set when rendered inside the avatar-menu pop-ups (Header)
   section?: "profile" | "settings";
   shiftboardId: number;
+  // profile pop-up opened from the plans checklist item (#815): start in edit
+  // mode, scrolled to the plans; Save closes it
+  editPlans?: boolean;
+  onClose?: () => void;
 }
 
 // datenames eligible for SAP (pre-opening)
@@ -126,6 +131,8 @@ const PRE_OPEN_DATENAMES = [
 export const VolunteerInfo = ({
   section,
   shiftboardId,
+  editPlans = false,
+  onClose,
 }: IVolunteerInfoProps) => {
   // context
   // ------------------------------------------------------------
@@ -152,6 +159,11 @@ export const VolunteerInfo = ({
   // ------------------------------------------------------------
   const [showCompleted, setShowCompleted] = useState(false);
   const [isPasscodeDialogOpen, setIsPasscodeDialogOpen] = useState(false);
+  const [isEditingPlans, setIsEditingPlans] = useState(editPlans);
+  const scrollHere = useCallback(
+    (node: HTMLElement | null) => node?.scrollIntoView(),
+    []
+  );
 
   // fetching, mutation, and revalidation
   // ------------------------------------------------------------
@@ -356,6 +368,7 @@ export const VolunteerInfo = ({
           body: { location },
           method: "PATCH",
         });
+        mutate();
         enqueueSnackbar(
           <SnackbarText>
             Camping location <strong>updated</strong>
@@ -373,7 +386,7 @@ export const VolunteerInfo = ({
         }
       }
     },
-    [triggerInfo, enqueueSnackbar]
+    [triggerInfo, mutate, enqueueSnackbar]
   );
 
   const handleProfileUpdatedToggle = useCallback(
@@ -630,6 +643,48 @@ export const VolunteerInfo = ({
       </Box>
     </Box>
   );
+  // your own plans, read-only (#815: view first, edit in My profile)
+  const plans = [
+    ...(isOnPlaya
+      ? []
+      : [
+          [
+            "Arrival date",
+            arrivalDate
+              ? new Date(arrivalDate.date).toLocaleDateString("en-US", {
+                  weekday: "long",
+                  month: "short",
+                  day: "numeric",
+                  timeZone: "UTC",
+                })
+              : "Not set",
+          ],
+        ]),
+    ...(!isOnPlaya && isPreOpen
+      ? [["Early entry", hasOtherSap ? "Another department" : "Census"]]
+      : []),
+    ["Camping location", volunteer.location?.trim() || "Not set"],
+  ];
+  const plansSummary = (
+    <Box sx={{ mb: 2 }}>
+      {!isOnPlaya && arrivalAutoSet && (
+        <Alert severity="info" sx={{ mb: 1 }}>
+          We set your arrival to the day before your first shift. Change it if
+          you&rsquo;re arriving earlier.
+        </Alert>
+      )}
+      <Stack direction="row" flexWrap="wrap" spacing={3} useFlexGap>
+        {plans.map(([label, value]) => (
+          <Box key={label}>
+            <Typography color="text.secondary" variant="body2">
+              {label}
+            </Typography>
+            <Typography>{value}</Typography>
+          </Box>
+        ))}
+      </Stack>
+    </Box>
+  );
   const hasLocation = (volunteer.location ?? "").trim().length > 0;
   const plansDone = isOnPlaya
     ? hasLocation
@@ -645,7 +700,25 @@ export const VolunteerInfo = ({
             ? "Tell us where you\u2019ll be camping."
             : "As a Census volunteer, you may be eligible for early entry to the event. Tell us your arrival date, early-entry needs, and where you\u2019ll be camping."}
         </Typography>
-        {onPlayaFields}
+        {/* nothing editable on your own Home (#815, Chipper 2026-10-30);
+            an admin helping someone keeps the fields here */}
+        {isSelfView ? (
+          <>
+            {plansSummary}
+            <Button
+              onClick={() => {
+                window.location.hash = "profile-edit";
+              }}
+              startIcon={<EditIcon />}
+              type="button"
+              variant={plansDone ? "outlined" : "contained"}
+            >
+              {plansDone ? "Change my plans" : "Add my plans"}
+            </Button>
+          </>
+        ) : (
+          onPlayaFields
+        )}
       </Box>
     ),
   });
@@ -1238,7 +1311,7 @@ export const VolunteerInfo = ({
         <Card>
           <CardContent>
             <Grid container alignItems="center">
-              <Grid size={4}>
+              <Grid size={{ xs: 12, sm: 4 }}>
                 <Typography component="h3" variant="h6">
                   Passcode
                 </Typography>
@@ -1246,8 +1319,13 @@ export const VolunteerInfo = ({
                   This passcode is for signing in on tablets on-playa only.
                 </Typography>
               </Grid>
-              <Grid size={8}>
-                <Stack direction="row" justifyContent="flex-end" spacing={1}>
+              <Grid size={{ xs: 12, sm: 8 }}>
+                <Stack
+                  direction="row"
+                  justifyContent="flex-end"
+                  spacing={1}
+                  sx={{ mt: { xs: 2, sm: 0 } }}
+                >
                   {/* Reveal is self-only — admins can reset (below) but not
                         see existing values. */}
                   {isSelfView && <PasscodeReveal shiftboardId={shiftboardId} />}
@@ -1321,11 +1399,54 @@ export const VolunteerInfo = ({
     </>
   );
 
+  const plansSection = (
+    <Box
+      component="section"
+      ref={editPlans ? scrollHere : undefined}
+      sx={{ mt: 3 }}
+    >
+      <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
+        My plans for this year
+      </Typography>
+      <Card>
+        <CardContent>
+          {isEditingPlans ? (
+            <>
+              {onPlayaFields}
+              {/* the fields save as they change; this takes you back */}
+              <Button
+                onClick={onClose}
+                sx={{ mt: 2 }}
+                type="button"
+                variant="contained"
+              >
+                Save
+              </Button>
+            </>
+          ) : (
+            <>
+              {plansSummary}
+              <Button
+                onClick={() => setIsEditingPlans(true)}
+                startIcon={<EditIcon />}
+                type="button"
+                variant="outlined"
+              >
+                Edit
+              </Button>
+            </>
+          )}
+        </CardContent>
+      </Card>
+    </Box>
+  );
+
   // Pop-up versions opened from the avatar menu (Header).
   if (section === "profile") {
     return (
       <>
         {welcomeCard}
+        {plansSection}
         {securitySection}
         {passcodeDialog}
       </>
@@ -1347,18 +1468,26 @@ export const VolunteerInfo = ({
           : undefined
       }
     >
+      {/* stays on screen while scrolling, so you always know whose page this
+          is (#815) */}
       {isAdminViewingOther && (
-        <Container maxWidth="lg" sx={{ mt: 2 }}>
-          <Alert severity="warning">
-            <strong>Admin view</strong> &mdash; you are viewing and editing the
-            profile of{" "}
+        <Box sx={{ position: "sticky", top: 64, zIndex: "appBar" }}>
+          <Alert
+            severity="warning"
+            sx={{ border: 1, borderColor: "warning.main", borderRadius: 0 }}
+          >
+            Viewing{" "}
             <strong>
               {volunteer.playaName}
               {volunteer.worldName ? ` "${volunteer.worldName}"` : ""}
             </strong>
-            . Changes you make here affect their account, not yours.
+            &rsquo;s profile (admin view). Changes you make here affect their
+            account, not yours.{" "}
+            <Link href="/volunteers" style={{ textDecoration: "underline" }}>
+              &larr; Back to Volunteers list
+            </Link>
           </Alert>
-        </Container>
+        </Box>
       )}
       {/* hero — reuse the account-page banner since the info page is now
           the canonical volunteer page (per @mbhewitt 2026-05-23). The
@@ -1370,7 +1499,11 @@ export const VolunteerInfo = ({
           backgroundSize: "cover",
         }}
         help={isSelfView ? helpChecklistPage : undefined}
-        text={isSelfView ? "Census Volunteer Checklist" : "Account"}
+        text={
+          isSelfView
+            ? "Census Volunteer Checklist"
+            : `${volunteer.playaName}\u2019s profile`
+        }
       />
       <Container maxWidth="lg">
         {/* your own page is Home (#814), so it carries Home's banner */}
