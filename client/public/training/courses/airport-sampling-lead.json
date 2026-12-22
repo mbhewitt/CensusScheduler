@@ -1390,6 +1390,10 @@
                 "Keep skipped cards in a separate pocket, and fill out the top of a form for each one during a quiet period or at the end of the shift."
               ],
               "key": "steps"
+            },
+            {
+              "type": "paragraph",
+              "text": "A skip is the team's decision, usually yours. Never choose whom to skip by who they are or how they look: a skip adds no bias only because it has nothing to do with the person."
             }
           ],
           "updatedAt": "2026-12-21T00:00:00Z",
@@ -1397,9 +1401,38 @@
         },
         {
           "id": 7200036,
-          "slug": "airport-sampling-lead-to-click-or-not-to-click-7200036",
-          "title": "To click or not to click",
+          "slug": "airport-sampling-lead-when-someone-says-no-7200036",
+          "title": "When someone says no",
           "position": 5,
+          "image": null,
+          "audio": [],
+          "attachments": [],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Taking part is voluntary. After a passenger says no, give one gentle push at most, then thank them and let them go."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Circle Adult or Child on the form for each person who declines.",
+                "A child is someone under 18. If you are not sure whether a teenager who declines is under 18, circle Adult."
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "Go over this with your samplers before the first plane, and step in kindly if you hear someone pushing harder than that."
+            }
+          ],
+          "updatedAt": "2026-12-21T00:00:00Z",
+          "source": "Owner's ruling 2026-12-21 (#1017); form steps: Random Sampling Guide p.14-15"
+        },
+        {
+          "id": 7200037,
+          "slug": "airport-sampling-lead-to-click-or-not-to-click-7200037",
+          "title": "To click or not to click",
+          "position": 6,
           "image": null,
           "audio": [],
           "attachments": [],
@@ -1443,10 +1476,10 @@
           "source": "Airport Sampling Shift Lead Guide 2026, p.16"
         },
         {
-          "id": 7200037,
-          "slug": "airport-sampling-lead-recap-running-the-shift-7200037",
+          "id": 7200038,
+          "slug": "airport-sampling-lead-recap-running-the-shift-7200038",
           "title": "Recap: Running the shift",
-          "position": 6,
+          "position": 7,
           "image": null,
           "audio": [],
           "attachments": [],
@@ -1456,7 +1489,7 @@
               "ordered": false,
               "items": [
                 "One person counts and hands out cards; one watches samplers and forms.",
-                "Skipped passengers still get a form with the top filled out.",
+                "Never choose a skip by looks; each one still gets a form with the top filled out.",
                 "Exception after a click: wave on, and give the next passenger that number."
               ]
             }
@@ -1467,10 +1500,10 @@
       ],
       "quizzes": [
         {
-          "id": 7200038,
-          "slug": "airport-sampling-lead-check-yourself-running-the-shift-7200038",
+          "id": 7200039,
+          "slug": "airport-sampling-lead-check-yourself-running-the-shift-7200039",
           "title": "Check yourself: Running the shift",
-          "position": 7,
+          "position": 8,
           "image": null,
           "audio": [],
           "attachments": [],
@@ -1526,7 +1559,7 @@
                 }
               ],
               "branching": true,
-              "after": 7200036
+              "after": 7200037
             },
             {
               "id": 7201011,
@@ -1575,14 +1608,62 @@
                 }
               ],
               "after": 7200034
+            },
+            {
+              "id": 7201013,
+              "text": "The line is backing up and you have to skip some passengers. How do you choose which?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7210049,
+                  "text": "Skip families with children, as their forms take the longest"
+                },
+                {
+                  "id": 7210050,
+                  "text": "Skip the people who look tired or in a hurry to get going"
+                },
+                {
+                  "id": 7210051,
+                  "text": "Skip selected passengers as their numbers come up, whoever they are"
+                },
+                {
+                  "id": 7210052,
+                  "text": "Skip anyone who looks unlikely to take part in any case"
+                }
+              ],
+              "after": 7200035
+            },
+            {
+              "id": 7201014,
+              "text": "A passenger holding a number card says no. Your sampler cannot tell whether they are under 18. What should happen?",
+              "image": null,
+              "choices": [
+                {
+                  "id": 7210053,
+                  "text": "Keep encouraging until they agree, then circle Adult"
+                },
+                {
+                  "id": 7210054,
+                  "text": "At most one gentle push, then circle Child to be safe"
+                },
+                {
+                  "id": 7210055,
+                  "text": "At most one gentle push, then circle Adult on their form"
+                },
+                {
+                  "id": 7210056,
+                  "text": "Treat it as a skip and hand the card to the next person"
+                }
+              ],
+              "after": 7200036
             }
           ]
         }
       ]
     },
     {
-      "id": 7200039,
-      "slug": "airport-sampling-lead-feedback-conflict-and-other-people-7200039",
+      "id": 7200040,
+      "slug": "airport-sampling-lead-feedback-conflict-and-other-people-7200040",
       "title": "Feedback, conflict and other people",
       "position": 6,
       "image": null,
@@ -1608,8 +1689,8 @@
       "source": "Airport Sampling Shift Lead Guide 2026, p.4-7 Representing BRC Census; p.23-24 Conflict Resolution",
       "lessons": [
         {
-          "id": 7200040,
-          "slug": "airport-sampling-lead-feedback-that-lands-7200040",
+          "id": 7200041,
+          "slug": "airport-sampling-lead-feedback-that-lands-7200041",
           "title": "Feedback that lands",
           "position": 1,
           "image": null,
@@ -1641,8 +1722,8 @@
           "source": "Airport Sampling Shift Lead Guide 2026, p.4 Interacting with Census Volunteers"
         },
         {
-          "id": 7200041,
-          "slug": "airport-sampling-lead-giving-feedback-safe-t-7200041",
+          "id": 7200042,
+          "slug": "airport-sampling-lead-giving-feedback-safe-t-7200042",
           "title": "Giving feedback: SAFE-T",
           "position": 2,
           "image": null,
@@ -1673,8 +1754,8 @@
           "source": "Airport Sampling Shift Lead Guide 2026, p.23 Conflict Resolution"
         },
         {
-          "id": 7200042,
-          "slug": "airport-sampling-lead-when-feedback-does-not-settle-it-7200042",
+          "id": 7200043,
+          "slug": "airport-sampling-lead-when-feedback-does-not-settle-it-7200043",
           "title": "When feedback does not settle it",
           "position": 3,
           "image": null,
@@ -1710,8 +1791,8 @@
           "source": "Airport Sampling Shift Lead Guide 2026, p.4-5"
         },
         {
-          "id": 7200043,
-          "slug": "airport-sampling-lead-handling-conflict-flame-7200043",
+          "id": 7200044,
+          "slug": "airport-sampling-lead-handling-conflict-flame-7200044",
           "title": "Handling conflict: FLAME",
           "position": 4,
           "image": null,
@@ -1742,8 +1823,8 @@
           "source": "Airport Sampling Shift Lead Guide 2026, p.23-24 Conflict Resolution"
         },
         {
-          "id": 7200044,
-          "slug": "airport-sampling-lead-notes-and-who-to-tell-7200044",
+          "id": 7200045,
+          "slug": "airport-sampling-lead-notes-and-who-to-tell-7200045",
           "title": "Notes and who to tell",
           "position": 5,
           "image": null,
@@ -1780,8 +1861,8 @@
           "source": "Airport Sampling Shift Lead Guide 2026, p.5-6"
         },
         {
-          "id": 7200045,
-          "slug": "airport-sampling-lead-other-departments-7200045",
+          "id": 7200046,
+          "slug": "airport-sampling-lead-other-departments-7200046",
           "title": "Other departments",
           "position": 6,
           "image": null,
@@ -1817,8 +1898,8 @@
           "source": "Airport Sampling Shift Lead Guide 2026, p.6 Interacting with Other Departments"
         },
         {
-          "id": 7200046,
-          "slug": "airport-sampling-lead-passengers-7200046",
+          "id": 7200047,
+          "slug": "airport-sampling-lead-passengers-7200047",
           "title": "Passengers",
           "position": 7,
           "image": null,
@@ -1850,8 +1931,8 @@
           "source": "Airport Sampling Shift Lead Guide 2026, p.7 Interacting with Participants"
         },
         {
-          "id": 7200047,
-          "slug": "airport-sampling-lead-recap-feedback-conflict-and-other-people-7200047",
+          "id": 7200048,
+          "slug": "airport-sampling-lead-recap-feedback-conflict-and-other-people-7200048",
           "title": "Recap: Feedback, conflict and other people",
           "position": 8,
           "image": null,
@@ -1874,8 +1955,8 @@
       ],
       "quizzes": [
         {
-          "id": 7200048,
-          "slug": "airport-sampling-lead-check-yourself-feedback-conflict-and-other-people-7200048",
+          "id": 7200049,
+          "slug": "airport-sampling-lead-check-yourself-feedback-conflict-and-other-people-7200049",
           "title": "Check yourself: Feedback, conflict and other people",
           "position": 9,
           "image": null,
@@ -1886,60 +1967,60 @@
           "source": "Airport Sampling Shift Lead Guide 2026, p.4-7 Representing BRC Census; p.23-24 Conflict Resolution",
           "questions": [
             {
-              "id": 7201013,
+              "id": 7201015,
               "text": "A sampler strongly disagrees with your correction while a plane is unloading. What do you do?",
               "image": null,
               "choices": [
                 {
-                  "id": 7210049,
-                  "text": "Settle it now at the counter, showing them the page in the binder, so the same mistake does not happen again"
-                },
-                {
-                  "id": 7210050,
+                  "id": 7210057,
                   "text": "Send them to the vehicle for the rest of the shift straight away"
                 },
                 {
-                  "id": 7210051,
-                  "text": "Ask them to wait for the next pause in arrivals, and decide whether they keep working or take a break meanwhile"
+                  "id": 7210058,
+                  "text": "Drop the subject and correct their forms yourself afterwards"
                 },
                 {
-                  "id": 7210052,
-                  "text": "Drop the subject and correct their forms yourself afterwards"
+                  "id": 7210059,
+                  "text": "Settle it now at the counter, showing them the page in the binder, so the same mistake does not happen again"
+                },
+                {
+                  "id": 7210060,
+                  "text": "Ask them to wait for the next pause in arrivals, and decide whether they keep working or take a break meanwhile"
                 }
               ],
-              "after": 7200042
+              "after": 7200043
             },
             {
-              "id": 7201014,
+              "id": 7201016,
               "text": "A new Gate staffer monitoring the Airport challenges the path your team is using. What do you do?",
               "image": null,
               "choices": [
                 {
-                  "id": 7210053,
-                  "text": "Ignore them and keep walking, since the route is allowed"
-                },
-                {
-                  "id": 7210054,
+                  "id": 7210061,
                   "text": "Take the team back to the vehicle until a manager comes"
                 },
                 {
-                  "id": 7210055,
+                  "id": 7210062,
+                  "text": "Ignore them and keep walking, since the route is allowed"
+                },
+                {
+                  "id": 7210063,
                   "text": "Explain politely who we are and how we work; if needed, refer them to their manager or say the manager knows we are there"
                 },
                 {
-                  "id": 7210056,
+                  "id": 7210064,
                   "text": "Agree to whatever route they suggest, tell the samplers to use it from now on, and note the change on the roster"
                 }
               ],
-              "after": 7200045
+              "after": 7200046
             }
           ]
         }
       ]
     },
     {
-      "id": 7200049,
-      "slug": "airport-sampling-lead-weather-and-emergencies-7200049",
+      "id": 7200050,
+      "slug": "airport-sampling-lead-weather-and-emergencies-7200050",
       "title": "Weather and emergencies",
       "position": 7,
       "image": null,
@@ -1964,8 +2045,8 @@
       "source": "Airport Sampling Shift Lead Guide 2026, p.20-21 Appendices A and B",
       "lessons": [
         {
-          "id": 7200050,
-          "slug": "airport-sampling-lead-weather-at-the-airport-7200050",
+          "id": 7200051,
+          "slug": "airport-sampling-lead-weather-at-the-airport-7200051",
           "title": "Weather at the Airport",
           "position": 1,
           "image": null,
@@ -1993,8 +2074,8 @@
           "source": "Airport Sampling Shift Lead Guide 2026, p.20 Appendix A: In Case of Weather"
         },
         {
-          "id": 7200051,
-          "slug": "airport-sampling-lead-if-you-cannot-get-back-safely-7200051",
+          "id": 7200052,
+          "slug": "airport-sampling-lead-if-you-cannot-get-back-safely-7200052",
           "title": "If you cannot get back safely",
           "position": 2,
           "image": null,
@@ -2020,8 +2101,8 @@
           "source": "Airport Sampling Shift Lead Guide 2026, p.20 Appendix A"
         },
         {
-          "id": 7200052,
-          "slug": "airport-sampling-lead-emergencies-brc911-7200052",
+          "id": 7200053,
+          "slug": "airport-sampling-lead-emergencies-brc911-7200053",
           "title": "Emergencies: BRC911",
           "position": 3,
           "image": null,
@@ -2064,8 +2145,8 @@
           "source": "Airport Sampling Shift Lead Guide 2026, p.21 Appendix B: In Case of Emergency"
         },
         {
-          "id": 7200053,
-          "slug": "airport-sampling-lead-recap-weather-and-emergencies-7200053",
+          "id": 7200054,
+          "slug": "airport-sampling-lead-recap-weather-and-emergencies-7200054",
           "title": "Recap: Weather and emergencies",
           "position": 4,
           "image": null,
@@ -2088,8 +2169,8 @@
       ],
       "quizzes": [
         {
-          "id": 7200054,
-          "slug": "airport-sampling-lead-check-yourself-weather-and-emergencies-7200054",
+          "id": 7200055,
+          "slug": "airport-sampling-lead-check-yourself-weather-and-emergencies-7200055",
           "title": "Check yourself: Weather and emergencies",
           "position": 5,
           "image": null,
@@ -2100,37 +2181,37 @@
           "source": "Airport Sampling Shift Lead Guide 2026, p.20-21 Appendices A and B",
           "questions": [
             {
-              "id": 7201015,
+              "id": 7201017,
               "text": "It is time to drive back. The sky to the south looks bad and you are fairly, but not completely, sure you would make it. What do you do?",
               "image": null,
               "choices": [
                 {
-                  "id": 7210057,
-                  "text": "Start back and pull over to shelter in the vehicle if it starts to rain"
-                },
-                {
-                  "id": 7210058,
+                  "id": 7210065,
                   "text": "Wait ten minutes and go if no shelter in place has been announced"
                 },
                 {
-                  "id": 7210059,
+                  "id": 7210066,
+                  "text": "Start back and pull over to shelter in the vehicle if it starts to rain"
+                },
+                {
+                  "id": 7210067,
                   "text": "Leave right away and drive fast to stay ahead of it"
                 },
                 {
-                  "id": 7210060,
+                  "id": 7210068,
                   "text": "Shelter at the Airport and radio Census Lab that you may be late"
                 }
               ],
               "branching": true,
-              "after": 7200050
+              "after": 7200051
             }
           ]
         }
       ]
     },
     {
-      "id": 7200055,
-      "slug": "airport-sampling-lead-closing-and-handing-off-7200055",
+      "id": 7200056,
+      "slug": "airport-sampling-lead-closing-and-handing-off-7200056",
       "title": "Closing and handing off",
       "position": 8,
       "image": null,
@@ -2156,8 +2237,8 @@
       "source": "Airport Sampling Shift Lead Guide 2026, p.17-18 Closing the Shift; Returning to Census Lab",
       "lessons": [
         {
-          "id": 7200056,
-          "slug": "airport-sampling-lead-calling-the-end-7200056",
+          "id": 7200057,
+          "slug": "airport-sampling-lead-calling-the-end-7200057",
           "title": "Calling the end",
           "position": 1,
           "image": null,
@@ -2191,8 +2272,8 @@
           "source": "Airport Sampling Shift Lead Guide 2026, p.17 Closing the Shift"
         },
         {
-          "id": 7200057,
-          "slug": "airport-sampling-lead-signs-forms-and-envelope-7200057",
+          "id": 7200058,
+          "slug": "airport-sampling-lead-signs-forms-and-envelope-7200058",
           "title": "Signs, forms and envelope",
           "position": 2,
           "image": null,
@@ -2228,8 +2309,8 @@
           "source": "Airport Sampling Shift Lead Guide 2026, p.17 Closing the Shift"
         },
         {
-          "id": 7200058,
-          "slug": "airport-sampling-lead-leaving-the-airport-7200058",
+          "id": 7200059,
+          "slug": "airport-sampling-lead-leaving-the-airport-7200059",
           "title": "Leaving the Airport",
           "position": 3,
           "image": null,
@@ -2261,8 +2342,8 @@
           "source": "Airport Sampling Shift Lead Guide 2026, p.17-18"
         },
         {
-          "id": 7200059,
-          "slug": "airport-sampling-lead-back-at-the-lab-7200059",
+          "id": 7200060,
+          "slug": "airport-sampling-lead-back-at-the-lab-7200060",
           "title": "Back at the Lab",
           "position": 4,
           "image": null,
@@ -2294,8 +2375,8 @@
           "source": "Airport Sampling Shift Lead Guide 2026, p.18 Returning to Census Lab"
         },
         {
-          "id": 7200060,
-          "slug": "airport-sampling-lead-review-your-volunteers-7200060",
+          "id": 7200061,
+          "slug": "airport-sampling-lead-review-your-volunteers-7200061",
           "title": "Review your volunteers",
           "position": 5,
           "image": null,
@@ -2330,8 +2411,8 @@
           "source": "Airport Sampling Shift Lead Guide 2026, p.18 step 8"
         },
         {
-          "id": 7200061,
-          "slug": "airport-sampling-lead-recap-closing-and-handing-off-7200061",
+          "id": 7200062,
+          "slug": "airport-sampling-lead-recap-closing-and-handing-off-7200062",
           "title": "Recap: Closing and handing off",
           "position": 6,
           "image": null,
@@ -2354,8 +2435,8 @@
       ],
       "quizzes": [
         {
-          "id": 7200062,
-          "slug": "airport-sampling-lead-check-yourself-closing-and-handing-off-7200062",
+          "id": 7200063,
+          "slug": "airport-sampling-lead-check-yourself-closing-and-handing-off-7200063",
           "title": "Check yourself: Closing and handing off",
           "position": 7,
           "image": null,
@@ -2366,52 +2447,52 @@
           "source": "Airport Sampling Shift Lead Guide 2026, p.17-18 Closing the Shift; Returning to Census Lab",
           "questions": [
             {
-              "id": 7201016,
+              "id": 7201018,
               "text": "You are closing and remember two skipped number cards in your pocket. What do you do?",
               "image": null,
               "choices": [
                 {
-                  "id": 7210061,
-                  "text": "Return the cards to the set; skips at the end do not need forms"
-                },
-                {
-                  "id": 7210062,
+                  "id": 7210069,
                   "text": "Write the two card numbers on the envelope labels instead"
                 },
                 {
-                  "id": 7210063,
-                  "text": "Fill out the top of a sampling form for each before you record and seal"
+                  "id": 7210070,
+                  "text": "Subtract two from the final clicker number on the roster"
                 },
                 {
-                  "id": 7210064,
-                  "text": "Subtract two from the final clicker number on the roster"
+                  "id": 7210071,
+                  "text": "Return the cards to the set; skips at the end do not need forms"
+                },
+                {
+                  "id": 7210072,
+                  "text": "Fill out the top of a sampling form for each before you record and seal"
                 }
               ],
-              "after": 7200056
+              "after": 7200057
             },
             {
-              "id": 7201017,
+              "id": 7201019,
               "text": "What goes on the two envelope labels besides the shift information they already carry?",
               "image": null,
               "choices": [
                 {
-                  "id": 7210065,
+                  "id": 7210073,
                   "text": "The sampling end time, on the outside label only"
                 },
                 {
-                  "id": 7210066,
+                  "id": 7210074,
+                  "text": "The final clicker or card number, on both labels"
+                },
+                {
+                  "id": 7210075,
                   "text": "The playa names of the samplers, on both labels"
                 },
                 {
-                  "id": 7210067,
+                  "id": 7210076,
                   "text": "The number of completed forms, on one label"
-                },
-                {
-                  "id": 7210068,
-                  "text": "The final clicker or card number, on both labels"
                 }
               ],
-              "after": 7200057
+              "after": 7200058
             }
           ]
         }
@@ -2420,8 +2501,8 @@
   ],
   "counts": {
     "sections": 8,
-    "lessons": 45,
+    "lessons": 46,
     "quizzes": 8,
-    "questions": 17
+    "questions": 19
   }
 }

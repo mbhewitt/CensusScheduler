@@ -12,10 +12,12 @@
     "7201010": "Returnees are never sampled. Holding the number for the next passenger keeps the interval without biasing the sample. (Airport guide p.16, To Click or Not to Click?)",
     "7201011": "Spot-checking exists partly to stop forms leaving with passengers: you are responsible for all the data on the shift. (Airport guide p.15, Sampler Management Tasks)",
     "7201012": "Planes can arrive suddenly, so only one sampler is on break at a time. (Airport guide p.15, Sampler Management Tasks)",
-    "7201013": "The guide's step is to wait for a pause; sending someone to the vehicle is for belligerence, being unable to calm down, or refusing procedure. (Airport guide p.4, Interacting with Census Volunteers)",
-    "7201014": "Most concerns are settled by a polite explanation; anything that contradicts our instructions goes to leadership. (Airport guide p.6, Interacting with Other Departments)",
-    "7201015": "Anything short of 100% confidence means shelter: the drive is long, exposed, and the vehicle is no protection from hail or lightning. (Airport guide p.20, Appendix A)",
-    "7201016": "Every skipped participant needs a form, and checking pockets is part of the clicker lead's close-out. (Airport guide p.17, Closing the Shift)",
-    "7201017": "The final number is written on both labels, which are duplicated for redundancy. (Airport guide p.17, Closing the Shift)"
+    "7201013": "A skip adds no bias only because it is not based on who the person is or how they look. (Census sampling ruling, December 2026)",
+    "7201014": "After a no, one gentle push at most. If unsure whether a teenager who declines is a child, circle Adult. (Census sampling ruling, December 2026)",
+    "7201015": "The guide's step is to wait for a pause; sending someone to the vehicle is for belligerence, being unable to calm down, or refusing procedure. (Airport guide p.4, Interacting with Census Volunteers)",
+    "7201016": "Most concerns are settled by a polite explanation; anything that contradicts our instructions goes to leadership. (Airport guide p.6, Interacting with Other Departments)",
+    "7201017": "Anything short of 100% confidence means shelter: the drive is long, exposed, and the vehicle is no protection from hail or lightning. (Airport guide p.20, Appendix A)",
+    "7201018": "Every skipped participant needs a form, and checking pockets is part of the clicker lead's close-out. (Airport guide p.17, Closing the Shift)",
+    "7201019": "The final number is written on both labels, which are duplicated for redundancy. (Airport guide p.17, Closing the Shift)"
   }
 }

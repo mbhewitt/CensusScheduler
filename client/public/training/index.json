@@ -87,9 +87,9 @@
       "image": null,
       "counts": {
         "sections": 8,
-        "lessons": 45,
+        "lessons": 46,
         "quizzes": 8,
-        "questions": 17
+        "questions": 19
       },
       "file": "/training/courses/airport-sampling-lead.json",
       "appOnly": true
