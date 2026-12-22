@@ -6,6 +6,7 @@ import type {
   IResVolunteerRoleItem,
 } from "@/components/types/volunteers";
 import { ROLE_CORE_CREW_ID } from "@/constants";
+import { isAdmin } from "@/lib/authz";
 import { readSessionFromRequest } from "@/lib/session";
 import { pool } from "lib/database";
 
@@ -109,12 +110,30 @@ const volunteers = async (req: NextApiRequest, res: NextApiResponse) => {
 
       // #852: signed out (the sign-in page, on-playa walk-ups) gets names
       // only; roles are for signed-in screens
-      if (!(await readSessionFromRequest(req))) {
+      const session = await readSessionFromRequest(req);
+      if (!session) {
         return res
           .status(200)
           .json(resVolunteerList.map((v) => ({ ...v, roleList: [] })));
       }
-      return res.status(200).json(resVolunteerList);
+      if (await isAdmin(session.shiftboardId)) {
+        return res.status(200).json(resVolunteerList);
+      }
+      // everyone else gets only the roles some position asks for (the add
+      // dialog greys those out); who is excluded or do-not-contact isn't theirs
+      const [asked] = await pool.query<RowDataPacket[]>(
+        `SELECT DISTINCT role_id
+        FROM op_position_type
+        WHERE role_id IS NOT NULL
+        AND delete_position=false`
+      );
+      const askedIds = new Set(asked.map(({ role_id }) => role_id));
+      return res.status(200).json(
+        resVolunteerList.map((v) => ({
+          ...v,
+          roleList: v.roleList.filter(({ id }) => askedIds.has(id)),
+        }))
+      );
     }
 
     // default

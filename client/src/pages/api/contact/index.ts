@@ -4,6 +4,7 @@ import type { ResultSetHeader } from "mysql2";
 import type { IReqContact } from "@/components/types/contact";
 import { CONTACT_APP_FEEDBACK_LABEL } from "@/constants";
 import { FACTS, getFact } from "@/lib/facts";
+import { isName } from "@/lib/setupRules";
 import { enqueueEmail } from "lib/mail";
 import { pool } from "lib/database";
 
@@ -104,6 +105,13 @@ const contact = async (req: NextApiRequest, res: NextApiResponse) => {
       // store message
       const body: IReqContact = JSON.parse(req.body);
       const { email, isReplyWanted, message, name, to } = body;
+      // #852: the form's required fields
+      if (![name, email, message, to].every((v) => isName(v, Infinity))) {
+        return res.status(400).json({
+          statusCode: 400,
+          message: "Name, email, message and recipient are required.",
+        });
+      }
 
       const [result] = await pool.query<ResultSetHeader>(
         // must use backticks for "to" keyword

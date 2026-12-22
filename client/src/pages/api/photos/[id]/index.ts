@@ -83,6 +83,9 @@ const photoHandler = async (
       set.removal_note = null;
     } else {
       if (!photo.visible) return deny("Only approved photos need a request");
+      // #852: the button goes away once asked; don't overwrite their note
+      if (photo.removal_requested_by && !curator)
+        return deny("Its removal has already been requested");
       set.removal_requested_by = session.shiftboardId;
       set.removal_note = String(body.removal?.note ?? "").slice(0, 2000);
     }
