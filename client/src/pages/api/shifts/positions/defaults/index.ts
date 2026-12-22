@@ -61,7 +61,7 @@ const shiftPositionDefaults = async (
           role,
           role_id
         FROM op_roles
-        WHERE display=true
+        WHERE position_setup=true
         AND delete_role=false
         ORDER BY role COLLATE utf8mb4_general_ci`
       );

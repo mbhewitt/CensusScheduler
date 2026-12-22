@@ -18,6 +18,7 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
         `SELECT
           discord,
           display,
+          position_setup,
           role,
           role_id
         FROM op_roles
@@ -25,10 +26,11 @@ const roles = async (req: NextApiRequest, res: NextApiResponse) => {
         ORDER BY role COLLATE utf8mb4_general_ci`
       );
       const resRoleList = dbRoleList.map(
-        ({ discord, display, role, role_id }) => {
+        ({ discord, display, position_setup, role, role_id }) => {
           const resRoleItem: IResRoleRowItem = {
             discord: Boolean(discord),
             display: Boolean(display),
+            positionSetup: Boolean(position_setup),
             id: role_id,
             name: role,
           };
