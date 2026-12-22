@@ -11,6 +11,7 @@ import type { Permission } from "@/lib/permissions.logic";
 import {
   ACCOUNT_TYPE_ADMIN,
   ACCOUNT_TYPE_AUTHENTICATED,
+  ACCOUNT_TYPE_CONTENT_EDITOR,
   ACCOUNT_TYPE_SUPER_ADMIN,
 } from "@/constants";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
@@ -18,6 +19,7 @@ import { SessionContext } from "@/state/session/context";
 import {
   checkIsAdmin,
   checkIsAuthenticated,
+  checkIsContentEditor,
   checkIsSuperAdmin,
 } from "@/utils/checkIsRoleExist";
 
@@ -58,6 +60,9 @@ export const AuthGate = ({
   switch (accountTypeToCheck) {
     case ACCOUNT_TYPE_SUPER_ADMIN:
       isAuthorized = checkIsSuperAdmin(accountType, roleList);
+      break;
+    case ACCOUNT_TYPE_CONTENT_EDITOR:
+      isAuthorized = checkIsContentEditor(accountType, roleList);
       break;
     case ACCOUNT_TYPE_ADMIN:
       isAuthorized = checkIsAdmin(accountType, roleList);
