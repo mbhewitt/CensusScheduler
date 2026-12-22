@@ -88,7 +88,13 @@ export interface IResShiftVolunteerRowItem {
 }
 export interface IResShiftVolunteerInformation {
   // #940: what the viewer may do to other people on this shift, now
-  can: { add: boolean; cancel: boolean; checkIn: boolean; remove: boolean };
+  can: {
+    add: boolean;
+    cancel: boolean;
+    checkIn: boolean;
+    remove: boolean;
+    viewNotes: boolean;
+  };
   positionList: IResShiftPositionCountItem[];
   shift: {
     canceled: boolean;

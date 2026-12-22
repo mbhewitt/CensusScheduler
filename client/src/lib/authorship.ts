@@ -115,3 +115,16 @@ export const volunteerNoteAuthor = async (shiftboardId: number) =>
       [shiftboardId]
     )
   ).get(String(shiftboardId)) ?? null;
+
+// notes are never edited (#744): the author made the row's first version
+export const noteAuthors = async (noteIds: number[]) =>
+  noteIds.length
+    ? lastWrites(
+        `SELECT note_id AS k_0, note, changed_by, ROW_START AS since
+         FROM op_notes FOR SYSTEM_TIME ALL
+         WHERE note_id IN (?)`,
+        1,
+        ["note"],
+        [noteIds]
+      )
+    : new Map<string, IAuthored | null>();

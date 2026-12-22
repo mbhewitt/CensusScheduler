@@ -215,6 +215,7 @@ const shiftVolunteers = async (
         [canCheckIn],
         [canRemove],
         [canCancel],
+        [canViewNotes],
       ] = await Promise.all([
         canEach(sessionGet, "reviews:view", ctx, people),
         canEach(sessionGet, "reviews:write", ctx, people),
@@ -222,6 +223,7 @@ const shiftVolunteers = async (
         canEach(sessionGet, "shift_volunteers:check_in", ctx, [undefined]),
         canEach(sessionGet, "shift_volunteers:remove", ctx, [undefined]),
         canEach(sessionGet, "shift:cancel", ctx, [undefined]),
+        canEach(sessionGet, "shift_notes:view", ctx, [undefined]),
       ]);
       const sees = (i: number) => seeReview[i] && people[i] !== viewer;
       // R5: past reviews from this same shift (e.g. earlier Gate Sampling);
@@ -338,6 +340,7 @@ const shiftVolunteers = async (
           cancel: canCancel,
           checkIn: canCheckIn,
           remove: canRemove,
+          viewNotes: canViewNotes,
         },
         positionList: resShiftPositionList,
         shift: {
