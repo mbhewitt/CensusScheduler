@@ -7,6 +7,7 @@ import {
   FormControl,
   FormControlLabel,
   FormGroup,
+  FormHelperText,
   Grid,
   InputLabel,
   MenuItem,
@@ -33,6 +34,7 @@ export interface IFormValues {
   role: { name: string };
   hiddenRole: { name: string };
   startTimeOffset: number;
+  grantRoleIds: number[];
 }
 interface IShiftPositionsFormProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -87,6 +89,7 @@ export const defaultValues: IFormValues = {
   },
   role: { name: "" },
   hiddenRole: { name: "" },
+  grantRoleIds: [],
   startTimeOffset: 0,
 };
 export const ShiftPositionsForm = ({
@@ -228,6 +231,36 @@ export const ShiftPositionsForm = ({
                           </MenuItem>
                         ))}
                       </Select>
+                    </FormControl>
+                  )}
+                />
+              </Grid>
+              <Grid size={12}>
+                <Controller
+                  control={control}
+                  name="grantRoleIds"
+                  render={({ field }) => (
+                    <FormControl fullWidth variant="standard">
+                      <InputLabel id="grantRoles">
+                        Roles given when assigned
+                      </InputLabel>
+                      <Select
+                        {...field}
+                        label="Roles given when assigned"
+                        labelId="grantRoles"
+                        multiple
+                      >
+                        {dataDefaults.grantRoleList.map(({ id, name }) => (
+                          <MenuItem key={id} value={id}>
+                            {name}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                      <FormHelperText>
+                        Signing up gives these roles, and they stay if the
+                        person comes off the shift. Only an Admin can change
+                        this.
+                      </FormHelperText>
                     </FormControl>
                   )}
                 />

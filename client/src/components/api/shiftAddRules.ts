@@ -10,6 +10,7 @@ import { actor, actorDevice } from "@/lib/actor";
 import { isAdmin } from "@/lib/authz";
 import { canOnPosition } from "@/lib/permissions";
 import { hiddenFromSql } from "@/lib/exclusions";
+import { grantPositionRoles } from "@/lib/positionRoles";
 import { EMBARGOED_UNTIL_SQL, PUBLISH_CLOSED_SQL } from "@/lib/shiftRelease";
 
 // The ONE copy of the "can this volunteer take this position" rules (C-863 A2).
@@ -372,7 +373,8 @@ export async function checkShiftAdd(
 }
 
 // The signup write, shared by the add endpoint and lead-round publish (#760).
-// A re-add flips the old row back on; otherwise insert.
+// A re-add flips the old row back on; otherwise insert. True if the position
+// also gave roles (#807).
 export async function insertSignup(
   db: Db,
   shiftboardId: number,
@@ -400,4 +402,5 @@ export async function insertSignup(
       signed_up_at=NOW()`,
     [isCheckedIn, shiftboardId, timePositionId]
   );
+  return grantPositionRoles(db, shiftboardId, timePositionId);
 }

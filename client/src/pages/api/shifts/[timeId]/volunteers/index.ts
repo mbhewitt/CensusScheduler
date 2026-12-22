@@ -30,6 +30,7 @@ import { extractActingAsToken } from "@/lib/actingAs";
 import { actorStore, requestActor } from "@/lib/actor";
 import { isAdmin } from "@/lib/authz";
 import { hiddenFilterSql, hiddenFromSql } from "@/lib/exclusions";
+import { sendFormInvites } from "@/lib/formInvites";
 import { isProvisionedDevice } from "@/lib/device";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { canEach } from "@/lib/permissions";
@@ -378,6 +379,7 @@ const shiftVolunteers = async (
       // that ever shows up.
       const conn = await pool.getConnection();
       let check: IShiftAddCheck;
+      let gaveRoles = false;
       try {
         await conn.beginTransaction();
         await conn.query(
@@ -411,7 +413,7 @@ const shiftVolunteers = async (
           });
         }
 
-        await insertSignup(
+        gaveRoles = await insertSignup(
           conn,
           shiftboardId,
           timePositionId,
@@ -428,6 +430,8 @@ const shiftVolunteers = async (
       // Side effects are best-effort, but a failure is reported back in
       // warnings[] (A4) so callers can say "added, but …" instead of success.
       const warnings = [...check.warnings];
+      // #807: a given role may be a form's invite role
+      if (gaveRoles) await sendFormInvites({ shiftboardId });
 
       // Auto-set arrival date from this (possibly SAP-eligible) signup so the
       // SAP fires without the volunteer having to fill the arrival form.

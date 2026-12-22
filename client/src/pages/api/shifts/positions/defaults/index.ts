@@ -6,6 +6,7 @@ import {
   IResShiftPositionRoleItem,
   IResShiftPositionRowItem,
 } from "@/components/types/shifts/positions";
+import { PROTECTED_ROLE_IDS } from "@/constants";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
@@ -74,7 +75,23 @@ const shiftPositionDefaults = async (
         return resRoleItem;
       });
 
+      // #807: roles a position can give, whatever the pickers above show
+      const [dbGrantRoleList] = await pool.query<RowDataPacket[]>(
+        `SELECT
+          role,
+          role_id
+        FROM op_roles
+        WHERE delete_role=false
+        AND role_id NOT IN (?)
+        ORDER BY role COLLATE utf8mb4_general_ci`,
+        [PROTECTED_ROLE_IDS]
+      );
+
       return res.status(200).json({
+        grantRoleList: dbGrantRoleList.map(({ role, role_id }) => ({
+          id: role_id,
+          name: role,
+        })),
         positionList: resPositionList,
         prerequisiteList: resPrerequisiteList,
         roleList: resRoleList,
