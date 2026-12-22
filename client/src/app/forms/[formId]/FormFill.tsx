@@ -37,6 +37,7 @@ import {
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
+import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import {
   choicesOf,
   type FormAnswers,
@@ -254,6 +255,9 @@ export const FormFill = ({ formId }: { formId: number }) => {
   const { enqueueSnackbar } = useSnackbar();
   const [answers, setAnswers] = useState<FormAnswers>({});
   const [isSaving, setIsSaving] = useState(false);
+  // UX-09: long answers aren't lost by leaving the page
+  const [isDirty, setIsDirty] = useState(false);
+  useUnsavedChangesWarning(isDirty);
   useEffect(() => {
     if (data?.answers) setAnswers(data.answers);
   }, [data?.answers]);
@@ -268,6 +272,7 @@ export const FormFill = ({ formId }: { formId: number }) => {
       await fetcherTrigger(`/api/forms/${formId}`, {
         arg: { body: { answers }, method: "PUT" },
       });
+      setIsDirty(false);
       await mutate();
       enqueueSnackbar(
         <SnackbarText>Thanks, your answers are saved.</SnackbarText>,
@@ -336,7 +341,10 @@ export const FormFill = ({ formId }: { formId: number }) => {
               variant="outlined"
             >
               <Question
-                onChange={(v) => setAnswers({ ...answers, [q.id]: v })}
+                onChange={(v) => {
+                  setIsDirty(true);
+                  setAnswers({ ...answers, [q.id]: v });
+                }}
                 q={q}
                 value={answers[q.id]}
               />

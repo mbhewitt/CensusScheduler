@@ -41,6 +41,7 @@ import type {
   IReqShiftTypeItem,
   IResShiftTypeDefaults,
 } from "@/components/types/shifts/types";
+import { useUnsavedChangesWarning } from "@/hooks/useUnsavedChangesWarning";
 import { DRAFT_SAVED, fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 export const ShiftTypesCreate = () => {
@@ -63,7 +64,7 @@ export const ShiftTypesCreate = () => {
   const {
     clearErrors,
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
     getValues,
     handleSubmit,
     setError,
@@ -73,6 +74,8 @@ export const ShiftTypesCreate = () => {
     defaultValues,
     mode: "onBlur",
   });
+  // UX-09: leaving with unsaved changes asks first
+  useUnsavedChangesWarning(isDirty);
   const {
     fields: timeFields,
     remove: timeRemove,

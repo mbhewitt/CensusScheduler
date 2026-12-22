@@ -23,6 +23,7 @@ import useSWRMutation from "swr/mutation";
 
 import { DialogContainer } from "@/components/general/DialogContainer";
 import { SnackbarText } from "@/components/general/SnackbarText";
+import { useReviewDraft } from "@/components/general/useReviewDraft";
 import type { IReqReviewValues } from "@/components/types";
 import type { IResShiftVolunteerRowItem } from "@/components/types/shifts";
 import { legendList, UPDATE_REVIEW_REQ, UPDATE_TYPE_REVIEW } from "@/constants";
@@ -77,9 +78,20 @@ export const ShiftVolunteersDialogReview = ({
     formState: { errors },
     handleSubmit,
     reset,
+    setValue,
+    watch,
   } = useForm({
     defaultValues,
     mode: "onBlur",
+  });
+  // UX-08: typed text is kept server-side for its author until saved or binned
+  const draft = useReviewDraft({
+    isOpen: isDialogOpen,
+    onDiscard: () => reset({ notes, rating: rating ?? 3 }),
+    setValue,
+    shiftboardId,
+    timePositionId,
+    watch,
   });
 
   // side effects
@@ -107,6 +119,7 @@ export const ShiftVolunteersDialogReview = ({
     try {
       // update database
       await trigger({ body, method: "PATCH" });
+      draft.forget();
       // emit event
       socket.emit(UPDATE_REVIEW_REQ, {
         shiftboardId,
@@ -149,6 +162,7 @@ export const ShiftVolunteersDialogReview = ({
     <DialogContainer
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
+      keepsDraft
       text="Update review"
     >
       <DialogContentText sx={{ mb: 1 }}>
@@ -175,6 +189,7 @@ export const ShiftVolunteersDialogReview = ({
           ))}
         </DialogContentText>
       )}
+      {draft.banner}
       <form autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
         <Grid container spacing={2}>
           <Grid size={6}>
@@ -218,7 +233,10 @@ export const ShiftVolunteersDialogReview = ({
           <Button
             disabled={isMutating}
             startIcon={<CloseIcon />}
-            onClick={handleDialogClose}
+            onClick={() => {
+              draft.forget();
+              handleDialogClose();
+            }}
             type="button"
             variant="outlined"
           >
