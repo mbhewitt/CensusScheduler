@@ -231,7 +231,7 @@ export const helpChecklistPage: IHelpPage = {
     },
     {
       heading:
-        "Sign up for pre-event shifts to earn a Census Setup Access Pass (SAP) for early entry",
+        "Sign up for pre-event shifts to earn a Census SAP for early entry",
       intro:
         "Appears only if your arrival date is before the gates open, you are not Census Staff, and you have not said that another department is providing your early entry. It checks off once your signed-up shifts add up to at least 12 Census Shift Points and you have a shift on each required day. The Setup Access Pass itself also needs your signed Behavioral Standards and any required training.",
       items: [
