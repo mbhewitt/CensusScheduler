@@ -34,7 +34,10 @@ import { VolunteerShiftsDialogRemove } from "@/app/volunteers/[shiftboardId]/acc
 import { ErrorAlert } from "@/components/general/ErrorAlert";
 import { Loading } from "@/components/general/Loading";
 import { Hero } from "@/components/layout/Hero";
-import type { IResShiftRowItem } from "@/components/types/shifts";
+import type {
+  IResShiftEligibilityItem,
+  IResShiftRowItem,
+} from "@/components/types/shifts";
 import type { IResVolunteerShiftItem } from "@/components/types/volunteers";
 import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
 import { fetcherGet } from "@/utils/fetcher";
@@ -113,9 +116,12 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
         : "/api/shifts?filter=all",
     fetcherGet
   );
-  // timeId -> required role name(s) for shifts this volunteer can't take.
-  // Non-blocking: if it hasn't loaded (or errors) we just don't gray anything.
-  const { data: dataElig }: { data: Record<number, string[]> } = useSWR(
+  // timeId -> this volunteer's view of a role-gated shift (#520): their counts,
+  // and the role they'd need. Non-blocking: if it hasn't loaded (or errors) we
+  // show the plain counts and gray nothing.
+  const {
+    data: dataElig,
+  }: { data: Record<number, IResShiftEligibilityItem> } = useSWR(
     isSignedIn ? `/api/volunteers/${shiftboardId}/shift-eligibility` : null,
     fetcherGet
   );
@@ -152,7 +158,11 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
     for (const o of open) {
       // canceled shifts stay listed, struck through (#731 Part B)
       if (myTimeIds.has(o.id)) continue; // shown as "mine" already
-      const isFull = o.slotsTotal - o.slotsFilled <= 0;
+      // per viewer (#520): a spot is open only in a position they may take
+      const elig = dataElig?.[o.id];
+      const hasSpot = o.slotsTotal - o.slotsFilled > 0;
+      const isOpenForMe = elig ? elig.isOpen : hasSpot;
+      const counts = elig && elig.slotsTotal > 0 ? elig : o;
       // Flag an open shift that overlaps one you're already on (our edge over
       // Shiftboard — it doesn't stop cross-department double-booking).
       const clash = mine.find(
@@ -161,10 +171,8 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
           !m.shift.canceled &&
           overlaps(o.startTime, o.endTime, m.shift.startTime, m.shift.endTime)
       );
-      // role-gated: every position needs a role this volunteer lacks
-      const requiredRoles = dataElig?.[o.id];
-      const isIneligible =
-        !o.canceled && Array.isArray(requiredRoles) && requiredRoles.length > 0;
+      const requiredRoles = o.canceled ? [] : (elig?.roles ?? []);
+      const isIneligible = requiredRoles.length > 0;
       agenda.push({
         key: `open-${o.id}`,
         timeId: o.id,
@@ -179,17 +187,18 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
         canceled: Boolean(o.canceled),
         // Full first: a full shift can't be taken by anyone, so "Full" is the
         // truer label than "not eligible" (which reads as singling the viewer
-        // out). Then role-ineligible, then a time conflict, else open.
+        // out). Open spots only behind a role they lack = ineligible; then a
+        // time conflict, else open.
         state: o.canceled
           ? "open"
-          : isFull
-            ? "full"
-            : isIneligible
+          : isOpenForMe
+            ? clash
+              ? "conflict"
+              : "open"
+            : hasSpot && isIneligible
               ? "ineligible"
-              : clash
-                ? "conflict"
-                : "open",
-        slots: { filled: o.slotsFilled, total: o.slotsTotal },
+              : "full",
+        slots: { filled: counts.slotsFilled, total: counts.slotsTotal },
         conflictWith: clash ? clash.shift.positionName : undefined,
         // Shown even when full (Chipper 2026-07-07): both facts are useful —
         // if it's full AND they lack the role, they know not to check back
