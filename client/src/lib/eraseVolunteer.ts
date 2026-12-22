@@ -31,7 +31,8 @@ export class EraseRefused extends Error {}
 
 // Remove the matching rows from a system-versioned table's history. MariaDB
 // can only drop a whole table's history, so: keep the rest aside, drop it all,
-// put the rest back.
+// put the rest back (all inside the transaction). The share lock makes other
+// writers wait; MariaDB refuses FOR UPDATE in a CREATE ... SELECT.
 // ponytail: locks the table until commit and rewrites its whole history; fine
 // at thousands of rows, revisit if history grows into the millions
 const scrubHistory = async (
@@ -53,7 +54,7 @@ const scrubHistory = async (
      SELECT ${list}, ROW_START AS kept_start, ROW_END AS kept_end
      FROM \`${table}\` FOR SYSTEM_TIME ALL
      WHERE ROW_END < NOW(6) AND NOT COALESCE((${where}), FALSE)
-     FOR UPDATE`,
+     LOCK IN SHARE MODE`,
     params
   );
   await conn.query(`DELETE HISTORY FROM \`${table}\``);
