@@ -32,9 +32,13 @@ const call = async (
   handler: (req: NextApiRequest, res: NextApiResponse) => unknown,
   req: object
 ) => {
-  const out = { body: undefined as any, location: "", status: 200 };
+  const out = {
+    body: undefined as { shiftboardId?: number } | undefined,
+    location: "",
+    status: 200,
+  };
   const res = {
-    json: (body: unknown) => ((out.body = body), res),
+    json: (body: { shiftboardId?: number }) => ((out.body = body), res),
     redirect: (location: string) => ((out.location = location), res),
     setHeader: () => res,
     status: (status: number) => ((out.status = status), res),
@@ -86,7 +90,7 @@ test("an Okta sign-in that adopts a sign-up account clears its passcode", async 
     method: "POST",
   });
   assert.equal(created.status, 201);
-  const id: number = created.body.shiftboardId;
+  const id = Number(created.body?.shiftboardId);
   assert.equal(await passcodeSignIn(id, "4321"), 200);
 
   await oktaSignIn(SIGNED_UP, "e2e-adopt-1");
