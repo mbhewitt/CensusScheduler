@@ -12,8 +12,7 @@ git lfs pull || echo "WARNING: git lfs pull failed - training images/PDFs may be
 # Course content from the private repository, if this box has it checked out
 # (#978). Needs the network too.
 if [ -d client/training-content/.git ]; then
-  git -C client/training-content pull --ff-only &&
-    git -C client/training-content lfs pull ||
+  git -C client/training-content pull --ff-only ||
     echo "WARNING: training content update failed - building what is on disk"
 fi
 V2_TAG=$(< new_current_version.txt)

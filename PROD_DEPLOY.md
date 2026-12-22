@@ -288,8 +288,8 @@ Okta app's whitelist — talk to the BM Okta admin.
 | What | How |
 |---|---|
 | Pull a new code release | Prod tracks `main`. `cd /home/census/CensusScheduler && git fetch origin && git pull --ff-only origin main` (or `git checkout <ref>` for a non-main release), then `docker compose --file docker-compose-prod.yaml build && docker compose --file docker-compose-prod.yaml up -d`. `.env.production` and `docker-compose-prod.yaml` are untracked on the box, so a pull leaves them intact. Then `docker image prune -af && docker builder prune -af --filter until=168h`. |
-| Set up private training content (once, #978) | Add a read-only deploy key for the content repository to the `census` user, then `sudo -u census git clone <content-repo> /home/census/CensusScheduler/client/training-content && sudo -u census git -C /home/census/CensusScheduler/client/training-content lfs pull` |
-| Release a training content change | `cd /home/census/CensusScheduler && sudo -u census git -C client/training-content pull --ff-only && sudo -u census git -C client/training-content lfs pull`, then `docker compose --file docker-compose-prod.yaml build && docker compose --file docker-compose-prod.yaml up -d`. The build log says which content it used (`training: building from …`). |
+| Set up private training content (once, #978) | Add a read-only deploy key for the content repository to the `census` user, then `sudo -u census git clone <content-repo> /home/census/CensusScheduler/client/training-content` |
+| Release a training content change | `cd /home/census/CensusScheduler && sudo -u census git -C client/training-content pull --ff-only`, then `docker compose --file docker-compose-prod.yaml build && docker compose --file docker-compose-prod.yaml up -d`. The build log says which content it used (`training: building from …`). |
 | Tail app logs | `sudo docker logs -f census-app` |
 | Container restart only (env change) | `sudo -u census docker compose --file docker-compose-prod.yaml up -d --force-recreate` |
 | Rotate Okta secret | edit `client/.env.production`, restart the container |
