@@ -40,5 +40,11 @@ export const useTrainingProgress = (course: string) => {
     mutate();
   };
 
-  return { completed: !!data?.completed, done, loaded: !!data, markDone };
+  return {
+    completed: !!data?.completed,
+    done,
+    loaded: !!data,
+    markDone,
+    refresh: () => mutate(), // the server recorded pages some other way
+  };
 };
