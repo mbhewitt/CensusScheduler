@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { TrainingPageView } from "@/app/training/TrainingCourse";
 import { slugToTrainingCode } from "@/lib/training";
+import { courseChecks } from "@/lib/trainingChecks";
 import { getCourse } from "@/lib/trainingContent";
 import { coursePages, outlineOf } from "@/lib/trainingPages";
 
@@ -35,9 +36,11 @@ const TrainingPagePage = async (props: ITrainingPageProps) => {
 
   return (
     <TrainingPageView
+      checks={courseChecks(course)}
       confirmationCode={slugToTrainingCode(course.slug)}
       course={{ slug: course.slug, title: course.title }}
       index={index}
+      key={page.id}
       page={page}
       pages={outlineOf(course)}
     />

@@ -36,11 +36,17 @@ import NextLink from "next/link";
 import { useContext, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 
+import {
+  CheckQuestion,
+  loadMissed,
+  recordCheck,
+} from "@/app/training/QuickCheck";
 import { EditableContent } from "@/components/content/EditableContent";
 import { Hero } from "@/components/layout/Hero";
 import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
 import { useTrainingProgress } from "@/hooks/useTrainingProgress";
 import { slugToTrainingCode } from "@/lib/training";
+import { dueAgain, type TrainingCheck } from "@/lib/trainingChecks";
 import { firstOpen, isOpen, type TrainingPage } from "@/lib/trainingPages";
 import { SessionContext } from "@/state/session/context";
 import { fetcherGet } from "@/utils/fetcher";
@@ -244,6 +250,7 @@ const QuizView = ({
   const [graded, setGraded] = useState<null | {
     passed: boolean;
     results: Record<number, boolean>;
+    why?: Record<number, string>;
   }>(null);
   const [failed, setFailed] = useState(false);
   const correctCount = graded
@@ -329,6 +336,11 @@ const QuizView = ({
                 );
               })}
             </Stack>
+            {graded?.why?.[question.id] && (
+              <Typography color="text.secondary" sx={{ mt: 1 }} variant="body2">
+                {graded.why[question.id]}
+              </Typography>
+            )}
           </Box>
         ))}
 
@@ -617,14 +629,17 @@ export const TrainingCourse = ({
 };
 
 // #954: one page of a course, with Back / Next. Reaching the bottom marks it
-// read, which opens Next; a quiz page opens Next once passed.
+// read, which opens Next; a quiz page opens Next once passed. Quick checks on
+// a page are answered (right or wrong) before it counts as read.
 export const TrainingPageView = ({
+  checks,
   confirmationCode,
   course,
   index,
   page,
   pages,
 }: {
+  checks: TrainingCheck[]; // the course's, placed by page
   confirmationCode?: string;
   course: Pick<Course, "slug" | "title">;
   index: number;
@@ -638,16 +653,59 @@ export const TrainingPageView = ({
   const unlocked = completed || isOpen(pages as TrainingPage[], done, index);
   const isDone = done.has(page.id);
 
+  const own = checks.filter((c) => c.after === page.id);
+  const {
+    sessionState: {
+      user: { shiftboardId },
+    },
+  } = useContext(SessionContext);
+  // per person: Lab tablets are shared
+  const memory = `${course.slug}:${shiftboardId || 0}`;
+  const [answered, setAnswered] = useState<number[]>([]);
+  const checksLeft = own.some((c) => !answered.includes(c.id));
+  const [atBottom, setAtBottom] = useState(false);
+  // missed earlier and due again; fixed for this visit so answers stay on screen
+  const [againIds, setAgainIds] = useState<number[]>([]);
   useEffect(() => {
-    if (!loaded || !unlocked || isDone || page.kind === "quiz") return;
+    const here = new Set([
+      ...checks.filter((c) => c.after === page.id).map((c) => c.id),
+      ...(page.quiz?.questions.map((q) => q.id) ?? []),
+    ]);
+    setAgainIds(
+      dueAgain(loadMissed(memory), index, pages.length - 1, here)
+    );
+  }, [checks, memory, index, page.id, page.quiz, pages.length]);
+  const again = againIds.flatMap((id) => checks.filter((c) => c.id === id));
+  const isLast = index === pages.length - 1;
+
+  useEffect(() => {
+    if (!loaded || !unlocked || page.kind === "quiz") return;
     const el = bottom.current;
     if (!el) return;
     const seen = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) markDone(page.id);
+      if (entries.some((e) => e.isIntersecting)) setAtBottom(true);
     });
     seen.observe(el);
     return () => seen.disconnect();
-  }, [loaded, unlocked, isDone, page.id, page.kind, markDone]);
+  }, [loaded, unlocked, page.id, page.kind]);
+  useEffect(() => {
+    if (atBottom && !checksLeft && !isDone) markDone(page.id);
+  }, [atBottom, checksLeft, isDone, page.id, markDone]);
+
+  const onResult = (id: number) => (correct: boolean | null) => {
+    if (correct !== null) recordCheck(memory, id, correct, index);
+    setAnswered((a) => [...a, id]);
+  };
+  const question = (check: TrainingCheck, from?: string) => (
+    <CheckQuestion
+      canRetry={isLast}
+      course={course.slug}
+      from={from}
+      key={check.id}
+      onResult={onResult(check.id)}
+      question={check}
+    />
+  );
 
   const prev = pages[index - 1];
   const next = pages[index + 1];
@@ -706,10 +764,39 @@ export const TrainingPageView = ({
                 <EditableBlocks blocks={page.blocks} slug={page.contentSlug} />
               )}
               <Box ref={bottom} sx={{ height: 1 }} />
+              {own.length + again.length > 0 && (
+                <Box
+                  aria-labelledby="quick-check"
+                  component="section"
+                  sx={{ borderTop: 1, borderColor: "divider", mt: 3, pt: 2 }}
+                >
+                  <Typography component="h3" id="quick-check" variant="h6">
+                    Quick check
+                  </Typography>
+                  <Typography color="text.secondary" variant="body2">
+                    Answer from memory. A wrong answer costs nothing: it comes
+                    back later so it sticks.
+                  </Typography>
+                  {own.map((c) => question(c))}
+                  {again.length > 0 && (
+                    <Typography sx={{ fontWeight: 700, mt: 3 }}>
+                      One more look
+                    </Typography>
+                  )}
+                  {again.map((c) =>
+                    question(c, pages.find((p) => p.id === c.after)?.title)
+                  )}
+                </Box>
+              )}
             </CardContent>
           </Card>
         )}
 
+        {loaded && unlocked && !isDone && !completed && checksLeft && (
+          <Typography color="text.secondary" sx={{ mt: 2, textAlign: "right" }}>
+            Answer the quick check to go on.
+          </Typography>
+        )}
         {loaded && unlocked && (
           <Stack direction="row" justifyContent="space-between" sx={{ mt: 2 }}>
             {prev ? (
