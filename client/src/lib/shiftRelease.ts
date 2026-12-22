@@ -37,7 +37,8 @@ const LIST_EMAIL = process.env.SHIFT_RELEASE_LIST_EMAIL?.trim() || null;
 // capped at 150/day). Either channel is skipped when its env var is unset.
 // Only releases that opened in the last day, so creating one in the past
 // doesn't announce it.
-async function announceDueReleases() {
+// releases that have opened in the last day and are not announced yet
+export async function dueReleases() {
   const [due] = await pool.query<RowDataPacket[]>(
     `SELECT r.release_id, YEAR(r.embargo_from) AS year, sn.shift_name
      FROM op_shift_release r
@@ -46,6 +47,11 @@ async function announceDueReleases() {
        AND release_at <= ${NOW_PT}
        AND release_at > ${NOW_PT} - INTERVAL 1 DAY`
   );
+  return due;
+}
+
+async function announceDueReleases() {
+  const due = await dueReleases();
   for (const { release_id: id, shift_name: name, year } of due) {
     const [claim] = await pool.query<ResultSetHeader>(
       `UPDATE op_shift_release SET changed_by = ${actor()}, announced_at = NOW() WHERE release_id = ? AND announced_at IS NULL`,

@@ -1,9 +1,8 @@
 import type { RowDataPacket } from "mysql2";
 
 import { NOW_PT } from "@/lib/content";
-import { emailText } from "@/lib/emailTemplates";
+import { CALENDAR_REMINDER, runEmailRule } from "@/lib/emailRules";
 import { pool } from "lib/database";
-import { enqueueEmail } from "lib/mail";
 
 // #850 yearly content calendar (migration 048): db reads + reminders
 
@@ -14,10 +13,7 @@ export {
   nextYearDate,
   REMIND_DAYS,
 } from "@/lib/contentCalendar.logic";
-import { type ICalendarEntry, REMIND_DAYS } from "@/lib/contentCalendar.logic";
-
-const APP_BASE_URL =
-  process.env.APP_BASE_URL ?? "https://volunteers.census.burningman.org";
+import type { ICalendarEntry } from "@/lib/contentCalendar.logic";
 
 export const listEntries = async (year: number): Promise<ICalendarEntry[]> => {
   const [rows] = await pool.query<RowDataPacket[]>(
@@ -55,42 +51,9 @@ export const hiddenChecklistItems = async (): Promise<string[]> => {
   return rows.map((r) => String(r.checklist_item));
 };
 
-// Daily: email each owner whose entry is due in 7 days or today and isn't
-// published. The queue's category is the record, so each goes once.
-export const sendCalendarReminders = async ({ dryRun = false } = {}) => {
-  const [due] = await pool.query<RowDataPacket[]>(
-    `SELECT c.entry_id, c.owner_id, c.title, c.link, DATE_FORMAT(c.update_by, '%Y-%m-%d') AS ub,
-       DATEDIFF(c.update_by, DATE(${NOW_PT})) AS days,
-       v.email, COALESCE(NULLIF(v.playa_name, ''), v.world_name) AS name
-     FROM op_content_calendar c
-     JOIN op_volunteers v ON v.shiftboard_id = c.owner_id
-       AND v.delete_volunteer = false AND COALESCE(v.email, '') <> ''
-     WHERE c.status <> 'published'
-       AND DATEDIFF(c.update_by, DATE(${NOW_PT})) IN (?)
-       AND NOT EXISTS (SELECT 1 FROM op_email_queue q
-         WHERE q.category = CONCAT('calendar-', c.entry_id, '-',
-           DATEDIFF(c.update_by, DATE(${NOW_PT}))))`,
-    [REMIND_DAYS]
-  );
-  if (!dryRun)
-    for (const r of due) {
-      const { bodyText, subject } = await emailText(
-        pool,
-        "email.calendar-reminder",
-        {
-          due: r.days === 0 ? "today" : `on ${r.ub}`,
-          link: `${APP_BASE_URL}${r.link ?? "/content-calendar"}`,
-          name: r.name ?? "",
-          title: r.title,
-        }
-      );
-      await enqueueEmail({
-        bodyText,
-        category: `calendar-${r.entry_id}-${r.days}`,
-        recipientShiftboardId: Number(r.owner_id),
-        subject,
-        to: r.email,
-      });
-    }
-  return { due: due.length, dryRun };
-};
+// Daily: email each owner whose entry is due. Who is due is declared in
+// lib/emailRules.
+export const sendCalendarReminders = async ({ dryRun = false } = {}) => ({
+  due: await runEmailRule(CALENDAR_REMINDER, { dryRun }),
+  dryRun,
+});
