@@ -163,6 +163,8 @@ Help quotes what is on main. When one of these merges, update the topic named.
 | #1064 | Acronyms spelled out on screens; it also edits the old help file this change removes | topics that quote a changed label |
 | #815 (in progress) | Camping and early entry become a summary with Add my plans / Change my plans, opening My plans for this year in My profile | home.checklist, account.profile |
 | #1085 | Setup Access Pass delivery | admin.saps |
+| #1081 | The checklist shows how many items are done | home.checklist |
+| #1103, #1105, #1111, #1117 | New Admin screens (Staffing, Merge accounts, Resources) and resources on the shift page | new topics (setup, people, shifts) |
 | not yet open | Survey reminder dates come from the Dates page, future ones only | public.survey-reminders |
 | #1033 | Check-in without a connection | shifts.check-in |
 | #1040, #998, #990, #1005, #1032, #1043 | Training: test out, scenarios, quick checks | training.course |
