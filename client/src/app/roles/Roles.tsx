@@ -51,7 +51,7 @@ enum DialogList {
 }
 interface IRoleDisplay {
   checked: boolean;
-  field?: "discord" | "display";
+  field?: "discord" | "display" | "positionSetup";
   id: number;
   name: string;
 }
@@ -66,6 +66,7 @@ export const Roles = () => {
       display: true,
       id: 0,
       name: "",
+      positionSetup: true,
     },
   });
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -96,27 +97,26 @@ export const Roles = () => {
     id,
     name,
   }: IRoleDisplay) => {
-    const what = field === "discord" ? "Discord sync" : "display";
+    const { path, what } = {
+      discord: { path: "discord", what: "Discord sync" },
+      display: { path: "display", what: "account page display" },
+      positionSetup: { path: "position-setup", what: "position setup" },
+    }[field];
     try {
       const body: IReqRoleDisplayItem = {
         checked,
       };
 
-      await fetcherTrigger(
-        field === "discord"
-          ? `/api/roles/${id}/discord`
-          : `/api/roles/${id}/display`,
-        {
-          arg: {
-            body,
-            draft: {
-              before: { checked: !checked },
-              label: `Role "${name}": ${what} ${checked ? "on" : "off"}`,
-            },
-            method: "PATCH",
+      await fetcherTrigger(`/api/roles/${id}/${path}`, {
+        arg: {
+          body,
+          draft: {
+            before: { checked: !checked },
+            label: `Role "${name}": ${what} ${checked ? "on" : "off"}`,
           },
-        }
-      );
+          method: "PATCH",
+        },
+      });
       mutate("/api/roles");
 
       enqueueSnackbar(
@@ -153,7 +153,15 @@ export const Roles = () => {
       },
     },
     {
-      name: "Display",
+      name: "Account page",
+      options: {
+        setCellHeaderProps: setCellHeaderPropsCenter,
+        setCellProps: setCellPropsCenter,
+        sort: false,
+      },
+    },
+    {
+      name: "Position setup",
       options: {
         setCellHeaderProps: setCellHeaderPropsCenter,
         setCellProps: setCellPropsCenter,
@@ -177,7 +185,8 @@ export const Roles = () => {
       },
     },
   ];
-  const dataTable = data.map(({ discord, display, id, name }) => {
+  const dataTable = data.map((row) => {
+    const { discord, display, id, name, positionSetup } = row;
     // #414: any role, built-in or not, can be mirrored to Discord
     const discordSwitch = (
       <Switch
@@ -202,6 +211,7 @@ export const Roles = () => {
       return [
         name,
         <Switch disabled checked={display} key={`${id}-role`} />,
+        <Switch disabled checked={positionSetup} key={`${id}-position`} />,
         discordSwitch,
         <MoreMenu
           Icon={<MoreHorizIcon />}
@@ -239,6 +249,21 @@ export const Roles = () => {
         }
         key={`${id}-role`}
       />,
+      <Switch
+        checked={positionSetup}
+        slotProps={{
+          input: { "aria-label": `${name} position setup`, role: "switch" },
+        }}
+        onChange={(event) =>
+          handleDisplayToggle({
+            checked: event.target.checked,
+            field: "positionSetup",
+            id,
+            name,
+          })
+        }
+        key={`${id}-position`}
+      />,
       discordSwitch,
       <MoreMenu
         Icon={<MoreHorizIcon />}
@@ -257,7 +282,7 @@ export const Roles = () => {
               onClick={() => {
                 setDialogCurrent({
                   dialogItem: DialogList.Update,
-                  role: { discord, display, id, name },
+                  role: row,
                 });
                 setIsDialogOpen(true);
               }}
@@ -271,7 +296,7 @@ export const Roles = () => {
               onClick={() => {
                 setDialogCurrent({
                   dialogItem: DialogList.Delete,
-                  role: { discord, display, id, name },
+                  role: row,
                 });
                 setIsDialogOpen(true);
               }}
@@ -318,6 +343,7 @@ export const Roles = () => {
                     display: true,
                     id: 0,
                     name: "",
+                    positionSetup: true,
                   },
                 });
                 setIsDialogOpen(true);

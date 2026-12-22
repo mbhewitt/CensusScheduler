@@ -24,6 +24,7 @@ export interface IResRoleRowItem {
   display: boolean;
   id: number;
   name: string;
+  positionSetup: boolean;
 }
 
 // volunteers
