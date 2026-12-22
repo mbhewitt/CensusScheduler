@@ -82,14 +82,24 @@ const differences = (
   since: number
 ) => {
   const out: { by: number; id: number; what: string }[] = [];
+  const removed = Object.keys(fields).find((c) => c.startsWith("remove_"));
+  const gone = (row: RowDataPacket) => !!removed && Boolean(row[removed]);
   for (const [id, history] of byId) {
     const then = history.filter((row) => Number(row.changed_at) <= since).at(-1);
     const now = history.at(-1)!;
     if (!then) {
-      out.push({ by: history[0].changed_by, id, what: "added" });
+      if (!gone(now)) {
+        out.push({ by: history[0].changed_by, id, what: "added" });
+      }
       continue;
     }
-    for (const [column, [label, showValues]] of Object.entries(fields)) {
+    if (gone(then) && gone(now)) continue;
+    // removing a time renames its Instance to the row id, so a removal (or a
+    // return) is all there is to say
+    const columns =
+      gone(then) === gone(now) ? Object.keys(fields) : [removed as string];
+    for (const column of columns) {
+      const [label, showValues] = fields[column];
       const [was, is] = [value(column, then), value(column, now)];
       if (was === is) continue;
       // whoever made it what it is now, not whoever saved the row last

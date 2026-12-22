@@ -143,6 +143,18 @@ test.describe("old shift type drafts (#1057)", () => {
     });
   });
 
+  test("a removed time is reported without row ids", async ({ request }) => {
+    const after = typeBody("bring water", await version(request));
+    const none = { ...typeBody("", await version(request)), timeList: [] };
+    expect((await publish(request, typePath, none)).status()).toBe(200);
+
+    const res = await publish(request, typePath, after);
+    expect(res.status()).toBe(409);
+    const { message } = await res.json();
+    expect(message).toContain("removed (by ");
+    expect(message).not.toContain(String(FUTURE_SHIFT.shiftTimesId));
+  });
+
   test("a draft of one time is refused after that time changed", async ({
     request,
   }) => {
