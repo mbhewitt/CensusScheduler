@@ -66,6 +66,7 @@ export interface IResVolunteerShiftItem {
     endTime: string;
     positionId: number;
     positionName: string;
+    removalBlocked: boolean; // #404
     startTime: string;
     timeId: number;
     timePositionId: number;

@@ -7,7 +7,9 @@ import { withAuth } from "@/lib/withAuth";
 import { isOwnerOrAdmin } from "@/lib/authz";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { can } from "@/lib/permissions";
+import { SHIFT_NOT_PAST_SQL } from "@/components/api/assignmentNotify";
 import {
+  isSelfDropLocked,
   shiftVolunteerRemove,
   shiftVolunteerUpdate,
 } from "@/components/api/shiftVolunteers";
@@ -46,6 +48,10 @@ const volunteerShifts = async (
           onPlaya: isOnPlayaRequest(req.cookies),
           subjectShiftboardId: Number(shiftboardId),
         }));
+      // #404: which of your own shifts you may not drop yourself
+      const isDropLocked =
+        Number(shiftboardId) === session.shiftboardId &&
+        (await isSelfDropLocked(session, isOnPlayaRequest(req.cookies)));
       // get all volunteer shifts
       const [dbVolunteerShiftList] = await pool.query<RowDataPacket[]>(
         `SELECT
@@ -65,7 +71,8 @@ const volunteerShifts = async (
           vs.checked_in,
           vs.notes,
           vs.rating,
-          vs.time_position_id
+          vs.time_position_id,
+          ${SHIFT_NOT_PAST_SQL} AS not_past
         FROM op_volunteer_shifts AS vs
         JOIN op_shift_time_position AS stp
         ON stp.time_position_id=vs.time_position_id
@@ -94,6 +101,7 @@ const volunteerShifts = async (
           department,
           end_time,
           end_time_text,
+          not_past,
           notes,
           position,
           position_type_id,
@@ -117,6 +125,9 @@ const volunteerShifts = async (
               endTime: end_time ?? end_time_text,
               positionId: position_type_id,
               positionName: position,
+              removalBlocked: Boolean(
+                isDropLocked && critical && not_past && !canceled
+              ),
               startTime: start_time ?? start_time_text,
               timeId: shift_times_id,
               timePositionId: time_position_id,

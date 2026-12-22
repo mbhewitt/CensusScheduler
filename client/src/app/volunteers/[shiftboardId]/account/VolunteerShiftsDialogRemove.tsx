@@ -20,7 +20,11 @@ import useSWRMutation from "swr/mutation";
 
 import { DialogContainer } from "@/components/general/DialogContainer";
 import { SnackbarText } from "@/components/general/SnackbarText";
-import { REMOVE_SHIFT_VOLUNTEER_REQ } from "@/constants";
+import {
+  CRITICAL_DROP_BLOCKED_TEXT,
+  REMOVE_SHIFT_VOLUNTEER_REQ,
+} from "@/constants";
+import { useIsRemovalBlocked } from "@/hooks/useIsRemovalBlocked";
 import { fetcherTrigger } from "@/utils/fetcher";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
 
@@ -74,6 +78,7 @@ export const VolunteerShiftsDialogRemove = ({
   // other hooks
   // ------------------------------------------------------------
   const { enqueueSnackbar } = useSnackbar();
+  const isBlocked = useIsRemovalBlocked(shiftboardId, timePositionId); // #404
 
   // logic
   // ------------------------------------------------------------
@@ -130,7 +135,7 @@ export const VolunteerShiftsDialogRemove = ({
       isDialogOpen={isDialogOpen}
       text="Remove volunteer shift"
     >
-      <DialogContentText>
+      <DialogContentText sx={{ display: isBlocked ? "none" : undefined }}>
         <Typography component="span">
           Are you sure you want to remove{" "}
           <strong>{formatDateName(date, dateName)}</strong> at{" "}
@@ -138,7 +143,10 @@ export const VolunteerShiftsDialogRemove = ({
           <strong>{positionName}</strong>?
         </Typography>
       </DialogContentText>
-      {critical && (
+      {isBlocked && (
+        <Alert severity="warning">{CRITICAL_DROP_BLOCKED_TEXT}</Alert>
+      )}
+      {critical && !isBlocked && (
         <Alert severity="warning" sx={{ mt: 2 }}>
           <strong>{positionName}</strong> is a critical position — removing this
           shift leaves a gap that must be refilled. The Census volunteer
@@ -165,17 +173,19 @@ export const VolunteerShiftsDialogRemove = ({
         >
           Cancel
         </Button>
-        <Button
-          disabled={isMutating || (critical && !isGapAcknowledged)}
-          onClick={handleVolunteerRemove}
-          startIcon={
-            isMutating ? <CircularProgress size="1rem" /> : <EventBusyIcon />
-          }
-          type="submit"
-          variant="contained"
-        >
-          Remove shift
-        </Button>
+        {!isBlocked && (
+          <Button
+            disabled={isMutating || (critical && !isGapAcknowledged)}
+            onClick={handleVolunteerRemove}
+            startIcon={
+              isMutating ? <CircularProgress size="1rem" /> : <EventBusyIcon />
+            }
+            type="submit"
+            variant="contained"
+          >
+            Remove shift
+          </Button>
+        )}
       </DialogActions>
     </DialogContainer>
   );
