@@ -21,7 +21,7 @@ export const DraftBanner = ({
   prefix: string;
 }) => {
   const { enqueueSnackbar } = useSnackbar();
-  const { data: found, mutate } = useSWR<
+  const { data, mutate } = useSWR<
     {
       by: string;
       id: number;
@@ -32,17 +32,8 @@ export const DraftBanner = ({
   >(`/api/drafts?prefix=${encodeURIComponent(prefix)}`, fetcherGet, {
     shouldRetryOnError: false,
   });
-  // the API matches on the text's start, so type 12 would also list type 120
-  const data = found?.filter(
-    ({ path }) =>
-      path === prefix ||
-      path.startsWith(`${prefix}/`) ||
-      path.startsWith(`${prefix}?`)
-  );
   if (!data?.length) return null;
-  const waiting = data.find(
-    (d) => d.method === "PATCH" && d.path === editing
-  );
+  const waiting = data.find((d) => d.method === "PATCH" && d.path === editing);
   const discard = async ({ id, label }: { id: number; label: string }) => {
     if (
       !window.confirm(`Discard the draft "${label}"? This can't be undone.`)

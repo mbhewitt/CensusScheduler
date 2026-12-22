@@ -4,8 +4,10 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { actorLabel } from "@/lib/actor";
 import { isFormEditor } from "@/lib/authz";
 import { isDraftPath } from "@/lib/drafts";
+import { formPatchProblem } from "@/lib/forms";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { can } from "@/lib/permissions";
+import { shiftTypeProblem } from "@/lib/setupRules";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
@@ -17,8 +19,24 @@ import { pool } from "lib/database";
 //   POST   /api/drafts { path, method, label, before, after } → saved
 //   DELETE /api/drafts?id=                            → discarded / published
 const METHODS = ["DELETE", "PATCH", "POST", "PUT"];
-// #1057: a shift type, or one of its times
-const SHIFT_EDIT = /^\/api\/shifts\/types\/\d+(\/times\/\d+)?$/;
+// #1057, #1062: a shift type, one of its times, or a form
+const ONE_DRAFT = /^\/api\/(shifts\/types\/\d+(\/times\/\d+)?|forms\/\d+)$/;
+// #1062: a draft that could never publish is refused when it is saved
+// ponytail: whole shift types and forms; the other editors' drafts are checked
+// by their own route at publish
+const draftProblem = (path: string, method: string, after: unknown) => {
+  const body = (after ?? {}) as Record<string, unknown>;
+  if (method === "PATCH" && /^\/api\/forms\/\d+$/.test(path)) {
+    return formPatchProblem(body);
+  }
+  const isType =
+    method === "POST"
+      ? path === "/api/shifts/types"
+      : method === "PATCH" && /^\/api\/shifts\/types\/\d+$/.test(path);
+  return isType
+    ? shiftTypeProblem(body as Parameters<typeof shiftTypeProblem>[0])
+    : null;
+};
 // MariaDB JSON is LONGTEXT, so it comes back as a string
 const json = (v: unknown) => (typeof v === "string" ? JSON.parse(v) : v);
 
@@ -81,9 +99,13 @@ const drafts = async (
     ) {
       return res.status(400).json({ statusCode: 400, message: "Bad draft" });
     }
-    // #1057: the shift forms open on the published version, so a second edit
+    const problem = draftProblem(path, method, after);
+    if (problem) {
+      return res.status(400).json({ statusCode: 400, message: problem });
+    }
+    // #1057: these editors open on the published version, so a second edit
     // would drop the first one's changes without anyone seeing
-    if (method === "PATCH" && SHIFT_EDIT.test(path)) {
+    if (method === "PATCH" && ONE_DRAFT.test(path)) {
       const [[waiting]] = await pool.query<RowDataPacket[]>(
         `SELECT d.changed_by, v.playa_name
          FROM op_drafts d

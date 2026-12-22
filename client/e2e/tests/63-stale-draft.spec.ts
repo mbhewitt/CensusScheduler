@@ -53,11 +53,7 @@ const typeBody = (notes: string, basedOn?: string) => ({
 
 const version = async (request: APIRequestContext): Promise<string> =>
   (await (await request.get(typePath)).json()).version;
-const saveDraft = (
-  request: APIRequestContext,
-  path: string,
-  after: unknown
-) =>
+const saveDraft = (request: APIRequestContext, path: string, after: unknown) =>
   request.post("/api/drafts", {
     data: JSON.stringify({
       after,
@@ -195,5 +191,87 @@ test.describe("a waiting shift type draft (#1057)", () => {
     expect(
       (await saveDraft(request, typePath, typeBody("second"))).status()
     ).toBe(201);
+  });
+});
+
+test.describe("form drafts (#1062)", () => {
+  test.use({
+    extraHTTPHeaders: {
+      cookie: buildSessionCookieHeader(SUPER),
+      "x-census-publish": "1",
+    },
+  });
+  let formId = 0;
+  let path = "";
+  const body = (title: string) => ({ status: "published", title });
+
+  test.beforeEach(async ({ request }) => {
+    await getPool().query("DELETE FROM op_drafts");
+    await getPool().query("DELETE FROM op_forms WHERE slug = 'e2e-stale'");
+    const made = await request.post("/api/forms", {
+      data: JSON.stringify({
+        slug: "e2e-stale",
+        title: "E2E Stale form",
+        year: 2099,
+      }),
+    });
+    ({ formId } = await made.json());
+    path = `/api/forms/${formId}`;
+    const live = await publish(request, path, { status: "published" });
+    expect(live.status()).toBe(200);
+  });
+  test.afterAll(async () => {
+    await getPool().query("DELETE FROM op_drafts");
+    await getPool().query("DELETE FROM op_forms WHERE slug = 'e2e-stale'");
+  });
+
+  test("a bad or a second draft is refused when it is saved", async ({
+    request,
+  }) => {
+    const bad = await saveDraft(request, path, body(" "));
+    expect(bad.status()).toBe(400);
+    expect((await bad.json()).message).toBe("Title can't be blank.");
+    expect((await saveDraft(request, path, body("first"))).status()).toBe(201);
+    const second = await saveDraft(request, path, body("second"));
+    expect(second.status()).toBe(409);
+    expect((await second.json()).message).toContain("already waiting");
+
+    const type = await saveDraft(request, typePath, { timeList: [] });
+    expect(type.status()).toBe(400);
+  });
+
+  test("an old draft does not publish again a form taken back to draft", async ({
+    request,
+  }) => {
+    const after = body("newer title");
+    expect((await saveDraft(request, path, after)).status()).toBe(201);
+    // saved_at is whole seconds
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    const back = await publish(request, path, { status: "draft" });
+    expect(back.status()).toBe(200);
+
+    const res = await publish(request, path, after);
+    expect(res.status()).toBe(409);
+    expect((await res.json()).message).toContain(
+      "Status published to draft (by "
+    );
+    const { form } = await (await request.get(path)).json();
+    expect(form).toMatchObject({ status: "draft", title: "E2E Stale form" });
+  });
+
+  test("the form editor says a draft is waiting, and can discard it", async ({
+    page,
+  }) => {
+    await signInAsBuiltinAdmin(page);
+    await page.goto(`/forms/${formId}/edit`);
+    await page.getByRole("textbox", { name: "Title" }).fill("first edit");
+    await page.getByRole("button", { name: /^Save/ }).first().click();
+    const notice = page.getByRole("alert").filter({
+      hasText: "This page shows the published version, not the draft.",
+    });
+    await expect(notice).toBeVisible();
+    page.on("dialog", (dialog) => dialog.accept());
+    await notice.getByRole("button", { name: "Discard" }).click();
+    await expect(notice).toBeHidden();
   });
 });

@@ -6,8 +6,7 @@ import { seesResults } from "@/lib/formResults";
 import { sanitizeContent } from "@/lib/content";
 import {
   checkAnswers,
-  checkDecisions,
-  checkQuestions,
+  formPatchProblem,
   type IFormQuestion,
   tidyQuestions,
 } from "@/lib/forms";
@@ -21,9 +20,8 @@ import {
 } from "@/lib/formsDb";
 import { withAuth } from "@/lib/withAuth";
 import { PUBLISH_HEADER } from "@/lib/drafts";
+import { staleFormProblem } from "@/lib/staleDraft";
 import { pool } from "lib/database";
-
-const DATETIME_RE = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/;
 
 // /api/forms/[formId] (#844)
 // GET   → { form, answers } — answers = the signed-in volunteer's, or null.
@@ -116,23 +114,33 @@ const form = async (
           statusCode: 409,
           message: "This form is published: changes save as a draft.",
         });
-      const sets: string[] = [];
-      const params: unknown[] = [];
       const bad = (message: string) =>
         res.status(400).json({ statusCode: 400, message });
+      // #1062: an old draft would undo later changes, or publish again a form
+      // taken back to draft
+      if (req.headers[PUBLISH_HEADER]) {
+        const stale = await staleFormProblem(
+          `/api/forms/${formId}`,
+          req.body,
+          formId
+        );
+        if (stale) {
+          return res.status(409).json({ statusCode: 409, message: stale });
+        }
+      }
+      const problem = formPatchProblem(body);
+      if (problem) return bad(problem);
+      const sets: string[] = [];
+      const params: unknown[] = [];
       if (body.title !== undefined) {
-        if (typeof body.title !== "string" || !body.title.trim())
-          return bad("Title can't be blank.");
         sets.push("title = ?");
-        params.push(body.title.trim());
+        params.push(String(body.title).trim());
       }
       if (body.intro !== undefined) {
         sets.push("intro = ?");
         params.push(sanitizeContent(String(body.intro)));
       }
       if (body.questions !== undefined) {
-        const err = checkQuestions(body.questions);
-        if (err) return bad(err);
         const questions = tidyQuestions(body.questions as IFormQuestion[]);
         // ponytail: questions stay editable after publishing; answers are
         // keyed by question id, so a removed question's answers stay in the
@@ -141,14 +149,10 @@ const form = async (
         params.push(JSON.stringify(questions));
       }
       if (body.decisions !== undefined) {
-        const err = checkDecisions(body.decisions);
-        if (err) return bad(err);
         sets.push("decisions = ?");
         params.push(JSON.stringify(body.decisions));
       }
       if (body.status !== undefined) {
-        if (body.status !== "draft" && body.status !== "published")
-          return bad("Status is draft or published.");
         sets.push("status = ?");
         params.push(body.status);
       }
@@ -156,10 +160,8 @@ const form = async (
         ["opensAt", "opens_at"],
         ["closesAt", "closes_at"],
       ] as const) {
-        const v = body[key];
+        const v = body[key] as string | null | undefined;
         if (v === undefined) continue;
-        if (v !== null && !(typeof v === "string" && DATETIME_RE.test(v)))
-          return bad("Dates look like 2027-01-15 09:00 (Pacific).");
         sets.push(`${col} = ?`);
         params.push(v === null ? null : v.replace("T", " "));
       }
@@ -168,10 +170,8 @@ const form = async (
         ["hiddenRoleIds", "hidden_role_ids"],
         ["resultsRoleIds", "results_role_ids"],
       ] as const) {
-        const v = body[key];
+        const v = body[key] as number[] | undefined;
         if (v === undefined) continue;
-        if (!Array.isArray(v) || !v.every((id) => Number.isSafeInteger(id)))
-          return bad("Roles must be a list of role ids.");
         sets.push(`${col} = ?`);
         params.push(v.length ? JSON.stringify([...new Set(v)]) : null);
       }

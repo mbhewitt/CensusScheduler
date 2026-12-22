@@ -4,9 +4,9 @@ import type { RowDataPacket } from "mysql2";
 import { actorLabel } from "@/lib/actor";
 import { pool } from "lib/database";
 
-// #1057 item 1: a shift type draft holds the whole type as the form had it, so
-// publishing it after someone else's change puts the old values back. The row
-// history says what changed since, and who.
+// #1057 item 1, #1062 item 1: a draft of a shift type or a form holds the whole
+// thing as the editor had it, so publishing it after someone else's change puts
+// the old values back. The row history says what changed since, and who.
 
 const TYPE_ROWS = `FROM op_shift_name FOR SYSTEM_TIME ALL AS t
   WHERE t.shift_name_id = ?`;
@@ -15,6 +15,9 @@ const TIME_ROWS = `FROM op_shift_times FOR SYSTEM_TIME ALL AS t
 const SLOT_ROWS = `FROM op_shift_time_position FOR SYSTEM_TIME ALL AS t
   WHERE t.shift_times_id IN
     (SELECT shift_times_id FROM op_shift_times WHERE shift_name_id = ?)`;
+
+const FORM_ROWS = `FROM op_forms FOR SYSTEM_TIME ALL AS t
+  WHERE t.form_id = ?`;
 
 // column: [screen label, show the values]
 type Fields = Record<string, [string, boolean]>;
@@ -42,6 +45,18 @@ const SLOT_FIELDS: Fields = {
   position_alias: ["Alias", false],
   remove_time_position: ["removed", false],
 };
+const FORM_FIELDS: Fields = {
+  title: ["Title", true],
+  intro: ["Introduction", false],
+  questions: ["Questions", false],
+  decisions: ["Decisions", false],
+  status: ["Status", true],
+  opens_at: ["Opens", true],
+  closes_at: ["Closes", true],
+  invite_role_ids: ["Only for roles", false],
+  hidden_role_ids: ["Hidden from roles", false],
+  results_role_ids: ["Who sees results", false],
+};
 // yes/no columns: unset and 0 are the same thing
 const FLAGS = new Set([
   "canceled",
@@ -58,7 +73,7 @@ const versions = async (
   from: string,
   id: string,
   fields: Fields,
-  typeId: number
+  rowId: number
 ) => {
   const [rows] = await pool.query<RowDataPacket[]>(
     `SELECT t.${id} AS id, t.changed_by, UNIX_TIMESTAMP(t.ROW_START) AS changed_at,
@@ -66,7 +81,7 @@ const versions = async (
          .map((column) => `t.${column}`)
          .join(", ")}
      ${from} ORDER BY t.ROW_START, t.ROW_END`,
-    [typeId]
+    [rowId]
   );
   const byId = new Map<number, RowDataPacket[]>();
   for (const row of rows) {
@@ -85,7 +100,9 @@ const differences = (
   const removed = Object.keys(fields).find((c) => c.startsWith("remove_"));
   const gone = (row: RowDataPacket) => !!removed && Boolean(row[removed]);
   for (const [id, history] of byId) {
-    const then = history.filter((row) => Number(row.changed_at) <= since).at(-1);
+    const then = history
+      .filter((row) => Number(row.changed_at) <= since)
+      .at(-1);
     const now = history.at(-1)!;
     if (!then) {
       if (!gone(now)) {
@@ -136,27 +153,69 @@ export const typeVersion = async (typeId: number): Promise<string> => {
   return row.version ?? "";
 };
 
+// what the publish was written against: its own `basedOn`, else the save time
+// of the waiting draft it came from; 0 = neither. A direct publish with neither
+// (Pumpkin) carries only what it means to change and isn't checked.
+const writtenAgainst = async (path: string, body: string) => {
+  const since = Number(JSON.parse(body || "{}").basedOn);
+  if (since) return since;
+  // ponytail: saved_at is whole seconds, so a change in the same second as the
+  // save is missed; DATETIME(6) would close that
+  const [[draft]] = await pool.query<RowDataPacket[]>(
+    `SELECT UNIX_TIMESTAMP(saved_at) + 1 AS since FROM op_drafts
+     WHERE path = ? AND method = 'PATCH' AND after_json = ? LIMIT 1`,
+    [path, body]
+  );
+  return Number(draft?.since ?? 0);
+};
+
+const refusal = async (
+  changes: { by: number; what: string; where: string }[]
+) => {
+  if (!changes.length) return null;
+  const [people] = await pool.query<RowDataPacket[]>(
+    `SELECT shiftboard_id, playa_name FROM op_volunteers
+     WHERE shiftboard_id IN (?)`,
+    [[0, ...changes.map((c) => c.by ?? 0)]]
+  );
+  const nameOf = new Map(people.map((p) => [p.shiftboard_id, p.playa_name]));
+  const shown = changes
+    .slice(0, 6)
+    .map(
+      (c) =>
+        `${c.where}: ${c.what} (by ${actorLabel(c.by, nameOf.get(c.by) ?? null)})`
+    );
+  if (changes.length > shown.length) {
+    shown.push(`and ${changes.length - shown.length} more`);
+  }
+  return `Not published: this draft is older than changes made since. ${shown.join("; ")}. Discard it and make your edit again.`;
+};
+
+export const staleFormProblem = async (
+  path: string,
+  body: string,
+  formId: number
+): Promise<string | null> => {
+  const since = await writtenAgainst(path, body);
+  if (!since) return null;
+  const history = await versions(FORM_ROWS, "form_id", FORM_FIELDS, formId);
+  return refusal(
+    differences(history, FORM_FIELDS, since).map((d) => ({
+      ...d,
+      where: "Form",
+    }))
+  );
+};
+
 // The refusal for publishing `body` to this type (or one of its times), or
-// null. What it was written against is its own `basedOn`, else the save time
-// of the waiting draft it came from. A direct publish with neither (Pumpkin)
-// carries only what it means to change and isn't checked.
+// null.
 export const staleDraftProblem = async (
   path: string,
   body: string,
   typeId: number,
   timeId?: number
 ): Promise<string | null> => {
-  let since = Number(JSON.parse(body || "{}").basedOn);
-  if (!since) {
-    // ponytail: saved_at is whole seconds, so a change in the same second as
-    // the save is missed; DATETIME(6) would close that
-    const [[draft]] = await pool.query<RowDataPacket[]>(
-      `SELECT UNIX_TIMESTAMP(saved_at) + 1 AS since FROM op_drafts
-       WHERE path = ? AND method = 'PATCH' AND after_json = ? LIMIT 1`,
-      [path, body]
-    );
-    since = Number(draft?.since);
-  }
+  const since = await writtenAgainst(path, body);
   if (!since) return null;
 
   const [timeVersions, slotVersions, nameVersions] = await Promise.all([
@@ -194,22 +253,5 @@ export const staleDraftProblem = async (
         where: `${timeName(slotById.get(d.id)?.shift_times_id)} ${slotById.get(d.id)?.position}`,
       })),
   ];
-  if (!changes.length) return null;
-
-  const [people] = await pool.query<RowDataPacket[]>(
-    `SELECT shiftboard_id, playa_name FROM op_volunteers
-     WHERE shiftboard_id IN (?)`,
-    [[0, ...changes.map((c) => c.by ?? 0)]]
-  );
-  const nameOf = new Map(people.map((p) => [p.shiftboard_id, p.playa_name]));
-  const shown = changes
-    .slice(0, 6)
-    .map(
-      (c) =>
-        `${c.where}: ${c.what} (by ${actorLabel(c.by, nameOf.get(c.by) ?? null)})`
-    );
-  if (changes.length > shown.length) {
-    shown.push(`and ${changes.length - shown.length} more`);
-  }
-  return `Not published: this draft is older than changes made since. ${shown.join("; ")}. Discard it and make your edit again.`;
+  return refusal(changes);
 };
