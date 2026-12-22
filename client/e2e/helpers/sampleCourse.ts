@@ -14,13 +14,15 @@ type Quiz = {
   questions: { id: number; choices: { id: number }[] }[];
 };
 
-// the sample course as `slug`; each extra quiz is the first one with new ids
+// the sample course as `slug`, with `quizzes` quizzes (0 = none); each extra
+// one is the first with new ids
 export const sampleCourse = (slug: string, quizzes = 1) => {
   const course = { ...JSON.parse(read("courses/sample.json")), slug };
   const key: Record<string, number> = JSON.parse(
     read("trainingAnswers.json")
   ).sample;
   const [quiz]: Quiz[] = course.ungroupedQuizzes;
+  if (!quizzes) course.ungroupedQuizzes = [];
   for (let n = 1; n < quizzes; n++) {
     const shift = n * 1000;
     course.ungroupedQuizzes.push({
