@@ -29,13 +29,14 @@ import { getOutbox, send, subscribe } from "@/utils/outbox";
 const KINDS = [
   { label: "Note", value: "general" },
   { label: "For the next shift lead", value: "next_shift" },
+  { label: "For coordinators", value: "coordinators" }, // #767
 ];
 
 const Note = ({ item, isHere }: { item: IResNote; isHere: boolean }) => (
   <Box sx={{ borderColor: "divider", borderLeft: 3, pl: 1.5 }}>
-    {item.kind === "next_shift" && (
+    {item.kind !== "general" && (
       <Typography color="primary" sx={{ fontWeight: 700 }} variant="caption">
-        For the next shift lead
+        {KINDS.find((k) => k.value === item.kind)?.label}
       </Typography>
     )}
     <Typography sx={{ whiteSpace: "pre-wrap" }}>{item.note}</Typography>
@@ -72,6 +73,11 @@ export const ShiftNotes = ({ timeId }: { timeId: number }) => {
     .map((e) => ({ id: e.id, ...(e.body as Partial<INoteDraft>) }))
     .filter((e) => !("shiftboardId" in e));
 
+  // #767: what an earlier lead left for whoever leads this one
+  const leftForYou = notes.filter(
+    (n) => n.kind === "next_shift" && n.shiftTimesId !== timeId
+  ).length;
+
   const save = async ({ clientKey, kind, note }: INoteDraft) => {
     const result = await send({
       body: { clientKey, kind, note },
@@ -90,6 +96,7 @@ export const ShiftNotes = ({ timeId }: { timeId: number }) => {
         <StickyNote2Icon sx={{ mr: 1 }} />
         <Typography component="h2" variant="h6">
           Shift notes{data ? ` (${shown.length})` : ""}
+          {leftForYou > 0 && ` — ${leftForYou} left for the next lead`}
         </Typography>
       </AccordionSummary>
       <AccordionDetails>
