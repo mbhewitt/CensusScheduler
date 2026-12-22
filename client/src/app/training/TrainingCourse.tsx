@@ -534,7 +534,9 @@ export const TrainingCourse = ({
           primary={page.title}
           secondary={
             page.kind === "quiz"
-              ? "Quiz"
+              ? page.optional
+                ? "Practice quiz (optional)"
+                : "Quiz"
               : page.kind === "overview"
                 ? "Overview"
                 : null
@@ -725,7 +727,7 @@ export const TrainingPageView = ({
             {next ? (
               <Button
                 component={NextLink}
-                disabled={!(completed || isDone)}
+                disabled={!(completed || isDone || page.optional)}
                 href={pageHref(course.slug, next.id)}
                 variant="contained"
               >

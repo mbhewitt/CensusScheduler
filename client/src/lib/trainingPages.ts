@@ -9,6 +9,7 @@ export interface TrainingPage {
   id: number; // the Hive id; the page's URL is /training/<course>/<id>
   image: null | string;
   kind: "lesson" | "overview" | "quiz" | "section";
+  optional?: boolean; // a practice quiz: never locks a page or completion
   quiz?: IQuiz;
   section: null | string; // the section title it sits under, for the outline
   title: string;
@@ -47,6 +48,7 @@ export const coursePages = (course: Course): TrainingPage[] => {
       image,
       kind,
       ...(quiz ? { quiz } : {}),
+      ...(quiz?.optional ? { optional: true } : {}),
       section,
       title,
     })
@@ -55,8 +57,12 @@ export const coursePages = (course: Course): TrainingPage[] => {
 
 // Pages open up to and including the first one not done (locked in order,
 // Chipper 2026-12-01). -1 = everything done.
+const waiting = (page: TrainingPage, done: Set<number>) =>
+  !page.optional && !done.has(page.id);
+export const pagesLeft = (pages: TrainingPage[], done: Set<number>) =>
+  pages.filter((p) => waiting(p, done));
 export const firstOpen = (pages: TrainingPage[], done: Set<number>) =>
-  pages.findIndex((p) => !done.has(p.id));
+  pages.findIndex((p) => waiting(p, done));
 export const isOpen = (
   pages: TrainingPage[],
   done: Set<number>,
