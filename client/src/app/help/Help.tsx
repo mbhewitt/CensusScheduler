@@ -161,7 +161,7 @@ const SECTIONS: HelpSection[] = [
       },
       {
         label: "Removing yourself",
-        text: "Tap the more-options menu (•••) next to the shift, select Remove shift, and confirm. If the position is marked critical, you must acknowledge a warning. This immediately notifies the Volunteer Coordinators. On playa you can't remove your own critical shift: talk to a coordinator in person.",
+        text: "Tap the more-options menu (•••) next to the shift, select Remove shift, and confirm. If the position is marked critical, you must acknowledge a warning. This immediately notifies the Volunteer Coordinators.",
       },
       {
         label: "Same shift, different position",
