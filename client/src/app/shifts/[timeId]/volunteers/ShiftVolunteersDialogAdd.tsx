@@ -643,9 +643,10 @@ export const ShiftVolunteersDialogAdd = ({
     trainingDisplay = (
       <Alert severity="warning">
         This shift requires training. However, there are no available trainings
-        between now and the shift start time. If you have not enrolled in a
-        training <strong>this</strong> year, please speak with a lead before
-        signing up for this shift.
+        between now and the shift start time. If{" "}
+        {isSelf ? "you have" : "this volunteer has"} not enrolled in a training{" "}
+        <strong>this</strong> year, please speak with a lead before{" "}
+        {isSelf ? "signing up for" : "adding them to"} this shift.
       </Alert>
     );
   } else if (trainingListOpen.length > 0) {
