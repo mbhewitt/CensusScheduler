@@ -4,6 +4,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import type { IReqShiftTypeTimePositionItem } from "@/components/types/shifts/types";
 import { ensureDateId, isDate, isDupEntry, isTime } from "@/lib/shiftTimes";
 import { withWriteGuard } from "@/lib/withWriteGuard";
+import { inTransaction } from "@/lib/transaction";
 import { handleTimeListAdd } from "@/pages/api/shifts/types";
 import { pool } from "lib/database";
 
@@ -131,22 +132,27 @@ const addShiftTime = async (req: NextApiRequest, res: NextApiResponse) => {
   let timeId: number;
   try {
     await ensureDateId(date, dateName as string | undefined);
-    [timeId] = await handleTimeListAdd({
-      timeList: [
+    [timeId] = await inTransaction((db) =>
+      handleTimeListAdd(
         {
-          canceled: false,
-          endTime: `${date} ${endTime}`,
-          // shift_instance is UNIQUE; name it like the meeting backfills did
-          instance: `${types[0].shift_name} ${date} ${startTime}`.slice(0, 64),
-          meal: "",
-          notes,
-          positionList: positions,
-          startTime: `${date} ${startTime}`,
-          timeId: 0,
+          timeList: [
+            {
+              canceled: false,
+              endTime: `${date} ${endTime}`,
+              // shift_instance is UNIQUE; name it like the meeting backfills did
+              instance: `${types[0].shift_name} ${date} ${startTime}`.slice(0, 64),
+              meal: "",
+              notes,
+              positionList: positions,
+              startTime: `${date} ${startTime}`,
+              timeId: 0,
+            },
+          ],
+          typeId,
         },
-      ],
-      typeId,
-    });
+        db
+      )
+    );
   } catch (err) {
     if (isDupEntry(err)) {
       return res.status(409).json({

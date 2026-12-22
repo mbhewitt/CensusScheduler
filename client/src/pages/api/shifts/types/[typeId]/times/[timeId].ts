@@ -9,6 +9,7 @@ import { actor } from "@/lib/actor";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { canFlipCanceled } from "@/lib/permissions";
 import { ensureDateId, isDate, isDupEntry, isTime } from "@/lib/shiftTimes";
+import { inTransaction } from "@/lib/transaction";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { pool } from "lib/database";
 
@@ -129,48 +130,50 @@ const updateShiftTime = async (
     newDate !== curDate ||
     newStart !== curStart.slice(0, 5) ||
     newEnd !== curEnd.slice(0, 5);
-  await pool.query(
-    `UPDATE op_shift_times
-     SET
-       changed_by = ${actor()}, canceled = ?,
-       end_date_id = (SELECT date_id FROM op_dates WHERE date = DATE(?) AND delete_date = false LIMIT 1),
-       end_time = ?,
-       end_time_text = ?,
-       notes = ?,
-       start_date_id = (SELECT date_id FROM op_dates WHERE date = DATE(?) AND delete_date = false LIMIT 1),
-       start_time = ?,
-       start_time_text = ?,
-       rescheduled_at = IF(?, NOW(), rescheduled_at),
-       update_shift_time = true
-     WHERE shift_times_id = ?`,
-    [
-      isCanceled,
-      endValue,
-      endValue,
-      newEnd,
-      (notes as string | undefined) ?? current.notes ?? "",
-      startValue,
-      startValue,
-      newStart,
-      isMoved,
-      timeId,
-    ]
-  );
-  for (const p of (positionList ?? []) as {
-    sapPoints?: number;
-    slots?: number;
-    timePositionId: number;
-  }[]) {
-    await pool.query(
-      `UPDATE op_shift_time_position
+  await inTransaction(async (db) => {
+    await db.query(
+      `UPDATE op_shift_times
        SET
-         changed_by = ${actor()}, sap_points = COALESCE(?, sap_points),
-         slots = COALESCE(?, slots),
-         update_time_position = true
-       WHERE time_position_id = ? AND shift_times_id = ?`,
-      [p.sapPoints ?? null, p.slots ?? null, p.timePositionId, timeId]
+         changed_by = ${actor()}, canceled = ?,
+         end_date_id = (SELECT date_id FROM op_dates WHERE date = DATE(?) AND delete_date = false LIMIT 1),
+         end_time = ?,
+         end_time_text = ?,
+         notes = ?,
+         start_date_id = (SELECT date_id FROM op_dates WHERE date = DATE(?) AND delete_date = false LIMIT 1),
+         start_time = ?,
+         start_time_text = ?,
+         rescheduled_at = IF(?, NOW(), rescheduled_at),
+         update_shift_time = true
+       WHERE shift_times_id = ?`,
+      [
+        isCanceled,
+        endValue,
+        endValue,
+        newEnd,
+        (notes as string | undefined) ?? current.notes ?? "",
+        startValue,
+        startValue,
+        newStart,
+        isMoved,
+        timeId,
+      ]
     );
-  }
+    for (const p of (positionList ?? []) as {
+      sapPoints?: number;
+      slots?: number;
+      timePositionId: number;
+    }[]) {
+      await db.query(
+        `UPDATE op_shift_time_position
+         SET
+           changed_by = ${actor()}, sap_points = COALESCE(?, sap_points),
+           slots = COALESCE(?, slots),
+           update_time_position = true
+         WHERE time_position_id = ? AND shift_times_id = ?`,
+        [p.sapPoints ?? null, p.slots ?? null, p.timePositionId, timeId]
+      );
+    }
+  });
   if (isCanceled !== Boolean(current.canceled)) {
     await notifyCancelFlip(pool, timeId, isCanceled);
   } else if (isMoved && !isCanceled) {

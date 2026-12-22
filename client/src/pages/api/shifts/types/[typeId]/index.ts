@@ -17,7 +17,9 @@ import { toDescriptionHtml } from "@/lib/content";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { canFlipCanceled } from "@/lib/permissions";
 import { withWriteGuard } from "@/lib/withWriteGuard";
-import { handleTimeListAdd } from "@/pages/api/shifts/types";
+import { isDupEntry } from "@/lib/shiftTimes";
+import { inTransaction } from "@/lib/transaction";
+import { dupMessage, handleTimeListAdd } from "@/pages/api/shifts/types";
 import { generateId } from "@/utils/generateId";
 import { shiftTypeProblem } from "@/lib/setupRules";
 import { pool } from "lib/database";
@@ -296,394 +298,426 @@ const shiftTypeUpdate = async (
             "Volunteers are signed up for a time or position you removed. Remove them from it first.",
         });
       }
-      let dbTimeIdExist = 0;
-      const [[dbTypeBefore]] = await pool.query<RowDataPacket[]>(
-        `SELECT default_checked_in FROM op_shift_name WHERE shift_name_id=?`,
-        [typeId]
-      );
+      let sendNotices: () => Promise<void>;
+      try {
+        sendNotices = await inTransaction(async (db) => {
+          const [[dbTypeBefore]] = await db.query<RowDataPacket[]>(
+            `SELECT default_checked_in FROM op_shift_name WHERE shift_name_id=?`,
+            [typeId]
+          );
 
-      // update information row
-      await pool.query(
-        `UPDATE op_shift_name
-        SET
-          changed_by = ${actor()}, core=?,
-          default_checked_in=?,
-          hidden_role_id=?,
-          update_shift=true,
-          off_playa=?,
-          shift_category_id=?,
-          shift_details=?,
-          shift_name=?
-        WHERE shift_name_id=?`,
-        [
-          isCore,
-          isCheckInDefault,
-          hiddenRole?.id || null,
-          isOffPlaya,
-          categoryId,
-          toDescriptionHtml(details),
-          name,
-          typeId,
-        ]
-      );
-      // #840: turning "check in by default" on pre-checks everyone already
-      // signed up (Mew 3.7); a lead can uncheck. Only on the off->on edge, so
-      // later saves don't undo a lead's uncheck.
-      if (
-        isCheckInDefault &&
-        dbTypeBefore &&
-        !dbTypeBefore.default_checked_in
-      ) {
-        await pool.query(
-          `UPDATE op_volunteer_shifts vs
-          JOIN op_shift_time_position stp
-            ON stp.time_position_id=vs.time_position_id
-          JOIN op_shift_times st
-            ON st.shift_times_id=stp.shift_times_id
-          SET vs.changed_by = ${actor()}, vs.changed_device = ${actorDevice()}, vs.checked_in=1
-          WHERE st.shift_name_id=?
-          AND vs.remove_shift=false
-          AND vs.checked_in=0`,
-          [typeId]
-        );
-      }
-
-      // update time rows
-      const [dbTimeList] = await pool.query<RowDataPacket[]>(
-        `SELECT shift_times_id
-        FROM op_shift_times
-        WHERE shift_name_id=?
-        AND remove_shift_time=false`,
-        [typeId]
-      );
-      const timeListUpdate = timeList.filter(({ timeId }) => {
-        return dbTimeList.some(
-          ({ shift_times_id }) => shift_times_id === timeId
-        );
-      });
-      const timeListAdd = timeList.filter(({ timeId }) => {
-        return !dbTimeList.some(
-          ({ shift_times_id }) => shift_times_id === timeId
-        );
-      });
-      const timeListRemove = dbTimeList.filter(({ shift_times_id }) => {
-        return !timeList.some(({ timeId }) => timeId === shift_times_id);
-      });
-
-      // Capture the prior `canceled` state for every row we're about to
-      // touch so we can detect the 0→1 transition and notify the
-      // assigned volunteers exactly once per cancellation. Done before
-      // the UPDATEs fire.
-      const wasCanceledMap = new Map<number, boolean>();
-      // and the prior start/end, to spot a reschedule (#731)
-      const wasTimeMap = new Map<number, { end: string; start: string }>();
-      if (timeListUpdate.length > 0) {
-        const [priorStates] = await pool.query<RowDataPacket[]>(
-          `SELECT shift_times_id, canceled, start_time, end_time FROM op_shift_times
-           WHERE shift_times_id IN (?)`,
-          [timeListUpdate.map(({ timeId }) => timeId)]
-        );
-        for (const row of priorStates) {
-          wasCanceledMap.set(row.shift_times_id, Boolean(row.canceled));
-          wasTimeMap.set(row.shift_times_id, {
-            end: String(row.end_time).slice(0, 16),
-            start: String(row.start_time).slice(0, 16),
-          });
-        }
-      }
-      const isMoved = ({
-        endTime,
-        startTime,
-        timeId,
-      }: (typeof timeList)[0]) => {
-        const was = wasTimeMap.get(timeId);
-        // only a full stored datetime (an old bare "HH:mm" row isn't comparable)
-        return (
-          !!was &&
-          /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(was.start) &&
-          (was.start !== String(startTime).slice(0, 16) ||
-            was.end !== String(endTime).slice(0, 16))
-        );
-      };
-
-      // Await the UPDATEs so transition detection / notify happens
-      // after the writes land (the previous forEach(async) pattern
-      // raced the route's response).
-      await Promise.all(
-        timeListUpdate.map(async (timeItem) => {
-          const {
-            canceled,
-            endTime,
-            timeId,
-            instance,
-            meal,
-            notes,
-            startTime,
-          } = timeItem;
-          // Refresh start_date_id / end_date_id alongside the start_time /
-          // end_time change — a date edit must update the FK or downstream
-          // joins keep pointing at the old date row. See [[fix-handleTimeListAdd]].
-          // start_time_text / end_time_text ("HH:mm") must be written too:
-          // the Shift Types form GET reads ONLY the _text columns, so
-          // skipping them leaves the form's time fields blank/red (#395).
-          await pool.query<RowDataPacket[]>(
-            `UPDATE op_shift_times
-              SET
-                changed_by = ${actor()}, canceled=?,
-                end_date_id=(SELECT date_id FROM op_dates WHERE date = DATE(?) AND delete_date = false LIMIT 1),
-                end_time=?,
-                end_time_text=DATE_FORMAT(?, '%H:%i'),
-                meal=?,
-                notes=?,
-                update_shift_time=true,
-                shift_instance=?,
-                start_date_id=(SELECT date_id FROM op_dates WHERE date = DATE(?) AND delete_date = false LIMIT 1),
-                start_time=?,
-                start_time_text=DATE_FORMAT(?, '%H:%i'),
-                rescheduled_at=IF(?, NOW(), rescheduled_at)
-              WHERE shift_times_id=?`,
+          // update information row
+          await db.query(
+            `UPDATE op_shift_name
+            SET
+              changed_by = ${actor()}, core=?,
+              default_checked_in=?,
+              hidden_role_id=?,
+              update_shift=true,
+              off_playa=?,
+              shift_category_id=?,
+              shift_details=?,
+              shift_name=?
+            WHERE shift_name_id=?`,
             [
-              Boolean(canceled),
-              endTime,
-              endTime,
-              endTime,
-              meal === "None" ? "" : meal,
-              notes,
-              instance,
-              startTime,
-              startTime,
-              startTime,
-              isMoved(timeItem),
-              timeId,
+              isCore,
+              isCheckInDefault,
+              hiddenRole?.id || null,
+              isOffPlaya,
+              categoryId,
+              toDescriptionHtml(details),
+              name,
+              typeId,
             ]
           );
-        })
-      );
-
-      // For each shift_times_id that flipped 0→1 (newly canceled) or
-      // 1→0 (un-canceled), fan out the appropriate email per still-
-      // assigned volunteer. Best-effort: enqueue failures log and the
-      // route still 201s.
-      for (const t of timeListUpdate) {
-        const wasCanceled = wasCanceledMap.get(t.timeId) ?? false;
-        const isCanceled = Boolean(t.canceled);
-        if (wasCanceled !== isCanceled) {
-          await notifyCancelFlip(pool, t.timeId, isCanceled);
-        } else if (isMoved(t) && !isCanceled) {
-          const was = wasTimeMap.get(t.timeId)!;
-          await notifyRescheduled(
-            pool,
-            t.timeId,
-            `${was.start}–${was.end.slice(11)}`
-          );
-        }
-      }
-      // Sequential for-of so each write is awaited before the handler responds
-      // (a bare forEach(async ...) returned 200 before the writes landed, so the
-      // added shift/position looked missing on refetch — #515). Brand-new shift
-      // times are collected here and inserted LAST (see handleTimeListAdd below),
-      // AFTER dbTimePositionList is read and the position remove-pass runs — if
-      // they were inserted now, their freshly-generated positions would be in
-      // dbTimePositionList but not in the request payload, so the remove-pass
-      // would immediately delete the position we just added.
-      const timeListAddNew: typeof timeListAdd = [];
-      for (const timeItem of timeListAdd) {
-        const { endTime, instance, meal, notes, startTime } = timeItem;
-        const [dbTime] = await pool.query<RowDataPacket[]>(
-          // only revive a removed time of THIS type; unscoped, it matched
-          // (and overwrote) another type's time with the same start/end (#876)
-          `SELECT shift_times_id
-          FROM op_shift_times
-          WHERE shift_name_id=?
-          AND end_time=?
-          AND start_time=?
-          AND remove_shift_time=true
-          LIMIT 1`,
-          [typeId, endTime, startTime]
-        );
-        const [dbTimeFirst] = dbTime;
-        dbTimeIdExist = dbTimeFirst?.shift_times_id;
-
-        if (dbTimeFirst) {
-          await pool.query<RowDataPacket[]>(
-            `UPDATE op_shift_times
-            SET
-              changed_by = ${actor()}, add_shift_time=true,
-              meal=?,
-              notes=?,
-              remove_shift_time=false,
-              shift_instance=?
-            WHERE shift_times_id=?`,
-            [meal === "None" ? "" : meal, notes, instance, dbTimeIdExist]
-          );
-        } else {
-          timeListAddNew.push(timeItem);
-        }
-      }
-      await Promise.all(
-        timeListRemove.map(async ({ shift_times_id }) => {
-          await pool.query<RowDataPacket[]>(
-            `UPDATE op_shift_times
-            SET
-              changed_by = ${actor()}, add_shift_time=false,
-              remove_shift_time=true,
-              shift_instance=?
-            WHERE shift_times_id=?`,
-            // use shift times ID for shift instance because shift instance must be unique
-            [shift_times_id, shift_times_id]
-          );
-        })
-      );
-
-      // update time position rows
-      const [dbTimePositionList] = await pool.query<RowDataPacket[]>(
-        `SELECT time_position_id
-        FROM op_shift_time_position
-        WHERE shift_times_id IN (
-          SELECT shift_times_id
-          FROM op_shift_times
-          WHERE shift_name_id=?
-        )`,
-        [typeId]
-      );
-      const timePositionList: {
-        alias: string;
-        name: string;
-        positionId: number;
-        sapPoints: number;
-        slots: number;
-        timeId: number;
-        timePositionId: number;
-      }[] = [];
-      for (let i = 0; i < timeList.length; i += 1) {
-        for (let j = 0; j < timeList[i].positionList.length; j += 1) {
-          timePositionList.push({
-            ...timeList[i].positionList[j],
-            timeId: timeList[i].timeId,
-          });
-        }
-      }
-      // add new positions that are not associated with a new time
-      // new positions that are associated with a new time are added in timeListAdd
-      const timePositionListAdd = timePositionList.filter(
-        ({ timeId, timePositionId }) => {
-          return !(
-            // new times (timeId <= 0, a temporary id) add their own positions
-            (
-              timeId <= 0 ||
-              dbTimePositionList.some(
-                ({ time_position_id }) => time_position_id === timePositionId
-              )
-            )
-          );
-        }
-      );
-      const timePositionListUpdate = timePositionList.filter(
-        ({ timePositionId }) => {
-          return dbTimePositionList.some(
-            ({ time_position_id }) => time_position_id === timePositionId
-          );
-        }
-      );
-      const timePositionListRemove = dbTimePositionList.filter(
-        ({ time_position_id }) => {
-          return !timePositionList.some(
-            ({ timePositionId }) => timePositionId === time_position_id
-          );
-        }
-      );
-
-      await Promise.all(
-        timePositionListUpdate.map(
-          async ({ alias, sapPoints, slots, timePositionId }) => {
-            await pool.query<RowDataPacket[]>(
-              `UPDATE op_shift_time_position
-              SET
-                changed_by = ${actor()}, position_alias=?,
-                sap_points=?,
-                slots=?,
-                update_time_position=true
-              WHERE time_position_id=?`,
-              [alias, sapPoints, slots, timePositionId]
+          // #840: turning "check in by default" on pre-checks everyone already
+          // signed up (Mew 3.7); a lead can uncheck. Only on the off->on edge, so
+          // later saves don't undo a lead's uncheck.
+          if (
+            isCheckInDefault &&
+            dbTypeBefore &&
+            !dbTypeBefore.default_checked_in
+          ) {
+            await db.query(
+              `UPDATE op_volunteer_shifts vs
+              JOIN op_shift_time_position stp
+                ON stp.time_position_id=vs.time_position_id
+              JOIN op_shift_times st
+                ON st.shift_times_id=stp.shift_times_id
+              SET vs.changed_by = ${actor()}, vs.changed_device = ${actorDevice()}, vs.checked_in=1
+              WHERE st.shift_name_id=?
+              AND vs.remove_shift=false
+              AND vs.checked_in=0`,
+              [typeId]
             );
           }
-        )
-      );
-      await Promise.all(
-        timePositionListAdd.map(
-          async ({ alias, positionId, sapPoints, slots, timeId }) => {
-            const [dbTimePosition] = await pool.query<RowDataPacket[]>(
-              `SELECT time_position_id
-            FROM op_shift_time_position
-            WHERE shift_times_id=?
-            AND position_type_id=?`,
-              [dbTimeIdExist || timeId, positionId]
+
+          // update time rows
+          const [dbTimeList] = await db.query<RowDataPacket[]>(
+            `SELECT shift_times_id
+            FROM op_shift_times
+            WHERE shift_name_id=?
+            AND remove_shift_time=false`,
+            [typeId]
+          );
+          const timeListUpdate = timeList.filter(({ timeId }) => {
+            return dbTimeList.some(
+              ({ shift_times_id }) => shift_times_id === timeId
             );
-            const [dbTimePositionFirst] = dbTimePosition;
+          });
+          const timeListAdd = timeList.filter(({ timeId }) => {
+            return !dbTimeList.some(
+              ({ shift_times_id }) => shift_times_id === timeId
+            );
+          });
+          const timeListRemove = dbTimeList.filter(({ shift_times_id }) => {
+            return !timeList.some(({ timeId }) => timeId === shift_times_id);
+          });
 
-            // if time position exists already
-            // then update add_time_position and remove_time_position fields
-            if (dbTimePositionFirst) {
-              await pool.query<RowDataPacket[]>(
-                `UPDATE op_shift_time_position
-              SET
-                changed_by = ${actor()}, add_time_position=true,
-                position_alias=?,
-                sap_points=?,
-                slots=?,
-                remove_time_position=false
-              WHERE time_position_id=?`,
-                [alias, sapPoints, slots, dbTimePositionFirst.time_position_id]
-              );
-              // else insert them into the table
-            } else {
-              const timePositionIdNew = await generateId(
-                `SELECT time_position_id
-              FROM op_shift_time_position
-              WHERE time_position_id=?`
-              );
-
-              await pool.query(
-                `INSERT INTO op_shift_time_position (
-                changed_by, add_time_position,
-                position_alias,
-                position_type_id,
-                sap_points,
-                shift_times_id,
-                slots,
-                time_position_id
-              )
-              VALUES (${actor()}, true, ?, ?, ?, ?, ?, ?)`,
-                [alias, positionId, sapPoints, timeId, slots, timePositionIdNew]
-              );
+          // Capture the prior `canceled` state for every row we're about to
+          // touch so we can detect the 0→1 transition and notify the
+          // assigned volunteers exactly once per cancellation. Done before
+          // the UPDATEs fire.
+          const wasCanceledMap = new Map<number, boolean>();
+          // and the prior start/end, to spot a reschedule (#731)
+          const wasTimeMap = new Map<number, { end: string; start: string }>();
+          if (timeListUpdate.length > 0) {
+            const [priorStates] = await db.query<RowDataPacket[]>(
+              `SELECT shift_times_id, canceled, start_time, end_time FROM op_shift_times
+               WHERE shift_times_id IN (?)`,
+              [timeListUpdate.map(({ timeId }) => timeId)]
+            );
+            for (const row of priorStates) {
+              wasCanceledMap.set(row.shift_times_id, Boolean(row.canceled));
+              wasTimeMap.set(row.shift_times_id, {
+                end: String(row.end_time).slice(0, 16),
+                start: String(row.start_time).slice(0, 16),
+              });
             }
           }
-        )
-      );
-      await Promise.all(
-        timePositionListRemove.map(
-          async ({ time_position_id: timePositionId }) => {
-            await pool.query<RowDataPacket[]>(
-              `UPDATE op_shift_time_position
-              SET
-                changed_by = ${actor()}, add_time_position=false,
-                remove_time_position=true
-              WHERE time_position_id=?`,
-              [timePositionId]
+          const isMoved = ({
+            endTime,
+            startTime,
+            timeId,
+          }: (typeof timeList)[0]) => {
+            const was = wasTimeMap.get(timeId);
+            // only a full stored datetime (an old bare "HH:mm" row isn't comparable)
+            return (
+              !!was &&
+              /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(was.start) &&
+              (was.start !== String(startTime).slice(0, 16) ||
+                was.end !== String(endTime).slice(0, 16))
+            );
+          };
+
+          // Await the UPDATEs so transition detection / notify happens
+          // after the writes land (the previous forEach(async) pattern
+          // raced the route's response).
+          await Promise.all(
+            timeListUpdate.map(async (timeItem) => {
+              const {
+                canceled,
+                endTime,
+                timeId,
+                instance,
+                meal,
+                notes,
+                startTime,
+              } = timeItem;
+              // Refresh start_date_id / end_date_id alongside the start_time /
+              // end_time change — a date edit must update the FK or downstream
+              // joins keep pointing at the old date row. See [[fix-handleTimeListAdd]].
+              // start_time_text / end_time_text ("HH:mm") must be written too:
+              // the Shift Types form GET reads ONLY the _text columns, so
+              // skipping them leaves the form's time fields blank/red (#395).
+              await db.query<RowDataPacket[]>(
+                `UPDATE op_shift_times
+                  SET
+                    changed_by = ${actor()}, canceled=?,
+                    end_date_id=(SELECT date_id FROM op_dates WHERE date = DATE(?) AND delete_date = false LIMIT 1),
+                    end_time=?,
+                    end_time_text=DATE_FORMAT(?, '%H:%i'),
+                    meal=?,
+                    notes=?,
+                    update_shift_time=true,
+                    shift_instance=?,
+                    start_date_id=(SELECT date_id FROM op_dates WHERE date = DATE(?) AND delete_date = false LIMIT 1),
+                    start_time=?,
+                    start_time_text=DATE_FORMAT(?, '%H:%i'),
+                    rescheduled_at=IF(?, NOW(), rescheduled_at)
+                  WHERE shift_times_id=?`,
+                [
+                  Boolean(canceled),
+                  endTime,
+                  endTime,
+                  endTime,
+                  meal === "None" ? "" : meal,
+                  notes,
+                  instance,
+                  startTime,
+                  startTime,
+                  startTime,
+                  isMoved(timeItem),
+                  timeId,
+                ]
+              );
+            })
+          );
+
+          // removed times first, so their Instances are free again
+          await Promise.all(
+            timeListRemove.map(async ({ shift_times_id }) => {
+              await db.query<RowDataPacket[]>(
+                `UPDATE op_shift_times
+                SET
+                  changed_by = ${actor()}, add_shift_time=false,
+                  remove_shift_time=true,
+                  shift_instance=?
+                WHERE shift_times_id=?`,
+                // use shift times ID for shift instance because shift instance must be unique
+                [shift_times_id, shift_times_id]
+              );
+            })
+          );
+
+          // Sequential for-of so each write is awaited before the handler responds
+          // (a bare forEach(async ...) returned 200 before the writes landed, so the
+          // added shift/position looked missing on refetch — #515). Brand-new shift
+          // times are collected here and inserted LAST (see handleTimeListAdd below),
+          // AFTER dbTimePositionList is read and the position remove-pass runs — if
+          // they were inserted now, their freshly-generated positions would be in
+          // dbTimePositionList but not in the request payload, so the remove-pass
+          // would immediately delete the position we just added.
+          const timeListAddNew: typeof timeListAdd = [];
+          for (const timeItem of timeListAdd) {
+            const { endTime, instance, meal, notes, startTime } = timeItem;
+            const [dbTime] = await db.query<RowDataPacket[]>(
+              // only revive a removed time of THIS type; unscoped, it matched
+              // (and overwrote) another type's time with the same start/end (#876)
+              `SELECT shift_times_id
+              FROM op_shift_times
+              WHERE shift_name_id=?
+              AND end_time=?
+              AND start_time=?
+              AND remove_shift_time=true
+              AND shift_times_id NOT IN (?)
+              LIMIT 1`,
+              // not one this same save just removed ([0]: none; no row is 0)
+              [
+                typeId,
+                endTime,
+                startTime,
+                [0, ...timeListRemove.map((t) => t.shift_times_id)],
+              ]
+            );
+            const [dbTimeFirst] = dbTime;
+
+            if (dbTimeFirst) {
+              await db.query<RowDataPacket[]>(
+                `UPDATE op_shift_times
+                SET
+                  changed_by = ${actor()}, add_shift_time=true,
+                  canceled=?,
+                  meal=?,
+                  notes=?,
+                  remove_shift_time=false,
+                  shift_instance=?
+                WHERE shift_times_id=?`,
+                [
+                  Boolean(timeItem.canceled),
+                  meal === "None" ? "" : meal,
+                  notes,
+                  instance,
+                  dbTimeFirst.shift_times_id,
+                ]
+              );
+              // from here on it is an existing time, so its positions are added
+              timeItem.timeId = dbTimeFirst.shift_times_id;
+            } else {
+              timeListAddNew.push(timeItem);
+            }
+          }
+
+          // update time position rows
+          const [dbTimePositionList] = await db.query<RowDataPacket[]>(
+            `SELECT time_position_id
+            FROM op_shift_time_position
+            WHERE shift_times_id IN (
+              SELECT shift_times_id
+              FROM op_shift_times
+              WHERE shift_name_id=?
+            )`,
+            [typeId]
+          );
+          const timePositionList: {
+            alias: string;
+            name: string;
+            positionId: number;
+            sapPoints: number;
+            slots: number;
+            timeId: number;
+            timePositionId: number;
+          }[] = [];
+          for (let i = 0; i < timeList.length; i += 1) {
+            for (let j = 0; j < timeList[i].positionList.length; j += 1) {
+              timePositionList.push({
+                ...timeList[i].positionList[j],
+                timeId: timeList[i].timeId,
+              });
+            }
+          }
+          // add new positions that are not associated with a new time
+          // new positions that are associated with a new time are added in timeListAdd
+          const timePositionListAdd = timePositionList.filter(
+            ({ timeId, timePositionId }) => {
+              return !(
+                // new times (timeId <= 0, a temporary id) add their own positions
+                (
+                  timeId <= 0 ||
+                  dbTimePositionList.some(
+                    ({ time_position_id }) => time_position_id === timePositionId
+                  )
+                )
+              );
+            }
+          );
+          const timePositionListUpdate = timePositionList.filter(
+            ({ timePositionId }) => {
+              return dbTimePositionList.some(
+                ({ time_position_id }) => time_position_id === timePositionId
+              );
+            }
+          );
+          const timePositionListRemove = dbTimePositionList.filter(
+            ({ time_position_id }) => {
+              return !timePositionList.some(
+                ({ timePositionId }) => timePositionId === time_position_id
+              );
+            }
+          );
+
+          // remove first: what follows may revive one of these rows
+          await Promise.all(
+            timePositionListRemove.map(
+              async ({ time_position_id: timePositionId }) => {
+                await db.query<RowDataPacket[]>(
+                  `UPDATE op_shift_time_position
+                  SET
+                    changed_by = ${actor()}, add_time_position=false,
+                    remove_time_position=true
+                  WHERE time_position_id=?`,
+                  [timePositionId]
+                );
+              }
+            )
+          );
+
+          await Promise.all(
+            timePositionListUpdate.map(
+              async ({ alias, sapPoints, slots, timePositionId }) => {
+                await db.query<RowDataPacket[]>(
+                  `UPDATE op_shift_time_position
+                  SET
+                    changed_by = ${actor()}, position_alias=?,
+                    sap_points=?,
+                    slots=?,
+                    update_time_position=true
+                  WHERE time_position_id=?`,
+                  [alias, sapPoints, slots, timePositionId]
+                );
+              }
+            )
+          );
+          await Promise.all(
+            timePositionListAdd.map(
+              async ({ alias, positionId, sapPoints, slots, timeId }) => {
+                const [dbTimePosition] = await db.query<RowDataPacket[]>(
+                  `SELECT time_position_id
+                FROM op_shift_time_position
+                WHERE shift_times_id=?
+                AND position_type_id=?`,
+                  [timeId, positionId]
+                );
+                const [dbTimePositionFirst] = dbTimePosition;
+
+                // if time position exists already
+                // then update add_time_position and remove_time_position fields
+                if (dbTimePositionFirst) {
+                  await db.query<RowDataPacket[]>(
+                    `UPDATE op_shift_time_position
+                  SET
+                    changed_by = ${actor()}, add_time_position=true,
+                    position_alias=?,
+                    sap_points=?,
+                    slots=?,
+                    remove_time_position=false
+                  WHERE time_position_id=?`,
+                    [alias, sapPoints, slots, dbTimePositionFirst.time_position_id]
+                  );
+                  // else insert them into the table
+                } else {
+                  const timePositionIdNew = await generateId(
+                    `SELECT time_position_id
+                  FROM op_shift_time_position
+                  WHERE time_position_id=?`,
+                    db
+                  );
+
+                  await db.query(
+                    `INSERT INTO op_shift_time_position (
+                    changed_by, add_time_position,
+                    position_alias,
+                    position_type_id,
+                    sap_points,
+                    shift_times_id,
+                    slots,
+                    time_position_id
+                  )
+                  VALUES (${actor()}, true, ?, ?, ?, ?, ?, ?)`,
+                    [alias, positionId, sapPoints, timeId, slots, timePositionIdNew]
+                  );
+                }
+              }
+            )
+          );
+          // Insert brand-new shift times (and their positions) LAST — after the
+          // reads and remove-pass above — and await it so the writes are committed
+          // before we respond (#515). handleTimeListAdd is itself sequential.
+          if (timeListAddNew.length > 0) {
+            await handleTimeListAdd(
+              { timeList: timeListAddNew, typeId: Number(typeId) },
+              db
             );
           }
-        )
-      );
 
-      // Insert brand-new shift times (and their positions) LAST — after the
-      // reads and remove-pass above — and await it so the writes are committed
-      // before we respond (#515). handleTimeListAdd is itself sequential.
-      if (timeListAddNew.length > 0) {
-        await handleTimeListAdd({
-          timeList: timeListAddNew,
-          typeId: Number(typeId),
+          return async () => {
+            // For each shift_times_id that flipped 0→1 (newly canceled) or
+            // 1→0 (un-canceled), fan out the appropriate email per still-
+            // assigned volunteer. Best-effort: enqueue failures log and the
+            // route still 201s.
+            for (const t of timeListUpdate) {
+              const wasCanceled = wasCanceledMap.get(t.timeId) ?? false;
+              const isCanceled = Boolean(t.canceled);
+              if (wasCanceled !== isCanceled) {
+                await notifyCancelFlip(pool, t.timeId, isCanceled);
+              } else if (isMoved(t) && !isCanceled) {
+                const was = wasTimeMap.get(t.timeId)!;
+                await notifyRescheduled(
+                  pool,
+                  t.timeId,
+                  `${was.start}–${was.end.slice(11)}`
+                );
+              }
+            }
+          };
         });
+      } catch (err) {
+        if (!isDupEntry(err)) throw err;
+        return res
+          .status(409)
+          .json({ statusCode: 409, message: dupMessage(err) });
       }
+      await sendNotices();
 
       return res.status(200).json({
         statusCode: 200,
