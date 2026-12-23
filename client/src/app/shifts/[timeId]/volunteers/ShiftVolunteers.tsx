@@ -39,11 +39,13 @@ import useSWR, { KeyedMutator } from "swr";
 import useSWRMutation from "swr/mutation";
 
 import { FormattedText } from "@/components/general/FormattedText";
+import { CloseOut } from "@/app/shifts/[timeId]/volunteers/CloseOut";
 import {
   NotesButton,
   relevantNotes,
   RosterNotesDialog,
 } from "@/app/shifts/[timeId]/volunteers/RosterNotes";
+import { ShiftChecklist } from "@/app/shifts/[timeId]/volunteers/ShiftChecklist";
 import { ShiftNotes } from "@/app/shifts/[timeId]/volunteers/ShiftNotes";
 import { ShiftVolunteersDialogAdd } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogAdd";
 import { ShiftVolunteersDialogEdit } from "@/app/shifts/[timeId]/volunteers/ShiftVolunteersDialogEdit";
@@ -957,6 +959,7 @@ export const ShiftVolunteers = ({
               </Card>
             );
           })()}
+          {isAuthenticated && <ShiftChecklist timeId={Number(timeIdParam)} />}
           {can.viewNotes && <ShiftNotes timeId={Number(timeIdParam)} />}
         </Box>
         <Box component="section">
@@ -1211,6 +1214,39 @@ export const ShiftVolunteers = ({
             />
           )}
         </Box>
+
+        {/* #763: the last thing a lead does */}
+        {can.viewNotes && (
+          <Box component="section" sx={{ mt: 2 }}>
+            <CloseOut
+              onReview={({
+                critical,
+                notes,
+                playaName,
+                positionName,
+                rating,
+                shiftboardId,
+                timePositionId,
+                worldName,
+              }) => {
+                setDialogCurrent({
+                  dialogItem: DialogList.Review,
+                  shift: { critical, positionName, timePositionId },
+                  volunteer: {
+                    notes,
+                    playaName,
+                    rating,
+                    shiftboardId,
+                    worldName,
+                  },
+                });
+                setIsDialogOpen(true);
+              }}
+              timeId={Number(timeIdParam)}
+              volunteerList={dataShiftVolunteersItem.volunteerList}
+            />
+          </Box>
+        )}
 
         {/* add dialog */}
         <ShiftVolunteersDialogAdd

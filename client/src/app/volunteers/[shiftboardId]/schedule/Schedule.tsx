@@ -30,6 +30,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
 
+import { CurrentShiftButton } from "@/app/shifts/CurrentShiftButton";
 import { VolunteerShiftsDialogRemove } from "@/app/volunteers/[shiftboardId]/account/VolunteerShiftsDialogRemove";
 import { ErrorAlert } from "@/components/general/ErrorAlert";
 import { Loading } from "@/components/general/Loading";
@@ -653,6 +654,7 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
     <>
       {hero}
       <Container maxWidth="md" component="main">
+        <CurrentShiftButton />
         {/* funnel toggle (single title lives in the Hero, #470 item 5) */}
         <Stack direction="row" justifyContent="flex-end" sx={{ mt: 1, mb: 1 }}>
           <IconButton

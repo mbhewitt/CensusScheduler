@@ -7,7 +7,8 @@
 // only. Clearing on sign-out instead would throw away unsent work. Without
 // crypto.subtle (plain http) entries stay in memory and are never stored.
 //
-// Any signed-in write can be queued here (check-in taps could, later).
+// Any signed-in write can be queued here: notes, reviews and checklist ticks
+// are; check-in taps could be, later.
 
 export interface IOutboxEntry {
   at: number; // when it was written
@@ -15,7 +16,7 @@ export interface IOutboxEntry {
   error?: string; // why the server refused it
   id: string; // for notes, also the server's once-only key
   label: string; // shown in the status bar: never the text itself
-  method: "PATCH" | "POST";
+  method: "PATCH" | "POST" | "PUT";
   url: string;
 }
 

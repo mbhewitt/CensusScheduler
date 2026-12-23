@@ -5,6 +5,7 @@ import path from "node:path";
 // changed_by, so row history records who. Static scan of the app source
 // (covers pool.query, execute and transaction connections alike).
 export const VERSIONED = [
+  "op_checklist_tick",
   "op_dates",
   "op_form_decisions",
   "op_form_responses",
