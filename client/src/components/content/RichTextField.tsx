@@ -1,6 +1,9 @@
 "use client";
 
-import { Apps as AppsIcon } from "@mui/icons-material";
+import {
+  AltRoute as AltRouteIcon,
+  Apps as AppsIcon,
+} from "@mui/icons-material";
 import { ListSubheader, Menu, MenuItem } from "@mui/material";
 import { Highlight } from "@tiptap/extension-highlight";
 import { TableKit } from "@tiptap/extension-table";
@@ -50,6 +53,7 @@ import {
 import { pageHref } from "@/lib/help.logic";
 import { fetcherGet } from "@/utils/fetcher";
 import { textToHtml } from "@/utils/richText";
+import { blocksToHtml, SCENARIO_TEMPLATE } from "@/utils/trainingHtml";
 
 // #873 b: images go to /api/content/images and the html keeps that short src
 // (never a data: URL — the sanitizer drops those).
@@ -181,6 +185,26 @@ const MenuButtonAppLink = ({ isHelp }: { isHelp?: boolean }) => {
   );
 };
 
+// training pages only: the table that volunteers see as a scenario
+const MenuButtonScenario = () => {
+  const editor = useRichTextEditorContext();
+  return (
+    <MenuButton
+      IconComponent={AltRouteIcon}
+      onClick={() =>
+        editor
+          ?.chain()
+          .focus()
+          .insertContent(
+            blocksToHtml([{ type: "scenario", ...SCENARIO_TEMPLATE }])
+          )
+          .run()
+      }
+      tooltipLabel='Add a "What would you do?" scenario'
+    />
+  );
+};
+
 export const editorExtensions = [
   StarterKit.configure({ link: { openOnClick: false } }),
   TextStyleKit,
@@ -195,8 +219,11 @@ export const editorExtensions = [
 // browser's own spellcheck (phase c adds grammar + BM style).
 export const RichEditor = forwardRef<
   RichTextEditorRef,
-  Pick<RichTextEditorProps, "content" | "onUpdate"> & { isHelp?: boolean }
->(function RichEditor({ isHelp, ...props }, ref) {
+  Pick<RichTextEditorProps, "content" | "onUpdate"> & {
+    isHelp?: boolean;
+    scenarios?: boolean;
+  }
+>(function RichEditor({ isHelp, scenarios, ...props }, ref) {
   return (
     <RichTextEditor
       {...props}
@@ -248,6 +275,7 @@ export const RichEditor = forwardRef<
             onUploadFiles={uploadImages}
           />
           <MenuButtonAddTable />
+          {scenarios && <MenuButtonScenario />}
           <MenuButtonRemoveFormatting />
           <MenuDivider />
           <MenuButtonUndo />

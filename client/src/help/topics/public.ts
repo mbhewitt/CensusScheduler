@@ -617,7 +617,7 @@ All four are needed.
 - **Name**: who you are. Example: Dusty.
 - **Email**: where the answer should go. Type it carefully: a reply cannot reach you at a wrong address.
 - **To**: who it is for. It starts on **Volunteer Coordinator**.
-- **Message**: what you want to say. Say which screen, shift or course you mean.
+- **Message**: what you want to say, up to 5,000 characters. Say which screen, shift or course you mean.
 
 The choices under **To**:
 - **App Help/Feedback**: something in this app is broken, confusing or could be better.
@@ -657,6 +657,7 @@ You do not get a copy yourself, and you cannot take a message back or edit it af
 ### If something goes wrong
 - **Name is required**, **Email is required** or **Message is required**: fill that box. Spaces alone do not count. Your browser may show its own note instead, for example about a missing "@".
 - A red message after **Send message**: the message was not accepted. What you typed is still there. Close the red message and try again later.
+- **We have your recent messages. Please try again in an hour.**: several messages were sent in a short time. Wait an hour.
 - If you have started typing and tap a link to another screen, Census asks **You have unsaved changes. Leave this page and lose them?** **Cancel** keeps you on the form. Your browser's Back button may leave without asking.
 `,
       },

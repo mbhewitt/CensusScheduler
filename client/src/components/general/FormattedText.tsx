@@ -8,8 +8,10 @@ import parse, {
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 
+import { Scenario } from "@/app/training/Scenario";
 import { OfflineLink } from "@/components/general/OfflineLink";
 import { resolvePageHref } from "@/lib/help.logic";
+import { scenarioFromRows } from "@/utils/trainingHtml";
 import { isHtml } from "@/utils/richText";
 
 // Renders a description: editor HTML (#795 a2) via ContentHtml, or a legacy
@@ -102,9 +104,40 @@ const parseOptions: HTMLReactParserOptions = {
   },
 };
 
+// training pages: a scenario table (utils/trainingHtml) becomes the exercise
+const elements = (node: Element, name: string): Element[] =>
+  (node.children as DOMNode[]).flatMap((c) =>
+    !(c instanceof Element)
+      ? []
+      : c.name === name
+        ? [c]
+        : elements(c, name)
+  );
+const scenarioOptions: HTMLReactParserOptions = {
+  replace: (node, index) => {
+    if (node instanceof Element && node.name === "table") {
+      const scenario = scenarioFromRows(
+        elements(node, "tr").map((tr) =>
+          elements(tr, "td").map((td) =>
+            textOf(td.children as DOMNode[]).replace(/\s+/g, " ")
+          )
+        )
+      );
+      if (scenario) return <Scenario {...scenario} />;
+    }
+    return parseOptions.replace?.(node, index);
+  },
+};
+
 // Stored HTML is sanitized on save and again by the APIs that send it
 // (lib/content.ts).
-export const ContentHtml = ({ html }: { html: string }) => (
+export const ContentHtml = ({
+  html,
+  scenarios,
+}: {
+  html: string;
+  scenarios?: boolean;
+}) => (
   <Box
     sx={{
       "& > :first-of-type": { mt: 0 },
@@ -129,7 +162,7 @@ export const ContentHtml = ({ html }: { html: string }) => (
       "& td, & th": { border: 1, borderColor: "divider", p: 0.5 },
     }}
   >
-    {parse(html, parseOptions)}
+    {parse(html, scenarios ? scenarioOptions : parseOptions)}
   </Box>
 );
 

@@ -3,7 +3,7 @@
 One row per page, window, menu, panel and meaningful state.
 Built from the code; generated, so edit the generator, not this file.
 
-Help written: 114 of 114 rows (page: 55/55, window: 35/35, menu/panel: 9/9, state: 15/15).
+Help written: 117 of 117 rows (page: 57/57, window: 36/36, menu/panel: 9/9, state: 15/15).
 Opened in a browser test: 0.
 
 Columns: who can reach it; mode (online / on playa / pink tablet);
@@ -27,7 +27,8 @@ topic ids now; links in and out; how it was checked.
 | `/shifts` | menu > Shifts; My shifts; checklist | signed in; on playa also signed out | all | own marks plus everyone's counts | none | shifts.browse, general.shift-filters | menu, Home, training confirmation → shift page | code-read |
 | `/shifts/[timeId]/volunteers` | tap a shift card | signed in; on playa also signed out | all | everyone on the shift | none | shifts.detail, shifts.add, shifts.remove, shifts.review, shifts.check-in, general.row-menu | Shifts, checklist View volunteers → add / remove / review windows, View account | code-read |
 | `/training` | menu > Training | anyone, signed in or not | all | none | none | training.list | menu, checklist → courses, Hive (internet), game | code-read |
-| `/training/[slug]` | a course card or checklist course name | anyone, signed in or not | all | none | none | training.course | /training, checklist → confirmation, Hive | code-read |
+| `/training/[slug]` | a course card or checklist course name | anyone, signed in or not | all | none | none | training.course | /training, checklist → pages, confirmation, Hive | code-read |
+| `/training/[slug]/[pageId]` | a page in the course list; Start or Resume | anyone, signed in or not | all | none | none | training.course | course page, Back/Next → course page, confirmation | code-read |
 | `/training/confirmation/[code]` | Record my completion; link from a Hive course | any signed-in person | all | own | none | training.confirmation | course, Hive → info, /shifts | code-read |
 | `/training/sampling-game` | Training > Random Sampling practice game | any signed-in person | all | own | none | training.game, training.game-controls | /training → - | code-read |
 | `/help` | menu > Help; All help topics in any help window | anyone, signed in or not | all | none | shallow | general.getting-around, general.wifi, general.shared-tablet, general.tablet-care, general.fallback, general.menu, general.account-menu, general.footer, general.back, general.read-only, general.help-not-loaded, general.tables, general.email-link, admin.menu, tablet.wifi, tablet.training, tablet.account, tablet.schedule, tablet.leaving, tablet.custody, tablet.roster, tablet.reviews, tablet.helping, tablet.fallback | menu, every ? → every screen | code-read |
@@ -69,6 +70,8 @@ topic ids now; links in and out; how it was checked.
 | `/provision` | scanned QR code on the new tablet | anyone, signed in or not | the tablet being set up | none | none | admin.tablet-scan | /provision-tablet QR → - | code-read |
 | `dialog:profile` | account menu > My profile; #profile | any signed-in person | all | own, always | shallow | account.profile | - | code-read |
 | `dialog:settings` | account menu > App settings; #settings (email footer) | any signed-in person | all | own | shallow | account.settings | - | code-read |
+| `/help-editing` | menu > Help text (content editors) | content editors | all | none | none | content.help-text | menu → - | code-read |
+| `dialog:help-section` | a section on the Help text page | content editors | all | none | none | content.help-text | - | code-read |
 | `dialog:add-volunteer` | Add this shift / Add volunteer on a shift | signed in; on playa the button also shows signed out | all | person in the Volunteer box | none | shifts.add | - | code-read |
 | `dialog:remove-volunteer` | ••• > Remove shift / Remove volunteer; Remove on a shift card | self; leads and coordinators: others | all | person named in the window | none | shifts.remove | - | code-read |
 | `dialog:edit-review` | speech bubble on a roster or a person's shifts | reviews:write (never yourself) | all | another person's | none | shifts.review | - | code-read |
@@ -171,7 +174,7 @@ Help quotes what is on main. When one of these merges, update the topic named.
 | #1103, #1105, #1111, #1117 | New Admin screens (Staffing, Merge accounts, Resources) and resources on the shift page | new topics (setup, people, shifts) |
 | not yet open | Survey reminder dates come from the Dates page, future ones only | public.survey-reminders |
 | #1033 | Check-in without a connection | shifts.check-in |
-| #1040, #998, #990, #1005, #1032, #1043 | Training: test out, scenarios, quick checks | training.course |
+| #1040, #1005, #1032, #1043 | Training: test out and later training changes | training.course |
 | #1049, #1034, #1016, #1015, #1012, #986 | New practice games (new pages) | new topics (training) |
 
 

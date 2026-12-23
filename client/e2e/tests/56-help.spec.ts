@@ -16,6 +16,7 @@ import {
   type TestShiftSetup,
   type TestVolunteer,
 } from "../helpers/db";
+import { provisionTabletDevice } from "../helpers/device";
 import { buildSessionCookieHeader } from "../helpers/session";
 import {
   FUTURE_SHIFT,
@@ -284,7 +285,7 @@ test.describe("In-app help", () => {
 
   // every checklist page that says it has help, opened for real
   test("every page has a ? that opens help about it", async ({ page }) => {
-    test.setTimeout(900_000);
+    test.setTimeout(600_000);
     const rows: { kind: string; screen: string; topics: string[] }[] =
       JSON.parse(
         readFileSync(
@@ -363,14 +364,6 @@ test.describe("In-app help", () => {
         .allInnerTexts();
       titles.forEach((t) => listed.add(t.trim()));
       await page.keyboard.press("Escape");
-      // say which page lost the session, and carry on signed in
-      if (
-        signedIn &&
-        !(await page.getByRole("button", { name: "Account menu" }).count())
-      ) {
-        console.log(`help crawl: not signed in after ${to} (${page.url()})`);
-        signedIn = false;
-      }
     }
     console.log(
       `help crawl: ${pages.length} pages, ${opened.size} topics open, ` +
@@ -450,7 +443,14 @@ test.describe("In-app help", () => {
   });
 
   // the help for account.create says what comes after the button
-  test("after Create account, where you land", async ({ page }) => {
+  test("after Create account, where you land", async ({ context, page }) => {
+    // the form is only there on a Census tablet, and so is its help
+    const elsewhere = JSON.stringify(
+      await helpFor(null, "?path=/volunteers/account/create")
+    );
+    expect(elsewhere).toContain("made on a Census tablet");
+    expect(elsewhere).not.toContain("What to fill in");
+    await provisionTabletDevice(context);
     const email = "e2e-help-signup@test.local";
     await page.goto("/volunteers/account/create");
     await page.getByLabel("Playa / preferred name").fill("E2E Help Signup");

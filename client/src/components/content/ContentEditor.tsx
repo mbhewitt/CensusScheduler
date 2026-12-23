@@ -181,6 +181,7 @@ const ContentEditor = ({
         content={initialHtml}
         isHelp={slug.startsWith("help.")}
         ref={rteRef}
+        scenarios={slug.startsWith("training.")}
       />
       {issues.length > 0 && (
         <Alert severity="info" sx={{ mt: 1 }}>

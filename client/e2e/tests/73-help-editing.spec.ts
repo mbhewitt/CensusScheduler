@@ -288,7 +288,9 @@ test.describe("editable help", () => {
       .click();
     const preview = page.getByTestId("reader-preview");
     await expect(preview.getByText("Signing out")).toBeVisible();
-    await expect(preview.getByText("On a pink tablet")).toHaveCount(0);
+    await expect(
+      preview.getByRole("heading", { name: "On a pink tablet" })
+    ).toHaveCount(0);
     await preview.getByRole("checkbox", { name: "on a pink tablet" }).check();
     await expect(
       preview.getByRole("heading", { name: "On a pink tablet" })

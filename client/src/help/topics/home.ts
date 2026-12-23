@@ -67,6 +67,7 @@ To get back, use **Volunteers** in the line at the top, or your device's Back bu
 - **Review and update your Burner Profile**: update it on the Burner Profile site, then tick **I have reviewed and updated my Burner Profile**.
 - **Record your passcode for on-playa access**: **Set passcode** or **Update passcode** ([how](help:account.passcode)).
 - **Complete required training courses**: the courses your shifts need, each **Completed** or **Not yet completed** ([about training](help:training.list)).
+- **Two-minute training refresher**: shows some weeks after you finish a course, and again shortly before the event. Tap **Start the refresher** and answer a few questions from your courses. There is no score: it is only recorded that you did it.
 - **Connect your Discord account (optional)**: off playa only. **Connect Discord** sends you to Discord to sign in, so Census helpers there can recognize you; it posts nothing. **Disconnect Discord** removes the link.
 - **All items complete!** shows when nothing is left to do.
 - A blue notice says when next year's shifts will be released. There is nothing to tap.
