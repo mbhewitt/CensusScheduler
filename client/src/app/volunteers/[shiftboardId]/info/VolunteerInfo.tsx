@@ -48,6 +48,7 @@ import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 
+import { Refresher } from "@/app/training/Refresher";
 import { AccountDeletion } from "@/app/volunteers/[shiftboardId]/account/AccountDeletion";
 import { PasscodeDialogUpdate } from "@/app/volunteers/[shiftboardId]/account/PasscodeDialogUpdate";
 import { PasscodeReveal } from "@/app/volunteers/[shiftboardId]/account/PasscodeReveal";
@@ -74,6 +75,7 @@ import {
   ROLE_SUPER_ADMIN_ID,
 } from "@/constants";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
+import type { IResRefresher } from "@/lib/trainingRefresher";
 import { SessionContext } from "@/state/session/context";
 import { checkIsAdmin } from "@/utils/checkIsRoleExist";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
@@ -192,6 +194,12 @@ export const VolunteerInfo = ({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mutate: any;
   } = useSWR(`/api/volunteers/${shiftboardId}/account`, fetcherGet);
+  // spaced training refresher (#954): your own checklist only
+  const { data: refresher, mutate: mutateRefresher } = useSWR<IResRefresher>(
+    isSelfView ? "/api/training/refresher" : null,
+    fetcherGet,
+    { revalidateOnFocus: false }
+  );
   const { data: hiddenItems } = useSWR<string[]>(
     "/api/content-calendar?hidden=1",
     fetcherGet
@@ -1010,6 +1018,19 @@ export const VolunteerInfo = ({
             </Stack>
           ))}
         </Box>
+      ),
+    });
+  }
+
+  // Two-minute refresher: appears weeks after a course and again before the
+  // event, and checks off when done. Recorded only.
+  if (refresher?.questions?.length || refresher?.doneOn) {
+    checklistItems.push({
+      id: "refresher",
+      label: "Two-minute training refresher",
+      done: !refresher.questions.length,
+      content: (
+        <Refresher data={refresher} onDone={() => mutateRefresher()} />
       ),
     });
   }
