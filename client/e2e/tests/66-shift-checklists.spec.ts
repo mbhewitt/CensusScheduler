@@ -209,6 +209,12 @@ test.describe("shift checklists (#745)", () => {
       name: /Gate Sampling checklist \(0 of \d+\)/,
     });
     await header.click();
+    // what the last lead left out stays folded away until asked for
+    const missed = page.getByText(/^\d+ steps not ticked$/);
+    await expect(missed).toBeVisible();
+    await expect(
+      page.locator("details", { has: missed }).getByRole("listitem").first()
+    ).toBeHidden();
     const box = page.getByRole("checkbox", { name: GATE_STEP });
     await box.check();
     await expect(page.getByText(/E2E Lantern, /)).toBeVisible();
