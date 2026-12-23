@@ -570,15 +570,18 @@
             },
             {
               "type": "paragraph",
-              "text": "There are a few KEY words and phrases that MUST be included:"
+              "text": "There are a few KEY words and phrases that MUST be included:",
+              "key": "steps"
             },
             {
               "type": "paragraph",
-              "text": "1. Please put your vehicle in PARK. (This is for everyone's safety.)"
+              "text": "1. Please put your vehicle in PARK. (This is for everyone's safety.)",
+              "key": "steps"
             },
             {
               "type": "paragraph",
-              "text": "2. The words VOLUNTARY and CONFIDENTIAL (This is part of the informed consent, which is vital in any research involving human subjects)."
+              "text": "2. The words VOLUNTARY and CONFIDENTIAL (This is part of the informed consent, which is vital in any research involving human subjects).",
+              "key": "steps"
             },
             {
               "type": "quote",
@@ -645,7 +648,8 @@
                 "Interval Number: The sampling interval of vehicles for each lane used by every sampling team for the duration of the shift (For example, if the interval number is 2, you will sample every second car (2,4,6,8 etc). This number will be announced after arrival at the sampling location.",
                 "Clicker Number: Used to maintain vehicle count for the duration of sampling. Click every vehicle, whether they will be sampled or not, unless they are to be ignored. (More on that in the following section.)",
                 "NOTE: If you sampled before 2023, the Skip Number is no longer in use."
-              ]
+              ],
+              "key": "numbers"
             },
             {
               "type": "paragraph",
@@ -1413,7 +1417,8 @@
             },
             {
               "type": "paragraph",
-              "text": "In all of these cases, advance your clicker as usual and do not disrupt your sampling interval. This is the cause of a common sampling error: sampling teams sometimes sample the vehicle directly after the one that was skipped, but this causes a discrepancy between the clicker number and the interval number. Instead, advance your clicker for the skipped car and continue clicking vehicles as usual and sample the next vehicle whose clicker number matches the multiple of your interval number."
+              "text": "In all of these cases, advance your clicker as usual and do not disrupt your sampling interval. This is the cause of a common sampling error: sampling teams sometimes sample the vehicle directly after the one that was skipped, but this causes a discrepancy between the clicker number and the interval number. Instead, advance your clicker for the skipped car and continue clicking vehicles as usual and sample the next vehicle whose clicker number matches the multiple of your interval number.",
+              "key": "steps"
             },
             {
               "type": "paragraph",
@@ -2122,7 +2127,8 @@
           "blocks": [
             {
               "type": "paragraph",
-              "text": "If you and your partner are having a disagreement that you can't resolve between yourselves, or if it is simply a personality mismatch, please let a shift lead know. They have training in conflict resolution, and can re-assign you to a new partner if needed. Sometimes one or both of you may just need a break."
+              "text": "If you and your partner are having a disagreement that you can't resolve between yourselves, or if it is simply a personality mismatch, please let a shift lead know. They have training in conflict resolution, and can re-assign you to a new partner if needed. Sometimes one or both of you may just need a break.",
+              "key": "call"
             },
             {
               "type": "paragraph",

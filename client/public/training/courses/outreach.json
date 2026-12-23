@@ -250,7 +250,8 @@
                 "Check in with a Shift Lead or someone who has a tablet to be sure you are credited for your shift.",
                 "This shift does not include a commissary meal.",
                 "If you borrow a lab coat please return it to the Census Lab. Make sure you turn in all supplies to be used for future shifts, (check your lab coat pockets)."
-              ]
+              ],
+              "key": "numbers"
             }
           ],
           "updatedAt": "2026-07-04T22:12:27Z"
@@ -280,7 +281,8 @@
             },
             {
               "type": "paragraph",
-              "text": "Be thoughtful about physical contact! This one’s just good manners. If you feel unsafe during an interaction with a participant, excuse yourself to find a Shift Lead or member of Census Leadership to report the incident."
+              "text": "Be thoughtful about physical contact! This one’s just good manners. If you feel unsafe during an interaction with a participant, excuse yourself to find a Shift Lead or member of Census Leadership to report the incident.",
+              "key": "call"
             },
             {
               "type": "paragraph",
@@ -292,7 +294,8 @@
             },
             {
               "type": "paragraph",
-              "text": "Finally, please inform your Shift Lead if you need a break to rest or use the porto potty so they will know of your whereabouts."
+              "text": "Finally, please inform your Shift Lead if you need a break to rest or use the porto potty so they will know of your whereabouts.",
+              "key": "steps"
             },
             {
               "type": "image",
@@ -306,7 +309,8 @@
             },
             {
               "type": "paragraph",
-              "text": "When serving alcohol at parties or on the Databeast - all ID’s must be checked. Stamp hands once ID has been checked, for refills."
+              "text": "When serving alcohol at parties or on the Databeast - all ID’s must be checked. Stamp hands once ID has been checked, for refills.",
+              "key": "steps"
             }
           ],
           "updatedAt": "2026-07-04T22:12:27Z"
@@ -716,7 +720,8 @@
             },
             {
               "type": "paragraph",
-              "text": "If someone is looking for a member of the Census Leadership, check the Who’s Who display in the Lounge area - it includes information for each Volunteer Coordinator and member of Census Management. Each volunteer’s “Who’s Who” entry includes a picture, plus some information about when and where you might be able to find them on-playa."
+              "text": "If someone is looking for a member of the Census Leadership, check the Who’s Who display in the Lounge area - it includes information for each Volunteer Coordinator and member of Census Management. Each volunteer’s “Who’s Who” entry includes a picture, plus some information about when and where you might be able to find them on-playa.",
+              "key": "call"
             },
             {
               "type": "heading",
