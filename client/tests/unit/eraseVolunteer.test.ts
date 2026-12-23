@@ -275,3 +275,33 @@ test("erases the person, keeps the finished shift and others' history", async ()
   );
   assert.equal(await signedIn(ID), true);
 });
+
+test("a role changed elsewhere while it runs does not fail the erase", async () => {
+  const [A, B] = [ID + 20, ID + 21];
+  for (const table of ["op_volunteer_roles", "op_volunteers"])
+    await q(`DELETE FROM ${table} WHERE shiftboard_id IN (?)`, [[A, B]]);
+  for (const id of [A, B])
+    await q(
+      "INSERT INTO op_volunteers (shiftboard_id, playa_name, create_volunteer) VALUES (?, 'Busy', 1)",
+      [id]
+    );
+  await q(
+    "INSERT INTO op_volunteer_roles (shiftboard_id, role_id, add_role) VALUES (?, 1000012, 1)",
+    [B]
+  );
+  const other = await pool.getConnection();
+  await other.query("BEGIN");
+  await other.query(
+    "UPDATE op_volunteer_roles SET remove_role = 1 WHERE shiftboard_id = ?",
+    [B]
+  );
+  const erased = eraseVolunteer(A);
+  // long enough for the erase to be waiting on that row
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  await other.query("COMMIT");
+  other.release();
+  await erased;
+  await q("DELETE FROM op_volunteer_roles WHERE shiftboard_id = ?", [B]);
+  await q("DELETE FROM op_volunteers WHERE shiftboard_id = ?", [B]);
+  await q("DELETE FROM op_account_erasures WHERE shiftboard_id = ?", [A]);
+});
