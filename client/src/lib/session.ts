@@ -11,7 +11,7 @@ import {
   sha256Hex,
   verifyActingAsToken,
 } from "@/lib/actingAs";
-import { hasRole } from "@/lib/authz";
+import { hasBeenErased, hasRole } from "@/lib/authz";
 import { ROLE_NO_LOGIN_ID } from "@/constants";
 
 const COOKIE_NAME = "census-session";
@@ -144,10 +144,14 @@ export function readSessionFromRequest(
   let p = requestSessions.get(req);
   if (!p) {
     // #848: a NoLogin role ends a live session on its next request (the 401
-    // makes the client sign itself out).
-    // ponytail: one role lookup per authed request; cache if it ever shows up
+    // makes the client sign itself out). #209: so does erasing the account.
+    // ponytail: two lookups per authed request; cache if it ever shows up
     p = resolveRequestSession(req).then(async (s) =>
-      s && (await hasRole(s.shiftboardId, ROLE_NO_LOGIN_ID)) ? null : s
+      s &&
+      ((await hasRole(s.shiftboardId, ROLE_NO_LOGIN_ID)) ||
+        (await hasBeenErased(s.shiftboardId)))
+        ? null
+        : s
     );
     requestSessions.set(req, p);
   }

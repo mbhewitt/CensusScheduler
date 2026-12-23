@@ -149,7 +149,8 @@ const shiftVolunteers = async (
         ON pt.delete_position=false
         AND pt.position_type_id=stp.position_type_id
         JOIN op_volunteers AS v
-        ON v.delete_volunteer=false
+        -- #209: an erased account's finished shifts still show, namelessly
+        ON (v.delete_volunteer=false OR v.erased_at IS NOT NULL)
         AND v.shiftboard_id=vs.shiftboard_id
         WHERE vs.remove_shift=false
         ORDER BY

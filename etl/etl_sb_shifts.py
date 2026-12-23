@@ -38,6 +38,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 load_dotenv(HERE / "secrets" / "etl.env")
 
+from erased import erased_ids, forget  # noqa: E402
 from shiftboard_client import ShiftboardClient  # noqa: E402
 
 logging.basicConfig(
@@ -130,6 +131,7 @@ def main() -> int:
 
     db = get_db()
     try:
+        forget(good, erased_ids(db))  # #209
         with db.cursor() as cur:
             cur.execute(DDL)
             # refresh window: drop shiftboard-source rows in range, reinsert.
