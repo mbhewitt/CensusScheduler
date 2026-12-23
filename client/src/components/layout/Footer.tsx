@@ -61,7 +61,7 @@ export const Footer = () => {
   // ------------------------------------------------------------
   // Shifts requires login off-playa, so hide it from the footer for
   // logged-out users — mirrors the drawer filter in Header.tsx (#413).
-  const pageListDefaultVisible = pageListDefault.filter(({ path }) => {
+  const pageListDefaultAllowed = pageListDefault.filter(({ path }) => {
     if (path === "/shifts" && !isAuthenticated && !isOnPlaya) {
       return false;
     }
@@ -78,6 +78,12 @@ export const Footer = () => {
     }
     return true;
   });
+  // signed in, "/" is your own checklist, so the public page gets its own
+  // link (#815)
+  const pageListDefaultVisible = [
+    ...pageListDefaultAllowed,
+    ...(isAuthenticated ? [{ label: "About Census", path: "/home" }] : []),
+  ];
   const pageListHalfCount = Math.ceil(pageListDefaultVisible.length / 2);
   const pageListHalfFirst = pageListDefaultVisible.slice(0, pageListHalfCount);
   const pageListHalfSecond = pageListDefaultVisible.slice(
@@ -267,7 +273,7 @@ export const Footer = () => {
               color: theme.palette.common.white,
             }}
           >
-            2027.I.01177.C
+            2027.I.01189.C
           </Typography>
         </Stack>
       </Container>

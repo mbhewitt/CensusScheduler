@@ -84,7 +84,9 @@ export const Header = () => {
   const [avatarAnchorEl, setAvatarAnchorEl] = useState<HTMLElement | null>(
     null
   );
-  const [popup, setPopup] = useState<"profile" | "settings" | null>(null);
+  const [popup, setPopup] = useState<
+    "profile" | "profile-edit" | "settings" | null
+  >(null);
   // per-group open state for collapsible nav sections (Shifts, Labels, ...);
   // groups default to open
   const [collapseNavOpen, setCollapseNavOpen] = useState<
@@ -226,7 +228,11 @@ export const Header = () => {
   useEffect(() => {
     const syncPopup = () => {
       const hash = window.location.hash.slice(1);
-      setPopup(hash === "profile" || hash === "settings" ? hash : null);
+      setPopup(
+        hash === "profile" || hash === "profile-edit" || hash === "settings"
+          ? hash
+          : null
+      );
     };
     syncPopup();
     window.addEventListener("hashchange", syncPopup);
@@ -356,13 +362,18 @@ export const Header = () => {
         </IconButton>
         {popup && (
           <HelpButton
-            help={popup === "profile" ? helpProfile : helpSettings}
+            help={popup === "settings" ? helpSettings : helpProfile}
             sx={{ position: "absolute", right: 52, top: 8, zIndex: 1 }}
           />
         )}
         <DialogContent>
           {popup && (
-            <VolunteerInfo section={popup} shiftboardId={shiftboardId} />
+            <VolunteerInfo
+              editPlans={popup === "profile-edit"}
+              onClose={closePopup}
+              section={popup === "settings" ? "settings" : "profile"}
+              shiftboardId={shiftboardId}
+            />
           )}
         </DialogContent>
       </Dialog>
@@ -410,7 +421,14 @@ export const Header = () => {
                   <Fragment key={path}>
                     <ListItem disablePadding>
                       <Link href={path} onClick={handleDrawerClose}>
-                        <ListItemButton selected={pathname === path}>
+                        <ListItemButton
+                          selected={
+                            pathname === path ||
+                            // signed in, Home is your checklist page (#815)
+                            (path === "/" &&
+                              pathname === `/volunteers/${shiftboardId}/info`)
+                          }
+                        >
                           <ListItemIcon>{icon}</ListItemIcon>
                           <ListItemText primary={label} />
                         </ListItemButton>

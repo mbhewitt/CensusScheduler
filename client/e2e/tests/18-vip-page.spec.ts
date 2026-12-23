@@ -154,10 +154,13 @@ test.describe("VIP Page", () => {
     await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
 
     await expect(
-      page.getByText(/Tell us about where you will be camping/i).first()
+      page.getByText(/Tell us where you.ll be camping/i).first()
     ).toBeVisible({ timeout: 10_000 });
     await expect(
-      page.getByText(/Desired \/ Expected Arrival Date/i)
+      page.getByText("Camping location", { exact: true })
+    ).toBeVisible();
+    await expect(
+      page.getByText(/Desired \/ Expected Arrival Date|^Arrival date$/i)
     ).toHaveCount(0);
     await expect(page.getByText(/^Early Entry$/)).toHaveCount(0);
   });
@@ -168,13 +171,13 @@ test.describe("VIP Page", () => {
 
     await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
 
-    // On-playa arrival/early-entry now live INLINE in the checklist (#461),
-    // not under a separate "On-Playa Information" heading. The plans item is
+    // Your own checklist shows the plans read-only (#815). The item is
     // incomplete (blank location) so it's expanded by default.
     await expect(
-      page.getByText(/Desired \/ Expected Arrival Date/i).first()
+      page.getByRole("button", { name: "Add my plans" })
     ).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByText(/Early Entry/i).first()).toBeVisible();
+    await expect(page.getByText("Arrival date", { exact: true })).toBeVisible();
+    await expect(page.getByText("Early entry", { exact: true })).toBeVisible();
   });
 
   // ── Arrival date ─────────────────────────────────────────
@@ -183,7 +186,9 @@ test.describe("VIP Page", () => {
     test.skip(isOnPlayaBuild, "arrival UI is off-playa only (#646)");
     await signInAs(page, vipVolunteer);
 
-    await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
+    await page.goto(
+      `/volunteers/${vipVolunteer.shiftboardId}/info#profile-edit`
+    );
 
     // PreWed should be visible in the dropdown (value = date_id 8)
     await expect(page.getByText(/PreWed/).first()).toBeVisible({
@@ -225,7 +230,9 @@ test.describe("VIP Page", () => {
     test.skip(isOnPlayaBuild, "early entry UI is off-playa only (#646)");
     await signInAs(page, vipVolunteer);
 
-    await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
+    await page.goto(
+      `/volunteers/${vipVolunteer.shiftboardId}/info#profile-edit`
+    );
 
     // The early entry select should show the Census option by default
     await expect(
@@ -242,7 +249,9 @@ test.describe("VIP Page", () => {
 
     await signInAs(page, vipVolunteer);
 
-    await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
+    await page.goto(
+      `/volunteers/${vipVolunteer.shiftboardId}/info#profile-edit`
+    );
 
     // Wait for the early entry select to be visible
     const earlyEntrySelect = page.locator('[role="combobox"]').filter({

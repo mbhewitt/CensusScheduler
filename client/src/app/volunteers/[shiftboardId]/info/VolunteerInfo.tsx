@@ -4,6 +4,7 @@ import {
   CheckBox as CheckBoxIcon,
   CheckBoxOutlineBlank as CheckBoxOutlineBlankIcon,
   Download as DownloadIcon,
+  Edit as EditIcon,
   ExpandMore as ExpandMoreIcon,
   Link as LinkIcon,
   LinkOff as LinkOffIcon,
@@ -109,6 +110,10 @@ interface IVolunteerInfoProps {
   // set when rendered inside the avatar-menu pop-ups (Header)
   section?: "profile" | "settings";
   shiftboardId: number;
+  // profile pop-up opened from the plans checklist item (#815): start in edit
+  // mode, scrolled to the plans; Save closes it
+  editPlans?: boolean;
+  onClose?: () => void;
 }
 
 // datenames eligible for SAP (pre-opening)
@@ -128,6 +133,8 @@ const PRE_OPEN_DATENAMES = [
 export const VolunteerInfo = ({
   section,
   shiftboardId,
+  editPlans = false,
+  onClose,
 }: IVolunteerInfoProps) => {
   // context
   // ------------------------------------------------------------
@@ -154,6 +161,11 @@ export const VolunteerInfo = ({
   // ------------------------------------------------------------
   const [showCompleted, setShowCompleted] = useState(false);
   const [isPasscodeDialogOpen, setIsPasscodeDialogOpen] = useState(false);
+  const [isEditingPlans, setIsEditingPlans] = useState(editPlans);
+  const scrollHere = useCallback(
+    (node: HTMLElement | null) => node?.scrollIntoView(),
+    []
+  );
 
   // fetching, mutation, and revalidation
   // ------------------------------------------------------------
@@ -364,6 +376,7 @@ export const VolunteerInfo = ({
           body: { location },
           method: "PATCH",
         });
+        mutate();
         enqueueSnackbar(
           <SnackbarText>
             Camping location <strong>updated</strong>
@@ -381,7 +394,7 @@ export const VolunteerInfo = ({
         }
       }
     },
-    [triggerInfo, enqueueSnackbar]
+    [triggerInfo, mutate, enqueueSnackbar]
   );
 
   const handleProfileUpdatedToggle = useCallback(
@@ -638,6 +651,48 @@ export const VolunteerInfo = ({
       </Box>
     </Box>
   );
+  // your own plans, read-only (#815: view first, edit in My profile)
+  const plans = [
+    ...(isOnPlaya
+      ? []
+      : [
+          [
+            "Arrival date",
+            arrivalDate
+              ? new Date(arrivalDate.date).toLocaleDateString("en-US", {
+                  weekday: "long",
+                  month: "short",
+                  day: "numeric",
+                  timeZone: "UTC",
+                })
+              : "Not set",
+          ],
+        ]),
+    ...(!isOnPlaya && isPreOpen
+      ? [["Early entry", hasOtherSap ? "Another department" : "Census"]]
+      : []),
+    ["Camping location", volunteer.location?.trim() || "Not set"],
+  ];
+  const plansSummary = (
+    <Box sx={{ mb: 2 }}>
+      {!isOnPlaya && arrivalAutoSet && (
+        <Alert severity="info" sx={{ mb: 1 }}>
+          We set your arrival to the day before your first shift. Change it if
+          you&rsquo;re arriving earlier.
+        </Alert>
+      )}
+      <Stack direction="row" flexWrap="wrap" spacing={3} useFlexGap>
+        {plans.map(([label, value]) => (
+          <Box key={label}>
+            <Typography color="text.secondary" variant="body2">
+              {label}
+            </Typography>
+            <Typography>{value}</Typography>
+          </Box>
+        ))}
+      </Stack>
+    </Box>
+  );
   const hasLocation = (volunteer.location ?? "").trim().length > 0;
   const plansDone = isOnPlaya
     ? hasLocation
@@ -653,7 +708,25 @@ export const VolunteerInfo = ({
             ? "Tell us where you\u2019ll be camping."
             : "As a Census volunteer, you may be eligible for early entry to the event. Tell us your arrival date, early-entry needs, and where you\u2019ll be camping."}
         </Typography>
-        {onPlayaFields}
+        {/* nothing editable on your own Home (#815, Chipper 2026-10-30);
+            an admin helping someone keeps the fields here */}
+        {isSelfView ? (
+          <>
+            {plansSummary}
+            <Button
+              onClick={() => {
+                window.location.hash = "profile-edit";
+              }}
+              startIcon={<EditIcon />}
+              type="button"
+              variant={plansDone ? "outlined" : "contained"}
+            >
+              {plansDone ? "Change my plans" : "Add my plans"}
+            </Button>
+          </>
+        ) : (
+          onPlayaFields
+        )}
       </Box>
     ),
   });
@@ -1197,9 +1270,12 @@ export const VolunteerInfo = ({
           <Typography component="h2" sx={{ mb: 1 }} variant="h5">
             {section === "profile"
               ? "My profile"
-              : `Welcome, ${volunteer.playaName}!`}
+              : isSelfView
+                ? `Welcome, ${volunteer.playaName}!`
+                : volunteer.playaName}
           </Typography>
-          {section !== "profile" && (
+          {/* someone else's page doesn't talk to "you" (#815, UX-48) */}
+          {section !== "profile" && isSelfView && (
             <Typography color="text.secondary" sx={{ mb: 2 }}>
               Complete the checklist items below to get ready for the event.
             </Typography>
@@ -1228,23 +1304,25 @@ export const VolunteerInfo = ({
           {/* Burner Profile link — dead offline on playa, so OfflineLink
                 offers to email it instead of hiding it (#643, #630; was #628
                 hide-behavior). */}
-          <Typography color="text.secondary" sx={{ mt: 1 }} variant="body2">
-            Need to update your info?{" "}
-            {/* Supporting subtext, not a primary action (Chipper 2026-07-02):
-                  the "update your Burner Profile" step lives in the
-                  checklist below. Underlined so it reads as a link (Chipper
-                  2026-11-30). */}
-            <OfflineLink
-              href="https://profiles.burningman.org/my-profile"
-              label="Visit your Burner Profile"
-              style={{
-                color: "inherit",
-                textDecoration: "underline",
-                fontStyle: "italic",
-              }}
-            />
-            .
-          </Typography>
+          {isSelfView && (
+            <Typography color="text.secondary" sx={{ mt: 1 }} variant="body2">
+              Need to update your info?{" "}
+              {/* Supporting subtext, not a primary action (Chipper 2026-07-02):
+                    the "update your Burner Profile" step lives in the
+                    checklist below. Underlined so it reads as a link (Chipper
+                    2026-11-30). */}
+              <OfflineLink
+                href="https://profiles.burningman.org/my-profile"
+                label="Visit your Burner Profile"
+                style={{
+                  color: "inherit",
+                  textDecoration: "underline",
+                  fontStyle: "italic",
+                }}
+              />
+              .
+            </Typography>
+          )}
         </CardContent>
       </Card>
     </>
@@ -1342,11 +1420,54 @@ export const VolunteerInfo = ({
     </>
   );
 
+  const plansSection = (
+    <Box
+      component="section"
+      ref={editPlans ? scrollHere : undefined}
+      sx={{ mt: 3 }}
+    >
+      <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
+        My plans for this year
+      </Typography>
+      <Card>
+        <CardContent>
+          {isEditingPlans ? (
+            <>
+              {onPlayaFields}
+              {/* the fields save as they change; this takes you back */}
+              <Button
+                onClick={onClose}
+                sx={{ mt: 2 }}
+                type="button"
+                variant="contained"
+              >
+                Save
+              </Button>
+            </>
+          ) : (
+            <>
+              {plansSummary}
+              <Button
+                onClick={() => setIsEditingPlans(true)}
+                startIcon={<EditIcon />}
+                type="button"
+                variant="outlined"
+              >
+                Edit
+              </Button>
+            </>
+          )}
+        </CardContent>
+      </Card>
+    </Box>
+  );
+
   // Pop-up versions opened from the avatar menu (Header).
   if (section === "profile") {
     return (
       <>
         {welcomeCard}
+        {plansSection}
         {securitySection}
         {passcodeDialog}
       </>
@@ -1368,18 +1489,29 @@ export const VolunteerInfo = ({
           : undefined
       }
     >
+      {/* stays on screen while scrolling, so you always know whose page this
+          is (#815) */}
       {isAdminViewingOther && (
-        <Container maxWidth="lg" sx={{ mt: 2 }}>
-          <Alert severity="warning">
-            <strong>Admin view</strong> &mdash; you are viewing and editing the
-            profile of{" "}
+        <Box
+          // right under the app bar, which is shorter on phones
+          sx={{ position: "sticky", top: { xs: 56, sm: 64 }, zIndex: "appBar" }}
+        >
+          <Alert
+            severity="warning"
+            sx={{ border: 1, borderColor: "warning.main", borderRadius: 0 }}
+          >
+            Viewing{" "}
             <strong>
               {volunteer.playaName}
               {volunteer.worldName ? ` "${volunteer.worldName}"` : ""}
             </strong>
-            . Changes you make here affect their account, not yours.
+            &rsquo;s profile (admin view). Changes you make here affect their
+            account, not yours.{" "}
+            <Link href="/volunteers" style={{ textDecoration: "underline" }}>
+              &larr; Back to Volunteers list
+            </Link>
           </Alert>
-        </Container>
+        </Box>
       )}
       {/* hero — reuse the account-page banner since the info page is now
           the canonical volunteer page (per @mbhewitt 2026-05-23). The
@@ -1391,7 +1523,11 @@ export const VolunteerInfo = ({
           backgroundSize: "cover",
         }}
         help={isSelfView ? helpChecklistPage : undefined}
-        text={isSelfView ? "Census Volunteer Checklist" : "Account"}
+        text={
+          isSelfView
+            ? "Census Volunteer Checklist"
+            : `${volunteer.playaName}\u2019s profile`
+        }
       />
       <Container maxWidth="lg">
         {/* your own page is Home (#814), so it carries Home's banner */}
@@ -1462,7 +1598,8 @@ export const VolunteerInfo = ({
                 {/* CSP bar */}
                 {showCspBar && (
                   <Alert severity="info" sx={{ mb: 2 }}>
-                    Your current total: <strong>{sapStatus.totalCsp}</strong>{" "}
+                    {isSelfView ? "Your current total" : "Current total"}:{" "}
+                    <strong>{sapStatus.totalCsp}</strong>{" "}
                     Census Shift Points (CSP) scheduled
                   </Alert>
                 )}
@@ -1474,15 +1611,18 @@ export const VolunteerInfo = ({
                     {sapStatus.sapFile ? (
                       <Stack spacing={1} alignItems="flex-start">
                         <span>
-                          Your <strong>Setup Access Pass (SAP)</strong> for{" "}
-                          <strong>{sapDateLabel}</strong> is ready. Please print
-                          it before you come to playa.
+                          {isSelfView ? "Your" : "The"}{" "}
+                          <strong>Setup Access Pass (SAP)</strong> for{" "}
+                          <strong>{sapDateLabel}</strong> is ready.
+                          {isSelfView &&
+                            " Please print it before you come to playa."}
                         </span>
                         {sapDownloadButton}
                       </Stack>
                     ) : (
                       <span>
-                        You have <strong>earned a SAP</strong> for{" "}
+                        {isSelfView ? "You have" : "They have"}{" "}
+                        <strong>earned a SAP</strong> for{" "}
                         <strong>{sapDateLabel}</strong>.
                       </span>
                     )}

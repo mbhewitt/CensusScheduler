@@ -1,9 +1,16 @@
 "use client";
 
 import { Chat as ChatIcon } from "@mui/icons-material";
-import { Box, Chip, Container, Typography } from "@mui/material";
+import {
+  Box,
+  Chip,
+  Container,
+  Link as MuiLink,
+  Typography,
+} from "@mui/material";
 import { green, grey, red } from "@mui/material/colors";
 import { FilterType } from "mui-datatables";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
 
@@ -65,6 +72,20 @@ export const Volunteers = () => {
       options: {
         filter: false,
         sortThirdClickReset: true,
+        // a real link, so the keyboard and "open in new tab" reach a profile;
+        // the rest of the row still opens it too (#815)
+        customBodyRender: (
+          playaName: string,
+          { rowData }: { rowData: unknown[] }
+        ) => (
+          <MuiLink
+            component={Link}
+            href={`/volunteers/${rowData[0]}/info`}
+            onClick={(event: React.MouseEvent) => event.stopPropagation()}
+          >
+            {playaName}
+          </MuiLink>
+        ),
       },
     },
     {
