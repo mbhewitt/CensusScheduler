@@ -536,6 +536,8 @@ export const VolunteerInfo = ({
     label: string;
     done: boolean;
     content: React.ReactNode;
+    // #490: stays at the top, ticked or not; never moves to "completed"
+    pinned?: boolean;
   }[] = [];
 
   // SAP display now lives in its own always-visible box near the top (the
@@ -1083,8 +1085,8 @@ export const VolunteerInfo = ({
 
   // Permanent CTA (per Chipper 2026-07-01): always present, always the FIRST
   // item — a standing prompt to view/add shifts no matter the volunteer's
-  // role or dates. Checks off once they've signed up for 6+ CSP (per Mew
-  // 2026-08-21). unshift() so it leads the list.
+  // role or dates. #490: ticked once they have a shift and every shift
+  // requirement below is met. unshift() so it leads the list.
   // Your shifts, as their own item (Chipper 2026-11-27): never checks off,
   // since you come back to them for other reasons (calendar export, etc.).
   checklistItems.unshift({
@@ -1097,7 +1099,8 @@ export const VolunteerInfo = ({
   checklistItems.unshift({
     id: "view-add-census-shifts",
     label: "View/Add Census shifts",
-    done: sapStatus.totalCsp >= 6,
+    done: false, // worked out below, from the items actually shown
+    pinned: true,
     content: (
       <Box>
         <Typography sx={{ mb: 1 }}>
@@ -1177,8 +1180,22 @@ export const VolunteerInfo = ({
   const shownItems = checklistItems.filter(
     (item) => !hiddenItems?.includes(item.id)
   );
-  const incompleteItems = shownItems.filter((item) => !item.done);
-  const completedItems = shownItems.filter((item) => item.done);
+  // #490: the shifts item is ticked when there is a shift and nothing about
+  // shifts is still open.
+  const shiftsItem = shownItems.find((i) => i.id === "view-add-census-shifts");
+  if (shiftsItem) {
+    shiftsItem.done =
+      shifts.length > 0 &&
+      shownItems.every(
+        (i) =>
+          i.done ||
+          !/^(sap-requirements|camp-steward-shift|role-)/.test(i.id)
+      );
+  }
+  const openItems = shownItems.filter((item) => item.pinned || !item.done);
+  const completedItems = shownItems.filter(
+    (item) => item.done && !item.pinned
+  );
 
   // show CSP bar when relevant
   // Staff are CSP-exempt across the whole checklist (per Mew 2026-05-25),
@@ -1490,12 +1507,12 @@ export const VolunteerInfo = ({
                 )}
 
                 {/* incomplete items */}
-                {incompleteItems.length === 0 ? (
+                {openItems.length === 0 ? (
                   <Alert severity="success" sx={{ mb: 2 }}>
                     All items complete!
                   </Alert>
                 ) : (
-                  incompleteItems.map((item) => (
+                  openItems.map((item) => (
                     <Accordion
                       key={item.id}
                       defaultExpanded
@@ -1508,10 +1525,19 @@ export const VolunteerInfo = ({
                     >
                       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                         <Stack alignItems="center" direction="row" spacing={1}>
-                          <CheckBoxOutlineBlankIcon
-                            sx={{ color: theme.palette.secondary.main }}
-                            fontSize="small"
-                          />
+                          {item.done ? (
+                            // only a pinned item is done up here
+                            <CheckBoxIcon
+                              color="success"
+                              fontSize="small"
+                              titleAccess="Done"
+                            />
+                          ) : (
+                            <CheckBoxOutlineBlankIcon
+                              sx={{ color: theme.palette.secondary.main }}
+                              fontSize="small"
+                            />
+                          )}
                           <Typography>{item.label}</Typography>
                         </Stack>
                       </AccordionSummary>
