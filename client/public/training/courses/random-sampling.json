@@ -721,6 +721,26 @@
             {
               "type": "paragraph",
               "text": "Airport: The next section covers the procedure when sampling at the airport."
+            },
+            {
+              "type": "scenario",
+              "situation": "Your interval number is 4. Your clicker reaches 8, but that vehicle rolls past before you can stop it.",
+              "choices": [
+                {
+                  "text": "Sample the very next vehicle instead.",
+                  "outcome": "The form's clicker number no longer matches your interval, so the count and the samples drift apart. The guide calls this a common error."
+                },
+                {
+                  "text": "Advance the clicker as usual, fill out a single form marked \"Skip\", and sample again at 12.",
+                  "outcome": "The count stays accurate, the missed vehicle is on record, and your interval is unbroken.",
+                  "best": true
+                },
+                {
+                  "text": "Leave that vehicle off the clicker so the next one counts as 8.",
+                  "outcome": "Your clicker no longer matches the vehicles that went through your lane."
+                }
+              ],
+              "why": "Sampling at a fixed interval is what makes the sample random. Every vehicle in your lane gets one click, including one you miss. On the Skip form, fill in the lane, shift and clicker number, and circle \"Skip\"."
             }
           ],
           "updatedAt": "2026-07-04T22:11:30Z"

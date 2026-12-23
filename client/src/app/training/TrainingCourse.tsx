@@ -41,6 +41,7 @@ import {
   loadMissed,
   recordCheck,
 } from "@/app/training/QuickCheck";
+import { Scenario } from "@/app/training/Scenario";
 import { EditableContent } from "@/components/content/EditableContent";
 import { Hero } from "@/components/layout/Hero";
 import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
@@ -151,6 +152,8 @@ const BlockView = ({ block }: { block: IBlock }) => {
         </Box>
       );
 
+    case "scenario":
+      return <Scenario {...block} />;
     case "table":
       return (
         <Table size="small" sx={{ my: 2 }}>

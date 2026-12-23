@@ -1,3 +1,5 @@
+import type { IScenario } from "@/utils/trainingHtml";
+
 // Types for the offline training courses exported from Burning Man Hive into
 // client/public/training. See client/public/training/README.md for the schema
 // and how the export was produced.
@@ -17,6 +19,7 @@ export type IBlock =
   | { type: "image"; src: string; alt: string }
   | { type: "quote"; text: string }
   | { type: "table"; rows: string[][] }
+  | ({ type: "scenario" } & IScenario)
   | { type: "document"; title: string; href: string; sizeKb: number };
 
 export interface IQuestion {

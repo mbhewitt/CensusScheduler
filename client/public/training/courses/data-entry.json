@@ -328,6 +328,26 @@
             {
               "type": "paragraph",
               "text": "Your Shift Lead will give you a new envelope of data. If the shift is almost over, you should not open a new envelope - it is important that each envelope be processed during a single data entry shift, to prevent confusion. In this case your Shift Lead may ask you to take some forms from another Data Entry Wiz. If this happens, you enter the data on your own spreadsheet and both Wizzes names go on the completion label."
+            },
+            {
+              "type": "scenario",
+              "situation": "For where they live, a participant circled option 5, \"Outside of the US - Other\", and wrote only \"Georgia\".",
+              "choices": [
+                {
+                  "text": "Change it to 3 (US - Other State) and type 3georgia.",
+                  "outcome": "If they meant the country, the data is now wrong, and nothing shows that it was changed."
+                },
+                {
+                  "text": "Type 5georgia: the number they chose, plus what they wrote.",
+                  "outcome": "The entry records exactly what is on the form.",
+                  "best": true
+                },
+                {
+                  "text": "Type a single period because the answer is unclear.",
+                  "outcome": "A period means there was no answer, so what they did write is lost."
+                }
+              ],
+              "why": "Correct a choice only when there is absolutely no ambiguity, for example \"Atlanta, Georgia, US\". Georgia is both a country and a US state, so keep the number the participant chose. Do not guess: ask your Shift Lead if you are unsure."
             }
           ],
           "updatedAt": "2026-07-04T22:12:03Z"
