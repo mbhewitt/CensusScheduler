@@ -54,19 +54,34 @@ Hive does not load without internet, so the courses are inside this app. Tap a c
     id: "training.course",
     title: "Take a course and its quizzes",
     task: TASK,
-    screens: ["/training/[slug]"],
+    screens: ["/training/[slug]", "/training/[slug]/[pageId]"],
     blocks: [
       {
         id: "reading",
         md: `
-Read the lessons in order. A banner at the top may send you to **Basics** first, or to this course on Hive.
+A course opens as a list of pages. Tap a page to read it. They open in order: the next one unlocks when the one before is finished. A tick means done, a lock means not yet. **Your progress** says how many pages are done and about how long is left, and **Start: …** or **Resume: …** takes you to the next one.
+
+If you have already completed the course, every page is open. Not signed in, your progress is kept only for this visit.
+
+A banner at the top may send you to **Basics** first, or to this course on Hive.
+`,
+      },
+      {
+        id: "pages",
+        md: `
+### On a page
+- **All pages** goes back to the list. **Back** and **Next** move one page.
+- A page counts as read when you scroll to the bottom. Then **Next** works.
+- Recordings play on the page. **Read the transcript: …** shows the words, which a machine wrote out.
+- **Quick check**: answer from memory before going on. You see the answer right away. A wrong answer costs nothing: the question comes back later.
+- **What would you do?**: tap a choice to see what would happen. Nothing is scored.
 `,
       },
       {
         id: "quizzes",
         md: `
 ### Quizzes
-Pick one answer for each question, then tap **Check answers**. You see how many were right. Fix the red ones and check again, as often as you like. **Passed: all correct.** means that quiz is done.
+Pick one answer for each question, then tap **Check answers**. You see how many were right. Fix the red ones and check again, as often as you like. **Passed: all correct.** means that quiz is done, and **Next** works.
 
 If it says **Couldn't check. Try again.**, your connection dropped; tap **Check answers** again.
 `,
@@ -75,7 +90,14 @@ If it says **Couldn't check. Try again.**, your connection dropped; tap **Check 
         id: "finish",
         md: `
 ### Having it counted
-At the end, **Record your completion of this course** has a button, **Record my completion**. It marks the course done on the account that is signed in, so check your initials (top right) first. [What happens next](help:training.confirmation).
+When every page is done, **Record your completion of this course** has a button, **Record my completion**. It marks the course done on the account that is signed in, so check your initials (top right) first. [What happens next](help:training.confirmation).
+`,
+      },
+      {
+        id: "card",
+        md: `
+### Pocket card
+Where a course has one, **Pocket card: the key points on one page** is at the bottom of its list of pages. Tap it to open it, then **Print the card**.
 `,
       },
     ],
@@ -97,7 +119,7 @@ At the end, **Record your completion of this course** has a button, **Record my 
         id: "result",
         md: `
 - **Training confirmation** thanking you by name: it is saved. Your checklist on **Home** now shows it done.
-- **Almost there: pass the quizzes … first.** Nothing is recorded yet. Tap **Back to the course**, pass the quizzes named, then record it again.
+- **Almost there: finish … first.** Nothing is recorded yet. **Still to do** names what is left. Tap **Back to the course**, finish it, then record it again.
 `,
       },
     ],

@@ -273,7 +273,24 @@
   "whose": "none",
   "before": "none",
   "linksIn": "/training, checklist",
-  "linksOut": "confirmation, Hive",
+  "linksOut": "pages, confirmation, Hive",
+  "tested": "code-read",
+  "topics": [
+   "training.course"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/training/[slug]/[pageId]",
+  "kind": "page",
+  "opens": "a page in the course list; Start or Resume",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "course page, Back/Next",
+  "linksOut": "course page, confirmation",
   "tested": "code-read",
   "topics": [
    "training.course"

@@ -19,4 +19,7 @@ Every change and every pull request:
 A page, dialog or state with no help topic is a gap. Add the topic in the same change that adds the
 page, dialog or state.
 
+The built-in help is in `client/src/help/topics/`. `client/tests/unit/help.test.ts` fails when a page
+or dialog has none. `docs/help/README.md` says how to add a topic.
+
 The scope of the help itself is in #440. In-app editing of help is #1037.
