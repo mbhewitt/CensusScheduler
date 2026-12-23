@@ -63,6 +63,12 @@ export const ContentCalendar = () => {
       return false;
     }
   };
+  // opening or closing the window drops the last error
+  const [wasOpen, setWasOpen] = useState(false);
+  if (wasOpen !== Boolean(edit)) {
+    setWasOpen(Boolean(edit));
+    setProblem("");
+  }
   const save = async () => {
     if (!edit) return;
     const { entryId, ownerName: _ownerName, ...fields } = edit;
@@ -121,7 +127,9 @@ export const ContentCalendar = () => {
                 Copy {year} to {year + 1}
               </Button>
             </Stack>
-            {problem && <Typography color="error">{problem}</Typography>}
+            {problem && !edit && (
+              <Typography color="error">{problem}</Typography>
+            )}
             <Table size="small">
               <TableHead>
                 <TableRow>
@@ -219,6 +227,12 @@ export const ContentCalendar = () => {
             {field("notes", "Notes", { minRows: 2, multiline: true })}
           </Stack>
         </DialogContent>
+        {/* outside the scrolling part, so it shows next to the buttons */}
+        {problem && (
+          <Typography color="error" role="alert" sx={{ px: 3 }}>
+            {problem}
+          </Typography>
+        )}
         <DialogActions>
           {edit?.entryId && (
             <Button

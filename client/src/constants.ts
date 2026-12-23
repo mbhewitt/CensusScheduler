@@ -59,7 +59,9 @@ export const MEAL_LIST = [
 ];
 
 // auth gate - account type
+export const ACCOUNT_TYPE_FORM_EDITOR = "accountTypeFormEditor";
 export const ACCOUNT_TYPE_SUPER_ADMIN = "accountTypeSuperAdmin";
+export const ACCOUNT_TYPE_CONTENT_EDITOR = "accountTypeContentEditor";
 
 // action types - session
 export const SESSION_BEHAVIORAL_STANDARDS = "sessionBehavioralStandards";
