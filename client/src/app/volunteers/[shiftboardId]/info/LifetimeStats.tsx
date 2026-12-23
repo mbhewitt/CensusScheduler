@@ -1,4 +1,12 @@
-import { Box, Card, CardContent, Stack, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  Card,
+  CardContent,
+  Stack,
+  Typography,
+} from "@mui/material";
+import Link from "next/link";
 import useSWR from "swr";
 
 import { fetcherGet } from "@/utils/fetcher";
@@ -7,6 +15,7 @@ interface IStats {
   dataEntry: number;
   firstYear: number | null;
   outreach: number;
+  past: number;
   sampling: number;
   setupStrike: number;
   shifts: number;
@@ -14,23 +23,27 @@ interface IStats {
 }
 
 // "Your Census so far" sidebar card (#839, Mew roadmap item 1). Hidden until
-// there's something to show, and when the stats can't load (e.g. offline).
+// there's a past shift, and when the stats can't load (e.g. offline). The
+// numbers show once a shift is completed; the list of past shifts (#111) also
+// covers missed and canceled ones.
 export const LifetimeStats = ({ shiftboardId }: { shiftboardId: number }) => {
   const { data } = useSWR<IStats>(
     `/api/volunteers/${shiftboardId}/stats`,
     fetcherGet
   );
-  if (!data?.firstYear) return null;
+  if (!data?.past) return null;
 
-  const rows: [string, number | string][] = [
-    ["First year with Census", data.firstYear],
-    ["Years with Census", data.years],
-    ["Shifts completed", data.shifts],
-    ["Sampling shifts", data.sampling],
-    ["Outreach shifts", data.outreach],
-    ["Data entry shifts", data.dataEntry],
-    ["Setup / strike shifts", data.setupStrike],
-  ];
+  const rows: [string, number | string][] = data.firstYear
+    ? [
+        ["First year with Census", data.firstYear],
+        ["Years with Census", data.years],
+        ["Shifts completed", data.shifts],
+        ["Sampling shifts", data.sampling],
+        ["Outreach shifts", data.outreach],
+        ["Data entry shifts", data.dataEntry],
+        ["Setup / strike shifts", data.setupStrike],
+      ]
+    : [];
   return (
     <Card sx={{ mb: 2 }}>
       <CardContent>
@@ -54,6 +67,14 @@ export const LifetimeStats = ({ shiftboardId }: { shiftboardId: number }) => {
             </Box>
           ))}
         </Stack>
+        <Button
+          component={Link}
+          href={`/volunteers/${shiftboardId}/history`}
+          sx={{ mt: 1 }}
+          variant="outlined"
+        >
+          Past shifts
+        </Button>
       </CardContent>
     </Card>
   );
