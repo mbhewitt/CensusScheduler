@@ -656,9 +656,12 @@ export const VolunteerInfo = ({
     </Box>
   );
   const hasLocation = (volunteer.location ?? "").trim().length > 0;
+  // #616: an arrival after the first shift keeps the item open, warning in view
   const plansDone = isOnPlaya
     ? hasLocation
-    : arrivalDate !== null && hasLocation;
+    : arrivalDate !== null &&
+      hasLocation &&
+      arrivalClash(arrivalDate.date, firstShiftDate) !== "arrival-after-shift";
   checklistItems.push({
     id: "plans",
     label: "Tell us your plans for this year\u2019s event",
