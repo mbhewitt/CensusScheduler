@@ -3,6 +3,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import type { IResVolunteerShiftCountItem } from "@/components/types/volunteers";
 import { pool } from "lib/database";
+import { countsAsShift } from "@/lib/shiftCounts";
 import { withAuth } from "@/lib/withAuth";
 import { isAdmin } from "@/lib/authz";
 
@@ -30,15 +31,15 @@ const volunteers = async (
           v.shiftboard_id,
           v.world_name,
           -- #840: not checked in counts as Absent once the shift has ended,
-          -- Remaining before that; NULL = volunteer with no shifts.
-          -- #446: a canceled shift isn't counted as any of them (its CSP
-          -- still is, Mew 11/27).
-          CASE
-            WHEN vs.shiftboard_id IS NULL OR st.canceled THEN NULL
-            WHEN vs.checked_in=1 THEN 'attended'
-            WHEN st.end_time < CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles')
-              THEN 'absent'
-            ELSE 'remaining'
+          -- Remaining before that. NULL = nothing to count: no shifts, or
+          -- this one is canceled or deleted (lib/shiftCounts).
+          CASE WHEN ${countsAsShift("st")} AND NOT st.remove_shift_time THEN
+            CASE
+              WHEN vs.checked_in=1 THEN 'attended'
+              WHEN st.end_time < CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles')
+                THEN 'absent'
+              ELSE 'remaining'
+            END
           END AS attendance,
           stp.sap_points
         FROM op_volunteers AS v
@@ -48,7 +49,8 @@ const volunteers = async (
         -- Attended/Absent/Remaining counts (kept in the ON clause to
         -- preserve the LEFT JOIN for volunteers with no shifts).
         AND vs.remove_shift=false
-        -- CSP: same rule as the volunteer info page (every kept signup)
+        -- CSP: same rule as the volunteer info page (every kept signup,
+        -- canceled shifts included)
         LEFT JOIN op_shift_time_position AS stp
         ON stp.time_position_id=vs.time_position_id
         AND stp.remove_time_position=false

@@ -108,7 +108,7 @@ const volunteerInfo = async (
         [shiftboardId]
       );
 
-      // 5. calculate total CSP
+      // 5. calculate total CSP (canceled shifts included: lib/shiftCounts)
       const [dbCspList] = await pool.query<RowDataPacket[]>(
         `SELECT COALESCE(SUM(stp.sap_points), 0) AS total_csp
         FROM op_volunteer_shifts vs

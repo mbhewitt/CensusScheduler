@@ -4,11 +4,11 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { isOwnerOrAdmin } from "@/lib/authz";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
+import { countsAsShift } from "@/lib/shiftCounts";
 
 // GET /api/volunteers/{id}/stats — lifetime Census numbers for the account
 // sidebar (#839, Mew roadmap item 1). Owner or admin.
-//   completed  = checked in and not canceled (Mew 11/27: a canceled shift
-//                never counts toward shift counts)
+//   completed  = checked in and not canceled (lib/shiftCounts)
 //   years      = burn years with a completed shift, on or off playa
 //                (placeholder rows count: they mark someone active then)
 //   shifts     = completed with CSP > 0 ("shifts completed")
@@ -46,7 +46,7 @@ const stats = async (
      FROM (
        SELECT h.burn_year, h.department, h.csp
        FROM op_shift_history h
-       WHERE h.shiftboard_id = ? AND h.checked_in AND NOT h.canceled
+       WHERE h.shiftboard_id = ? AND h.checked_in AND ${countsAsShift("h")}
        UNION ALL
        SELECT ${BURN_YEAR(day)}, sc.department, COALESCE(stp.sap_points, 0)
        FROM op_volunteer_shifts vs
@@ -56,7 +56,7 @@ const stats = async (
        LEFT JOIN op_shift_category sc ON sc.shift_category_id = sn.shift_category_id
        LEFT JOIN op_dates d ON d.date_id = st.start_date_id
        WHERE vs.shiftboard_id = ? AND vs.remove_shift = false
-         AND vs.checked_in AND NOT st.canceled
+         AND vs.checked_in AND ${countsAsShift("st")}
          AND ${day} < DATE(CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles'))
          AND ${BURN_YEAR(day)} > (SELECT COALESCE(MAX(burn_year), 0) FROM op_shift_history)
      ) x`,
