@@ -1,3 +1,5 @@
+import type { IScenario } from "@/utils/trainingHtml";
+
 // Types for the offline training courses exported from Burning Man Hive into
 // client/public/training. See client/public/training/README.md for the schema
 // and how the export was produced.
@@ -17,6 +19,7 @@ export type IBlock =
   | { type: "image"; src: string; alt: string }
   | { type: "quote"; text: string }
   | { type: "table"; rows: string[][] }
+  | ({ type: "scenario" } & IScenario)
   | { type: "document"; title: string; href: string; sizeKb: number };
 
 export interface IQuestion {
@@ -24,6 +27,8 @@ export interface IQuestion {
   text: string;
   image: string | null;
   choices: { id: number; text: string }[]; // the answer key is server-only (#817)
+  after?: number; // page id this is a quick check after (lib/trainingChecks)
+  why?: string; // shown once answered; trainingWhy.json wins
 }
 
 export interface INode {
@@ -32,7 +37,8 @@ export interface INode {
   title: string;
   position: number;
   image: string | null;
-  audio: { name: string; src: string }[];
+  // transcript = the clip's text version
+  audio: { name: string; src: string; transcript?: string }[];
   attachments: { name: string; href: string }[];
   blocks: IBlock[];
   updatedAt: string;
