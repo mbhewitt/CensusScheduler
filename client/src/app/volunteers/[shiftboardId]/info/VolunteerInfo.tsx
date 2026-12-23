@@ -713,39 +713,40 @@ export const VolunteerInfo = ({
     });
   }
 
-  // Burner Profile — the step is "visit profiles.burningman.org", which is
-  // dead without internet on the offline on-playa tablets. OfflineLink lets
-  // the volunteer email themselves the link to do it from home instead of
-  // hiding the step (#643, folds in #630; was #628 hide-behavior).
-  checklistItems.push({
-    id: "burner-profile",
-    label: "Review and update your Burner Profile",
-    done: burnerProfileUpdated,
-    content: (
-      <Box>
-        <Typography sx={{ mb: 1 }}>
-          Please visit your{" "}
-          <OfflineLink
-            href="https://profiles.burningman.org/my-profile"
-            label="Burner Profile"
-          />
-          . Once logged in, click <strong>SETTINGS</strong> in the top right,
-          then <strong>My Profile</strong> to edit your information. Update any
-          fields that have changed since last year, then check the box below to
-          confirm.
-        </Typography>
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={burnerProfileUpdated}
-              onChange={(e) => handleProfileUpdatedToggle(e.target.checked)}
+  // Burner Profile — off-playa only (#648): an online service, so the step is
+  // nothing anyone can do from the offline tablets. The welcome card above
+  // keeps its email-me-the-link button (#643).
+  if (!isOnPlaya) {
+    checklistItems.push({
+      id: "burner-profile",
+      label: "Review and update your Burner Profile",
+      done: burnerProfileUpdated,
+      content: (
+        <Box>
+          <Typography sx={{ mb: 1 }}>
+            Please visit your{" "}
+            <OfflineLink
+              href="https://profiles.burningman.org/my-profile"
+              label="Burner Profile"
             />
-          }
-          label="I have reviewed and updated my Burner Profile"
-        />
-      </Box>
-    ),
-  });
+            . Once logged in, click <strong>SETTINGS</strong> in the top right,
+            then <strong>My Profile</strong> to edit your information. Update any
+            fields that have changed since last year, then check the box below to
+            confirm.
+          </Typography>
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={burnerProfileUpdated}
+                onChange={(e) => handleProfileUpdatedToggle(e.target.checked)}
+              />
+            }
+            label="I have reviewed and updated my Burner Profile"
+          />
+        </Box>
+      ),
+    });
+  }
 
   // Passcode — tablets on-playa sign in with it; done once one is set (the info
   // API exposes only the boolean, never the passcode).
