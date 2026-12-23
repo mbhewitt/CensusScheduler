@@ -48,6 +48,13 @@ export const DatesDialogDelete = ({
     data: IResDateDeleteRowItem[];
     error: Error | undefined;
   } = useSWR(`/api/dates/${id}/shift-times`, fetcherGet);
+  const {
+    data: dataDate,
+    error: errorDate,
+  }: {
+    data?: { arrivals: number };
+    error?: Error;
+  } = useSWR(`/api/dates/${id}`, fetcherGet);
   const { isMutating, trigger } = useSWRMutation(
     `/api/dates/${id}`,
     fetcherTrigger
@@ -60,7 +67,7 @@ export const DatesDialogDelete = ({
 
   // logic
   // ------------------------------------------------------------
-  if (error)
+  if (error || errorDate)
     return (
       <DialogContainer
         handleDialogClose={handleDialogClose}
@@ -70,7 +77,7 @@ export const DatesDialogDelete = ({
         <ErrorAlert />
       </DialogContainer>
     );
-  if (!data)
+  if (!data || !dataDate)
     return (
       <DialogContainer
         handleDialogClose={handleDialogClose}
@@ -81,6 +88,7 @@ export const DatesDialogDelete = ({
       </DialogContainer>
     );
 
+  const { arrivals } = dataDate;
   const handleDateDelete = async () => {
     try {
       // update database
@@ -159,7 +167,7 @@ export const DatesDialogDelete = ({
             )}
           </List>
         </>
-      ) : (
+      ) : arrivals > 0 ? null : (
         <DialogContentText>
           <Typography component="span">
             Are you sure you want to delete{" "}
@@ -167,6 +175,18 @@ export const DatesDialogDelete = ({
               {formatDateYear(date)} - {name}
             </strong>{" "}
             date?
+          </Typography>
+        </DialogContentText>
+      )}
+      {arrivals > 0 && (
+        <DialogContentText>
+          <Typography component="span">
+            <strong>
+              {formatDateYear(date)} - {name}
+            </strong>{" "}
+            is the arrival day of {arrivals}{" "}
+            {arrivals === 1 ? "volunteer" : "volunteers"}, so it can&apos;t be
+            deleted. Change their arrival day first.
           </Typography>
         </DialogContentText>
       )}
@@ -181,7 +201,7 @@ export const DatesDialogDelete = ({
           Cancel
         </Button>
         <Button
-          disabled={isMutating || (data && data.length > 0)}
+          disabled={isMutating || data.length > 0 || arrivals > 0}
           onClick={handleDateDelete}
           startIcon={
             isMutating ? <CircularProgress size="1rem" /> : <EventBusyIcon />

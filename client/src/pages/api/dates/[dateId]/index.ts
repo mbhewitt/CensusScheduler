@@ -7,10 +7,26 @@ import { isName } from "@/lib/setupRules";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
 
+// #1057 item 2: a deleted date would blank the arrival day of everyone on it
+const arrivalsOn = async (dateId: string | string[] | undefined) => {
+  const [[row]] = await pool.query<RowDataPacket[]>(
+    `SELECT COUNT(*) AS arrivals FROM op_volunteers
+    WHERE arrival_date_id=? AND delete_volunteer=false`,
+    [dateId]
+  );
+  return Number(row.arrivals);
+};
+
 const dates = async (req: NextApiRequest, res: NextApiResponse) => {
   const { dateId } = req.query;
 
   switch (req.method) {
+    // get: what the delete dialog needs to know
+    // ------------------------------------------------------------
+    case "GET": {
+      return res.status(200).json({ arrivals: await arrivalsOn(dateId) });
+    }
+
     // patch
     // ------------------------------------------------------------
     case "PATCH": {
@@ -52,6 +68,13 @@ const dates = async (req: NextApiRequest, res: NextApiResponse) => {
         return res.status(409).json({
           statusCode: 409,
           message: "This date still has shift times. Remove them first.",
+        });
+      }
+      const arrivals = await arrivalsOn(dateId);
+      if (arrivals) {
+        return res.status(409).json({
+          statusCode: 409,
+          message: `This is the arrival day of ${arrivals} ${arrivals === 1 ? "volunteer" : "volunteers"}, so it can't be deleted. Change their arrival day first.`,
         });
       }
       // delete date
