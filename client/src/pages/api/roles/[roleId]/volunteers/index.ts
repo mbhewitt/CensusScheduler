@@ -8,6 +8,7 @@ import type {
 import { ROLE_SUPER_ADMIN_ID } from "@/constants";
 import { isAdmin, isSuperAdmin } from "@/lib/authz";
 import { withAuth } from "@/lib/withAuth";
+import { cspShortWarning } from "lib/cspDb";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
 import { sendFormInvites } from "@/lib/formInvites";
@@ -100,6 +101,8 @@ const roleVolunteers = async (req: NextApiRequest, res: NextApiResponse) => {
       return res.status(201).json({
         statusCode: 201,
         message: "Created",
+        // #774: a camp or ticket role asks for CSP; say so, never block
+        warning: await cspShortWarning(pool, Number(shiftboardId)),
       });
     }
 

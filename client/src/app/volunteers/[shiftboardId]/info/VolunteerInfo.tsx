@@ -78,6 +78,7 @@ import type { IResRefresher } from "@/lib/trainingRefresher";
 import { SessionContext } from "@/state/session/context";
 import { checkIsAdmin } from "@/utils/checkIsRoleExist";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { CAMP_ROLE_NAMES } from "lib/cspObligation";
 
 // human-readable display names for internal role identifiers
 const ROLE_DISPLAY_NAMES: Record<string, string> = {
@@ -432,6 +433,12 @@ export const VolunteerInfo = ({
         if (!res.ok) {
           throw new Error(`Failed to ${hasRole ? "remove" : "add"} role`);
         }
+        const { warning } = await res.json();
+        if (warning)
+          enqueueSnackbar(<SnackbarText>{warning}</SnackbarText>, {
+            persist: true,
+            variant: "warning",
+          });
         mutateAccount();
         mutate();
         enqueueSnackbar(
@@ -842,13 +849,12 @@ export const VolunteerInfo = ({
     });
   }
 
-  // Staff are exempt from CSP tracking \u2014 same copy is reused below for
-  // role-threshold (camp / ticket) items so a Staff volunteer never sees a
-  // CSP gauge anywhere in the checklist (per Mew 2026-05-25).
+  // Staff are exempt from CSP tracking, except for camping (#774, Mew
+  // 2026-11-27). The same copy is reused below for the ticket items.
   const staffNoCspCopy = (
     <Typography>
       As Census Staff we know you will work your butt off, so we don&rsquo;t
-      track CSP.
+      track CSP for your early entry or ticket.
     </Typography>
   );
 
@@ -894,6 +900,7 @@ export const VolunteerInfo = ({
   // Staff short-circuit: the CSP gauge is replaced by the no-CSP copy,
   // regardless of actual currentCsp/requiredCsp.
   for (const rt of roleThresholds) {
+    const excused = isStaff && !CAMP_ROLE_NAMES.includes(rt.role);
     const displayRole = ROLE_DISPLAY_NAMES[rt.role] ?? rt.role;
     const withSteward = rt.role === "CensusLabCamp";
     const pct = Math.min(
@@ -903,10 +910,10 @@ export const VolunteerInfo = ({
     checklistItems.push({
       id: `role-${rt.role}`,
       label: `Meet shift requirements for ${displayRole}`,
-      done: (isStaff || rt.fulfilled) && (!withSteward || hasLabStewardShift),
+      done: (excused || rt.fulfilled) && (!withSteward || hasLabStewardShift),
       content: (
         <Box>
-          {isStaff ? (
+          {excused ? (
             staffNoCspCopy
           ) : (
             <>

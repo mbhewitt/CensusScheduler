@@ -128,10 +128,15 @@ export const RoleVolunteersDialogAdd = ({
       };
 
       // update database
-      await trigger({
+      const { warning } = await trigger({
         body,
         method: "POST",
       });
+      if (warning)
+        enqueueSnackbar(<SnackbarText>{warning}</SnackbarText>, {
+          persist: true,
+          variant: "warning",
+        });
       // if the selected volunteer is the same as the authenticated volunteer
       // then update state
       if (formValues.volunteer?.shiftboardId === shiftboardId) {

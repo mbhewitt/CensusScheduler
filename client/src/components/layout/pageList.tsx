@@ -6,6 +6,7 @@ import {
   ConfirmationNumber as ConfirmationNumberIcon,
   EditNote as EditNoteIcon,
   Email as EmailIcon,
+  FactCheck as FactCheckIcon,
   EventNote as EventNoteIcon,
   Keyboard as KeyboardIcon,
   Group as GroupIcon,
@@ -169,6 +170,12 @@ export const pageListSuperAdmin = [
     icon: <ReceiptLongIcon />,
     label: "Logs",
     path: "/logs",
+  },
+  {
+    // #774: who to reach out to about their sign-ups
+    icon: <FactCheckIcon />,
+    label: "Sign-up checks",
+    path: "/checks",
   },
   {
     icon: <ConfirmationNumberIcon />,

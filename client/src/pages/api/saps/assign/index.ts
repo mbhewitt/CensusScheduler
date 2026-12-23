@@ -3,6 +3,7 @@ import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import { withSuperAdmin } from "@/lib/withSuperAdmin";
+import { cspShortWarning } from "lib/cspDb";
 import { pool } from "lib/database";
 import { autoTargetDay, pickAutoSap } from "lib/sap";
 import { getCurrentBurnYear, getFirstCspShiftDate } from "lib/sapDb";
@@ -224,6 +225,11 @@ async function doAssign(
 
     await conn.commit();
     return res.status(200).json({
+      // #774: said to the person assigning; never blocks
+      warning:
+        target.col === "shiftboard_id"
+          ? await cspShortWarning(pool, target.value as number)
+          : null,
       statusCode: 200,
       sapId: newSapId,
       sapDate: desiredDate,

@@ -92,7 +92,10 @@ export function evaluateSapEligibility(
   input: SapEligibilityInput,
 ): SapEligibility {
   const missingDays = input.requiredDays.filter((d) => !d.fulfilled);
-  const cspShort = Math.max(0, REQUIRED_CSP - input.totalCsp);
+  // #774: Staff are excused from CSP, except for camping
+  const cspShort = input.isStaff
+    ? 0
+    : Math.max(0, REQUIRED_CSP - input.totalCsp);
 
   const missingSummary: string[] = [];
   const missingDetail: string[] = [];
