@@ -145,6 +145,8 @@ test.describe("Form answers (#1062)", () => {
 
     await signInAs(page, admin);
     await page.goto(`/volunteers/${filler.shiftboardId}/info`);
+    // they have filled it in, so it sits under the completed items
+    await page.getByRole("button", { name: /View \d+ completed item/ }).click();
     await page.getByRole("button", { name: /E2E Theirs/ }).click();
     await page.getByRole("link", { name: "See their answers" }).click();
     await page.waitForURL(`**/forms/${formId}?for=${filler.shiftboardId}`);
