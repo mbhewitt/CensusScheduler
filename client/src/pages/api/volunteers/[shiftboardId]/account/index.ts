@@ -141,8 +141,9 @@ const volunteers = async (
       await pool.query<RowDataPacket[]>(
         `UPDATE op_volunteers
         SET
-          changed_by = ${actor()}, -- must precede email=? (MySQL assigns left to right): a changed
-          -- email always clears the flag, otherwise the admin's choice applies
+          changed_by = ${actor()}, -- the flag must be set before email (MySQL assigns left to right):
+          -- a changed email always clears it, otherwise the admin's choice applies.
+          -- No question marks in these comments: mysql2 fills them like any placeholder.
           email_bounced_at=CASE
             WHEN NOT (email <=> ?) THEN NULL
             WHEN ? IS NULL THEN email_bounced_at
