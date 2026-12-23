@@ -15,10 +15,11 @@ import {
   Link as MuiLink,
 } from "@mui/material";
 import { useSnackbar } from "notistack";
-import { ReactNode, useState } from "react";
+import { ReactNode, useContext, useState } from "react";
 
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
+import { SessionContext } from "@/state/session/context";
 
 interface IOfflineLinkProps {
   // Absolute external URL (Hive, Discord, Burner Profile, Google Groups…).
@@ -48,7 +49,8 @@ interface IOfflineLinkProps {
 //
 // On-playa (offline tablets): the destination is unreachable, so instead of a
 // dead link we render a button that opens a dialog explaining the tablets have
-// no internet and offers to email the link to the signed-in volunteer. On
+// no internet and offers to email the link to the signed-in volunteer (someone
+// signed out just gets the address: we'd have nowhere to send it). On
 // confirm we POST to /api/offline-link, which queues the mail for delivery
 // when connectivity returns. If there's no email on file we say so and show
 // the URL to type by hand.
@@ -62,6 +64,11 @@ export const OfflineLink = ({
   asMuiLink,
 }: IOfflineLinkProps) => {
   const { enqueueSnackbar } = useSnackbar();
+  const {
+    sessionState: {
+      settings: { isAuthenticated },
+    },
+  } = useContext(SessionContext);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSending, setIsSending] = useState(false);
   // Effective on-playa incl. a provisioned tablet on the cloud/prod origin. The
@@ -177,8 +184,10 @@ export const OfflineLink = ({
         <DialogContent>
           <DialogContentText sx={{ mb: 2 }}>
             The Census Lab tablets are offline on playa, so this link
-            won&apos;t open here. We can email it to you so you can follow it
-            once you&apos;re back online.
+            won&apos;t open here.{" "}
+            {isAuthenticated
+              ? "We can email it to you so you can follow it once you're back online."
+              : "Sign in and we can email it to you."}
           </DialogContentText>
           <DialogContentText
             sx={{ wordBreak: "break-all", fontStyle: "italic" }}
@@ -193,14 +202,16 @@ export const OfflineLink = ({
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setIsDialogOpen(false)}>Close</Button>
-          <Button
-            variant="contained"
-            startIcon={<EmailIcon />}
-            disabled={isSending}
-            onClick={handleSend}
-          >
-            Email this link to me
-          </Button>
+          {isAuthenticated && (
+            <Button
+              variant="contained"
+              startIcon={<EmailIcon />}
+              disabled={isSending}
+              onClick={handleSend}
+            >
+              Email this link to me
+            </Button>
+          )}
         </DialogActions>
       </Dialog>
     </>
