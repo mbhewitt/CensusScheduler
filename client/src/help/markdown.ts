@@ -13,6 +13,10 @@ const esc = (t: string) =>
 
 export const helpHref = (topicId: string) => `/help#${topicId}`;
 
+// where a published edit of one block is stored (op_content.slug)
+export const slugOf = (topicId: string, blockId: string) =>
+  `help.${topicId}.${blockId}`;
+
 const inline = (t: string) =>
   esc(t)
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")

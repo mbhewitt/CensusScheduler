@@ -38,6 +38,8 @@ export interface IResHelpBlock {
   html: string;
   // content editors only, for the Edit and History buttons
   builtInHtml?: string;
+  // content editors only: which version this is, in words
+  seenBy?: string;
 }
 export interface IResHelpTopic {
   id: string;

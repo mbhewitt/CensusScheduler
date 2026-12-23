@@ -1007,7 +1007,7 @@
   "before": "shallow",
   "linksIn": "",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "account.profile"
   ],
@@ -1027,6 +1027,40 @@
   "tested": "code-read",
   "topics": [
    "account.settings"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/help-editing",
+  "kind": "page",
+  "opens": "menu > Help text (content editors)",
+  "who": "content editors",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "content.help-text"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:help-section",
+  "kind": "window",
+  "opens": "a section on the Help text page",
+  "who": "content editors",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "content.help-text"
   ],
   "now": "written"
  },

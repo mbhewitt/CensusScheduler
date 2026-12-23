@@ -7,6 +7,28 @@ import { htmlToText, textToHtml } from "@/utils/richText";
 export const SLUG_RE = /^[a-z0-9][a-z0-9._-]{0,99}$/;
 export const NOW_PT = "CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles')";
 
+// Who GET /api/content sends a published entry to, by slug prefix. A slug in no
+// list needs a session, so a new prefix is never public by accident
+// (tests/unit/content-readers.test.ts fails until it is listed).
+const COPY_CLASSES = {
+  // help.* is read through /api/help, which filters by audience
+  editor: ["email.", "fact.contact.", "help.", "sheet."],
+  public: ["fact.survey.", "home.", "reminders.", "training."],
+  signed_in: ["involved.", "photos."],
+};
+export type CopyReader = "anyone" | "editor" | "signed_in";
+export const copyClass = (slug: string) =>
+  Object.entries(COPY_CLASSES).find(([, prefixes]) =>
+    prefixes.some((p) => slug.startsWith(p))
+  )?.[0] as keyof typeof COPY_CLASSES | undefined;
+
+export const canReadCopy = (slug: string, reader: CopyReader) => {
+  if (reader === "editor") return true;
+  const kind = copyClass(slug);
+  if (kind === "public") return true;
+  return kind !== "editor" && reader === "signed_in";
+};
+
 // Only what the editor toolbar can produce. Everything else (scripts, event
 // handlers, iframes, javascript: links) is stripped on save.
 export const sanitizeContent = (html: string) =>

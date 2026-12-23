@@ -129,6 +129,12 @@ export const pageListAdmin = [
     path: "/shared-text",
   },
   {
+    // every "?" help section, its drafts and what needs a person (#440)
+    icon: <HelpIcon />,
+    label: "Help text",
+    path: "/help-editing",
+  },
+  {
     // yearly text: owners, due dates, release (#850)
     icon: <EventNoteIcon />,
     label: "Content calendar",

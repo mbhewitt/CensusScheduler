@@ -43,12 +43,15 @@ import {
   useRichTextEditorContext,
 } from "mui-tiptap";
 import { forwardRef, useEffect, useRef, useState } from "react";
+import useSWR from "swr";
 
 import {
   pageListAdmin,
   pageListDefault,
   pageListSuperAdmin,
 } from "@/components/layout/pageList";
+import { pageHref } from "@/lib/help.logic";
+import { fetcherGet } from "@/utils/fetcher";
 import { textToHtml } from "@/utils/richText";
 import { blocksToHtml, SCENARIO_TEMPLATE } from "@/utils/trainingHtml";
 
@@ -107,12 +110,38 @@ export const APP_PLACES: { group: string; places: Place[] }[] = [
   { group: "Admin setup pages", places: flatten(pageListSuperAdmin) },
 ];
 
+// Help text stores page links by key and help links by topic, so both survive a
+// route rename (lib/help.logic.ts).
+const helpPlaces = (sections: { topic: string; topicTitle: string }[]) => [
+  ...APP_PLACES.map(({ group, places }) => ({
+    group,
+    places: places.map((p) => ({ ...p, path: pageHref(p.path) })),
+  })),
+  {
+    group: "Help sections",
+    places: [
+      ...new Map(
+        sections
+          .filter((s) => s.topic)
+          .map(({ topic, topicTitle }) => [
+            topic,
+            { label: topicTitle, path: `/help#${topic}` },
+          ])
+      ).values(),
+    ],
+  },
+];
+
 // Toolbar menu: link the selected text to a place in the app (or insert the
 // place's name as a link when nothing is selected). External links still go
 // through the regular link button.
-const MenuButtonAppLink = () => {
+const MenuButtonAppLink = ({ isHelp }: { isHelp?: boolean }) => {
   const editor = useRichTextEditorContext();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const { data: sections } = useSWR<{ topic: string; topicTitle: string }[]>(
+    isHelp ? "/api/help-editing" : null,
+    fetcherGet
+  );
   const pick = ({ label, path }: Place) => {
     setAnchor(null);
     if (!editor) return;
@@ -137,18 +166,20 @@ const MenuButtonAppLink = () => {
         tooltipLabel="Link to a page in the app"
       />
       <Menu anchorEl={anchor} onClose={() => setAnchor(null)} open={!!anchor}>
-        {APP_PLACES.flatMap(({ group, places }) => [
-          <ListSubheader key={group}>{group}</ListSubheader>,
-          ...places.map((place) => (
-            <MenuItem
-              dense
-              key={`${group}-${place.path}`}
-              onClick={() => pick(place)}
-            >
-              {place.label}
-            </MenuItem>
-          )),
-        ])}
+        {(isHelp ? helpPlaces(sections ?? []) : APP_PLACES).flatMap(
+          ({ group, places }) => [
+            <ListSubheader key={group}>{group}</ListSubheader>,
+            ...places.map((place) => (
+              <MenuItem
+                dense
+                key={`${group}-${place.path}`}
+                onClick={() => pick(place)}
+              >
+                {place.label}
+              </MenuItem>
+            )),
+          ]
+        )}
       </Menu>
     </>
   );
@@ -188,8 +219,11 @@ export const editorExtensions = [
 // browser's own spellcheck (phase c adds grammar + BM style).
 export const RichEditor = forwardRef<
   RichTextEditorRef,
-  Pick<RichTextEditorProps, "content" | "onUpdate"> & { scenarios?: boolean }
->(function RichEditor({ scenarios, ...props }, ref) {
+  Pick<RichTextEditorProps, "content" | "onUpdate"> & {
+    isHelp?: boolean;
+    scenarios?: boolean;
+  }
+>(function RichEditor({ isHelp, scenarios, ...props }, ref) {
   return (
     <RichTextEditor
       {...props}
@@ -235,7 +269,7 @@ export const RichEditor = forwardRef<
           <MenuButtonUnindent />
           <MenuDivider />
           <MenuButtonEditLink />
-          <MenuButtonAppLink />
+          <MenuButtonAppLink isHelp={isHelp} />
           <MenuButtonImageUpload
             inputProps={{ accept: "image/png,image/jpeg,image/gif,image/webp" }}
             onUploadFiles={uploadImages}

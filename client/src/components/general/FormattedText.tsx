@@ -10,6 +10,7 @@ import { Fragment, type ReactNode } from "react";
 
 import { Scenario } from "@/app/training/Scenario";
 import { OfflineLink } from "@/components/general/OfflineLink";
+import { resolvePageHref } from "@/lib/help.logic";
 import { scenarioFromRows } from "@/utils/trainingHtml";
 import { isHtml } from "@/utils/richText";
 
@@ -74,7 +75,16 @@ const textOf = (nodes: DOMNode[]): string =>
 const parseOptions: HTMLReactParserOptions = {
   replace: (node) => {
     if (!(node instanceof Element) || node.name !== "a") return;
-    const href = node.attribs.href ?? "";
+    let href = node.attribs.href ?? "";
+    // "#page=<key>": a link to an app page that survives a route rename
+    if (href.startsWith("#page=")) {
+      const path = resolvePageHref(href);
+      // a page that no longer exists: keep the words, drop the link
+      if (path === null) {
+        return <>{domToReact(node.children as DOMNode[], parseOptions)}</>;
+      }
+      href = path;
+    }
     if (/^https?:\/\//i.test(href)) {
       return (
         <OfflineLink
@@ -119,7 +129,8 @@ const scenarioOptions: HTMLReactParserOptions = {
   },
 };
 
-// Stored HTML was sanitized on save (lib/content.ts).
+// Stored HTML is sanitized on save and again by the APIs that send it
+// (lib/content.ts).
 export const ContentHtml = ({
   html,
   scenarios,

@@ -31,7 +31,7 @@ import { usePathname } from "next/navigation";
 import { useContext, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 
-import { HelpBlocks } from "@/components/help/HelpBlocks";
+import { EditHelpButton, HelpBlocks } from "@/components/help/HelpBlocks";
 import { useHelpLinks } from "@/components/help/helpLinks";
 import { helpHref } from "@/help/markdown";
 import type { IResHelp } from "@/help/types";
@@ -59,6 +59,7 @@ export const HelpButton = ({ dialog, subject, sx }: IHelpButtonProps) => {
   const [isOpen, setIsOpen] = useState(false);
   // a topic followed from a link inside the help
   const [reading, setReading] = useState<null | string>(null);
+  const [isEditing, setIsEditing] = useState(false);
   const {
     sessionState: {
       user: { shiftboardId },
@@ -72,6 +73,7 @@ export const HelpButton = ({ dialog, subject, sx }: IHelpButtonProps) => {
   useEffect(() => {
     setIsOpen(false);
     setReading(null);
+    setIsEditing(false);
   }, [pathname, shiftboardId]);
 
   // anything typed on this screen since it opened would be lost by leaving
@@ -101,6 +103,7 @@ export const HelpButton = ({ dialog, subject, sx }: IHelpButtonProps) => {
   const close = () => {
     setIsOpen(false);
     setReading(null);
+    setIsEditing(false);
   };
   const onLink = useHelpLinks({
     leaving: () => {
@@ -135,8 +138,9 @@ export const HelpButton = ({ dialog, subject, sx }: IHelpButtonProps) => {
         data-help
         fullScreen={isPhone}
         fullWidth
-        maxWidth="sm"
-        onClose={close}
+        maxWidth={isEditing ? "md" : "sm"}
+        // a stray tap outside must not throw away words being typed
+        onClose={isEditing ? undefined : close}
         open={isOpen}
         scroll="paper"
       >
@@ -166,6 +170,15 @@ export const HelpButton = ({ dialog, subject, sx }: IHelpButtonProps) => {
                 : `This window is about ${subject.name}. That is not you: you are changing their ${subject.changes}, not yours.`}
             </Alert>
           )}
+          <EditHelpButton
+            isEditing={isEditing}
+            onChange={(next) => {
+              setIsEditing(next);
+              // show what was just published
+              if (!next) mutate();
+            }}
+            topics={data?.topics}
+          />
           {!reading && data?.otherRecord && (
             <Alert severity="warning" sx={{ mb: 2 }}>
               This page is {data.otherRecord}&apos;s record, not yours.
@@ -191,7 +204,7 @@ export const HelpButton = ({ dialog, subject, sx }: IHelpButtonProps) => {
             <Typography>There is no help here for your account.</Typography>
           ) : (
             <>
-              <HelpBlocks topic={first} />
+              <HelpBlocks isEditing={isEditing} topic={first} />
               {first.related.length > 0 && (
                 <Box sx={{ mt: 2 }}>
                   <Typography sx={{ fontWeight: 700 }}>Related help</Typography>
@@ -212,7 +225,7 @@ export const HelpButton = ({ dialog, subject, sx }: IHelpButtonProps) => {
                         </Typography>
                       </AccordionSummary>
                       <AccordionDetails>
-                        <HelpBlocks topic={topic} />
+                        <HelpBlocks isEditing={isEditing} topic={topic} />
                       </AccordionDetails>
                     </Accordion>
                   ))}

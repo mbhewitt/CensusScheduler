@@ -20,7 +20,7 @@ import { useCallback, useContext, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import useSWR from "swr";
 
-import { HelpBlocks } from "@/components/help/HelpBlocks";
+import { EditHelpButton, HelpBlocks } from "@/components/help/HelpBlocks";
 import { useHelpLinks } from "@/components/help/helpLinks";
 import { helpHref } from "@/help/markdown";
 import { type IResHelp, type IResHelpTopic, TABLET_TASK } from "@/help/types";
@@ -46,6 +46,7 @@ export const Help = () => {
   );
   const [open, setOpen] = useState<string[]>([]);
   const [isPrinting, setIsPrinting] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   // printing one group only (the tablet guide)
   const [only, setOnly] = useState<null | string>(null);
   const isOnPlaya = useIsOnPlaya();
@@ -156,6 +157,14 @@ export const Help = () => {
         </Alert>
       )}
       {!data && !error && <CircularProgress aria-label="Loading help" />}
+      <EditHelpButton
+        isEditing={isEditing}
+        onChange={(next) => {
+          setIsEditing(next);
+          if (!next) mutate();
+        }}
+        topics={data?.topics}
+      />
       <Box onClickCapture={onLink}>
         {groups.map(([task, topics]) => (
           <Box component="section" key={task} sx={{ mb: 3 }}>
@@ -193,7 +202,7 @@ export const Help = () => {
                     </Typography>
                   </AccordionSummary>
                   <AccordionDetails>
-                    <HelpBlocks topic={topic} />
+                    <HelpBlocks isEditing={isEditing} topic={topic} />
                   </AccordionDetails>
                 </Accordion>
               )

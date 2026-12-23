@@ -179,6 +179,7 @@ const ContentEditor = ({
       )}
       <RichEditor
         content={initialHtml}
+        isHelp={slug.startsWith("help.")}
         ref={rteRef}
         scenarios={slug.startsWith("training.")}
       />

@@ -152,9 +152,6 @@ export const helpViewer = async (
   return { facts, me };
 };
 
-export const slugOf = (topicId: string, blockId: string) =>
-  `help.${topicId}.${blockId}`;
-
 // Published help edits, by slug. They win over the built-in text; a deploy
 // never writes here.
 export const publishedHelp = async () => {

@@ -6,6 +6,7 @@ import type { IHelpTopic } from "../types";
 import { ACCOUNT_TOPICS } from "./account";
 import { FORMS_TOPICS } from "./forms";
 import { GENERAL_TOPICS } from "./general";
+import { HELP_EDITING_TOPICS } from "./help-editing";
 import { HOME_TOPICS } from "./home";
 import { PEOPLE_TOPICS } from "./people";
 import { PUBLIC_TOPICS } from "./public";
@@ -24,5 +25,6 @@ export const TOPICS: IHelpTopic[] = [
   ...PUBLIC_TOPICS,
   ...PEOPLE_TOPICS,
   ...SETUP_TOPICS,
+  ...HELP_EDITING_TOPICS,
   ...TABLET_TOPICS,
 ];

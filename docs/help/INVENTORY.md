@@ -3,8 +3,8 @@
 One row per page, window, menu, panel and meaningful state.
 Built from the code; generated, so edit the generator, not this file.
 
-Help written: 115 of 115 rows (page: 56/56, window: 35/35, menu/panel: 9/9, state: 15/15).
-Opened in a browser test: 47.
+Help written: 117 of 117 rows (page: 57/57, window: 36/36, menu/panel: 9/9, state: 15/15).
+Opened in a browser test: 49.
 
 Columns: who can reach it; mode (online / on playa / pink tablet);
 whose record it shows or changes; help on main before this work;
@@ -68,8 +68,10 @@ topic ids now; links in and out; how it was checked.
 | `/qr-codes` | menu > Admin setup > QR Codes | Admin (SuperAdmin role) | all | none | none | admin.qr-codes | menu → - | browser |
 | `/provision-tablet` | menu > Admin setup > Provision Tablet | Admin (SuperAdmin role) | all | none | none | admin.tablets | menu → /provision (on the tablet) | browser |
 | `/provision` | scanned QR code on the new tablet | anyone, signed in or not | the tablet being set up | none | none | admin.tablet-scan | /provision-tablet QR → - | browser |
-| `dialog:profile` | account menu > My profile; #profile | any signed-in person | all | own, always | shallow | account.profile | - | code-read |
+| `dialog:profile` | account menu > My profile; #profile | any signed-in person | all | own, always | shallow | account.profile | - | browser |
 | `dialog:settings` | account menu > App settings; #settings (email footer) | any signed-in person | all | own | shallow | account.settings | - | code-read |
+| `/help-editing` | menu > Help text (content editors) | content editors | all | none | none | content.help-text | menu → - | browser |
+| `dialog:help-section` | a section on the Help text page | content editors | all | none | none | content.help-text | - | code-read |
 | `dialog:add-volunteer` | Add this shift / Add volunteer on a shift | signed in; on playa the button also shows signed out | all | person in the Volunteer box | none | shifts.add | - | browser |
 | `dialog:remove-volunteer` | ••• > Remove shift / Remove volunteer; Remove on a shift card | self; leads and coordinators: others | all | person named in the window | none | shifts.remove | - | code-read |
 | `dialog:edit-review` | speech bubble on a roster or a person's shifts | reviews:write (never yourself) | all | another person's | none | shifts.review | - | code-read |

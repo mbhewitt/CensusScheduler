@@ -43,6 +43,8 @@ export const useHelpLinks = ({
       const href = link?.getAttribute("href");
       // new tab, modified click and outside links behave as usual
       if (!href || link?.target === "_blank") return;
+      // a link in the text being edited is for the editor, not a way out
+      if (link?.closest('[contenteditable="true"]')) return;
       if (event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (!href.startsWith("/") && !href.startsWith("#")) return;
       event.preventDefault();
