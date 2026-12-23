@@ -111,7 +111,6 @@ export const AuthGate = ({
   if (hasSession) {
     return (
       <Container
-        component="main"
         sx={{
           alignItems: "center",
           display: "flex",
@@ -119,7 +118,7 @@ export const AuthGate = ({
           mt: 4,
         }}
       >
-        <Typography>
+        <Typography component="h1">
           You don&apos;t have permission to view this page.
         </Typography>
       </Container>

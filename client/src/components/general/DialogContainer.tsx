@@ -31,7 +31,11 @@ export const DialogContainer = ({
         direction="row"
       >
         <DialogTitle>{text}</DialogTitle>
-        <IconButton onClick={handleDialogClose} sx={{ m: 1 }}>
+        <IconButton
+          aria-label="Close"
+          onClick={handleDialogClose}
+          sx={{ m: 1 }}
+        >
           <CloseIcon />
         </IconButton>
       </Stack>

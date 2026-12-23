@@ -103,6 +103,7 @@ const BlockView = ({ block }: { block: IBlock }) => {
     case "heading":
       return (
         <Typography
+          component="h3"
           variant={block.level <= 3 ? "h6" : "subtitle1"}
           sx={{ fontWeight: 700, mt: 2, mb: 1 }}
         >
@@ -597,7 +598,7 @@ export const TrainingCourse = ({
         text={course.title}
       />
 
-      <Container component="main">
+      <Container>
         {course.sourceUrl && (
           <CourseOrderBanner
             hiveUrl={course.sourceUrl}
@@ -760,7 +761,7 @@ export const TrainingPageView = ({
         }}
         text={course.title}
       />
-      <Container component="main" sx={{ mb: 4 }}>
+      <Container sx={{ mb: 4 }}>
         <Stack direction="row" justifyContent="space-between" sx={{ mb: 2 }}>
           <Button component={NextLink} href={outline}>
             All pages

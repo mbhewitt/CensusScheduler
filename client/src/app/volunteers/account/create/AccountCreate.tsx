@@ -139,7 +139,7 @@ const AccountCreateForm = () => {
         }}
         text="Create account"
       />
-      <Container component="main">
+      <Container>
         <Box component="section">
           <BreadcrumbsNav>
             <Link href="/sign-in">
@@ -325,7 +325,7 @@ const UseBurnerProfile = () => {
         }}
         text="Create account"
       />
-      <Container component="main">
+      <Container>
         <Box component="section">
           <Card sx={{ margin: "auto", width: theme.spacing(50) }}>
             <CardContent>

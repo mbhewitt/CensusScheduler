@@ -74,7 +74,11 @@ export const PasscodeForm = ({
             required: "Passcode / PIN is required",
           }}
         />
-        <IconButton onClick={() => setIsPasscodeCreateVisible((prev) => !prev)}>
+        <IconButton
+          aria-label="Show passcode"
+          aria-pressed={isPasscodeCreateVisible}
+          onClick={() => setIsPasscodeCreateVisible((prev) => !prev)}
+        >
           {isPasscodeCreateVisible ? (
             <VisibilityOffIcon color="secondary" />
           ) : (
@@ -106,6 +110,8 @@ export const PasscodeForm = ({
           }}
         />
         <IconButton
+          aria-label="Show passcode confirmation"
+          aria-pressed={isPasscodeConfirmVisible}
           onClick={() => setIsPasscodeConfirmVisible((prev) => !prev)}
         >
           {isPasscodeConfirmVisible ? (

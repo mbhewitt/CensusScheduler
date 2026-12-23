@@ -311,7 +311,7 @@ export const Saps = () => {
         }}
         text="SAPs"
       />
-      <Container component="main" sx={{ mb: 6 }}>
+      <Container sx={{ mb: 6 }}>
         <Typography sx={{ mb: 2 }}>
           Setup Access Pass management
           {burnYear ? ` — ${burnYear}` : ""}. Upload the year&apos;s batch PDF,
@@ -454,6 +454,7 @@ export const Saps = () => {
                         <span>{assignment.sapDate}</span>
                       ) : (
                         <Select
+                          inputProps={{ "aria-label": `SAP date for ${p.name}` }}
                           size="small"
                           value={choice}
                           disabled={rowBusy}
@@ -483,12 +484,17 @@ export const Saps = () => {
                     <TableCell align="center">
                       {isReceived && !isUnlocked ? (
                         <Tooltip title="Issued — locked. Click to unlock and reassign.">
-                          <IconButton size="small" onClick={() => handleUnlock(p)}>
+                          <IconButton
+                            aria-label={`Unlock the SAP for ${p.name}`}
+                            size="small"
+                            onClick={() => handleUnlock(p)}
+                          >
                             <LockIcon color="disabled" fontSize="small" />
                           </IconButton>
                         </Tooltip>
                       ) : (
                         <input
+                          aria-label={`Assign a SAP to ${p.name}`}
                           type="checkbox"
                           checked={Boolean(assignment) && !isUnlocked}
                           disabled={rowBusy}
@@ -549,6 +555,9 @@ export const Saps = () => {
                         multiline
                         maxRows={4}
                         placeholder="Note / exception…"
+                        slotProps={{
+                          htmlInput: { "aria-label": `Note for ${p.name}` },
+                        }}
                         value={notesDraft[key] ?? p.notes ?? ""}
                         onChange={(e) => handleNotesChange(p, e.target.value)}
                         onFocus={() => {

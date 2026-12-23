@@ -409,12 +409,15 @@ export const Header = () => {
                 .map(({ icon, label, path }) => (
                   <Fragment key={path}>
                     <ListItem disablePadding>
-                      <Link href={path} onClick={handleDrawerClose}>
-                        <ListItemButton selected={pathname === path}>
-                          <ListItemIcon>{icon}</ListItemIcon>
-                          <ListItemText primary={label} />
-                        </ListItemButton>
-                      </Link>
+                      <ListItemButton
+                        component={Link}
+                        href={path}
+                        onClick={handleDrawerClose}
+                        selected={pathname === path}
+                      >
+                        <ListItemIcon>{icon}</ListItemIcon>
+                        <ListItemText primary={label} />
+                      </ListItemButton>
                     </ListItem>
                   </Fragment>
                 ))}
@@ -426,12 +429,15 @@ export const Header = () => {
                 <List subheader={<ListSubheader>Admin</ListSubheader>}>
                   {pageListAdmin.map(({ icon, label, path }) => (
                     <ListItem disablePadding key={path}>
-                      <Link href={path} onClick={handleDrawerClose}>
-                        <ListItemButton selected={pathname === path}>
-                          <ListItemIcon>{icon}</ListItemIcon>
-                          <ListItemText primary={label} />
-                        </ListItemButton>
-                      </Link>
+                      <ListItemButton
+                        component={Link}
+                        href={path}
+                        onClick={handleDrawerClose}
+                        selected={pathname === path}
+                      >
+                        <ListItemIcon>{icon}</ListItemIcon>
+                        <ListItemText primary={label} />
+                      </ListItemButton>
                     </ListItem>
                   ))}
                 </List>
@@ -443,12 +449,15 @@ export const Header = () => {
                 <List subheader={<ListSubheader>Tools</ListSubheader>}>
                   {permissionPages.map(({ icon, label, path }) => (
                     <ListItem disablePadding key={path}>
-                      <Link href={path} onClick={handleDrawerClose}>
-                        <ListItemButton selected={pathname === path}>
-                          <ListItemIcon>{icon}</ListItemIcon>
-                          <ListItemText primary={label} />
-                        </ListItemButton>
-                      </Link>
+                      <ListItemButton
+                        component={Link}
+                        href={path}
+                        onClick={handleDrawerClose}
+                        selected={pathname === path}
+                      >
+                        <ListItemIcon>{icon}</ListItemIcon>
+                        <ListItemText primary={label} />
+                      </ListItemButton>
                     </ListItem>
                   ))}
                 </List>
@@ -478,6 +487,7 @@ export const Header = () => {
                             </ListItemButton>
                           </ListItem>
                           <Collapse
+                            component="li"
                             in={isGroupOpen}
                             timeout="auto"
                             unmountOnExit
@@ -485,15 +495,16 @@ export const Header = () => {
                             <List disablePadding>
                               {children.map(({ icon, label, path }) => (
                                 <ListItem disablePadding key={path}>
-                                  <Link href={path} onClick={handleDrawerClose}>
-                                    <ListItemButton
-                                      selected={pathname === path}
-                                      sx={{ pl: 4 }}
-                                    >
-                                      <ListItemIcon>{icon}</ListItemIcon>
-                                      <ListItemText primary={label} />
-                                    </ListItemButton>
-                                  </Link>
+                                  <ListItemButton
+                                    component={Link}
+                                    href={path}
+                                    onClick={handleDrawerClose}
+                                    selected={pathname === path}
+                                    sx={{ pl: 4 }}
+                                  >
+                                    <ListItemIcon>{icon}</ListItemIcon>
+                                    <ListItemText primary={label} />
+                                  </ListItemButton>
                                 </ListItem>
                               ))}
                             </List>
@@ -504,12 +515,15 @@ export const Header = () => {
 
                     return (
                       <ListItem disablePadding key={label}>
-                        <Link href={path} onClick={handleDrawerClose}>
-                          <ListItemButton selected={pathname === path}>
-                            <ListItemIcon>{icon}</ListItemIcon>
-                            <ListItemText primary={label} />
-                          </ListItemButton>
-                        </Link>
+                        <ListItemButton
+                          component={Link}
+                          href={path}
+                          onClick={handleDrawerClose}
+                          selected={pathname === path}
+                        >
+                          <ListItemIcon>{icon}</ListItemIcon>
+                          <ListItemText primary={label} />
+                        </ListItemButton>
                       </ListItem>
                     );
                   })}
@@ -529,33 +543,36 @@ export const Header = () => {
                 }
               >
                 <ListItem disablePadding>
-                  <Link href="/sign-in">
-                    <ListItemButton
-                      onClick={() => {
-                        handleSignOut();
-                        handleDrawerClose();
-                      }}
-                    >
-                      <ListItemIcon>
-                        <LogoutIcon />
-                      </ListItemIcon>
-                      <ListItemText>Sign out</ListItemText>
-                    </ListItemButton>
-                  </Link>
+                  <ListItemButton
+                    component={Link}
+                    href="/sign-in"
+                    onClick={() => {
+                      handleSignOut();
+                      handleDrawerClose();
+                    }}
+                  >
+                    <ListItemIcon>
+                      <LogoutIcon />
+                    </ListItemIcon>
+                    <ListItemText>Sign out</ListItemText>
+                  </ListItemButton>
                 </ListItem>
               </List>
             ) : (
               // unauthenticated nav
               <List>
                 <ListItem disablePadding>
-                  <Link href="/sign-in" onClick={handleDrawerClose}>
-                    <ListItemButton selected={pathname === "/sign-in"}>
-                      <ListItemIcon>
-                        <LoginIcon />
-                      </ListItemIcon>
-                      <ListItemText>Sign in</ListItemText>
-                    </ListItemButton>
-                  </Link>
+                  <ListItemButton
+                    component={Link}
+                    href="/sign-in"
+                    onClick={handleDrawerClose}
+                    selected={pathname === "/sign-in"}
+                  >
+                    <ListItemIcon>
+                      <LoginIcon />
+                    </ListItemIcon>
+                    <ListItemText>Sign in</ListItemText>
+                  </ListItemButton>
                 </ListItem>
               </List>
             )}

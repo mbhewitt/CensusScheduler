@@ -74,6 +74,7 @@
     "@types/react-color": "^3.0.13",
     "@types/react-dom": "^19.1.9",
     "@types/sanitize-html": "^2.16.2",
+    "axe-core": "^4.10.0",
     "eslint": "^9.36.0",
     "eslint-config-next": "^16.1.1",
     "eslint-config-prettier": "^10.1.8",

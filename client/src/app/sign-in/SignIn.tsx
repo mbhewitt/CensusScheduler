@@ -16,8 +16,10 @@ import {
   IconButton,
   Stack,
   TextField,
+  Typography,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
+import { visuallyHidden } from "@mui/utils";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSnackbar } from "notistack";
 import { useContext, useEffect, useState } from "react";
@@ -209,7 +211,10 @@ export const SignIn = () => {
   // ------------------------------------------------------------
   return (
     <>
-      <Container component="main" sx={{ pt: 3 }}>
+      <Container sx={{ pt: 3 }}>
+        <Typography component="h1" sx={visuallyHidden}>
+          Sign in
+        </Typography>
         <Card
           sx={{
             margin: "auto",
@@ -300,6 +305,8 @@ export const SignIn = () => {
                     }}
                   />
                   <IconButton
+                    aria-label="Show passcode"
+                    aria-pressed={isPasscodeVisible}
                     onClick={() => setIsPasscodeVisible((prev) => !prev)}
                   >
                     {isPasscodeVisible ? (

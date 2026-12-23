@@ -10,8 +10,10 @@ import {
   CircularProgress,
   Container,
   Stack,
+  Typography,
   useTheme,
 } from "@mui/material";
+import { visuallyHidden } from "@mui/utils";
 import { useSnackbar } from "notistack";
 import { useEffect, useRef, useState } from "react";
 import { CirclePicker } from "react-color";
@@ -256,13 +258,15 @@ export const Doodle = () => {
   return (
     <>
       <Container
-        component="main"
         sx={{
           display: "flex",
           flexDirection: "column",
           mt: 3,
         }}
       >
+        <Typography component="h1" sx={visuallyHidden}>
+          Doodle
+        </Typography>
         <Box
           component="section"
           sx={{

@@ -79,7 +79,7 @@ export const Drafts = () => {
         }}
         text="Drafts"
       />
-      <Container component="main" sx={{ mb: 6 }}>
+      <Container sx={{ mb: 6 }}>
         <Typography sx={{ mb: 2 }}>
           Changes to shift types, positions, categories, shift times, roles,
           publishing windows and published forms wait here until a form editor

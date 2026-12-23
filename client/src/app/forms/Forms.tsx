@@ -83,14 +83,14 @@ export const Forms = () => {
         }}
         text="Forms"
       />
-      <Container component="main" sx={{ mb: 6 }}>
+      <Container sx={{ mb: 6 }}>
         <Table size="small" sx={{ mb: 3 }}>
           <TableHead>
             <TableRow>
               <TableCell>Year</TableCell>
               <TableCell>Form</TableCell>
               <TableCell>Status</TableCell>
-              <TableCell />
+              <TableCell>Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>

@@ -138,6 +138,7 @@ export const ShiftCategories = () => {
           sx={{ backgroundColor: colorMapDisplay[departmentName] }}
         />,
         <MoreMenu
+          label={`More actions for ${categoryName}`}
           Icon={<MoreHorizIcon />}
           key={`${categoryId}-menu`}
           MenuList={
@@ -202,7 +203,7 @@ export const ShiftCategories = () => {
         }}
         text="Shift categories"
       />
-      <Container component="main">
+      <Container>
         <DraftBanner prefix={"/api/shifts/categories"} />
         <Box component="section">
           <Stack direction="row" justifyContent="flex-end" sx={{ mb: 2 }}>

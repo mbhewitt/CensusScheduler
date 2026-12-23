@@ -702,6 +702,7 @@ export const ShiftTypesForm = ({
                     }}
                   >
                     <IconButton
+                      aria-label={`Remove position ${positionItem.name}`}
                       onClick={() => {
                         handlePositionRemove(
                           positionIndex,
@@ -922,6 +923,7 @@ export const ShiftTypesForm = ({
                       size={3}
                     >
                       <IconButton
+                        aria-label={`Edit time ${formatDateName(timeItem.date)} ${timeItem.startTime}`}
                         onClick={() => {
                           setDialogCurrent({
                             dialogItem: DialogList.TimeUpdate,
@@ -934,6 +936,7 @@ export const ShiftTypesForm = ({
                         <EditIcon />
                       </IconButton>
                       <IconButton
+                        aria-label={`Remove time ${formatDateName(timeItem.date)} ${timeItem.startTime}`}
                         onClick={() => {
                           handleTimeRemove(
                             timeIndex,

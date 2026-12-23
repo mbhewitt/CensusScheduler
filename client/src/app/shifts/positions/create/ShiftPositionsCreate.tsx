@@ -144,7 +144,7 @@ export const ShiftPositionsCreate = () => {
         }}
         text="Create shift position"
       />
-      <Container component="main">
+      <Container>
         <Box component="section">
           <BreadcrumbsNav>
             <Link href="/shifts/positions">

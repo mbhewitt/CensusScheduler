@@ -602,7 +602,7 @@ export const DataEntry = () => {
         }}
         text="Data entry"
       />
-      <Container component="main" sx={{ py: 2 }}>
+      <Container sx={{ py: 2 }}>
         {!data.keyReady ? (
           <Alert severity="info">
             Data entry isn&apos;t set up on this server yet.

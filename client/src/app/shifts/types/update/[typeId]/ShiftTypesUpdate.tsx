@@ -335,7 +335,7 @@ export const ShiftTypesUpdate = ({ typeId }: IShiftTypesUpdateProps) => {
         }}
         text="Update shift type"
       />
-      <Container component="main">
+      <Container>
         <DraftBanner prefix={`/api/shifts/types/${typeId}`} />
         <Box component="section">
           <BreadcrumbsNav>

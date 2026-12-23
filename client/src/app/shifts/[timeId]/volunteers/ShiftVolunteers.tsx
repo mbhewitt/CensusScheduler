@@ -566,6 +566,12 @@ export const ShiftVolunteers = ({
         // (getCheckInType !== SHIFT_FUTURE); before that it's meaningless.
         isCheckInAvailable ? (
           <Switch
+            slotProps={{
+              input: {
+                "aria-label": `${playaName} "${worldName}" checked in`,
+                role: "switch",
+              },
+            }}
             checked={isCheckedIn}
             onChange={(event) =>
               handleCheckInToggle({
@@ -630,19 +636,21 @@ export const ShiftVolunteers = ({
         row.push(
           (can.remove || isSelfRemoveAvailable(shiftboardId)) && (
             <MoreMenu
+              label={`More actions for ${playaName} "${worldName}"`}
               Icon={<MoreHorizIcon />}
               key={`${shiftboardId}-menu`}
               MenuList={
                 <MenuList>
                   {isAdmin && (
-                    <Link href={`/volunteers/${shiftboardId}/info`}>
-                      <MenuItem>
-                        <ListItemIcon>
-                          <ManageAccountsIcon />
-                        </ListItemIcon>
-                        <ListItemText>View account</ListItemText>
-                      </MenuItem>
-                    </Link>
+                    <MenuItem
+                      component={Link}
+                      href={`/volunteers/${shiftboardId}/info`}
+                    >
+                      <ListItemIcon>
+                        <ManageAccountsIcon />
+                      </ListItemIcon>
+                      <ListItemText>View account</ListItemText>
+                    </MenuItem>
                   )}
                   <MenuItem
                     onClick={() => {
@@ -697,7 +705,7 @@ export const ShiftVolunteers = ({
         }}
         text="Shift Detail"
       />
-      <Container component="main">
+      <Container>
         <DraftBanner
           prefix={`/api/shifts/types/${dataShiftVolunteersItem.shift.typeId}/times/${timeIdParam}`}
         />
@@ -1034,6 +1042,12 @@ export const ShiftVolunteers = ({
                       <Stack alignItems="center" direction="row">
                         {isCheckInAvailable && (
                           <Switch
+                            slotProps={{
+                              input: {
+                                "aria-label": `${playaName} "${worldName}" checked in`,
+                                role: "switch",
+                              },
+                            }}
                             checked={isCheckedIn}
                             onChange={(event) =>
                               handleCheckInToggle({
@@ -1086,6 +1100,7 @@ export const ShiftVolunteers = ({
                         {(can.remove ||
                           isSelfRemoveAvailable(shiftboardId)) && (
                           <MoreMenu
+                            label={`More actions for ${playaName} "${worldName}"`}
                             Icon={<MoreHorizIcon />}
                             MenuList={
                               <MenuList>

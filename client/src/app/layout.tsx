@@ -24,8 +24,27 @@ const rockwellFont = localFont({
   display: "swap",
   src: "./fonts/rockwell-regular.ttf",
 });
+// Keyboard focus (WCAG 2.4.7): a dark ring with a white halo, so it shows on
+// white, beige, pink and the dark header and footer alike. Text fields keep
+// their own focus border.
+const FOCUS_RING = {
+  outline: "3px solid #2f2f2f !important",
+  outlineOffset: "0px",
+  boxShadow: "0 0 0 6px #fff !important",
+};
 const theme = createTheme({
   components: {
+    // MUI's accordion headings are h3 by default, which skips a level under the
+    // page's h1
+    MuiAccordion: {
+      defaultProps: {
+        slotProps: {
+          heading: { component: "h2" },
+          // no landmark per panel: they were nameless and all alike
+          region: { role: "group" },
+        },
+      },
+    },
     MuiAlert: {
       styleOverrides: {
         root: {
@@ -92,9 +111,31 @@ const theme = createTheme({
         }),
       },
     },
+    // names for spinners and bars that don't give their own
+    MuiCircularProgress: { defaultProps: { "aria-label": "Loading" } },
+    MuiLinearProgress: { defaultProps: { "aria-label": "Progress" } },
     MuiCssBaseline: {
       styleOverrides: {
         "*": { boxSizing: "border-box" },
+        "html a:focus-visible, html button:focus-visible, html summary:focus-visible, html [tabindex='0']:focus-visible, html .Mui-focusVisible":
+          FOCUS_RING,
+        // drawer, menu, tab and card rows sit in boxes that clip an outer ring
+        "html .MuiListItemButton-root.Mui-focusVisible, html .MuiMenuItem-root.Mui-focusVisible, html .MuiTab-root.Mui-focusVisible, html .MuiAccordionSummary-root.Mui-focusVisible, html .MuiCardActionArea-root.Mui-focusVisible":
+          {
+            outlineOffset: "-3px",
+            boxShadow: "inset 0 0 0 6px #fff !important",
+          },
+        // Reduced motion (WCAG 2.3.3): one rule for the whole app, games
+        // included. Progress spinners and bars keep moving: they are status.
+        "@media (prefers-reduced-motion: reduce)": {
+          "*:not([class*='MuiCircularProgress'], [class*='MuiLinearProgress']), *::before, *::after":
+            {
+              animationDuration: "0.01ms !important",
+              animationIterationCount: "1 !important",
+              scrollBehavior: "auto !important",
+              transitionDuration: "0.01ms !important",
+            },
+        },
         html: {
           backgroundImage: "linear-gradient(#f7f2eb 0%, #bc9958 100%)",
         },
@@ -109,7 +150,8 @@ const theme = createTheme({
         a: {
           color: "inherit",
           textDecoration: "none",
-          p: {
+          // cards and buttons that are links are not text links
+          "&:not(.MuiButtonBase-root) p": {
             textDecoration: "underline",
           },
         },
@@ -172,6 +214,10 @@ const theme = createTheme({
         },
       },
     },
+    // one link style (UX-52): the same pink underline as links in paragraphs
+    MuiLink: {
+      defaultProps: { color: "secondary" },
+    },
     MuiListItemButton: {
       styleOverrides: {
         root: {
@@ -195,6 +241,15 @@ const theme = createTheme({
       },
     },
     MuiTypography: {
+      defaultProps: {
+        // MUI renders these as h5/h6, which skips heading levels
+        variantMapping: {
+          h5: "h2",
+          h6: "h2",
+          subtitle1: "p",
+          subtitle2: "p",
+        },
+      },
       styleOverrides: {
         root: ({ theme }) => ({
           color: theme.palette.primary.main,
@@ -203,6 +258,9 @@ const theme = createTheme({
     },
   },
   palette: {
+    // MUI's defaults put white chip text under 4.5:1
+    info: { main: "#0277bd" },
+    warning: { main: "#b45309" },
     primary: {
       main: COLOR_BURNING_MAN_BROWN,
     },

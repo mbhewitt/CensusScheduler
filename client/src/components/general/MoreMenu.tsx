@@ -3,10 +3,16 @@ import { ReactElement, useState } from "react";
 
 interface IMoreMenuProps {
   Icon: ReactElement;
+  // the button's accessible name: say which row it acts on
+  label?: string;
   MenuList: ReactElement;
 }
 
-export const MoreMenu = ({ Icon, MenuList }: IMoreMenuProps) => {
+export const MoreMenu = ({
+  Icon,
+  label = "More actions",
+  MenuList,
+}: IMoreMenuProps) => {
   // state
   // ------------------------------------------------------------
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -24,7 +30,9 @@ export const MoreMenu = ({ Icon, MenuList }: IMoreMenuProps) => {
   // ------------------------------------------------------------
   return (
     <>
-      <IconButton onClick={handleMenuOpen}>{Icon}</IconButton>
+      <IconButton aria-label={label} onClick={handleMenuOpen}>
+        {Icon}
+      </IconButton>
       <Menu
         anchorEl={anchorEl}
         anchorOrigin={{ horizontal: "right", vertical: "bottom" }}

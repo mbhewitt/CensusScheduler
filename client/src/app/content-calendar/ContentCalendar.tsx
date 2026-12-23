@@ -92,7 +92,7 @@ export const ContentCalendar = () => {
         }}
         text="Content calendar"
       />
-      <Container component="main" sx={{ mb: 6 }}>
+      <Container sx={{ mb: 6 }}>
         {error ? (
           <Typography>
             Only content editors, form editors and Admins use the calendar.
@@ -130,7 +130,7 @@ export const ContentCalendar = () => {
                   <TableCell>What</TableCell>
                   <TableCell>Owner</TableCell>
                   <TableCell>Status</TableCell>
-                  <TableCell />
+                  <TableCell>Actions</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>

@@ -194,7 +194,7 @@ export const RichEditor = forwardRef<
     <RichTextEditor
       {...props}
       editorProps={{
-        attributes: { spellcheck: "true" },
+        attributes: { "aria-label": "Text editor", spellcheck: "true" },
         handleDrop: (view, event) => {
           const files = imageFiles(event.dataTransfer?.files);
           if (!files.length) return false;

@@ -15,7 +15,7 @@ export const ErrorPage = () => {
         }}
         text="Error"
       />
-      <Container component="main">
+      <Container>
         <ErrorAlert />
       </Container>
     </>

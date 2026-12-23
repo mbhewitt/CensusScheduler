@@ -1,3 +1,4 @@
+import { Box } from "@mui/material";
 import { ReactNode, useContext, useEffect } from "react";
 
 import { DeveloperCard } from "@/components/layout/developer-card";
@@ -43,9 +44,43 @@ export const Layout = ({ children }: ILayoutProps) => {
   // ------------------------------------------------------------
   return (
     <>
+      <Box
+        component="a"
+        href="#main-content"
+        sx={{
+          // off screen until a keyboard user tabs to it
+          bgcolor: "common.white",
+          color: "common.black",
+          fontWeight: 700,
+          left: 8,
+          position: "fixed",
+          px: 2,
+          py: 1.5,
+          top: -100,
+          zIndex: "tooltip",
+          "&:focus": { top: 8 },
+        }}
+      >
+        Skip to content
+      </Box>
       <Header />
-      <ReadOnlyBanner />
-      {children}
+      {/* the one main landmark: pages must not add their own */}
+      <Box
+        component="main"
+        id="main-content"
+        sx={{
+          display: "flex",
+          flex: 1,
+          flexDirection: "column",
+          outline: "none",
+          // the fixed header would otherwise cover the top when skipping here
+          scrollMarginTop: "64px",
+        }}
+        tabIndex={-1}
+      >
+        <ReadOnlyBanner />
+        {children}
+      </Box>
       <Footer />
       {(isAccountTypeEnabled || isDateTimeEnabled) && <DeveloperCard />}
     </>

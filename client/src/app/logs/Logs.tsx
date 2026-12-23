@@ -89,7 +89,7 @@ export const Logs = () => {
         }}
         text="Logs"
       />
-      <Container component="main" sx={{ mb: 6 }}>
+      <Container sx={{ mb: 6 }}>
         <Tabs onChange={(_, v) => setKind(v)} sx={{ mb: 2 }} value={kind}>
           <Tab label="Access" value="access" />
           <Tab label="Telemetry" value="telemetry" />

@@ -158,8 +158,8 @@ export const TrainingConfirmation = ({ code }: ITrainingConfirmationProps) => {
 
   if (data.pagesLeft?.length) {
     return (
-      <Container component="main" sx={{ py: 4 }}>
-        <Typography component="h2" sx={{ mb: 1 }} variant="h5">
+      <Container sx={{ py: 4 }}>
+        <Typography component="h1" sx={{ mb: 1 }} variant="h5">
           Almost there: finish {training.name} first.
         </Typography>
         <Typography sx={{ mb: 2 }}>
@@ -183,7 +183,7 @@ export const TrainingConfirmation = ({ code }: ITrainingConfirmationProps) => {
         }}
         text="Training confirmation"
       />
-      <Container component="main">
+      <Container>
         <Box component="section">
           <Card>
             <CardContent>

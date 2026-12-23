@@ -406,18 +406,17 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
       }
       const actionsMenu = (
         <MoreMenu
+          label={`More actions for ${positionName}`}
           Icon={<MoreHorizIcon />}
           key={`${shiftboardId}-menu`}
           MenuList={
             <MenuList>
-              <Link href={`/shifts/${timeId}/volunteers`}>
-                <MenuItem>
-                  <ListItemIcon>
-                    <Groups3Icon />
-                  </ListItemIcon>
-                  <ListItemText>View volunteers</ListItemText>
-                </MenuItem>
-              </Link>
+              <MenuItem component={Link} href={`/shifts/${timeId}/volunteers`}>
+                <ListItemIcon>
+                  <Groups3Icon />
+                </ListItemIcon>
+                <ListItemText>View volunteers</ListItemText>
+              </MenuItem>
               <MenuItem
                 disabled={!isVolunteerRemoveAvailable}
                 onClick={() => {
@@ -485,6 +484,12 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
         positionName,
         positionCell,
         <Switch
+          slotProps={{
+            input: {
+              "aria-label": `Checked in for ${positionName}`,
+              role: "switch",
+            },
+          }}
           checked={isCheckedIn}
           disabled={!isCheckInAvailable}
           onChange={(event) =>
@@ -508,6 +513,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
         // then display volunteer shift review and volunteer menu
         canReview ? (
           <IconButton
+            aria-label="Review"
             onClick={() => {
               setDialogCurrent({
                 dialogItem: DialogList.Review,
@@ -685,6 +691,12 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                     <Stack alignItems="center" direction="row">
                       {isOnPlaya && (
                         <Switch
+                          slotProps={{
+                            input: {
+                              "aria-label": `Checked in for ${positionName}`,
+                              role: "switch",
+                            },
+                          }}
                           checked={isCheckedIn}
                           disabled={!isCheckInAvailable}
                           onChange={(event) =>
@@ -705,6 +717,7 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                       )}
                       {canReview && (
                         <IconButton
+                          aria-label="Review"
                           onClick={() => {
                             setDialogCurrent({
                               dialogItem: DialogList.Review,
@@ -735,17 +748,19 @@ export const VolunteerShifts = ({ shiftboardId }: IVolunteerShiftsProps) => {
                         </IconButton>
                       )}
                       <MoreMenu
+                        label={`More actions for ${positionName}`}
                         Icon={<MoreHorizIcon />}
                         MenuList={
                           <MenuList>
-                            <Link href={`/shifts/${timeId}/volunteers`}>
-                              <MenuItem>
-                                <ListItemIcon>
-                                  <Groups3Icon />
-                                </ListItemIcon>
-                                <ListItemText>View volunteers</ListItemText>
-                              </MenuItem>
-                            </Link>
+                            <MenuItem
+                              component={Link}
+                              href={`/shifts/${timeId}/volunteers`}
+                            >
+                              <ListItemIcon>
+                                <Groups3Icon />
+                              </ListItemIcon>
+                              <ListItemText>View volunteers</ListItemText>
+                            </MenuItem>
                             <MenuItem
                               disabled={!isVolunteerRemoveAvailable}
                               onClick={() => {

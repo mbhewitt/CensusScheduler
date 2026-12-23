@@ -127,7 +127,7 @@ const PrintSection = ({
     <Typography component="h2" sx={{ pl: 2, pt: 2 }} variant="h5">
       {title}
     </Typography>
-    <List>
+    <List component="div">
       {items.map(({ description, icon, label, path }) => (
         <ListItemButton
           component="a"
@@ -160,7 +160,7 @@ export const Printing = () => {
         }}
         text="Printing"
       />
-      <Container component="main" sx={{ mb: 6 }}>
+      <Container sx={{ mb: 6 }}>
         <Typography sx={{ mb: 2 }}>
           Printable PDFs generated from live signup data. Each link opens the
           current version — print as close to the shift as possible.

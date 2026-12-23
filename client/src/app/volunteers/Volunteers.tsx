@@ -250,7 +250,7 @@ export const Volunteers = () => {
         }}
         text="Volunteers"
       />
-      <Container component="main">
+      <Container>
         <Box component="section">
           <DataTable
             columnList={columnList}

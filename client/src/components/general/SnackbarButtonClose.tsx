@@ -50,7 +50,10 @@ const SnackbarButtonClose = ({ snackbarKey }: ISnackbarButtonCloseProps) => {
           <ContentCopyIcon sx={{ color: theme.palette.common.white }} />
         </IconButton>
       )}
-      <IconButton onClick={() => closeSnackbar(snackbarKey)}>
+      <IconButton
+        aria-label="Dismiss message"
+        onClick={() => closeSnackbar(snackbarKey)}
+      >
         <CloseIcon sx={{ color: theme.palette.common.white }} />
       </IconButton>
     </>

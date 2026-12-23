@@ -199,7 +199,7 @@ export const ShiftPositionsUpdate = ({
         }}
         text="Update shift position"
       />
-      <Container component="main">
+      <Container>
         <DraftBanner prefix={`/api/shifts/positions/${positionId}`} />
         <Box component="section">
           <BreadcrumbsNav>

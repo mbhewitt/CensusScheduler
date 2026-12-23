@@ -95,18 +95,17 @@ export const ShiftPositions = () => {
     return [
       name,
       <MoreMenu
+        label={`More actions for ${name}`}
         Icon={<MoreHorizIcon />}
         key={`${id}-menu`}
         MenuList={
           <MenuList>
-            <Link href={`/shifts/positions/update/${id}`}>
-              <MenuItem>
-                <ListItemIcon>
-                  <EditIcon />
-                </ListItemIcon>
-                <ListItemText>Update shift position</ListItemText>
-              </MenuItem>
-            </Link>
+            <MenuItem component={Link} href={`/shifts/positions/update/${id}`}>
+              <ListItemIcon>
+                <EditIcon />
+              </ListItemIcon>
+              <ListItemText>Update shift position</ListItemText>
+            </MenuItem>
             <MenuItem
               onClick={() => {
                 setDialogCurrent({
@@ -145,7 +144,7 @@ export const ShiftPositions = () => {
         }}
         text="Shift positions"
       />
-      <Container component="main">
+      <Container>
         <DraftBanner prefix={"/api/shifts/positions"} />
         <Box component="section">
           <Stack direction="row" justifyContent="flex-end" sx={{ mb: 2 }}>

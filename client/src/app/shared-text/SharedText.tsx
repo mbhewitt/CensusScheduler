@@ -22,7 +22,7 @@ export const SharedText = () => (
       }}
       text="Shared text"
     />
-    <Container component="main" sx={{ mb: 6 }}>
+    <Container sx={{ mb: 6 }}>
       <Card sx={{ mb: 2 }}>
         <CardContent>
           <Typography component="h2" sx={{ mb: 1 }} variant="h6">

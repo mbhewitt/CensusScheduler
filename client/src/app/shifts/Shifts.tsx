@@ -390,7 +390,7 @@ export const Shifts = () => {
         }}
         text="Shifts"
       />
-      <Container component="main">
+      <Container>
         <Box component="section">
           <DataTable
             columnList={columnList}
