@@ -34,7 +34,6 @@ import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 
-import { CalendarLink } from "@/app/volunteers/[shiftboardId]/account/CalendarLink";
 import { PasscodeDialogUpdate } from "@/app/volunteers/[shiftboardId]/account/PasscodeDialogUpdate";
 import { VolunteerShifts } from "@/app/volunteers/[shiftboardId]/account/VolunteerShifts";
 import { BreadcrumbsNav } from "@/components/general/BreadcrumbsNav";
@@ -368,8 +367,6 @@ export const Account = ({ shiftboardId }: IAccountProps) => {
         <Box component="section">
           <VolunteerShifts shiftboardId={shiftboardId} />
         </Box>
-
-        <CalendarLink shiftboardId={shiftboardId} />
 
         {/* admin */}
         {isAdmin && (

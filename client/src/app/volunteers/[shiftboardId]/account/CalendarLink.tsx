@@ -14,8 +14,9 @@ import useSWR from "swr";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
-// #798: a private link a calendar app can subscribe to. Shown only when the
-// server says this is your own account and the feature is on.
+// #798: a private link a calendar app can subscribe to, in the My profile
+// pop-up. Shown only when the server says this is your own account and the
+// feature is on.
 export const CalendarLink = ({ shiftboardId }: { shiftboardId: number }) => {
   const api = `/api/volunteers/${shiftboardId}/account/calendar`;
   const { data, mutate } = useSWR<{ available: boolean; hasLink: boolean }>(
@@ -43,7 +44,7 @@ export const CalendarLink = ({ shiftboardId }: { shiftboardId: number }) => {
   };
 
   return (
-    <Box component="section">
+    <Box component="section" sx={{ mt: 3 }}>
       <Typography component="h2" variant="h4" sx={{ mb: 2 }}>
         Calendar link
       </Typography>
