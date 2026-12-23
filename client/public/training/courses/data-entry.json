@@ -86,19 +86,23 @@
             },
             {
               "type": "paragraph",
-              "text": "1. Do not guess. Ask questions anytime! The Shift Lead and fellow Wizzes are excellent sources of information and expertise; rely on them. We must be able to ensure data reliability or nothing we do here at Census matters."
+              "text": "1. Do not guess. Ask questions anytime! The Shift Lead and fellow Wizzes are excellent sources of information and expertise; rely on them. We must be able to ensure data reliability or nothing we do here at Census matters.",
+              "key": "steps"
             },
             {
               "type": "paragraph",
-              "text": "2. Accuracy is more important than speed. It is vital that the data on a sampling form be entered accurately and carefully. The focus should be on accurate data entry and frequent double-checking, not on maximizing typing speed and efficiency."
+              "text": "2. Accuracy is more important than speed. It is vital that the data on a sampling form be entered accurately and carefully. The focus should be on accurate data entry and frequent double-checking, not on maximizing typing speed and efficiency.",
+              "key": "steps"
             },
             {
               "type": "paragraph",
-              "text": "3. Save early and often. Power can be unreliable on playa, and crashing computers can cause problems. Regular file saves prevent frustration and data loss!"
+              "text": "3. Save early and often. Power can be unreliable on playa, and crashing computers can cause problems. Regular file saves prevent frustration and data loss!",
+              "key": "steps"
             },
             {
               "type": "paragraph",
-              "text": "4. Self-care is non-negotiable. This is still the desert, and both Wizzes and the Shift Lead have signed up for several hours of sitting. Drink water, stretch, have a snack, take a bio break if needed. The Census Lab has water and snacks available, too."
+              "text": "4. Self-care is non-negotiable. This is still the desert, and both Wizzes and the Shift Lead have signed up for several hours of sitting. Drink water, stretch, have a snack, take a bio break if needed. The Census Lab has water and snacks available, too.",
+              "key": "steps"
             }
           ],
           "updatedAt": "2026-07-04T22:12:03Z"
@@ -172,7 +176,8 @@
             },
             {
               "type": "paragraph",
-              "text": "Clicker number on each form should be a multiple of the shift’s interval number"
+              "text": "Clicker number on each form should be a multiple of the shift’s interval number",
+              "key": "numbers"
             },
             {
               "type": "paragraph",
@@ -180,11 +185,13 @@
             },
             {
               "type": "paragraph",
-              "text": "The clicker number on the last form should match the final clicker count on the envelope label"
+              "text": "The clicker number on the last form should match the final clicker count on the envelope label",
+              "key": "numbers"
             },
             {
               "type": "paragraph",
-              "text": "If any errors occurred during sampling, it’s important to know that before beginning data entry. Any questions or inconsistencies should be reported to the Shift Lead, as you review forms, before data entry begins."
+              "text": "If any errors occurred during sampling, it’s important to know that before beginning data entry. Any questions or inconsistencies should be reported to the Shift Lead, as you review forms, before data entry begins.",
+              "key": "call"
             }
           ],
           "updatedAt": "2026-07-04T22:12:03Z"
@@ -328,6 +335,26 @@
             {
               "type": "paragraph",
               "text": "Your Shift Lead will give you a new envelope of data. If the shift is almost over, you should not open a new envelope - it is important that each envelope be processed during a single data entry shift, to prevent confusion. In this case your Shift Lead may ask you to take some forms from another Data Entry Wiz. If this happens, you enter the data on your own spreadsheet and both Wizzes names go on the completion label."
+            },
+            {
+              "type": "scenario",
+              "situation": "For where they live, a participant circled option 5, \"Outside of the US - Other\", and wrote only \"Georgia\".",
+              "choices": [
+                {
+                  "text": "Change it to 3 (US - Other State) and type 3georgia.",
+                  "outcome": "If they meant the country, the data is now wrong, and nothing shows that it was changed."
+                },
+                {
+                  "text": "Type 5georgia: the number they chose, plus what they wrote.",
+                  "outcome": "The entry records exactly what is on the form.",
+                  "best": true
+                },
+                {
+                  "text": "Type a single period because the answer is unclear.",
+                  "outcome": "A period means there was no answer, so what they did write is lost."
+                }
+              ],
+              "why": "Correct a choice only when there is absolutely no ambiguity, for example \"Atlanta, Georgia, US\". Georgia is both a country and a US state, so keep the number the participant chose. Do not guess: ask your Shift Lead if you are unsure."
             }
           ],
           "updatedAt": "2026-07-04T22:12:03Z"
