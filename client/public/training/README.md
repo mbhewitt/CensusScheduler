@@ -103,7 +103,8 @@ Every **node** (overview, section, lesson, quiz) has the same base shape:
   "title": "Gear Up for Your Shift",
   "position": 1,
   "image": "/training/assets/e883f294-Copy_of_68252_307_273.png",  // or null
-  "audio": [{ "name": "...", "src": "/training/assets/....mp3" }],
+  "audio": [{ "name": "...", "src": "/training/assets/....mp3",
+              "transcript": "The words of the clip" }],   // give every clip one
   "attachments": [{ "name": "...", "href": "..." }],
   "blocks": [ /* see below */ ],
   "updatedAt": "2026-07-08T16:44:27Z"

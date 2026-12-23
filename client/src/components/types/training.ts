@@ -37,7 +37,8 @@ export interface INode {
   title: string;
   position: number;
   image: string | null;
-  audio: { name: string; src: string }[];
+  // transcript = the clip's text version
+  audio: { name: string; src: string; transcript?: string }[];
   attachments: { name: string; href: string }[];
   blocks: IBlock[];
   updatedAt: string;
