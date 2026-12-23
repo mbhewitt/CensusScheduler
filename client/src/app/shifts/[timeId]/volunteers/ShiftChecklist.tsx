@@ -110,9 +110,27 @@ export const ShiftChecklist = ({ timeId }: { timeId: number }) => {
                     Last time ({dayjs(data.previous.startTime).format("ddd MMM D, HH:mm")}):{" "}
                     {last.done} of {last.total} ticked.
                   </Typography>
+                  {/* closed: the list can be most of the checklist */}
                   {last.done > 0 && last.missed.length > 0 && (
-                    <Typography color="text.secondary" variant="body2">
-                      Not ticked: {last.missed.join("; ")}
+                    <Typography
+                      color="text.secondary"
+                      component="details"
+                      variant="body2"
+                    >
+                      <Box
+                        component="summary"
+                        sx={{ cursor: "pointer", py: 1.5 }}
+                      >
+                        {last.missed.length === 1
+                          ? "1 step"
+                          : `${last.missed.length} steps`}{" "}
+                        not ticked
+                      </Box>
+                      <ul>
+                        {last.missed.map((text) => (
+                          <li key={text}>{text}</li>
+                        ))}
+                      </ul>
                     </Typography>
                   )}
                 </Box>
