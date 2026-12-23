@@ -8,6 +8,7 @@ import {
   UploadFile as UploadFileIcon,
 } from "@mui/icons-material";
 import {
+  Alert,
   Box,
   Button,
   Chip,
@@ -41,6 +42,7 @@ import type {
   IResSapPool,
   ISapPerson,
 } from "@/components/types/sap";
+import { downloadCsv } from "@/utils/csv";
 import { fetcherGet } from "@/utils/fetcher";
 
 const PEOPLE_URL = "/api/saps/people";
@@ -54,6 +56,15 @@ const rowKey = (p: ISapPerson) =>
 
 const targetBody = (p: ISapPerson) =>
   p.shiftboardId != null ? { shiftboardId: p.shiftboardId } : { email: p.email };
+
+// #652: a pass dated on or after the first shift that earns it gets them in too
+// late (usually because they signed up for an earlier shift after assigning).
+const isLate = (p: ISapPerson) =>
+  Boolean(
+    p.assignment &&
+      p.firstShiftDate &&
+      p.assignment.sapDate >= p.firstShiftDate,
+  );
 
 async function readError(res: Response): Promise<string> {
   try {
@@ -118,6 +129,19 @@ export const Saps = () => {
   if (!peopleData) return <Loading />;
 
   const { availableDates, people, burnYear } = peopleData;
+
+  const late = people.filter(isLate);
+  const downloadLate = () =>
+    downloadCsv(`sap-dates-too-late-${burnYear}.csv`, [
+      ["name", "world_name", "first_shift", "sap_date", "sap_status"],
+      ...late.map((p) => [
+        p.name,
+        p.worldName,
+        p.firstShiftDate,
+        p.assignment!.sapDate,
+        p.assignment!.status === "received" ? "delivered" : "assigned",
+      ]),
+    ]);
 
   const setRowBusy = (key: string, value: boolean) =>
     setBusy((b) => ({ ...b, [key]: value }));
@@ -352,6 +376,31 @@ export const Saps = () => {
         <Typography variant="h5" sx={{ mb: 1 }}>
           People
         </Typography>
+        {/* #514: what the columns and colours mean */}
+        <Typography color="text.secondary" sx={{ mb: 1 }} variant="body2">
+          Green rows have met every SAP requirement, red rows are still missing
+          some, grey rows are not earning a SAP from us. Under SAP date,
+          &quot;Auto&quot; is the day before their first shift,
+          &quot;Staff&quot; means the date comes from their credential (tick
+          Assign only after picking a date), and &quot;None&quot; means no early
+          entry is needed. Picking a date always wins. CSP = Census Shift
+          Points.
+        </Typography>
+        {late.length > 0 && (
+          <Alert
+            action={
+              <Button color="inherit" onClick={downloadLate}>
+                Download CSV
+              </Button>
+            }
+            severity="warning"
+            sx={{ mb: 2 }}
+          >
+            {late.length === 1
+              ? "1 pass is dated on or after its holder\u2019s first shift, so it gets them in too late."
+              : `${late.length} passes are dated on or after their holder\u2019s first shift, so they get them in too late.`}
+          </Alert>
+        )}
         <TableContainer component={Paper} sx={{ mb: 4 }}>
           <Table size="small">
             <TableHead>
@@ -416,7 +465,9 @@ export const Saps = () => {
                           <Chip label="off-book" size="small" />
                         )}
                         {p.isStaff && (
-                          <Chip label="Staff" size="small" color="info" />
+                          <Tooltip title="Has the Staff role (set on their volunteer page or the Roles page)">
+                            <Chip label="Staff" size="small" color="info" />
+                          </Tooltip>
                         )}
                       </Stack>
                     </TableCell>
@@ -429,8 +480,16 @@ export const Saps = () => {
                           <span>External SAP</span>
                         </Tooltip>
                       ) : p.kind === "offbook" ? (
-                        <Tooltip title="Off-book — no requirements tracked">
-                          <span style={{ color: "#999" }}>—</span>
+                        <span>Off-book, nothing tracked</span>
+                      ) : p.standing === "not_earning" ? (
+                        <Tooltip
+                          title={
+                            p.isStaff
+                              ? "Staff: their arrival date comes from their credential"
+                              : "No credit-earning shift on or before gates-open Sunday, so no early entry is needed"
+                          }
+                        >
+                          <span>Not earning a SAP</span>
                         </Tooltip>
                       ) : p.missingSummary.length > 0 ? (
                         <Tooltip
@@ -450,8 +509,16 @@ export const Saps = () => {
                       )}
                     </TableCell>
                     <TableCell>
+                      {isLate(p) && (
+                        <Chip
+                          color="warning"
+                          label="Not before first shift"
+                          size="small"
+                          sx={{ mb: 0.5 }}
+                        />
+                      )}
                       {assignment && !isUnlocked ? (
-                        <span>{assignment.sapDate}</span>
+                        <Box>{assignment.sapDate}</Box>
                       ) : (
                         <Select
                           size="small"
