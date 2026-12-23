@@ -13,12 +13,17 @@ import {
   Typography,
 } from "@mui/material";
 import { useSnackbar } from "notistack";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import useSWRMutation from "swr/mutation";
 
 import { DialogContainer } from "@/components/general/DialogContainer";
 import { SnackbarText } from "@/components/general/SnackbarText";
-import { REMOVE_SHIFT_VOLUNTEER_REQ } from "@/constants";
+import {
+  CRITICAL_DROP_BLOCKED_TEXT,
+  REMOVE_SHIFT_VOLUNTEER_REQ,
+} from "@/constants";
+import { useIsRemovalBlocked } from "@/hooks/useIsRemovalBlocked";
+import { SessionContext } from "@/state/session/context";
 import { fetcherTrigger } from "@/utils/fetcher";
 import { liveSocket } from "@/utils/liveSocket";
 
@@ -62,6 +67,14 @@ export const ShiftVolunteersDialogRemove = ({
   // other hooks
   // ------------------------------------------------------------
   const { enqueueSnackbar } = useSnackbar();
+  const {
+    sessionState: { user },
+  } = useContext(SessionContext);
+  // #404: only your own signup can be locked
+  const isBlocked = useIsRemovalBlocked(
+    isDialogOpen && user.shiftboardId === shiftboardId ? shiftboardId : null,
+    timePositionId
+  );
 
   // logic
   // ------------------------------------------------------------
@@ -115,7 +128,7 @@ export const ShiftVolunteersDialogRemove = ({
       isDialogOpen={isDialogOpen}
       text="Remove volunteer"
     >
-      <DialogContentText>
+      <DialogContentText sx={{ display: isBlocked ? "none" : undefined }}>
         <Typography component="span">
           Are you sure you want to remove{" "}
           <strong>
@@ -124,7 +137,10 @@ export const ShiftVolunteersDialogRemove = ({
           for <strong>{positionName}</strong>?
         </Typography>
       </DialogContentText>
-      {critical && (
+      {isBlocked && (
+        <Alert severity="warning">{CRITICAL_DROP_BLOCKED_TEXT}</Alert>
+      )}
+      {critical && !isBlocked && (
         <Alert severity="warning" sx={{ mt: 2 }}>
           <strong>{positionName}</strong> is a critical position — removing this
           volunteer leaves a gap that must be refilled. The Census volunteer
@@ -151,17 +167,19 @@ export const ShiftVolunteersDialogRemove = ({
         >
           Cancel
         </Button>
-        <Button
-          disabled={isMutating || (critical && !isGapAcknowledged)}
-          onClick={handleVolunteerRemove}
-          startIcon={
-            isMutating ? <CircularProgress size="1rem" /> : <PersonRemoveIcon />
-          }
-          type="submit"
-          variant="contained"
-        >
-          Remove volunteer
-        </Button>
+        {!isBlocked && (
+          <Button
+            disabled={isMutating || (critical && !isGapAcknowledged)}
+            onClick={handleVolunteerRemove}
+            startIcon={
+              isMutating ? <CircularProgress size="1rem" /> : <PersonRemoveIcon />
+            }
+            type="submit"
+            variant="contained"
+          >
+            Remove volunteer
+          </Button>
+        )}
       </DialogActions>
     </DialogContainer>
   );

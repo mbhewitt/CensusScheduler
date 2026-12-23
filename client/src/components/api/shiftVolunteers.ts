@@ -3,9 +3,13 @@ import { Pool } from "mysql2/promise";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import type { IReqReviewValues, IReqSwitchValues } from "@/components/types";
-import { UPDATE_TYPE_CHECK_IN, UPDATE_TYPE_REVIEW } from "@/constants";
+import {
+  CRITICAL_DROP_BLOCKED_TEXT,
+  UPDATE_TYPE_CHECK_IN,
+  UPDATE_TYPE_REVIEW,
+} from "@/constants";
 import { extractActingAsToken } from "@/lib/actingAs";
-import { canOnPosition } from "@/lib/permissions";
+import { can, canOnPosition } from "@/lib/permissions";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { enqueueEmail } from "lib/mail";
 import {
@@ -116,6 +120,35 @@ async function notifyCriticalDrop(
     category: "critical-drop",
   });
 }
+
+// #404: the critical-opening email can't leave the playa network, so on playa
+// you can't drop your own critical shift. Whoever may remove people from any
+// shift (coordinators, Admins) still can, their own included.
+export const isSelfDropLocked = async (
+  session: { shiftboardId: number },
+  onPlaya: boolean
+) =>
+  onPlaya && !(await can(session, "shift_volunteers:remove", { onPlaya }));
+
+// a critical position on a shift that still has to be staffed
+const isOpenCriticalSlot = async (pool: Pool, timePositionId: number) => {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `SELECT 1
+     FROM op_shift_time_position AS stp
+     JOIN op_position_type AS pt
+       ON pt.position_type_id = stp.position_type_id
+     JOIN op_shift_times AS st
+       ON st.shift_times_id = stp.shift_times_id
+     LEFT JOIN op_dates AS d
+       ON d.date_id = st.start_date_id
+     WHERE stp.time_position_id = ?
+       AND pt.critical
+       AND NOT st.canceled
+       AND ${SHIFT_NOT_PAST_SQL}`,
+    [timePositionId]
+  );
+  return rows.length > 0;
+};
 
 export const shiftVolunteerUpdate = async (
   pool: Pool,
@@ -249,6 +282,15 @@ export const shiftVolunteerRemove = async (
           ? "Past shifts can only be removed by an admin"
           : "Forbidden",
     });
+  }
+  if (
+    Number(shiftboardId) === session.shiftboardId &&
+    (await isSelfDropLocked(session, isOnPlayaRequest(req.cookies))) &&
+    (await isOpenCriticalSlot(pool, Number(timePositionId)))
+  ) {
+    return res
+      .status(403)
+      .json({ statusCode: 403, message: CRITICAL_DROP_BLOCKED_TEXT });
   }
   await pool.query<RowDataPacket[]>(
     `UPDATE op_volunteer_shifts

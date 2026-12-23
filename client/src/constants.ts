@@ -97,6 +97,10 @@ export const IDLE_MINUTES = 5;
 export const COLOR_BURNING_MAN_BROWN = "#2f2f2f";
 export const COLOR_CENSUS_PINK = "#ea008b";
 
+// #404: shown instead of the self-removal button, and by the API that refuses
+export const CRITICAL_DROP_BLOCKED_TEXT =
+  "This is a critical position, and on playa the volunteer coordinators can't be emailed. To drop it, talk to a Census volunteer coordinator in person (at Census Lab, or on the Census radio channel). They can remove you and find a replacement.";
+
 // roles
 export const ROLE_ADMIN_ID = 2;
 export const ROLE_BEHAVIORAL_STANDARDS_ID = 1000012;
