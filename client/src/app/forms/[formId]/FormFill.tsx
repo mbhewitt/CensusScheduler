@@ -83,10 +83,12 @@ const QuestionText = ({ id, q }: { id: string; q: IFormQuestion }) => {
 const Question = ({
   onChange,
   q,
+  readOnly,
   value,
 }: {
   onChange: (v: string | string[]) => void;
   q: IFormQuestion;
+  readOnly?: boolean;
   value: string | string[] | undefined;
 }) => {
   const choices = choicesOf(q);
@@ -104,6 +106,7 @@ const Question = ({
           multiline={q.type === "textarea"}
           onChange={(e) => onChange(e.target.value)}
           placeholder="Your answer"
+          InputProps={{ readOnly }}
           size="small"
           value={value ?? ""}
         />
@@ -115,9 +118,14 @@ const Question = ({
     v?.startsWith(OTHER) ? v.slice(OTHER.length) : undefined;
   const pickedOther = picked.map(otherOf).find((x) => x !== undefined);
   const single = typeof value === "string" ? value : "";
-  const order = picked.length ? picked : choices;
+  const order = picked.length || readOnly ? picked : choices;
   return (
-    <FormControl aria-labelledby={labelId} fullWidth role="group">
+    <FormControl
+      aria-labelledby={labelId}
+      disabled={readOnly}
+      fullWidth
+      role="group"
+    >
       {header}
       {q.type === "ranking" ? (
         <List dense>
@@ -128,7 +136,7 @@ const Question = ({
                 <>
                   <IconButton
                     aria-label={`Move ${c} up`}
-                    disabled={i === 0}
+                    disabled={readOnly || i === 0}
                     onClick={() => {
                       const next = [...order];
                       [next[i - 1], next[i]] = [next[i], next[i - 1]];
@@ -139,7 +147,7 @@ const Question = ({
                   </IconButton>
                   <IconButton
                     aria-label={`Move ${c} down`}
-                    disabled={i === order.length - 1}
+                    disabled={readOnly || i === order.length - 1}
                     onClick={() => {
                       const next = [...order];
                       [next[i + 1], next[i]] = [next[i], next[i + 1]];
@@ -154,7 +162,7 @@ const Question = ({
               <ListItemText primary={`${i + 1}. ${c}`} />
             </ListItem>
           ))}
-          {!picked.length && (
+          {!picked.length && !readOnly && (
             <Button onClick={() => onChange(choices)} size="small">
               Keep this order
             </Button>
@@ -198,7 +206,7 @@ const Question = ({
                 label="Other:"
               />
               <TextField
-                inputProps={{ "aria-label": `${q.label}: other` }}
+                inputProps={{ "aria-label": `${q.label}: other`, readOnly }}
                 onChange={(e) =>
                   onChange([
                     ...picked.filter((x) => otherOf(x) === undefined),
@@ -229,7 +237,7 @@ const Question = ({
                 value={OTHER}
               />
               <TextField
-                inputProps={{ "aria-label": `${q.label}: other` }}
+                inputProps={{ "aria-label": `${q.label}: other`, readOnly }}
                 onChange={(e) => onChange(OTHER + e.target.value)}
                 size="small"
                 value={otherOf(single) ?? ""}
@@ -246,11 +254,23 @@ const Question = ({
 // /forms/[formId] (#844): a volunteer fills in a yearly form. Signed-in only,
 // so no identity questions. Answers can be changed until the form closes.
 // Form editors can open a draft here to review it; saving is off until it's open.
-export const FormFill = ({ formId }: { formId: number }) => {
+// forId (from a volunteer's checklist, #1062): that volunteer's answers, read
+// only; the API decides who may.
+export const FormFill = ({
+  forId,
+  formId,
+}: {
+  forId?: string;
+  formId: number;
+}) => {
   const { data, error, mutate } = useSWR<{
     answers: FormAnswers | null;
+    answersFrom?: string;
     form: IForm;
-  }>(`/api/forms/${formId}`, fetcherGet);
+  }>(
+    `/api/forms/${formId}${forId ? `?for=${encodeURIComponent(forId)}` : ""}`,
+    fetcherGet
+  );
   const { enqueueSnackbar } = useSnackbar();
   const [answers, setAnswers] = useState<FormAnswers>({});
   const [isSaving, setIsSaving] = useState(false);
@@ -260,7 +280,7 @@ export const FormFill = ({ formId }: { formId: number }) => {
 
   if (error) return <ErrorPage />;
   if (!data) return <Loading />;
-  const { form } = data;
+  const { answersFrom, form } = data;
 
   const save = async () => {
     setIsSaving(true);
@@ -304,7 +324,15 @@ export const FormFill = ({ formId }: { formId: number }) => {
             This form isn&apos;t open right now.
           </Alert>
         )}
-        {data.answers && form.isOpen && (
+        {answersFrom && (
+          <Alert severity="info" sx={{ mb: 2 }}>
+            Answers from {answersFrom}.{" "}
+            {data.answers
+              ? "Only they can change them."
+              : "They haven't filled this in yet."}
+          </Alert>
+        )}
+        {!answersFrom && data.answers && form.isOpen && (
           <Alert severity="success" sx={{ mb: 2 }}>
             You&apos;ve filled this in. You can change your answers until it
             closes{form.closesAt ? ` (${form.closesAt.slice(0, 10)})` : ""}.
@@ -338,19 +366,22 @@ export const FormFill = ({ formId }: { formId: number }) => {
               <Question
                 onChange={(v) => setAnswers({ ...answers, [q.id]: v })}
                 q={q}
+                readOnly={Boolean(answersFrom)}
                 value={answers[q.id]}
               />
             </Paper>
           ))}
-        <Button
-          disabled={!form.isOpen || isSaving}
-          onClick={save}
-          size="large"
-          sx={{ mt: 1 }}
-          variant="contained"
-        >
-          {data.answers ? "Save changes" : "Submit"}
-        </Button>
+        {!answersFrom && (
+          <Button
+            disabled={!form.isOpen || isSaving}
+            onClick={save}
+            size="large"
+            sx={{ mt: 1 }}
+            variant="contained"
+          >
+            {data.answers ? "Save changes" : "Submit"}
+          </Button>
+        )}
       </Container>
     </>
   );

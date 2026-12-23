@@ -30,9 +30,29 @@ const DATETIME_RE = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/;
 //         Drafts are FormEditor only (the preview is the leadership review step).
 // PUT   { answers } → save the signed-in volunteer's answers; open forms only.
 //         Editable until the form closes.
+//         GET ?for=<id> (editors and results roles): that volunteer's answers
+//         and answersFrom = their name, to read only. They also get
+//         removedQuestions, to head the answers kept for removed questions.
 // PATCH (SuperAdmin / FormEditor) { title?, intro?, questions?, status?,
 //         opensAt?, closesAt?, inviteRoleIds?, hiddenRoleIds?, resultsRoleIds?, decisions? }; then sends any
 //         invite emails now due (lib/formInvites)
+// #1062: questions since removed, by the text they last had (the form's history)
+const removedQuestions = async (formId: number, now: IFormQuestion[]) => {
+  const [versions] = await pool.query<RowDataPacket[]>(
+    `SELECT questions FROM op_forms FOR SYSTEM_TIME ALL
+    WHERE form_id = ? ORDER BY ROW_END`,
+    [formId]
+  );
+  const asked = new Set(answerableIds(now));
+  const gone = new Map<string, string>();
+  for (const v of versions)
+    for (const q of parseJson<IFormQuestion[]>(v.questions, []))
+      if (q.type !== "info" && !asked.has(q.id)) gone.set(q.id, q.label);
+  return [...gone].map(([id, label]) => ({ id, label }));
+};
+const answerableIds = (questions: IFormQuestion[]) =>
+  questions.filter((q) => q.type !== "info").map((q) => q.id);
+
 const form = async (
   req: NextApiRequest,
   res: NextApiResponse,
@@ -53,6 +73,24 @@ const form = async (
 
   switch (req.method) {
     case "GET": {
+      // #1062: ?for=<id> reads that volunteer's answers, for the people who
+      // may read this form's answers (editors and results roles)
+      const results = await seesResults(session.shiftboardId, formId);
+      const who = Number(req.query.for ?? session.shiftboardId);
+      let answersFrom: string | undefined;
+      if (who !== session.shiftboardId) {
+        if (!results || !Number.isSafeInteger(who))
+          return res
+            .status(403)
+            .json({ statusCode: 403, message: "Forbidden" });
+        const [person] = await pool.query<RowDataPacket[]>(
+          "SELECT playa_name, world_name FROM op_volunteers WHERE shiftboard_id = ?",
+          [who]
+        );
+        if (!person[0]) return notFound();
+        answersFrom =
+          person[0].playa_name || person[0].world_name || `#${who}`;
+      }
       // FormEditors and the results audience (#940 R1) see it as well
       if (
         !canSee &&
@@ -66,15 +104,25 @@ const form = async (
       const [mine] = await pool.query<RowDataPacket[]>(
         `SELECT answers FROM op_form_responses
         WHERE form_id = ? AND shiftboard_id = ?`,
-        [formId, session.shiftboardId]
+        [formId, who]
       );
       return res.status(200).json({
+        ...(answersFrom && { answersFrom }),
+        ...(results && {
+          removedQuestions: await removedQuestions(formId, found.questions),
+        }),
         answers: mine[0] ? parseJson(mine[0].answers, {}) : null,
         form: found,
       });
     }
     case "PUT": {
       if (!canSee) return notFound();
+      // ?for= reads someone's answers; a save is only ever your own
+      if (req.query.for && Number(req.query.for) !== session.shiftboardId)
+        return res.status(403).json({
+          statusCode: 403,
+          message: "Only they can change their answers.",
+        });
       if (!found.isOpen)
         return res
           .status(409)
@@ -87,6 +135,19 @@ const form = async (
         return res
           .status(400)
           .json({ statusCode: 400, message: checked.error });
+      // #1062: answers to questions no longer on the form stay: an editor
+      // removed the question, the volunteer did not take the answer back
+      const [mine] = await pool.query<RowDataPacket[]>(
+        `SELECT answers FROM op_form_responses
+        WHERE form_id = ? AND shiftboard_id = ?`,
+        [formId, session.shiftboardId]
+      );
+      const asked = new Set(answerableIds(found.questions));
+      const kept = Object.fromEntries(
+        Object.entries(
+          parseJson<Record<string, unknown>>(mine[0]?.answers, {})
+        ).filter(([id]) => !asked.has(id))
+      );
       await pool.query(
         `INSERT INTO op_form_responses (form_id, shiftboard_id, answers, changed_by)
         VALUES (?, ?, ?, ?)
@@ -95,7 +156,7 @@ const form = async (
         [
           formId,
           session.shiftboardId,
-          JSON.stringify(checked.answers),
+          JSON.stringify({ ...kept, ...checked.answers }),
           session.shiftboardId,
         ]
       );
@@ -136,7 +197,8 @@ const form = async (
         const questions = tidyQuestions(body.questions as IFormQuestion[]);
         // ponytail: questions stay editable after publishing; answers are
         // keyed by question id, so a removed question's answers stay in the
-        // response rows and the CSV. Lock it if editors trip over this.
+        // response rows (PUT keeps them) and the CSV. Lock it if editors trip
+        // over this.
         sets.push("questions = ?");
         params.push(JSON.stringify(questions));
       }

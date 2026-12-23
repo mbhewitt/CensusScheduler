@@ -86,7 +86,10 @@ export const FormAnswers = ({
     },
   } = useContext(SessionContext);
   const isEditor = checkIsFormEditor(accountType, roleList);
-  const { data: formData, error: formError } = useSWR<{ form: IForm }>(
+  const { data: formData, error: formError } = useSWR<{
+    form: IForm;
+    removedQuestions?: { id: string; label: string }[];
+  }>(
     `/api/forms/${formId}`,
     fetcherGet
   );
@@ -130,6 +133,14 @@ export const FormAnswers = ({
   const filterQ = form.questions.find((q) => q.id === filter.questionId);
 
   const downloadCsv = () => {
+    // #1062: answers to questions since removed are still in the rows
+    const removed = [...new Set(rows.flatMap((r) => Object.keys(r.answers)))]
+      .filter((id) => !answerable.some((q) => q.id === id))
+      .map((id) => ({
+        id,
+        label:
+          formData?.removedQuestions?.find((q) => q.id === id)?.label ?? id,
+      }));
     const head = [
       "shiftboard_id",
       "playa_name",
@@ -138,6 +149,7 @@ export const FormAnswers = ({
       ...(isEditor ? ["score"] : []),
       ...form.decisions.map((d) => d.label),
       ...answerable.map((q) => q.label),
+      ...removed.map((q) => `Removed question: ${q.label}`),
     ];
     const lines = [
       head,
@@ -152,6 +164,7 @@ export const FormAnswers = ({
             d.options.find((o) => o.value === r.decisions[d.key])?.label ?? ""
         ),
         ...answerable.map((q) => show(r.answers[q.id])),
+        ...removed.map((q) => show(r.answers[q.id])),
       ]),
     ];
     const url = URL.createObjectURL(
