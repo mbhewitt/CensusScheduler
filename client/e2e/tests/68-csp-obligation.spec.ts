@@ -173,7 +173,10 @@ test.describe("Census Shift Points owed (#774)", () => {
     await expect(row).toBeVisible();
     const [download] = await Promise.all([
       page.waitForEvent("download"),
-      page.getByRole("button", { name: "Download CSV" }).click(),
+      page
+        .locator("section", { hasText: "Census Shift Points owed" })
+        .getByRole("button", { name: "Download CSV" })
+        .click(),
     ]);
     const csv = readFileSync(await download.path(), "utf8");
     expect(csv).toContain(

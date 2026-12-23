@@ -5,7 +5,6 @@ import { expect, test } from "@playwright/test";
 import {
   makeTestVolunteer,
   ROLE_BEHAVIORAL_STANDARDS_ID,
-  signInAs,
   signInAsBuiltinAdmin,
 } from "../fixtures/test-data";
 import {
@@ -68,8 +67,7 @@ test.describe("Sign-up checks (#439, #616)", () => {
       await insertVolunteer(v);
       await assignRole(v.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
       await db.query(
-        // a location too: the plans item would otherwise be open anyway
-        "UPDATE op_volunteers SET arrival_date_id = ?, location = 'E2E' WHERE shiftboard_id = ?",
+        "UPDATE op_volunteers SET arrival_date_id = ? WHERE shiftboard_id = ?",
         [wednesday, v.shiftboardId]
       );
     }
@@ -112,14 +110,15 @@ test.describe("Sign-up checks (#439, #616)", () => {
     );
   });
 
-  test("the profile says so where the arrival date is chosen", async ({
-    page,
-  }) => {
-    await signInAs(page, late);
-    await page.goto(`/volunteers/${late.shiftboardId}/info`);
-    await expect(
-      page.getByText("Your first shift is Mon 8/31, before you arrive.")
-    ).toBeVisible();
+  // The profile warns where the arrival date is chosen, off playa only, and the
+  // test build is an on-playa one: check what that warning is drawn from.
+  test("the profile is given both dates to compare", async ({ request }) => {
+    const res = await request.get(`/api/volunteers/${late.shiftboardId}/info`, {
+      headers: { Cookie: buildSessionCookieHeader(late.shiftboardId) },
+    });
+    const body = await res.json();
+    expect(body.firstShiftDate).toBe("2026-08-31");
+    expect(body.arrivalDate.date).toContain(ARRIVES_WEDNESDAY);
   });
 
   test("the list is Admin only and a review holds until something changes", async ({
