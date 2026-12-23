@@ -17,7 +17,6 @@ import { visuallyHidden } from "@mui/utils";
 import { useSnackbar } from "notistack";
 import { useEffect, useRef, useState } from "react";
 import { CirclePicker } from "react-color";
-import { io } from "socket.io-client";
 import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 
@@ -33,8 +32,9 @@ import {
   DRAW_MOVE_RES,
 } from "@/constants";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { liveSocket } from "@/utils/liveSocket";
 
-const socket = io();
+const socket = liveSocket();
 export const Doodle = () => {
   // state
   // ------------------------------------------------------------

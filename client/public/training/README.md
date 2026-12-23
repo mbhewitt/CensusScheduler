@@ -103,7 +103,8 @@ Every **node** (overview, section, lesson, quiz) has the same base shape:
   "title": "Gear Up for Your Shift",
   "position": 1,
   "image": "/training/assets/e883f294-Copy_of_68252_307_273.png",  // or null
-  "audio": [{ "name": "...", "src": "/training/assets/....mp3" }],
+  "audio": [{ "name": "...", "src": "/training/assets/....mp3",
+              "transcript": "The words of the clip" }],   // give every clip one
   "attachments": [{ "name": "...", "href": "..." }],
   "blocks": [ /* see below */ ],
   "updatedAt": "2026-07-08T16:44:27Z"
@@ -122,6 +123,12 @@ Every **node** (overview, section, lesson, quiz) has the same base shape:
 { "type": "quote",     "text": "..." }
 { "type": "table",     "rows": [["cell", "cell"], ["cell", "cell"]] }
 ```
+
+Any block may also carry `"key": "steps" | "numbers" | "call"`. Those blocks,
+gathered under "Key steps", "Key numbers" and "Who to call", are the course's
+printable one-page pocket card. Keep it to one page and put no personal names,
+emails or phone numbers on it. Trainers can also rewrite the card in the app
+(`training.<slug>.card`).
 
 `links[].kind` is one of:
 
@@ -142,6 +149,21 @@ operational content. The single `hive` link is the Rangers' Conflict Resolution
 course, which lives in a different Hive space. Render these as plain text or
 styled-unavailable rather than dead links — see the reference component.
 
+A seventh, `scenario`, is a short branching "what would you do?": two to four
+choices, exactly one of them best.
+
+```jsonc
+{ "type": "scenario",
+  "situation": "What has happened, in two or three sentences.",
+  "choices": [
+    { "text": "What you could do", "outcome": "What happens then", "best": true },
+    { "text": "Another choice", "outcome": "What happens then" }
+  ],
+  "why": "Why the best one is best" }
+```
+
+In the in-app editor it is a two-column table ("Add a scenario" button).
+
 ### Quizzes
 
 Quiz nodes add a `questions` array. Every question has exactly one correct
@@ -153,15 +175,28 @@ choice, and all 64 have an answer flagged.
   "text": "In which of the following location(s) does BRC Census NOT share our Data Results?",
   "image": null,
   "choices": [
-    { "id": 6407550, "text": "At Census Lab", "correct": false },
-    { "id": 6407553, "text": "None of the above", "correct": true }
-  ]
+    { "id": 6407550, "text": "At Census Lab" },
+    { "id": 6407553, "text": "None of the above" }
+  ],
+  "after": 100845454,          // optional: ask right after this page
+  "why": "One or two sentences." // optional: shown once it is answered
 }
 ```
 
-Note the answer key ships in the JSON. That's fine for self-check practice —
-but it is readable by anyone who opens the file, so don't treat these quizzes as
-proctored assessment.
+The answer key is **not** in the course JSON. It is server-only:
+`client/src/lib/trainingAnswers.json` (`{ "<slug>": { "<questionId>": choiceId } }`).
+A "why" can live in the question, or in `client/src/lib/trainingWhy.json`
+(`{ "<slug>": { "<questionId>": "why" } }`, which wins) when it would give the
+answer away to someone reading the course file.
+
+### Quick checks
+
+The player asks one to three of a course's bank questions right after the page
+that taught them (`after`; without it, after the last page of the quiz's
+section). Question ids must be unique within a course. A wrong answer never
+blocks: the answer and reason show at once, and the question comes back a couple
+of pages later until it is answered correctly. A course with no questions shows
+no checks.
 
 ## Recording course completion
 

@@ -27,11 +27,13 @@ import useSWRMutation from "swr/mutation";
 
 import { PasscodeForm } from "@/app/volunteers/account/PasscodeForm";
 import { BreadcrumbsNav } from "@/components/general/BreadcrumbsNav";
+import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
 import type { IVolunteerAccountFormValues } from "@/components/types";
 import type { IResVolunteerAccount } from "@/components/types/volunteers";
 import { HELPER_TEXT_LOCATION, SESSION_SIGN_IN } from "@/constants";
+import { useDeviceProvisioned } from "@/hooks/useDeviceProvisioned";
 import { SessionContext } from "@/state/session/context";
 import { fetcherTrigger } from "@/utils/fetcher";
 
@@ -43,7 +45,7 @@ const defaultValues: IVolunteerAccountFormValues = {
   playaName: "",
   worldName: "",
 };
-export const AccountCreate = () => {
+const AccountCreateForm = () => {
   // context
   // ------------------------------------------------------------
   const { sessionDispatch } = useContext(SessionContext);
@@ -308,4 +310,51 @@ export const AccountCreate = () => {
       </Container>
     </>
   );
+};
+
+// shown anywhere but a Census tablet
+const UseBurnerProfile = () => {
+  const theme = useTheme();
+
+  return (
+    <>
+      <Hero
+        imageStyles={{
+          backgroundImage: "url(/banners/desk-person.jpg)",
+          backgroundSize: "cover",
+        }}
+        text="Create account"
+      />
+      <Container>
+        <Box component="section">
+          <Card sx={{ margin: "auto", width: theme.spacing(50) }}>
+            <CardContent>
+              <Stack spacing={2}>
+                <Typography>
+                  New accounts are made on a Census tablet. On your own phone or
+                  computer, sign in with your Burner Profile instead.
+                </Typography>
+                {process.env.NEXT_PUBLIC_OKTA_ENABLED === "true" && (
+                  <Button
+                    href="/api/auth/okta"
+                    startIcon={<LoginIcon />}
+                    variant="contained"
+                  >
+                    Sign in with Burner Profile
+                  </Button>
+                )}
+              </Stack>
+            </CardContent>
+          </Card>
+        </Box>
+      </Container>
+    </>
+  );
+};
+
+export const AccountCreate = () => {
+  const isProvisionedTablet = useDeviceProvisioned();
+
+  if (isProvisionedTablet === undefined) return <Loading />;
+  return isProvisionedTablet ? <AccountCreateForm /> : <UseBurnerProfile />;
 };

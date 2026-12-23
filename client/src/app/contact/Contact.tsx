@@ -230,6 +230,7 @@ export const Contact = () => {
                           helperText={errors.message?.message}
                           label="Message"
                           multiline
+                          slotProps={{ htmlInput: { maxLength: 5000 } }}
                           required
                           variant="standard"
                         />
