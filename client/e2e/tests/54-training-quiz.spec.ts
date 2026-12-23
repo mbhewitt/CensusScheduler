@@ -147,6 +147,16 @@ test.describe.serial("Training quizzes (#817)", () => {
 
   test("a checked answer is green or red, not brand pink", async ({ page }) => {
     await page.goto(`/training/${COURSE}`);
+    // the quiz sits in a closed section, and a click before the page is live is lost
+    const section = page.getByRole("button", {
+      name: course.ungroupedQuizzes[0].title,
+    });
+    await expect(async () => {
+      await section.click();
+      await expect(section).toHaveAttribute("aria-expanded", "true", {
+        timeout: 1000,
+      });
+    }).toPass();
     const [first, second] = (
       course.ungroupedQuizzes[0] as {
         questions: { id: number; choices: { id: number; text: string }[] }[];
