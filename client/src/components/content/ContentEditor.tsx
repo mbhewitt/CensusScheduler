@@ -176,7 +176,11 @@ const ContentEditor = ({
           {error}
         </Alert>
       )}
-      <RichEditor content={initialHtml} ref={rteRef} />
+      <RichEditor
+        content={initialHtml}
+        ref={rteRef}
+        scenarios={slug.startsWith("training.")}
+      />
       {issues.length > 0 && (
         <Alert severity="info" sx={{ mt: 1 }}>
           <Typography variant="body2" sx={{ mb: 0.5 }}>

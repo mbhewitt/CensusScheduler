@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { expect, test } from "@playwright/test";
 
+import { coursePages } from "../../src/lib/trainingPages";
 import { makeTestVolunteer } from "../fixtures/test-data";
 import {
   assignRole,
@@ -70,17 +71,17 @@ test.describe.serial("Training quizzes (#817)", () => {
       [CODE]
     );
     roleId = row.role_id;
-    await db.execute(
-      "DELETE FROM op_training_quiz_pass WHERE shiftboard_id = ?",
-      [learner.shiftboardId]
-    );
+    for (const t of ["op_training_quiz_pass", "op_training_progress"])
+      await db.execute(`DELETE FROM ${t} WHERE shiftboard_id = ?`, [
+        learner.shiftboardId,
+      ]);
   });
   test.afterAll(async () => {
     const db = getPool();
-    await db.execute(
-      "DELETE FROM op_training_quiz_pass WHERE shiftboard_id = ?",
-      [learner.shiftboardId]
-    );
+    for (const t of ["op_training_quiz_pass", "op_training_progress"])
+      await db.execute(`DELETE FROM ${t} WHERE shiftboard_id = ?`, [
+        learner.shiftboardId,
+      ]);
     await db.execute("DELETE FROM op_volunteer_roles WHERE shiftboard_id = ?", [
       learner.shiftboardId,
     ]);
@@ -133,10 +134,21 @@ test.describe.serial("Training quizzes (#817)", () => {
     const left = await (
       await request.get(`/api/training/confirmation/${CODE}`, { headers })
     ).json();
-    expect(left.quizzesLeft).toHaveLength(1);
+    expect(left.pagesLeft).toContain(course.ungroupedQuizzes[1].title);
+    expect(left.pagesLeft).not.toContain(course.ungroupedQuizzes[0].title);
     expect((await confirm()).status()).toBe(409);
 
     expect((await (await grade(quizzes[1], true)).json()).passed).toBe(true);
+    // #954: and every page read, in order
+    expect((await confirm()).status()).toBe(409);
+    const reading = coursePages(course).filter((p) => p.kind !== "quiz");
+    const read = (pageId: number) =>
+      request.post("/api/training/progress", {
+        data: JSON.stringify({ course: COURSE, pageId }),
+        headers,
+      });
+    expect((await read(reading[1].id)).status()).toBe(409); // skipped one
+    for (const p of reading) expect((await read(p.id)).status()).toBe(200);
     expect([200, 201]).toContain((await confirm()).status());
     const [roles] = await getPool().query<import("mysql2").RowDataPacket[]>(
       "SELECT 1 FROM op_volunteer_roles WHERE shiftboard_id = ? AND role_id = ? AND remove_role = false",

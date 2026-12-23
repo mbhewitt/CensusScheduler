@@ -25,6 +25,36 @@ function isShiftRead(request, url) {
   return url.pathname === "/api/shifts";
 }
 
+// Training pocket cards (#954): keep a signed-out copy of each course page the
+// device has opened, so its card can be read with no connection. Only the
+// cookie-less request PocketCard makes is stored (nobody's name stays on a
+// shared tablet); it is served only when the network fails.
+const TRAINING_CACHE = "census-training-v1";
+
+function isCoursePage(request, url) {
+  return (
+    request.method === "GET" &&
+    url.origin === self.location.origin &&
+    !url.search && // not Next's data requests
+    /^\/training\/[a-z0-9-]+$/.test(url.pathname)
+  );
+}
+
+async function coursePage(request, url) {
+  const cache = await caches.open(TRAINING_CACHE);
+  try {
+    const response = await fetch(request);
+    if (request.credentials === "omit" && response.status === 200) {
+      await cache.put(url.pathname, response.clone());
+    }
+    return response;
+  } catch (error) {
+    const kept = await cache.match(url.pathname, { ignoreVary: true });
+    if (kept) return kept;
+    throw error;
+  }
+}
+
 self.addEventListener("install", () => self.skipWaiting());
 
 self.addEventListener("activate", (event) =>
@@ -49,6 +79,10 @@ self.addEventListener("fetch", (event) => {
     url = new URL(request.url);
   } catch {
     return; // opaque/invalid URL — leave it to the network
+  }
+  if (isCoursePage(request, url)) {
+    event.respondWith(coursePage(request, url));
+    return;
   }
   if (!isShiftRead(request, url)) return; // untouched: network handles it
 
