@@ -97,7 +97,7 @@ export const TrainingConfirmation = ({ code }: ITrainingConfirmationProps) => {
     if (!data) return;
     if ((data as unknown as { statusCode?: number }).statusCode) return;
     if (data.alreadyConfirmed) return;
-    if (data.quizzesLeft?.length) return;
+    if (data.pagesLeft?.length) return;
     if (autoFiredRef.current) return;
     autoFiredRef.current = true;
 
@@ -156,15 +156,14 @@ export const TrainingConfirmation = ({ code }: ITrainingConfirmationProps) => {
 
   const { training, volunteer, alreadyConfirmed } = data;
 
-  if (data.quizzesLeft?.length) {
+  if (data.pagesLeft?.length) {
     return (
       <Container component="main" sx={{ py: 4 }}>
         <Typography component="h2" sx={{ mb: 1 }} variant="h5">
-          Almost there: pass the quizzes for {training.name} first.
+          Almost there: finish {training.name} first.
         </Typography>
         <Typography sx={{ mb: 2 }}>
-          Still to pass: {data.quizzesLeft.join(", ")}. You can retry as often
-          as you like.
+          Still to do: {data.pagesLeft.join(", ")}.
         </Typography>
         <MuiLink component={NextLink} href={`/training/${data.course}`}>
           Back to the course
