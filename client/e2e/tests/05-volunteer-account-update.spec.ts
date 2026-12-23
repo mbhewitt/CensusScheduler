@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, request, test } from "@playwright/test";
 import {
   insertVolunteer,
   assignRole,
@@ -6,11 +6,14 @@ import {
   cleanupAllTestData,
 } from "../helpers/db";
 import {
+  ADMIN_VOLUNTEER,
   IDS,
+  ROLE_ADMIN_ID,
   ROLE_BEHAVIORAL_STANDARDS_ID,
   makeTestVolunteer,
   signInAs,
 } from "../fixtures/test-data";
+import { buildSessionCookieHeader } from "../helpers/session";
 
 // Sign-in now lands on /volunteers/{id}/info (the canonical VIP page); the
 // legacy /account URL server-redirects there (see 21-account-redirects-to-info).
@@ -35,6 +38,8 @@ test.describe("Volunteer Account Update", () => {
     await cleanupAllTestData();
     await insertVolunteer(volunteer);
     await assignRole(volunteer.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
+    await insertVolunteer(ADMIN_VOLUNTEER);
+    await assignRole(ADMIN_VOLUNTEER.shiftboardId, ROLE_ADMIN_ID);
   });
 
   test.afterAll(async () => {
@@ -66,6 +71,38 @@ test.describe("Volunteer Account Update", () => {
 
     await expect(page.getByText(/camping location.*updated/i)).toBeVisible({
       timeout: 5_000,
+    });
+  });
+
+  // every save answered 500: a "?" in an SQL comment took a parameter
+  test("should save the account, and a new email clears the bounced flag", async () => {
+    const account = `/api/volunteers/${volunteer.shiftboardId}/account`;
+    const admin = await request.newContext({
+      baseURL: "http://localhost:3000",
+      extraHTTPHeaders: {
+        Cookie: buildSessionCookieHeader(ADMIN_VOLUNTEER.shiftboardId),
+      },
+    });
+    const read = async () => (await admin.get(account)).json();
+    const save = async (changes: object) => {
+      const res = await admin.patch(account, {
+        data: JSON.stringify({ ...(await read()), ...changes }),
+      });
+      expect(res.status()).toBe(200);
+    };
+    await save({ emailBounced: true, notes: "synthetic: admin note" });
+    const saved = await read();
+    expect(saved).toMatchObject({
+      email: volunteer.email,
+      notes: "synthetic: admin note",
+      playaName: volunteer.playaName,
+      worldName: volunteer.worldName,
+    });
+    expect(saved.emailBouncedAt).not.toBeNull();
+    await save({ email: "e2e-update-2@test.local" });
+    expect(await read()).toMatchObject({
+      email: "e2e-update-2@test.local",
+      emailBouncedAt: null,
     });
   });
 });
