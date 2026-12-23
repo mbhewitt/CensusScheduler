@@ -18,7 +18,6 @@ import {
 import { useSnackbar } from "notistack";
 import { useEffect } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
-import { io } from "socket.io-client";
 import useSWRMutation from "swr/mutation";
 
 import { DialogContainer } from "@/components/general/DialogContainer";
@@ -27,6 +26,7 @@ import type { IReqReviewValues } from "@/components/types";
 import { legendList, UPDATE_REVIEW_REQ, UPDATE_TYPE_REVIEW } from "@/constants";
 import { fetcherTrigger } from "@/utils/fetcher";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
+import { liveSocket } from "@/utils/liveSocket";
 
 interface IFormValues {
   notes: string;
@@ -51,7 +51,7 @@ interface IVolunteerShiftsDialogReviewProps {
   };
 }
 
-const socket = io();
+const socket = liveSocket();
 const defaultValues: IFormValues = {
   notes: "",
   rating: null,

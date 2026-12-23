@@ -159,7 +159,8 @@
             },
             {
               "type": "paragraph",
-              "text": "These must-have items will ensure you are taken care of and radically self-reliant for several hours in open playa:"
+              "text": "These must-have items will ensure you are taken care of and radically self-reliant for several hours in open playa:",
+              "key": "steps"
             },
             {
               "type": "list",
@@ -172,7 +173,8 @@
                 "For day shifts: sunscreen, lip protection, and a hat with a strap",
                 "For night shifts: warm clothing and personal safety lights",
                 "Optional: an umbrella for Pop-up Lab and Lab Hosts"
-              ]
+              ],
+              "key": "steps"
             }
           ],
           "updatedAt": "2026-07-08T16:44:27Z"
@@ -236,7 +238,8 @@
                 "Arrive 10 minutes early for your shift. Shift Leads should arrive 30 minutes early.",
                 "Check in at Census Lab with a Shift Lead. They will have a tablet to make sure you are credited for your shift.",
                 "Gather your wardrobe and any equipment furnished by Census and meet your team members!"
-              ]
+              ],
+              "key": "steps"
             },
             {
               "type": "heading",
@@ -293,7 +296,8 @@
             },
             {
               "type": "paragraph",
-              "text": "The easiest option may be to listen to BMIR radio at 94.5 FM or Gate Radio at 95.1, both of which will have updates about Gate Road closures and/or predicted bad weather. You can bring a battery operated radio or use a vehicle to tune in."
+              "text": "The easiest option may be to listen to BMIR radio at 94.5 FM or Gate Radio at 95.1, both of which will have updates about Gate Road closures and/or predicted bad weather. You can bring a battery operated radio or use a vehicle to tune in.",
+              "key": "numbers"
             },
             {
               "type": "paragraph",
@@ -405,6 +409,26 @@
             {
               "type": "paragraph",
               "text": "If you truly feel that a Shift Lead’s instruction is inappropriate, unfair, or unsafe, consider asking the Shift Lead to step aside to resolve the issue. These conversations are typically better held with some degree of privacy. Keep in mind that Shift Leads will be monitoring several aspects of the shift and will have limited time to resolve issues mid-shift. Complex issues may need to wait until after the shift has ended."
+            },
+            {
+              "type": "scenario",
+              "situation": "Mid-shift, your Shift Lead asks you to take a break and swap positions. You feel fine and don't see why.",
+              "choices": [
+                {
+                  "text": "Do it, and ask about it later if you still wonder.",
+                  "outcome": "The shift carries on. Your Shift Lead may be evening things out, or may have heard of a hazard on the radio that you can't see.",
+                  "best": true
+                },
+                {
+                  "text": "Stay put and explain why you don't need a break.",
+                  "outcome": "The shift stalls while you debate, and whatever your Shift Lead is solving stays unsolved."
+                },
+                {
+                  "text": "Agree, then carry on as before once they walk away.",
+                  "outcome": "Your Shift Lead believes the change happened when it didn't."
+                }
+              ],
+              "why": "Your Shift Lead may know something you don't, so follow instructions whenever you can. If one truly feels inappropriate, unfair or unsafe, ask to have your post covered and talk it through with them off to the side. You can also ask to speak with Census leadership after the shift."
             }
           ],
           "updatedAt": "2026-07-08T16:44:27Z"
@@ -424,7 +448,8 @@
             },
             {
               "type": "paragraph",
-              "text": "If you aren’t sure how to identify or locate a member of Census Leadership, a Shift Lead can help you to do so. You can also ask around or check the “Who’s Who” board posted at the Census Lab, which includes information for each Volunteer Coordinator and each member of Census Management. Each volunteer’s “Who’s Who” entry includes a picture, plus some information about when and where you might be able to find them on playa. Or, as a short-cut, any Census volunteer wearing an event radio can probably point you in the right direction."
+              "text": "If you aren’t sure how to identify or locate a member of Census Leadership, a Shift Lead can help you to do so. You can also ask around or check the “Who’s Who” board posted at the Census Lab, which includes information for each Volunteer Coordinator and each member of Census Management. Each volunteer’s “Who’s Who” entry includes a picture, plus some information about when and where you might be able to find them on playa. Or, as a short-cut, any Census volunteer wearing an event radio can probably point you in the right direction.",
+              "key": "call"
             },
             {
               "type": "paragraph",
