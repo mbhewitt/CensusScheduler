@@ -150,7 +150,8 @@ export const RoleVolunteers = ({ roleId }: IRoleVolunteersProps) => {
                   <ListItemText>View account</ListItemText>
                 </MenuItem>
               </Link>
-              {shiftboardId !== ROLE_SUPER_ADMIN_ID && (
+              {(Number(roleId) !== ROLE_SUPER_ADMIN_ID ||
+                checkIsSuperAdmin(accountType, roleList)) && (
                 <MenuItem
                   onClick={() => {
                     setDialogCurrent({
