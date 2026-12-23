@@ -68,7 +68,8 @@ test.describe("Sign-up checks (#439, #616)", () => {
       await insertVolunteer(v);
       await assignRole(v.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
       await db.query(
-        "UPDATE op_volunteers SET arrival_date_id = ? WHERE shiftboard_id = ?",
+        // a location too: the plans item would otherwise be open anyway
+        "UPDATE op_volunteers SET arrival_date_id = ?, location = 'E2E' WHERE shiftboard_id = ?",
         [wednesday, v.shiftboardId]
       );
     }
