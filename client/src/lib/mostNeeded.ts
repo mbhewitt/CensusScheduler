@@ -1,5 +1,5 @@
 // #604, the side with no change to credit: which shifts ahead are the least
-// full right now. The Shifts page and the reminder email both show this.
+// full right now. Shown on the Shifts page.
 import type { RowDataPacket } from "mysql2";
 
 import { NOW_PT } from "@/lib/content";
