@@ -107,8 +107,10 @@ export const Publishing = () => {
             Volunteers can&apos;t see or sign up for the shifts a window covers
             before it opens or after it closes (Pacific). Admins always see
             them. &quot;All on-playa shifts&quot; leaves meetings alone; pick a
-            shift type to cover just that type. When a window opens, an
-            announcement goes to Discord and the mailing list.
+            shift type to cover just that type. A window covers shifts from its
+            &quot;Dated from&quot; day until a week after that event&apos;s
+            Labor Day, not later years. When a window opens, an announcement
+            goes to Discord and the mailing list.
           </Typography>
           <Table size="small" sx={{ mb: 2 }}>
             <TableHead>

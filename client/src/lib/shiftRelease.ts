@@ -3,6 +3,7 @@ import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import { enqueueEmail } from "lib/mail";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
+import { BURN_YEAR } from "@/lib/burnYear";
 import { emailText } from "@/lib/emailTemplates";
 
 // Shift release date (#869). Times are Pacific wall clock; the DB clock is UTC.
@@ -11,9 +12,12 @@ const NOW_PT = "CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles')";
 // Publishing windows (#869, Mew 2026-11-29 option A). For a shift row
 // (aliases: st = op_shift_times, sn = op_shift_name), the windows covering it:
 // all on-playa shifts from embargo_from, or one shift type (off-playa too).
+// #1057 item 9: and only to the end of that burn year, so one event's window
+// doesn't hide (or hold back) the next one's shifts.
 const COVERS = `(r.shift_name_id = sn.shift_name_id
     OR (r.shift_name_id IS NULL AND sn.off_playa = false))
-  AND DATE(st.start_time) >= r.embargo_from`;
+  AND DATE(st.start_time) >= r.embargo_from
+  AND ${BURN_YEAR("DATE(st.start_time)")} = ${BURN_YEAR("r.embargo_from")}`;
 
 // The Pacific time it opens if a window hasn't opened yet, else NULL.
 // Used by /api/shifts (hide from non-admins) and checkShiftAdd (refuse
