@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  CheckCircle as CheckCircleIcon,
   ExpandMore as ExpandMoreIcon,
+  Lock as LockIcon,
   OpenInNew as OpenInNewIcon,
   PictureAsPdf as PictureAsPdfIcon,
 } from "@mui/icons-material";
@@ -17,8 +19,10 @@ import {
   Chip,
   Container,
   Divider,
+  Link as MuiLink,
   List,
   ListItem,
+  ListItemButton,
   ListItemText,
   Stack,
   Table,
@@ -29,13 +33,29 @@ import {
 } from "@mui/material";
 
 import NextLink from "next/link";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 
+import { PocketCard } from "@/app/training/PocketCard";
+import { ProgressMap } from "@/app/training/ProgressMap";
+import {
+  CheckQuestion,
+  loadMissed,
+  recordCheck,
+} from "@/app/training/QuickCheck";
+import { Scenario } from "@/app/training/Scenario";
 import { EditableContent } from "@/components/content/EditableContent";
 import { Hero } from "@/components/layout/Hero";
 import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
+import { useTrainingProgress } from "@/hooks/useTrainingProgress";
 import { slugToTrainingCode } from "@/lib/training";
+import { dueAgain, type TrainingCheck } from "@/lib/trainingChecks";
+import {
+  firstOpen,
+  isOpen,
+  minutesLeft,
+  type TrainingPage,
+} from "@/lib/trainingPages";
 import { SessionContext } from "@/state/session/context";
 import { fetcherGet } from "@/utils/fetcher";
 import { blocksToHtml } from "@/utils/trainingHtml";
@@ -139,6 +159,8 @@ const BlockView = ({ block }: { block: IBlock }) => {
         </Box>
       );
 
+    case "scenario":
+      return <Scenario {...block} />;
     case "table":
       return (
         <Table size="small" sx={{ my: 2 }}>
@@ -212,37 +234,47 @@ const Audio = ({ clips }: { clips: INode["audio"] }) =>
         <Box key={clip.src}>
           <Typography variant="caption">{clip.name}</Typography>
           <Box
+            aria-label={clip.name}
             component="audio"
             controls
             preload="none"
             src={clip.src}
             sx={{ width: "100%" }}
           />
+          {clip.transcript && (
+            <Box component="details">
+              <Box component="summary" sx={{ cursor: "pointer" }}>
+                Read the transcript: {clip.name}
+              </Box>
+              <Typography sx={{ mt: 1 }} variant="body2">
+                {clip.transcript}
+              </Typography>
+              <Typography color="text.secondary" variant="caption">
+                Written out by machine from the recording.
+              </Typography>
+            </Box>
+          )}
         </Box>
       ))}
     </Stack>
   );
 
-const LessonView = ({ course, lesson }: { course: string; lesson: INode }) => (
-  <Box sx={{ mb: 3 }}>
-    <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
-      {lesson.title}
-    </Typography>
-    <Audio clips={lesson.audio} />
-    <EditableBlocks
-      blocks={lesson.blocks}
-      slug={`training.${course}.${lesson.id}`}
-    />
-  </Box>
-);
-
 // #817: graded on the server (the answer key never ships). Every answer
 // right = passed, which "Record my completion" needs; retries are unlimited.
-const QuizView = ({ course, quiz }: { course: string; quiz: IQuiz }) => {
+const QuizView = ({
+  course,
+  onPassed,
+  quiz,
+}: {
+  course: string;
+  onPassed?: () => void;
+  quiz: IQuiz;
+}) => {
   const [picked, setPicked] = useState<Record<number, number>>({});
   const [graded, setGraded] = useState<null | {
     passed: boolean;
     results: Record<number, boolean>;
+    why?: Record<number, string>;
   }>(null);
   const [failed, setFailed] = useState(false);
   const correctCount = graded
@@ -257,7 +289,9 @@ const QuizView = ({ course, quiz }: { course: string; quiz: IQuiz }) => {
         method: "POST",
       });
       if (!res.ok) throw new Error();
-      setGraded(await res.json());
+      const result = await res.json();
+      setGraded(result);
+      if (result.passed) onPassed?.();
     } catch {
       setFailed(true);
     }
@@ -326,6 +360,11 @@ const QuizView = ({ course, quiz }: { course: string; quiz: IQuiz }) => {
                 );
               })}
             </Stack>
+            {graded?.why?.[question.id] && (
+              <Typography color="text.secondary" sx={{ mt: 1 }} variant="body2">
+                {graded.why[question.id]}
+              </Typography>
+            )}
           </Box>
         ))}
 
@@ -468,122 +507,371 @@ const CourseOrderBanner = ({
   );
 };
 
+type OutlinePage = Omit<TrainingPage, "audio" | "blocks" | "quiz">;
+
+const pageHref = (course: string, id: number) => `/training/${course}/${id}`;
+
+// #954: the course page is Hive's outline. Each row opens one page; rows open
+// in order as the one before is read (or its quiz passed). Finished rows get
+// a check; a volunteer who already holds the course's training role has
+// everything open as a reference.
 export const TrainingCourse = ({
   course,
+  pages,
   confirmationCode,
   basicsHiveUrl,
   isRoleCourse = false,
+  cardHtml = "",
 }: {
-  course: Course;
+  course: Pick<Course, "slug" | "sourceUrl" | "title">;
+  pages: OutlinePage[];
   confirmationCode?: string;
   basicsHiveUrl?: string | null;
   isRoleCourse?: boolean;
-}) => (
-  <>
-    <Hero
-      imageStyles={{
-        backgroundImage: "url(/banners/question-seamless.jpg)",
-        backgroundSize: "300px 300px",
-      }}
-      text={course.title}
-    />
+  cardHtml?: string; // the pocket card, if any
+}) => {
+  const { completed, done, loaded } = useTrainingProgress(course.slug);
+  const open = (i: number) =>
+    completed || isOpen(pages as TrainingPage[], done, i);
+  const allDone = firstOpen(pages as TrainingPage[], done) === -1;
+  // sections in order, each with its rows; null = rows outside any section
+  const groups: { rows: [OutlinePage, number][]; title: null | string }[] = [];
+  pages.forEach((p, i) => {
+    const last = groups[groups.length - 1];
+    if (last && last.title === p.section && p.section !== null)
+      last.rows.push([p, i]);
+    else groups.push({ rows: [[p, i]], title: p.section });
+  });
 
-    <Container component="main">
-      {course.sourceUrl && (
-        <CourseOrderBanner
-          hiveUrl={course.sourceUrl}
-          basicsHiveUrl={basicsHiveUrl}
-          isRoleCourse={isRoleCourse}
+  const Row = ({ page, index }: { page: OutlinePage; index: number }) => {
+    const isDone = done.has(page.id);
+    const unlocked = loaded && open(index);
+    return (
+      <ListItemButton
+        component={unlocked ? NextLink : "div"}
+        disabled={!unlocked}
+        href={unlocked ? pageHref(course.slug, page.id) : undefined}
+        sx={{ borderRadius: 2, gap: 2, py: 1.5 }}
+      >
+        {page.image && (
+          <Box
+            alt=""
+            component="img"
+            loading="lazy"
+            src={page.image}
+            sx={{
+              borderRadius: 2,
+              flexShrink: 0,
+              height: 56,
+              objectFit: "cover",
+              width: 96,
+            }}
+          />
+        )}
+        <ListItemText
+          primary={page.title}
+          secondary={
+            page.kind === "quiz"
+              ? "Quiz"
+              : page.kind === "overview"
+                ? "Overview"
+                : null
+          }
         />
-      )}
+        {isDone ? (
+          <CheckCircleIcon color="success" titleAccess="Done" />
+        ) : loaded && !unlocked ? (
+          <LockIcon color="disabled" titleAccess="Locked" />
+        ) : null}
+      </ListItemButton>
+    );
+  };
 
-      {course.overview && (
-        <Box component="section" sx={{ mb: 3 }}>
+  return (
+    <>
+      <Hero
+        imageStyles={{
+          backgroundImage: "url(/banners/question-seamless.jpg)",
+          backgroundSize: "300px 300px",
+        }}
+        text={course.title}
+      />
+
+      <Container component="main">
+        {course.sourceUrl && (
+          <CourseOrderBanner
+            hiveUrl={course.sourceUrl}
+            basicsHiveUrl={basicsHiveUrl}
+            isRoleCourse={isRoleCourse}
+          />
+        )}
+
+        {loaded && (
+          <ProgressMap
+            completed={completed}
+            course={course.slug}
+            done={done}
+            pages={pages}
+          />
+        )}
+
+        <Box component="section" sx={{ mb: 4 }}>
+          {groups.map((g) =>
+            g.title === null ? (
+              <Card key={g.rows[0][0].id} sx={{ mb: 2 }}>
+                <List disablePadding>
+                  {g.rows.map(([p, i]) => (
+                    <Row index={i} key={p.id} page={p} />
+                  ))}
+                </List>
+              </Card>
+            ) : (
+              <Accordion
+                defaultExpanded
+                disableGutters
+                key={g.rows[0][0].id}
+                sx={{ mb: 2 }}
+              >
+                <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <Typography sx={{ fontWeight: 700 }}>{g.title}</Typography>
+                    <Chip
+                      size="small"
+                      label={`${g.rows.filter(([p]) => done.has(p.id)).length} of ${g.rows.length}`}
+                    />
+                  </Stack>
+                </AccordionSummary>
+                <AccordionDetails sx={{ p: 0 }}>
+                  <List disablePadding>
+                    {g.rows.map(([p, i]) => (
+                      <Row index={i} key={p.id} page={p} />
+                    ))}
+                  </List>
+                </AccordionDetails>
+              </Accordion>
+            )
+          )}
+        </Box>
+
+        {confirmationCode && allDone && !completed && (
+          <Box component="section" sx={{ mb: 4 }}>
+            <CompletionCta code={confirmationCode} courseTitle={course.title} />
+          </Box>
+        )}
+
+        {cardHtml && (
+          <PocketCard html={cardHtml} slug={course.slug} title={course.title} />
+        )}
+      </Container>
+    </>
+  );
+};
+
+// #954: one page of a course, with Back / Next. Reaching the bottom marks it
+// read, which opens Next; a quiz page opens Next once passed. Quick checks on
+// a page are answered (right or wrong) before it counts as read.
+export const TrainingPageView = ({
+  checks,
+  confirmationCode,
+  course,
+  index,
+  page,
+  pages,
+}: {
+  checks: TrainingCheck[]; // the course's, placed by page
+  confirmationCode?: string;
+  course: Pick<Course, "slug" | "title">;
+  index: number;
+  page: TrainingPage;
+  pages: OutlinePage[];
+}) => {
+  const { completed, done, loaded, markDone } = useTrainingProgress(
+    course.slug
+  );
+  const bottom = useRef<HTMLDivElement>(null);
+  const unlocked = completed || isOpen(pages as TrainingPage[], done, index);
+  const isDone = done.has(page.id);
+
+  const own = checks.filter((c) => c.after === page.id);
+  const {
+    sessionState: {
+      user: { shiftboardId },
+    },
+  } = useContext(SessionContext);
+  // per person: Lab tablets are shared
+  const memory = `${course.slug}:${shiftboardId || 0}`;
+  const [answered, setAnswered] = useState<number[]>([]);
+  const checksLeft = own.some((c) => !answered.includes(c.id));
+  const [atBottom, setAtBottom] = useState(false);
+  // missed earlier and due again; fixed for this visit so answers stay on screen
+  const [againIds, setAgainIds] = useState<number[]>([]);
+  useEffect(() => {
+    const here = new Set([
+      ...checks.filter((c) => c.after === page.id).map((c) => c.id),
+      ...(page.quiz?.questions.map((q) => q.id) ?? []),
+    ]);
+    setAgainIds(
+      dueAgain(loadMissed(memory), index, pages.length - 1, here)
+    );
+  }, [checks, memory, index, page.id, page.quiz, pages.length]);
+  const again = againIds.flatMap((id) => checks.filter((c) => c.id === id));
+  const isLast = index === pages.length - 1;
+
+  useEffect(() => {
+    if (!loaded || !unlocked || page.kind === "quiz") return;
+    const el = bottom.current;
+    if (!el) return;
+    const seen = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) setAtBottom(true);
+    });
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [loaded, unlocked, page.id, page.kind]);
+  useEffect(() => {
+    if (atBottom && !checksLeft && !isDone) markDone(page.id);
+  }, [atBottom, checksLeft, isDone, page.id, markDone]);
+
+  const onResult = (id: number) => (correct: boolean | null) => {
+    if (correct !== null) recordCheck(memory, id, correct, index);
+    setAnswered((a) => [...a, id]);
+  };
+  const question = (check: TrainingCheck, from?: string) => (
+    <CheckQuestion
+      canRetry={isLast}
+      course={course.slug}
+      from={from}
+      key={check.id}
+      onResult={onResult(check.id)}
+      question={check}
+    />
+  );
+
+  const prev = pages[index - 1];
+  const next = pages[index + 1];
+  const first = firstOpen(pages as TrainingPage[], done);
+  const outline = `/training/${course.slug}`;
+
+  return (
+    <>
+      <Hero
+        imageStyles={{
+          backgroundImage: "url(/banners/question-seamless.jpg)",
+          backgroundSize: "300px 300px",
+        }}
+        text={course.title}
+      />
+      <Container component="main" sx={{ mb: 4 }}>
+        <Stack direction="row" justifyContent="space-between" sx={{ mb: 2 }}>
+          <Button component={NextLink} href={outline}>
+            All pages
+          </Button>
+          <Typography color="text.secondary" sx={{ alignSelf: "center" }}>
+            Page {index + 1} of {pages.length}
+            {loaded && !completed && minutesLeft(pages, done)}
+          </Typography>
+        </Stack>
+
+        {!loaded ? null : !unlocked ? (
+          <Alert severity="info">
+            Read the earlier pages first.{" "}
+            {first >= 0 && (
+              <MuiLink
+                component={NextLink}
+                href={pageHref(course.slug, pages[first].id)}
+              >
+                Go to {pages[first].title}
+              </MuiLink>
+            )}
+          </Alert>
+        ) : (
           <Card>
             <CardContent>
-              <EditableBlocks
-                blocks={course.overview.blocks}
-                slug={`training.${course.slug}.overview`}
-              />
+              <Typography
+                component="h2"
+                variant="h5"
+                sx={{ fontWeight: 700, mb: 2 }}
+              >
+                {page.title}
+              </Typography>
+              <Audio clips={page.audio} />
+              {page.quiz ? (
+                <QuizView
+                  course={course.slug}
+                  onPassed={() => markDone(page.id, { quiz: true })}
+                  quiz={page.quiz}
+                />
+              ) : (
+                <EditableBlocks blocks={page.blocks} slug={page.contentSlug} />
+              )}
+              <Box ref={bottom} sx={{ height: 1 }} />
+              {own.length + again.length > 0 && (
+                <Box
+                  aria-labelledby="quick-check"
+                  component="section"
+                  sx={{ borderTop: 1, borderColor: "divider", mt: 3, pt: 2 }}
+                >
+                  <Typography component="h3" id="quick-check" variant="h6">
+                    Quick check
+                  </Typography>
+                  <Typography color="text.secondary" variant="body2">
+                    Answer from memory. A wrong answer costs nothing: it comes
+                    back later so it sticks.
+                  </Typography>
+                  {own.map((c) => question(c))}
+                  {again.length > 0 && (
+                    <Typography sx={{ fontWeight: 700, mt: 3 }}>
+                      One more look
+                    </Typography>
+                  )}
+                  {again.map((c) =>
+                    question(c, pages.find((p) => p.id === c.after)?.title)
+                  )}
+                </Box>
+              )}
             </CardContent>
           </Card>
-        </Box>
-      )}
+        )}
 
-      <Box component="section" sx={{ mb: 4 }}>
-        {course.sections.map((section) => (
-          <Accordion key={section.id} disableGutters defaultExpanded>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Stack direction="row" spacing={1} alignItems="center">
-                <Typography sx={{ fontWeight: 700 }}>
-                  {section.title}
-                </Typography>
-                <Chip
-                  size="small"
-                  label={`${section.lessons.length} lessons`}
-                />
-              </Stack>
-            </AccordionSummary>
-
-            <AccordionDetails>
-              <EditableBlocks
-                blocks={section.blocks}
-                slug={`training.${course.slug}.${section.id}`}
-              />
-              {section.lessons.map((lesson) => (
-                <LessonView
-                  course={course.slug}
-                  key={lesson.id}
-                  lesson={lesson}
-                />
-              ))}
-              {section.quizzes.map((quiz) => (
-                <QuizView course={course.slug} key={quiz.id} quiz={quiz} />
-              ))}
-            </AccordionDetails>
-          </Accordion>
-        ))}
-
-        {course.ungroupedLessons?.map((lesson) => (
-          <Accordion key={lesson.id} disableGutters defaultExpanded>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Typography sx={{ fontWeight: 700 }}>{lesson.title}</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <EditableBlocks
-                blocks={lesson.blocks}
-                slug={`training.${course.slug}.${lesson.id}`}
-              />
-            </AccordionDetails>
-          </Accordion>
-        ))}
-
-        {/* Quizzes hung off the course overview rather than a section — both
-            DataBeast quizzes are authored that way in Hive. Without this they
-            sit in the JSON and never reach the page. */}
-        {course.ungroupedQuizzes?.map((quiz) => (
-          <Accordion key={quiz.id} disableGutters>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-              <Stack direction="row" spacing={1} alignItems="center">
-                <Typography sx={{ fontWeight: 700 }}>{quiz.title}</Typography>
-                <Chip
-                  size="small"
-                  label={`${quiz.questions.length} questions`}
-                />
-              </Stack>
-            </AccordionSummary>
-            <AccordionDetails>
-              <QuizView course={course.slug} quiz={quiz} />
-            </AccordionDetails>
-          </Accordion>
-        ))}
-      </Box>
-
-      {confirmationCode && (
-        <Box component="section" sx={{ mb: 4 }}>
-          <CompletionCta code={confirmationCode} courseTitle={course.title} />
-        </Box>
-      )}
-    </Container>
-  </>
-);
+        {loaded && unlocked && !isDone && !completed && checksLeft && (
+          <Typography color="text.secondary" sx={{ mt: 2, textAlign: "right" }}>
+            Answer the quick check to go on.
+          </Typography>
+        )}
+        {loaded && unlocked && (
+          <Stack direction="row" justifyContent="space-between" sx={{ mt: 2 }}>
+            {prev ? (
+              <Button
+                component={NextLink}
+                href={pageHref(course.slug, prev.id)}
+              >
+                Back
+              </Button>
+            ) : (
+              <span />
+            )}
+            {next ? (
+              <Button
+                component={NextLink}
+                disabled={!(completed || isDone)}
+                href={pageHref(course.slug, next.id)}
+                variant="contained"
+              >
+                Next
+              </Button>
+            ) : (
+              <Button component={NextLink} href={outline} variant="contained">
+                Back to the course
+              </Button>
+            )}
+          </Stack>
+        )}
+        {!next &&
+          confirmationCode &&
+          !completed &&
+          firstOpen(pages as TrainingPage[], done) === -1 && (
+            <CompletionCta code={confirmationCode} courseTitle={course.title} />
+          )}
+      </Container>
+    </>
+  );
+};
