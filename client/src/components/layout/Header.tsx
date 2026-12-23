@@ -46,6 +46,7 @@ import {
 } from "@/components/layout/pageList";
 import { IDLE_MINUTES } from "@/constants";
 import { useDeviceProvisioned } from "@/hooks/useDeviceProvisioned";
+import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
 import { usePermissions } from "@/hooks/usePermissions";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
@@ -144,11 +145,8 @@ export const Header = () => {
   // to sign it. Per @mbhewitt 2026-05-24: on-playa walk-ups still need
   // the gate; off-playa it's friction we don't want.
   // Build flag OR a provisioned tablet — a cloud/prod tablet gets the on-playa
-  // behavior (e.g. the behavioral-standards gate) too. Reuses the device signal
-  // already fetched above rather than calling useIsOnPlaya (one fewer fetch).
-  const isOnPlaya =
-    process.env.NEXT_PUBLIC_PIN_ENABLED !== "false" ||
-    isProvisionedTablet === true;
+  // behavior (e.g. the behavioral-standards gate) too.
+  const isOnPlaya = useIsOnPlaya() === true;
 
   useEffect(() => {
     if (

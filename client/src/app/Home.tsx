@@ -21,6 +21,7 @@ import { VolunteerInfo } from "@/app/volunteers/[shiftboardId]/info/VolunteerInf
 import { EditableContent } from "@/components/content/EditableContent";
 import { Hero } from "@/components/layout/Hero";
 import { useDeviceProvisioned } from "@/hooks/useDeviceProvisioned";
+import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import { checkIsAuthenticated } from "@/utils/checkIsRoleExist";
@@ -67,7 +68,7 @@ export const Home = ({ isPublicView = false }: { isPublicView?: boolean }) => {
   // link to follow up from home (#643, folds in #630).
   // Build flag OR a provisioned tablet — a lab tablet gets the on-playa welcome
   // copy ("sign in with your passcode") even on the cloud/prod origin.
-  const isOnPlaya = isPinEnabled || isProvisionedTablet === true;
+  const isOnPlaya = useIsOnPlaya() === true;
 
   // Signed in, Home is your checklist page (#814, Chipper 2026-11-27).
   // ponytail: the signed-in copy below is now unreachable; #856 rewrites it.
