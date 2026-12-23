@@ -9,7 +9,7 @@ import { can } from "@/lib/permissions";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 
-const KINDS = ["general", "next_shift"];
+const KINDS = ["general", "next_shift", "coordinators"];
 const PERSON_KINDS = PERSON_NOTE_KINDS.map(({ value }) => value);
 
 const fail = (res: NextApiResponse, statusCode: number, message: string) =>

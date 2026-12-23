@@ -237,4 +237,38 @@ test.describe("Shift notes (#744)", () => {
       page.getByRole("row").filter({ hasText: "north gate radio" })
     ).toContainText("E2E Lead Bo");
   });
+
+  // #767: the two ways to route a note
+  test("flagged notes show up where they are meant to", async ({
+    browser,
+    page,
+  }) => {
+    const res = await add(
+      LEAD.shiftboardId,
+      S.shiftTimesId,
+      "synthetic: the lab is out of pencils",
+      "e2e-key-0007",
+      "coordinators"
+    );
+    expect(res.status()).toBe(200);
+
+    await page.setViewportSize({ height: 768, width: 1024 });
+    await signInAs(page, COORD);
+    await page.goto("/shift-notes");
+    const flagged = page
+      .locator("section")
+      .filter({ hasText: "For coordinators (1)" });
+    await expect(flagged).toContainText("the lab is out of pencils");
+    await expect(flagged).toContainText("Written by E2E Lead Ann");
+    await expect(flagged).not.toContainText("north gate radio");
+
+    const context = await browser.newContext();
+    const lead = await context.newPage();
+    await signInAs(lead, LEAD);
+    await lead.goto(`/shifts/${S.shiftTimesId}/volunteers`);
+    await expect(
+      lead.getByRole("button", { name: /1 left for the next lead/ })
+    ).toBeVisible();
+    await context.close();
+  });
 });
