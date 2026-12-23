@@ -6,6 +6,7 @@ import {
   ROLE_ADMIN_ID,
   ROLE_BEHAVIORAL_STANDARDS_ID,
   SHIFT_VOLUNTEER,
+  signInAs,
 } from "../fixtures/test-data";
 import {
   assignRole,
@@ -18,10 +19,7 @@ import {
   insertVolunteerShift,
 } from "../helpers/db";
 import { buildDeviceCookieValue, DEVICE_COOKIE_NAME } from "../helpers/device";
-import {
-  buildSessionCookieHeader,
-  buildSessionCookieValue,
-} from "../helpers/session";
+import { buildSessionCookieHeader } from "../helpers/session";
 
 // #798: a volunteer's private calendar link. Its key reads that person's
 // shifts and nothing else, is stored only as a hash, and can be turned off.
@@ -29,7 +27,6 @@ import {
 const me = SHIFT_VOLUNTEER.shiftboardId;
 const api = (id: number) => `/api/volunteers/${id}/account/calendar`;
 const as = (id: number) => ({ cookie: buildSessionCookieHeader(id) });
-const DIR = "/home/mew/Census/sprint-wt/shots/798";
 
 const makeLink = async (request: APIRequestContext) => {
   const res = await request.post(api(me), { headers: as(me) });
@@ -123,25 +120,12 @@ test.describe.serial("calendar link (#798)", () => {
     context,
     page,
   }) => {
-    await context.addCookies([
-      {
-        name: "census-session",
-        url: "http://localhost:3000",
-        value: buildSessionCookieValue(me),
-      },
-    ]);
+    await signInAs(page, SHIFT_VOLUNTEER);
+    // passcode sign-in only exists on a tablet; a link is made on your own device
+    await context.clearCookies({ name: DEVICE_COOKIE_NAME });
     await page.goto(`/volunteers/${me}/account`);
     await page.getByRole("button", { name: "Make link" }).click();
     await expect(page.getByLabel("Your calendar link")).toHaveValue(/key=/);
-    for (const [size, width, height] of [
-      ["phone", 390, 844],
-      ["tablet", 1024, 768],
-      ["desktop", 1440, 900],
-    ] as const) {
-      await page.setViewportSize({ height, width });
-      await page.getByLabel("Your calendar link").scrollIntoViewIfNeeded();
-      await page.screenshot({ path: `${DIR}/calendar-link-${size}.png` });
-    }
     await page.reload();
     await expect(page.getByText("You have a link.")).toBeVisible();
     await expect(page.getByLabel("Your calendar link")).toHaveCount(0);
