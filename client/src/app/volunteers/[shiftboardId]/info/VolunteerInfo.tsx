@@ -49,6 +49,7 @@ import useSWR from "swr";
 import useSWRMutation from "swr/mutation";
 
 import { Refresher } from "@/app/training/Refresher";
+import { CalendarLink } from "@/app/volunteers/[shiftboardId]/account/CalendarLink";
 import { PasscodeDialogUpdate } from "@/app/volunteers/[shiftboardId]/account/PasscodeDialogUpdate";
 import { PasscodeReveal } from "@/app/volunteers/[shiftboardId]/account/PasscodeReveal";
 import { VolunteerShifts } from "@/app/volunteers/[shiftboardId]/account/VolunteerShifts";
@@ -1348,6 +1349,7 @@ export const VolunteerInfo = ({
       <>
         {welcomeCard}
         {securitySection}
+        <CalendarLink shiftboardId={shiftboardId} />
         {passcodeDialog}
       </>
     );

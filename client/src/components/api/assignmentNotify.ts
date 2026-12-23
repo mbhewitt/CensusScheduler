@@ -20,7 +20,7 @@ import { enqueueEmail } from "lib/mail";
 // than the volunteer themselves, the opener calls that out so the
 // volunteer knows who scheduled / unscheduled them.
 
-const APP_BASE_URL =
+export const APP_BASE_URL =
   process.env.APP_BASE_URL ?? "https://volunteers.census.burningman.org";
 const CALENDAR_TZID = "America/Los_Angeles";
 
@@ -141,6 +141,7 @@ function buildIcs(args: {
   endTime: string;
   method: "PUBLISH" | "CANCEL";
   sequence?: number;
+  offPlaya?: boolean;
 }): string {
   const escape = (s: string) =>
     s
@@ -160,11 +161,14 @@ function buildIcs(args: {
     `SEQUENCE:${args.sequence ?? (args.method === "CANCEL" ? 1 : 0)}`,
     `DTSTAMP:${nowUtcStamp()}`,
     `DTSTART;TZID=${CALENDAR_TZID}:${args.date}T${args.startTime}`,
-    `DTEND;TZID=${CALENDAR_TZID}:${args.date}T${args.endTime}`,
+    // an overnight shift ends the next day
+    `DTEND;TZID=${CALENDAR_TZID}:${args.endTime > args.startTime ? args.date : dayAfter(args.date)}T${args.endTime}`,
     `SUMMARY:${escape(args.summary)}`,
     `DESCRIPTION:${escape(args.description)}`,
     // Commas need RFC 5545 \, escape inside LOCATION text values.
-    "LOCATION:Census Lab\\, 6:30 & A\\, Black Rock City",
+    ...(args.offPlaya
+      ? []
+      : ["LOCATION:Census Lab\\, 6:30 & A\\, Black Rock City"]),
     `STATUS:${status}`,
     "TRANSP:OPAQUE",
     "END:VEVENT",
@@ -173,11 +177,56 @@ function buildIcs(args: {
   return lines.map(foldIcsLine).join("\r\n");
 }
 
+const dayAfter = (yyyymmdd: string) =>
+  new Date(
+    Date.UTC(
+      Number(yyyymmdd.slice(0, 4)),
+      Number(yyyymmdd.slice(4, 6)) - 1,
+      Number(yyyymmdd.slice(6)) + 1
+    )
+  )
+    .toISOString()
+    .slice(0, 10)
+    .replace(/-/g, "");
+
 function shiftIcsUid(
   shiftboardId: number,
   timePositionId: number | string
 ): string {
   return `census-shift-${timePositionId}-${shiftboardId}@volunteers.census.burningman.org`;
+}
+
+// #798: every shift of one volunteer as one calendar, for a subscription.
+// Same event ids as the emailed invites, so a calendar doesn't show both.
+export function buildIcsFeed(
+  shiftboardId: number,
+  shifts: RowDataPacket[]
+): string {
+  const events = shifts.map((s) => {
+    const ics = buildIcs({
+      uid: shiftIcsUid(shiftboardId, s.time_position_id),
+      summary: `Census: ${s.position}`,
+      description: `${s.shift_name}\n${APP_BASE_URL}/`,
+      date: dateToIcs(s.start_time.slice(0, 10))!,
+      startTime: timeToIcs(s.start_time)!,
+      endTime: timeToIcs(s.end_time)!,
+      method: s.canceled ? "CANCEL" : "PUBLISH",
+      offPlaya: Boolean(s.off_playa),
+    });
+    return ics.slice(
+      ics.indexOf("BEGIN:VEVENT"),
+      ics.indexOf("END:VCALENDAR")
+    );
+  });
+  const head = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Census Scheduler//Census Shift//EN",
+    "CALSCALE:GREGORIAN",
+    "X-WR-CALNAME:Census shifts",
+    "",
+  ].join("\r\n");
+  return `${head}${events.join("")}END:VCALENDAR`;
 }
 
 export async function lookupActorDisplayName(

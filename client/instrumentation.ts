@@ -22,5 +22,7 @@ export function onRequestError(
   err: unknown,
   request: { method: string; path: string }
 ) {
-  console.error(`[api-error] ${request.method} ${request.path}:`, err);
+  // without the query string, as in the access log: it can carry a private key
+  const path = request.path.split("?")[0];
+  console.error(`[api-error] ${request.method} ${path}:`, err);
 }

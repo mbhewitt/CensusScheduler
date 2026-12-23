@@ -67,6 +67,8 @@ export default defineConfig({
       ENTRY_DATA_KEY:
         process.env.ENTRY_DATA_KEY ??
         "ZTJlLWVudHJ5LWtleS1ub3QtZm9yLXByb2QtMDAwMDA=",
+      // #798: off by default; spec 72 makes a link
+      CALENDAR_FEED_ENABLED: "true",
       // #762: uploaded photos go to local disk when Drive isn't configured
       PHOTOS_DIR: process.env.PHOTOS_DIR ?? "/tmp/census-e2e-photos/",
     },

@@ -46,6 +46,9 @@ const isOnPlaya = process.env.NEXT_PUBLIC_PIN_ENABLED !== "false";
 const ALLOWLIST = [
   // Sign-in surface (must be reachable while unauthenticated)
   "/sign-in",
+  // #798: a volunteer's calendar feed; the key in the address is checked by
+  // the handler, which answers 404 unless CALENDAR_FEED_ENABLED=true
+  "/api/v1/feeds",
   "/api/sign-in",
   "/api/auth/okta",
   "/api/auth/okta/callback",
