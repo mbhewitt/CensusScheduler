@@ -858,6 +858,40 @@
   "now": "written"
  },
  {
+  "screen": "/help-editing",
+  "kind": "page",
+  "opens": "menu > Help text (content editors)",
+  "who": "content editors",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "content.help-text"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog: help-section",
+  "kind": "dialog",
+  "opens": "a section on the Help text page",
+  "who": "content editors",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "content.help-text"
+  ],
+  "now": "written"
+ },
+ {
   "screen": "/data-entry",
   "kind": "page",
   "opens": "menu > Data entry; data-entry laptop",

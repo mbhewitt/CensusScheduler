@@ -1,11 +1,14 @@
 import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
-import { helpHtml } from "@/help/markdown";
+import { helpHtml, slugOf } from "@/help/markdown";
 import { selectTopics } from "@/help/select";
-import { helpViewer, publishedHelp, slugOf } from "@/help/server";
+import { helpViewer, publishedHelp } from "@/help/server";
 import { TOPICS } from "@/help/topics";
 import type { IResHelp } from "@/help/types";
+import { sanitizeContent } from "@/lib/content";
+import { seenByWords, unlinkBroken } from "@/lib/help.logic";
+import { helpTopics } from "@/lib/helpIndex";
 import { pool } from "lib/database";
 
 const text = (v: unknown) => (typeof v === "string" ? v.slice(0, 200) : "");
@@ -31,6 +34,7 @@ const help = async (req: NextApiRequest, res: NextApiResponse) => {
   });
   const stored = await publishedHelp();
   const editor = facts.has("content-editor");
+  const topicIds = helpTopics();
 
   // whose page this is, when it is not the reader's own
   let otherRecord: null | string = null;
@@ -54,10 +58,15 @@ const help = async (req: NextApiRequest, res: NextApiResponse) => {
       blocks: t.blocks.map((b) => {
         const slug = slugOf(t.id, b.id);
         const builtInHtml = helpHtml(b.md);
+        const published = stored.get(slug);
         return {
-          html: stored.get(slug) ?? builtInHtml,
+          // stored words are cleaned again on the way out, dead links dropped
+          html:
+            published === undefined
+              ? builtInHtml
+              : unlinkBroken(sanitizeContent(published), topicIds),
           slug,
-          ...(editor ? { builtInHtml } : {}),
+          ...(editor ? { builtInHtml, seenBy: seenByWords(t.who, b.when) } : {}),
         };
       }),
       id: t.id,

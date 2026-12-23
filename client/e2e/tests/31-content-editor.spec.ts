@@ -66,8 +66,13 @@ test.describe("editable content (#795)", () => {
         data: JSON.stringify(body),
         headers: as(BUILTIN_ADMIN),
       });
+    // an unlisted prefix is not public, so read it signed in
     const live = async () =>
-      (await (await request.get("/api/content")).json())[SLUG];
+      (
+        await (
+          await request.get("/api/content", { headers: as(BUILTIN_ADMIN) })
+        ).json()
+      )[SLUG];
     const history = async () =>
       (await (
         await request.get(`/api/content/${SLUG}`, {
