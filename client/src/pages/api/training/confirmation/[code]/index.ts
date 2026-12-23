@@ -10,7 +10,8 @@ import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
 import { TRAINING_CODE_TO_SLUG } from "@/lib/training";
 import { getCourse } from "@/lib/trainingContent";
-import { courseQuizzes } from "@/lib/trainingQuiz";
+import { coursePages } from "@/lib/trainingPages";
+import { doneIds } from "@/lib/trainingProgress";
 
 // /api/training/confirmation/[code]
 // GET reads training + shifts that require it.
@@ -21,20 +22,15 @@ import { courseQuizzes } from "@/lib/trainingQuiz";
 // HMAC-verified session cookie, not a caller-supplied param. The spec's
 // "client-side only" note predates the hotfix #288 withAuth infrastructure.
 
-// titles of the course's quizzes this volunteer hasn't passed yet
-const quizzesLeftFor = async (code: string, shiftboardId: number) => {
+// #954 / #817: titles of the pages not read and quizzes not passed yet
+const pagesLeftFor = async (code: string, shiftboardId: number) => {
   const slug = TRAINING_CODE_TO_SLUG[code];
   const course = slug ? await getCourse(slug) : null;
   if (!course) return [];
-  const [passed] = await pool.query<RowDataPacket[]>(
-    `SELECT quiz_id FROM op_training_quiz_pass
-    WHERE shiftboard_id = ? AND course = ?`,
-    [shiftboardId, slug]
-  );
-  const done = new Set(passed.map((r) => r.quiz_id));
-  return courseQuizzes(course)
-    .filter((q) => !done.has(q.id))
-    .map((q) => q.title);
+  const done = await doneIds(shiftboardId, slug);
+  return coursePages(course)
+    .filter((p) => !done.has(p.id))
+    .map((p) => p.title);
 };
 
 const trainingConfirmation = async (
@@ -153,9 +149,9 @@ const trainingConfirmation = async (
         },
         alreadyConfirmed,
         course: TRAINING_CODE_TO_SLUG[code] ?? null,
-        quizzesLeft: alreadyConfirmed
+        pagesLeft: alreadyConfirmed
           ? []
-          : await quizzesLeftFor(code, session.shiftboardId),
+          : await pagesLeftFor(code, session.shiftboardId),
         availableShifts,
       };
 
@@ -175,13 +171,13 @@ const trainingConfirmation = async (
         return res.status(404).json({ statusCode: 404, message: "Not found" });
       }
 
-      // #817: as in Hive, every quiz in the course must be passed first
-      const quizzesLeft = await quizzesLeftFor(code, session.shiftboardId);
-      if (quizzesLeft.length) {
+      // #954 / #817: as in Hive, every page read and every quiz passed first
+      const pagesLeft = await pagesLeftFor(code, session.shiftboardId);
+      if (pagesLeft.length) {
         return res.status(409).json({
           statusCode: 409,
-          message: `Pass the course's quizzes first: ${quizzesLeft.join(", ")}.`,
-          quizzesLeft,
+          message: `Finish the course first: ${pagesLeft.length} pages or quizzes left.`,
+          pagesLeft,
         });
       }
 

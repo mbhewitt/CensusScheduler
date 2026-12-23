@@ -134,7 +134,7 @@ export const EditableContent = ({
       ) : children && !data?.[slug] ? (
         children
       ) : (
-        <ContentHtml html={html} />
+        <ContentHtml html={html} scenarios={slug.startsWith("training.")} />
       )}
       {isEditor && mode !== "edit" && draft && (
         <Alert
