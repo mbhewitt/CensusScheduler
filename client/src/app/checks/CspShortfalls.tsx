@@ -60,7 +60,7 @@ export const CspShortfalls = ({ people }: { people: CspStanding[] }) => {
         points it asks for. Staff only appear for camping. This is for reaching
         out: nothing happens to anyone automatically. No-show is points from
         shifts that ended without a check-in; withdrawn is points from shifts
-        they were removed from.
+        they were removed from. Points from a canceled shift still count.
       </Typography>
       <Stack
         alignItems="center"

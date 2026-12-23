@@ -6,20 +6,20 @@ import { getCurrentBurnYear } from "./sapDb";
 import { ROLE_STAFF_ID } from "./sapStatus";
 
 export interface CspStanding {
-  earned: number; // checked in
+  earned: number; // checked in, or the shift was canceled
   email: string;
   name: string;
   noShow: number; // shift over, not checked in
   required: number;
   shiftboardId: number;
-  signed: number; // current sign-ups on shifts that are not canceled
+  signed: number; // current sign-ups, canceled shifts included
   why: string[];
   withdrawn: number; // signed up, then removed
   worldName: string;
 }
 
-// Everyone who owes CSP (#774), or just `onlyId`. Canceled shifts count for
-// nothing: they will never be worked (#741).
+// Everyone who owes CSP (#774), or just `onlyId`. A canceled shift's points
+// still count toward what they owe, and it is never a no-show (Mew 11/27, #741).
 export async function getCspStandings(
   db: Pool,
   onlyId?: number
@@ -67,17 +67,18 @@ export async function getCspStandings(
   const [cspRows] = await db.query<RowDataPacket[]>(
     `SELECT vs.shiftboard_id,
        SUM(IF(vs.remove_shift, 0, ${points})) AS signed,
-       SUM(IF(NOT vs.remove_shift AND vs.checked_in, ${points}, 0)) AS earned,
-       SUM(IF(NOT vs.remove_shift AND NOT vs.checked_in
+       SUM(IF(NOT vs.remove_shift AND (vs.checked_in OR st.canceled),
+         ${points}, 0)) AS earned,
+       SUM(IF(NOT vs.remove_shift AND NOT vs.checked_in AND NOT st.canceled
          AND st.end_time < CONVERT_TZ(NOW(), 'UTC', 'America/Los_Angeles'),
          ${points}, 0)) AS no_show,
-       SUM(IF(vs.remove_shift, ${points}, 0)) AS withdrawn
+       SUM(IF(vs.remove_shift AND NOT st.canceled, ${points}, 0)) AS withdrawn
      FROM op_volunteer_shifts vs
      JOIN op_shift_time_position stp
        ON stp.time_position_id = vs.time_position_id
        AND stp.remove_time_position = false
      JOIN op_shift_times st ON st.shift_times_id = stp.shift_times_id
-       AND st.remove_shift_time = false AND NOT st.canceled
+       AND st.remove_shift_time = false
      WHERE vs.shiftboard_id IN (?)
      GROUP BY vs.shiftboard_id`,
     [ids]

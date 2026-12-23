@@ -130,10 +130,10 @@ test.describe("Census Shift Points owed (#774)", () => {
     const mine = (id: number) =>
       short.find((p: { shiftboardId: number }) => p.shiftboardId === id);
     expect(mine(camper.shiftboardId)).toMatchObject({
-      earned: 0,
+      earned: 5, // the canceled shift
       noShow: 4,
       required: 16,
-      signed: 10,
+      signed: 15, // 4 + 6 + the canceled 5
       why: ["CensusLabCamp 16"],
       withdrawn: 3,
     });
@@ -177,7 +177,7 @@ test.describe("Census Shift Points owed (#774)", () => {
     ]);
     const csv = readFileSync(await download.path(), "utf8");
     expect(csv).toContain(
-      '"E2E Csp Camper","E2E Csp Camper World","16","CensusLabCamp 16","10","0","4","3"'
+      '"E2E Csp Camper","E2E Csp Camper World","16","CensusLabCamp 16","15","5","4","3"'
     );
   });
 
