@@ -77,7 +77,9 @@ test.describe("SAP dated on or after the first shift", () => {
     await expect(row(inTime.playaName)).not.toContainText(
       "Not before first shift"
     );
-    await expect(page.getByRole("alert")).toContainText("1 pass is dated");
+    await expect(
+      page.getByRole("alert").filter({ hasText: "dated on or after" })
+    ).toContainText("1 pass is dated");
 
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name: "Download CSV" }).click();
