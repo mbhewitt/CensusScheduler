@@ -573,6 +573,16 @@
             },
             {
               "type": "paragraph",
+              "text": "Practise it here: read it off the screen, record yourself, play it back and check what you said.",
+              "links": [
+                {
+                  "href": "/training/sampling-speech",
+                  "text": "Say the sampling speech"
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
               "text": "There are a few KEY words and phrases that MUST be included:",
               "key": "steps"
             },

@@ -88,6 +88,23 @@ export const Training = ({ courses }: ITrainingProps) => {
                 </CardContent>
               </CardActionArea>
             </Card>
+            <Card sx={{ mt: 2 }}>
+              <CardActionArea
+                component={NextLink}
+                href="/training/sampling-speech"
+              >
+                <CardContent>
+                  <Typography component="h2" variant="h6">
+                    Say the sampling speech
+                  </Typography>
+                  <Typography color="text.secondary">
+                    Read the script off the screen, record yourself, play it
+                    back and check what you said. The recording stays on your
+                    device.
+                  </Typography>
+                </CardContent>
+              </CardActionArea>
+            </Card>
           </Box>
         )}
         {/* Hold off until the tablet check resolves, so off playa doesn't
