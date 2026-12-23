@@ -164,6 +164,8 @@ Help quotes what is on main. When one of these merges, update the topic named.
 | #815 (in progress) | Camping and early entry become a summary with Add my plans / Change my plans, opening My plans for this year in My profile | home.checklist, account.profile |
 | #1087, #1097 | Every field of the shift type and position forms gets a line under it; #1097 splits the type form into tabs | types.*, positions.* |
 | #1107 | New Shift descriptions screen, opened from Shift types; needs its own topic | types.list |
+| #1169 | The unsubscribe link in emails opens a one-button page that works without signing in | account.settings, account.unsubscribe |
+| #1149 | New Find a person screen; needs its own topic | none yet |
 | #1085 | Setup Access Pass delivery | admin.saps |
 | #1081 | The checklist shows how many items are done | home.checklist |
 | #1103, #1105, #1111, #1117 | New Admin screens (Staffing, Merge accounts, Resources) and resources on the shift page | new topics (setup, people, shifts) |
