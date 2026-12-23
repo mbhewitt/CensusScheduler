@@ -115,7 +115,6 @@ export const ROLE_PUMPKIN_USER_ID = 2000030;
 export const ROLE_SUPER_ADMIN_ID = 1;
 
 // sockets
-export const ADD_SHIFT_VOLUNTEER_REQ = "addShiftVolunteerReq";
 export const ADD_SHIFT_VOLUNTEER_RES = "addShiftVolunteerRes";
 export const CLEAR_CANVAS_REQ = "clearCanvasReq";
 export const CLEAR_CANVAS_RES = "clearCanvasRes";
