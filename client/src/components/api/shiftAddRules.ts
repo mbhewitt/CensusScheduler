@@ -10,6 +10,7 @@ import { actor, actorDevice } from "@/lib/actor";
 import { isAdmin } from "@/lib/authz";
 import { canOnPosition } from "@/lib/permissions";
 import { hiddenFromSql } from "@/lib/exclusions";
+import { arrivalClash, shortDay } from "lib/signupChecks";
 import { EMBARGOED_UNTIL_SQL, PUBLISH_CLOSED_SQL } from "@/lib/shiftRelease";
 
 // The ONE copy of the "can this volunteer take this position" rules (C-863 A2).
@@ -360,6 +361,37 @@ export async function checkShiftAdd(
   ) {
     result.warnings.push(
       "This shift requires training, and no training before it is on this volunteer’s schedule."
+    );
+  }
+
+  // #616: the arrival date against this shift. A warning, never a block
+  // (Chipper's exception rules are still to come).
+  const [[arrival]] = await db.query<RowDataPacket[]>(
+    `SELECT DATE_FORMAT(a.date, '%Y-%m-%d') AS arrives,
+       DATE_FORMAT(COALESCE(d.date, st.start_time), '%Y-%m-%d') AS works,
+       DATE_FORMAT(o.date, '%Y-%m-%d') AS opens
+     FROM op_volunteers v
+     JOIN op_dates a ON a.date_id = v.arrival_date_id
+     JOIN op_shift_times st ON st.shift_times_id = ?
+     JOIN op_shift_name sn ON sn.shift_name_id = st.shift_name_id
+     LEFT JOIN op_dates d ON d.date_id = st.start_date_id
+     LEFT JOIN op_dates o ON o.datename = 'OpenSun' AND o.delete_date = false
+     WHERE v.shiftboard_id = ? AND NOT COALESCE(sn.off_playa, false)
+       AND COALESCE(d.datename, '') <> 'Training'
+     LIMIT 1`,
+    [position.shift_times_id, shiftboardId]
+  );
+  const clash = arrivalClash(arrival?.arrives ?? null, arrival?.works ?? null);
+  if (clash === "arrival-after-shift") {
+    result.warnings.push(
+      // autoSetArrival (below OpenSun) moves it for them
+      arrival.opens && arrival.works <= arrival.opens
+        ? `This shift is before the arrival date on file (${shortDay(arrival.arrives)}). Signing up moves the arrival date earlier.`
+        : `This shift (${shortDay(arrival.works)}) is before the arrival date on file (${shortDay(arrival.arrives)}). Change the arrival date or pick another shift.`
+    );
+  } else if (clash === "arrival-same-day") {
+    result.warnings.push(
+      `This shift is on the arrival day (${shortDay(arrival.arrives)}). Make sure there is time to get here first.`
     );
   }
 

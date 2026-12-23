@@ -156,6 +156,22 @@ const volunteerInfo = async (
         ? String(dbFirstCsp[0].first_date)
         : null;
 
+      // 6c. first on-playa shift, to check the arrival date against (#616)
+      const [dbFirstShift] = await pool.query<RowDataPacket[]>(
+        `SELECT DATE_FORMAT(MIN(COALESCE(d.date, st.start_time)), '%Y-%m-%d')
+          AS first_date
+        FROM op_volunteer_shifts vs
+        JOIN op_shift_time_position stp ON vs.time_position_id=stp.time_position_id
+        JOIN op_shift_times st ON stp.shift_times_id=st.shift_times_id
+        JOIN op_shift_name sn ON st.shift_name_id=sn.shift_name_id
+        LEFT JOIN op_dates d ON st.start_date_id=d.date_id
+        WHERE vs.shiftboard_id=? AND vs.remove_shift=false
+        AND stp.remove_time_position=false AND st.remove_shift_time=false
+        AND st.canceled=false AND NOT COALESCE(sn.off_playa, false)
+        AND COALESCE(d.datename, '') <> 'Training'`,
+        [shiftboardId]
+      );
+
       // 7. required trainings (derived from volunteer's shift positions)
       const [dbTrainingList] = await pool.query<RowDataPacket[]>(
         `SELECT DISTINCT t.training_id, t.training_name, t.url, t.code
@@ -370,6 +386,7 @@ const volunteerInfo = async (
         },
         arrivalDate,
         arrivalAutoSet: Boolean(dbVolunteer.arrival_auto_set),
+        firstShiftDate: dbFirstShift[0]?.first_date ?? null,
         sapStatus: {
           bypass,
           bypassReason,

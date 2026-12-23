@@ -79,6 +79,7 @@ import { SessionContext } from "@/state/session/context";
 import { checkIsAdmin } from "@/utils/checkIsRoleExist";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import { CAMP_ROLE_NAMES } from "lib/cspObligation";
+import { arrivalClash, shortDay } from "lib/signupChecks";
 
 // human-readable display names for internal role identifiers
 const ROLE_DISPLAY_NAMES: Record<string, string> = {
@@ -497,6 +498,7 @@ export const VolunteerInfo = ({
   const {
     arrivalDate,
     arrivalAutoSet,
+    firstShiftDate,
     behavioralStandardsSigned,
     burnerProfileUpdated,
     dates,
@@ -586,6 +588,22 @@ export const VolunteerInfo = ({
                 </MenuItem>
               ))}
           </Select>
+          {/* #616: checked here when the date changes, and at sign-up when
+              the shifts do */}
+          {arrivalClash(arrivalDate?.date ?? null, firstShiftDate) ===
+            "arrival-after-shift" && (
+            <Alert severity="warning" sx={{ mt: 1 }}>
+              Your first shift is {shortDay(firstShiftDate!)}, before you
+              arrive. Please change your arrival date or your shifts.
+            </Alert>
+          )}
+          {arrivalClash(arrivalDate?.date ?? null, firstShiftDate) ===
+            "arrival-same-day" && (
+            <Alert severity="info" sx={{ mt: 1 }}>
+              Your first shift is the day you arrive. Make sure you will be
+              there in time.
+            </Alert>
+          )}
         </Box>
       )}
 
@@ -646,9 +664,12 @@ export const VolunteerInfo = ({
     </Box>
   );
   const hasLocation = (volunteer.location ?? "").trim().length > 0;
+  // #616: an arrival after the first shift keeps the item open, warning in view
   const plansDone = isOnPlaya
     ? hasLocation
-    : arrivalDate !== null && hasLocation;
+    : arrivalDate !== null &&
+      hasLocation &&
+      arrivalClash(arrivalDate.date, firstShiftDate) !== "arrival-after-shift";
   checklistItems.push({
     id: "plans",
     label: "Tell us your plans for this year\u2019s event",

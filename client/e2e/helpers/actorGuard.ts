@@ -21,6 +21,7 @@ export const VERSIONED = [
   "op_shift_position",
   "op_shift_release",
   "op_shift_time_position",
+  "op_check_reviews",
   "op_shift_times",
   "op_trainings",
   "op_volunteer_roles",

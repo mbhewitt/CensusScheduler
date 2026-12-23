@@ -34,6 +34,8 @@ export interface IResVolunteerInfo {
   // shift (rather than chosen by them) — drives a "we set this, adjust if
   // you're arriving earlier" warning header.
   arrivalAutoSet: boolean;
+  // #616: first on-playa shift, YYYY-MM-DD
+  firstShiftDate: string | null;
   sapStatus: {
     bypass: boolean;
     bypassReason: "sap_issued" | "staff" | "other_sap" | "post_opening" | null;
