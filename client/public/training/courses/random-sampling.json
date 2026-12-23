@@ -1370,7 +1370,11 @@
             },
             {
               "type": "paragraph",
-              "text": "You may occasionally have to let a vehicle pass, even if you are supposed to sample it. This may happen if a vehicle passes you and you cannot stop them, if you accidentally miss one, or if traffic is heavily backed up on gate road, your Shift Lead may instruct you to skip one or more vehicles."
+              "text": "You may occasionally have to let a vehicle pass, even if you are supposed to sample it. This may happen if you accidentally miss one, or if traffic is heavily backed up on gate road, your Shift Lead may instruct you to skip one or more vehicles."
+            },
+            {
+              "type": "paragraph",
+              "text": "A vehicle that you were supposed to sample but that passes you and will not stop is not a skip. It is a Vehicle Veto: fill out one form for it with \"Vehicle Veto\" circled. The difference is who made the decision. A skip is our decision not to sample a vehicle, and we do not make it based on who is in the vehicle, so it does not bias the sample. A vehicle that will not stop has made the decision itself, which could bias the sample, so it is recorded as a veto."
             },
             {
               "type": "paragraph",
@@ -1902,7 +1906,7 @@
             },
             {
               "type": "paragraph",
-              "text": "If they still say no after some gentle encouragement, let them go with a smile and some stickers!"
+              "text": "If they still say no after one gentle encouragement, let them go with a smile and some stickers! Do not push a second time."
             },
             {
               "type": "paragraph",

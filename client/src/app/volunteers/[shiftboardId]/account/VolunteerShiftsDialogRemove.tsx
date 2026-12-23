@@ -14,7 +14,6 @@ import {
 } from "@mui/material";
 import { useSnackbar } from "notistack";
 import { useEffect, useState } from "react";
-import { io } from "socket.io-client";
 import { useSWRConfig } from "swr";
 import useSWRMutation from "swr/mutation";
 
@@ -27,6 +26,7 @@ import {
 import { useIsRemovalBlocked } from "@/hooks/useIsRemovalBlocked";
 import { fetcherTrigger } from "@/utils/fetcher";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
+import { liveSocket } from "@/utils/liveSocket";
 
 interface IVolunteerShiftsDialogRemoveProps {
   handleDialogClose: () => void;
@@ -45,7 +45,7 @@ interface IVolunteerShiftsDialogRemoveProps {
   };
 }
 
-const socket = io();
+const socket = liveSocket();
 export const VolunteerShiftsDialogRemove = ({
   handleDialogClose,
   isDialogOpen,
