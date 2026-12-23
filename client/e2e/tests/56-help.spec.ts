@@ -285,7 +285,7 @@ test.describe("In-app help", () => {
 
   // every checklist page that says it has help, opened for real
   test("every page has a ? that opens help about it", async ({ page }) => {
-    test.setTimeout(900_000);
+    test.setTimeout(600_000);
     const rows: { kind: string; screen: string; topics: string[] }[] =
       JSON.parse(
         readFileSync(
@@ -364,14 +364,6 @@ test.describe("In-app help", () => {
         .allInnerTexts();
       titles.forEach((t) => listed.add(t.trim()));
       await page.keyboard.press("Escape");
-      // say which page lost the session, and carry on signed in
-      if (
-        signedIn &&
-        !(await page.getByRole("button", { name: "Account menu" }).count())
-      ) {
-        console.log(`help crawl: not signed in after ${to} (${page.url()})`);
-        signedIn = false;
-      }
     }
     console.log(
       `help crawl: ${pages.length} pages, ${opened.size} topics open, ` +
