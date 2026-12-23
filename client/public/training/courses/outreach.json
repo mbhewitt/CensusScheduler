@@ -250,7 +250,8 @@
                 "Check in with a Shift Lead or someone who has a tablet to be sure you are credited for your shift.",
                 "This shift does not include a commissary meal.",
                 "If you borrow a lab coat please return it to the Census Lab. Make sure you turn in all supplies to be used for future shifts, (check your lab coat pockets)."
-              ]
+              ],
+              "key": "numbers"
             }
           ],
           "updatedAt": "2026-07-04T22:12:27Z"
@@ -280,7 +281,8 @@
             },
             {
               "type": "paragraph",
-              "text": "Be thoughtful about physical contact! This one’s just good manners. If you feel unsafe during an interaction with a participant, excuse yourself to find a Shift Lead or member of Census Leadership to report the incident."
+              "text": "Be thoughtful about physical contact! This one’s just good manners. If you feel unsafe during an interaction with a participant, excuse yourself to find a Shift Lead or member of Census Leadership to report the incident.",
+              "key": "call"
             },
             {
               "type": "paragraph",
@@ -292,7 +294,8 @@
             },
             {
               "type": "paragraph",
-              "text": "Finally, please inform your Shift Lead if you need a break to rest or use the porto potty so they will know of your whereabouts."
+              "text": "Finally, please inform your Shift Lead if you need a break to rest or use the porto potty so they will know of your whereabouts.",
+              "key": "steps"
             },
             {
               "type": "image",
@@ -306,7 +309,8 @@
             },
             {
               "type": "paragraph",
-              "text": "When serving alcohol at parties or on the Databeast - all ID’s must be checked. Stamp hands once ID has been checked, for refills."
+              "text": "When serving alcohol at parties or on the Databeast - all ID’s must be checked. Stamp hands once ID has been checked, for refills.",
+              "key": "steps"
             }
           ],
           "updatedAt": "2026-07-04T22:12:27Z"
@@ -341,6 +345,7 @@
           "questions": [
             {
               "id": 100845476,
+              "after": 100845469,
               "text": "In which of the following location(s) does BRC Census NOT share our Data Results?",
               "image": null,
               "choices": [
@@ -364,6 +369,7 @@
             },
             {
               "id": 100845478,
+              "after": 100845470,
               "text": "When should you arrive for an Outreach shift?",
               "image": null,
               "choices": [
@@ -383,6 +389,7 @@
             },
             {
               "id": 100845477,
+              "after": 100845469,
               "text": "How do you get around BRC to share preliminary results as a Data Disseminator?",
               "image": null,
               "choices": [
@@ -406,6 +413,7 @@
             },
             {
               "id": 100845474,
+              "after": 100845471,
               "text": "Why is it important to watch out for Bikes and Vehicles when you step into the street or onto Open Playa?",
               "image": null,
               "choices": [
@@ -429,6 +437,7 @@
             },
             {
               "id": 100845475,
+              "after": 100845471,
               "text": "Whose IDs should we check when serving alcohol?🍸🍻",
               "image": null,
               "choices": [
@@ -452,6 +461,7 @@
             },
             {
               "id": 100845473,
+              "after": 100845469,
               "text": "Check the response that is NOT a goal of Census Outreach.",
               "image": null,
               "choices": [
@@ -710,7 +720,8 @@
             },
             {
               "type": "paragraph",
-              "text": "If someone is looking for a member of the Census Leadership, check the Who’s Who display in the Lounge area - it includes information for each Volunteer Coordinator and member of Census Management. Each volunteer’s “Who’s Who” entry includes a picture, plus some information about when and where you might be able to find them on-playa."
+              "text": "If someone is looking for a member of the Census Leadership, check the Who’s Who display in the Lounge area - it includes information for each Volunteer Coordinator and member of Census Management. Each volunteer’s “Who’s Who” entry includes a picture, plus some information about when and where you might be able to find them on-playa.",
+              "key": "call"
             },
             {
               "type": "heading",
@@ -1056,6 +1067,26 @@
                   "kind": "email"
                 }
               ]
+            },
+            {
+              "type": "scenario",
+              "situation": "You're hosting at the Census Lab. A visitor says they've stopped by to fill out their Census form.",
+              "choices": [
+                {
+                  "text": "Explain that the survey is online, after the Man burns. Offer a sticker as a reminder, a Field Notes question and a seat in the lounge.",
+                  "outcome": "They know what happens next and leave with a good feeling about the Census, which makes them more likely to take the survey.",
+                  "best": true
+                },
+                {
+                  "text": "Hand them a Field Notes journal and call it the Census.",
+                  "outcome": "They leave thinking they've done the Census, so they are unlikely to take the online survey."
+                },
+                {
+                  "text": "Say there is no form any more and get back to what you were doing.",
+                  "outcome": "They leave feeling turned away."
+                }
+              ],
+              "why": "The main job of every Outreach volunteer is to encourage people to take the online survey. The Census used to be a paper form filled out on playa, so many people still expect one, and some think the Field Notes journals are it."
             }
           ],
           "updatedAt": "2026-07-04T22:12:27Z"
@@ -1090,6 +1121,7 @@
           "questions": [
             {
               "id": 100845492,
+              "after": 100845484,
               "text": "What is the main reason Census gives out stickers?",
               "image": null,
               "choices": [
@@ -1113,6 +1145,7 @@
             },
             {
               "id": 100845501,
+              "after": 100845484,
               "text": "This material tool is helpful for volunteers on shift to collect qualitative data about participant's feelings.",
               "image": null,
               "choices": [
@@ -1140,6 +1173,7 @@
             },
             {
               "id": 100845495,
+              "after": 100845488,
               "text": "The Pop-Up Lab host is responsible for getting people to fill out the online Census survey on their tablets.",
               "image": null,
               "choices": [
@@ -1155,6 +1189,7 @@
             },
             {
               "id": 100845499,
+              "after": 100845489,
               "text": "A good place to engage Burners is at the temple or when there is already a large crowd gathered to watch a performance. This way volunteers find plenty of people to interact with at the same time.",
               "image": null,
               "choices": [
@@ -1170,6 +1205,7 @@
             },
             {
               "id": 100845500,
+              "after": 100845489,
               "text": "Which of the following data questions is NOT a question Census volunteer would ask when engaging with a Burner?",
               "image": null,
               "choices": [
@@ -1197,6 +1233,7 @@
             },
             {
               "id": 100845496,
+              "after": 100845490,
               "text": "Data is used in all the following ways except:",
               "image": null,
               "choices": [
@@ -1224,6 +1261,7 @@
             },
             {
               "id": 100845498,
+              "after": 100845488,
               "text": "Data Disseminators can walk, ride a bicycle, or hop onto a mutant vehicle to give out preliminary survey results to Burners.",
               "image": null,
               "choices": [
