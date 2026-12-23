@@ -290,6 +290,7 @@
           "questions": [
             {
               "id": 100845516,
+              "after": 100845510,
               "text": "In which of the following location(s) does BRC Census NOT conduct random sampling?",
               "image": null,
               "choices": [
@@ -313,6 +314,7 @@
             },
             {
               "id": 100845520,
+              "after": 100845511,
               "text": "How do you get to the Sampling Point where data will be collected?",
               "image": null,
               "choices": [
@@ -332,6 +334,7 @@
             },
             {
               "id": 100845521,
+              "after": 100845511,
               "text": "When should you arrive for a Random Sampling shift?",
               "image": null,
               "choices": [
@@ -351,6 +354,7 @@
             },
             {
               "id": 100845517,
+              "after": 100845513,
               "text": "Why is it important to face toward Gate at all times during a sampling shift on Gate Road?",
               "image": null,
               "choices": [
@@ -401,6 +405,7 @@
             },
             {
               "id": 100845518,
+              "after": 100845511,
               "text": "Which of the following is true about clothing at the Staff Commissary?",
               "image": null,
               "choices": [
@@ -420,6 +425,7 @@
             },
             {
               "id": 100845519,
+              "after": 100845513,
               "text": "Which item below is NOT  included in the list of guidelines for safe behavior around vehicles on Gate Road:",
               "image": null,
               "choices": [
@@ -846,6 +852,7 @@
           "questions": [
             {
               "id": 100845542,
+              "after": 100845526,
               "text": "Which of the following do you NOT need to have for your sampling shift?",
               "image": null,
               "choices": [
@@ -873,6 +880,7 @@
             },
             {
               "id": 100845537,
+              "after": 100845527,
               "text": " When you interact with incoming participants selected for random sampling, you should:",
               "image": null,
               "choices": [
@@ -892,6 +900,7 @@
             },
             {
               "id": 100845535,
+              "after": 100845526,
               "text": "What material(s) are NOT provided to Random Sampling teams at GATE for use during their shifts?",
               "image": null,
               "choices": [
@@ -919,6 +928,7 @@
             },
             {
               "id": 100845543,
+              "after": 100845530,
               "text": "Which of the following is NOT a vehicle to ignore (neither sample or click)",
               "image": null,
               "choices": [
@@ -942,6 +952,7 @@
             },
             {
               "id": 100845540,
+              "after": 100845528,
               "text": "Which of the following is FALSE:",
               "image": null,
               "choices": [
@@ -965,6 +976,7 @@
             },
             {
               "id": 100845536,
+              "after": 100845527,
               "text": "Which is a phrase that MUST be said when reciting your sampling script",
               "image": null,
               "choices": [
@@ -988,6 +1000,7 @@
             },
             {
               "id": 100845538,
+              "after": 100845531,
               "text": "Which of the following is FALSE for Airport shifts?",
               "image": null,
               "choices": [
@@ -1011,6 +1024,7 @@
             },
             {
               "id": 100845539,
+              "after": 100845530,
               "text": "The interval number is three. Assuming vehicles not mentioned are clicked, which Vehicle would you click on, but not sample?",
               "image": null,
               "choices": [
@@ -1034,6 +1048,7 @@
             },
             {
               "id": 100845534,
+              "after": 100845528,
               "text": "If your interval number is 4, and you have just sampled vehicle number 16, what would the clicker number be for the next sampled vehicle?",
               "image": null,
               "choices": [
@@ -1517,6 +1532,7 @@
           "questions": [
             {
               "id": 104631256,
+              "after": 100845546,
               "text": "Which of the pictured images has the correct form entires for a Gate Shift on the Tuesday of Event Week, for which you've been assigned to lane 5?  Google Form",
               "image": "/training/assets/8ece76c1-Q3-1v2.PNG",
               "choices": [
@@ -1536,6 +1552,7 @@
             },
             {
               "id": 100845564,
+              "after": 100845547,
               "text": "If the interval number is 2 and the last car you sampled was #32, how many forms should you have at the end of your shift?",
               "image": null,
               "choices": [
@@ -1559,6 +1576,7 @@
             },
             {
               "id": 104631257,
+              "after": 100845547,
               "text": "Which of the pictured images has the correct form entires for a sampled car (vehicle # 16) with only one passenger, an adult male, who agrees to participate? Google Form",
               "image": "/training/assets/3b40b6f3-Q3-2v2.PNG",
               "choices": [
@@ -1578,6 +1596,7 @@
             },
             {
               "id": 100845562,
+              "after": 100845549,
               "text": "Imagine a scenario in which a vehicle has been selected for sampling and 3 of 4 occupants (all adults) have agreed to participate. How would you indicate the decision of the participant who declined?",
               "image": "/training/assets/5b641139-IMG_0163.jpeg",
               "choices": [
@@ -1635,6 +1654,7 @@
             },
             {
               "id": 100845554,
+              "after": 100845549,
               "text": "Imagine a scenario in which a vehicle has been selected for sampling, but ALL of the occupants have declined to participate. How would you indicate their decision?",
               "image": "/training/assets/087cd174-IMG_0163.jpeg",
               "choices": [
@@ -1658,6 +1678,7 @@
             },
             {
               "id": 104631259,
+              "after": 100845550,
               "text": "You've just finished working an Airport shift where the interval number was 2, when a shift lead tells you that person #20 (an adult) rushed by them without taking an interval card.  What should you do?",
               "image": "/training/assets/8a7d1ce7-IMG_0163.jpeg",
               "choices": [
@@ -1750,6 +1771,7 @@
             },
             {
               "id": 104631263,
+              "after": 100845549,
               "text": "The interval number is 2.  You have just sampled vehicle #12.  Your shift lead tells you to skip the next car.  What should you do for vehicle #16?",
               "image": null,
               "choices": [
@@ -2122,6 +2144,7 @@
           "questions": [
             {
               "id": 100845580,
+              "after": 100845575,
               "text": "What should you do if you and your sampling partner disagree about some aspect of the sampling process during a shift?",
               "image": null,
               "choices": [
@@ -2145,6 +2168,7 @@
             },
             {
               "id": 104828644,
+              "after": 100845575,
               "text": "Imagine a situation in which you are in the middle of a shift when a Shift Lead tells you and your sampling partner(s) to stop working and go back to the DataBeast as quickly as is safe to do so.  However, a vehicle is approaching in your lane and you haven't collected much data so far today. You should:",
               "image": null,
               "choices": [
@@ -2168,6 +2192,7 @@
             },
             {
               "id": 100845589,
+              "after": 100845575,
               "text": "Outside of an emergency situation, when is it acceptable for a Random Sampler or Traffic Tamer to leave their assigned post before the end of a shift?",
               "image": null,
               "choices": [
@@ -2195,6 +2220,7 @@
             },
             {
               "id": 100845582,
+              "after": 100845573,
               "text": "Which of the following is NOT a key responsibility of a Traffic Tamer?",
               "image": null,
               "choices": [
@@ -2222,6 +2248,7 @@
             },
             {
               "id": 100845587,
+              "after": 100845569,
               "text": "At the end of a sampling shift, what should sampling teams do before they return to the DataBeast?",
               "image": null,
               "choices": [
@@ -2264,6 +2291,7 @@
             },
             {
               "id": 100845584,
+              "after": 100845571,
               "text": "Which of the following is NOT something you should say if someone seems disinclined to be sampled?",
               "image": null,
               "choices": [
@@ -2302,6 +2330,7 @@
             },
             {
               "id": 100845581,
+              "after": 100845572,
               "text": "If you're not sure if a participant is an adult or child, you should:",
               "image": null,
               "choices": [
@@ -2321,6 +2350,7 @@
             },
             {
               "id": 100845579,
+              "after": 100845574,
               "text": "If a person you are sampling asks you for directions to their camp, you should:",
               "image": null,
               "choices": [
@@ -2344,6 +2374,7 @@
             },
             {
               "id": 104828646,
+              "after": 100845569,
               "text": "What should you NOT do at the end of the shift? ",
               "image": null,
               "choices": [

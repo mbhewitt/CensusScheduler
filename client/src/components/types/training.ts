@@ -24,6 +24,8 @@ export interface IQuestion {
   text: string;
   image: string | null;
   choices: { id: number; text: string }[]; // the answer key is server-only (#817)
+  after?: number; // page id this is a quick check after (lib/trainingChecks)
+  why?: string; // shown once answered; trainingWhy.json wins
 }
 
 export interface INode {

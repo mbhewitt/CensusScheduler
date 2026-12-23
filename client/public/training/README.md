@@ -153,15 +153,28 @@ choice, and all 64 have an answer flagged.
   "text": "In which of the following location(s) does BRC Census NOT share our Data Results?",
   "image": null,
   "choices": [
-    { "id": 6407550, "text": "At Census Lab", "correct": false },
-    { "id": 6407553, "text": "None of the above", "correct": true }
-  ]
+    { "id": 6407550, "text": "At Census Lab" },
+    { "id": 6407553, "text": "None of the above" }
+  ],
+  "after": 100845454,          // optional: ask right after this page
+  "why": "One or two sentences." // optional: shown once it is answered
 }
 ```
 
-Note the answer key ships in the JSON. That's fine for self-check practice —
-but it is readable by anyone who opens the file, so don't treat these quizzes as
-proctored assessment.
+The answer key is **not** in the course JSON. It is server-only:
+`client/src/lib/trainingAnswers.json` (`{ "<slug>": { "<questionId>": choiceId } }`).
+A "why" can live in the question, or in `client/src/lib/trainingWhy.json`
+(`{ "<slug>": { "<questionId>": "why" } }`, which wins) when it would give the
+answer away to someone reading the course file.
+
+### Quick checks
+
+The player asks one to three of a course's bank questions right after the page
+that taught them (`after`; without it, after the last page of the quiz's
+section). Question ids must be unique within a course. A wrong answer never
+blocks: the answer and reason show at once, and the question comes back a couple
+of pages later until it is answered correctly. A course with no questions shows
+no checks.
 
 ## Recording course completion
 
