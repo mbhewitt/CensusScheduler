@@ -57,7 +57,9 @@ export interface RequiredDay {
 export type SapStanding = "external" | "not_earning" | "missing" | "complete";
 
 export interface SapEligibilityInput {
-  isStaff: boolean;
+  isStaff: boolean; // holds a staff credential: needs no Census SAP
+  // #580: excused from the points and day requirements, still needs a SAP
+  shiftsExempt?: boolean;
   hasExternalSap: boolean;
   bsSigned: boolean;
   missingTrainings: string[]; // names of required-but-uncompleted trainings
@@ -91,8 +93,12 @@ export interface SapEligibility {
 export function evaluateSapEligibility(
   input: SapEligibilityInput,
 ): SapEligibility {
-  const missingDays = input.requiredDays.filter((d) => !d.fulfilled);
-  const cspShort = Math.max(0, REQUIRED_CSP - input.totalCsp);
+  const missingDays = input.shiftsExempt
+    ? []
+    : input.requiredDays.filter((d) => !d.fulfilled);
+  const cspShort = input.shiftsExempt
+    ? 0
+    : Math.max(0, REQUIRED_CSP - input.totalCsp);
 
   const missingSummary: string[] = [];
   const missingDetail: string[] = [];
@@ -123,7 +129,8 @@ export function evaluateSapEligibility(
 
   const standing: SapStanding = input.hasExternalSap
     ? "external"
-    : (input.isStaff || !input.hasPreOpenShift) && !input.hasDateOverride
+    : (input.isStaff || (!input.hasPreOpenShift && !input.shiftsExempt)) &&
+        !input.hasDateOverride
       ? "not_earning"
       : requirementsMet
         ? "complete"

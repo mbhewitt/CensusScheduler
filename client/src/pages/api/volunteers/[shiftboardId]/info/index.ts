@@ -328,6 +328,7 @@ const volunteerInfo = async (
       const openSunRow = dbDateList.find((d) => d.datename === "OpenSun");
       const sapRequirementsMet = evaluateSapEligibility({
         isStaff,
+        shiftsExempt: exempt.has("sap-shifts"),
         hasExternalSap: hasOtherSap,
         bsSigned: behavioralStandardsSigned,
         missingTrainings: trainings
@@ -394,6 +395,7 @@ const volunteerInfo = async (
           totalCsp,
           requiredCsp,
           cspFulfilled,
+          shiftsExempt: exempt.has("sap-shifts"),
           requiredDays,
         },
         roleThresholds,

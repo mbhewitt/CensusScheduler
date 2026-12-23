@@ -23,6 +23,7 @@ export interface ISapPerson {
   name: string;
   worldName: string | null;
   isStaff: boolean;
+  shiftsExempt: boolean; // #580: excused from the shifts, still needs a SAP
   autoLabel: string;
   firstShiftDate: string | null;
   firstShiftDayname: string | null;

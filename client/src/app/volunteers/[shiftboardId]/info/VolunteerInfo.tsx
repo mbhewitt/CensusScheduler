@@ -769,13 +769,23 @@ export const VolunteerInfo = ({
   // SAP Requirements (only for pre-open, non-staff, non-other-SAP)
   if (isPreOpen && !isStaff && !hasOtherSap) {
     const allDaysFulfilled = sapStatus.requiredDays.every((d) => d.fulfilled);
-    const sapDone = sapStatus.cspFulfilled && allDaysFulfilled;
+    const sapDone =
+      sapStatus.shiftsExempt ||
+      (sapStatus.cspFulfilled && allDaysFulfilled);
     checklistItems.push({
       id: "sap-requirements",
       label:
         "Sign up for pre-event shifts to earn a Census SAP for early entry",
       done: sapDone,
-      content: (
+      content: sapStatus.shiftsExempt ? (
+        <Stack alignItems="flex-start" spacing={1}>
+          <Typography>
+            Census has marked the SAP shift requirements as not needed for you.
+            Your SAP still comes from Census.
+          </Typography>
+          {sapDownloadButton}
+        </Stack>
+      ) : (
         <Box>
           <Typography sx={{ mb: 2 }}>
             Earn a Census SAP for early entry to the event. Volunteers must sign
@@ -1175,7 +1185,8 @@ export const VolunteerInfo = ({
   // happen to have a role threshold attached.
   const showCspBar =
     !isStaff &&
-    ((isPreOpen && !hasOtherSap) || roleThresholds.some((rt) => !rt.exempt));
+    ((isPreOpen && !hasOtherSap && !sapStatus.shiftsExempt) ||
+      roleThresholds.some((rt) => !rt.exempt));
 
   // render
   // ------------------------------------------------------------

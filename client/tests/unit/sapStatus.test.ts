@@ -116,3 +116,23 @@ test("isPreOpenShift compares against Open Sunday", () => {
   assert.equal(isPreOpenShift("2026-09-02", "2026-08-30"), false);
   assert.equal(isPreOpenShift("2026-09-02", null), true);
 });
+
+// #580: exempt from the shift requirements is not the same as holding a staff
+// credential — the SAP still has to be issued.
+test("shift-exempt: nothing to nag, but still on the SAP list", () => {
+  const e = evaluateSapEligibility({
+    ...base,
+    shiftsExempt: true,
+    hasPreOpenShift: false,
+    totalCsp: 0,
+    requiredDays: [day("PreThur", false)],
+  });
+  assert.equal(e.standing, "complete");
+  assert.deepEqual(e.missingSummary, []);
+  // the other requirements still apply
+  assert.deepEqual(
+    evaluateSapEligibility({ ...base, shiftsExempt: true, bsSigned: false })
+      .missingSummary,
+    ["BS"],
+  );
+});
