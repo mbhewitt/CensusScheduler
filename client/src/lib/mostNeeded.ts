@@ -46,7 +46,8 @@ export const mostNeeded = async (
        ${hiddenFilterSql(viewerId)}
      GROUP BY st.shift_times_id
      HAVING filled < total
-     ORDER BY filled / total, d.date, st.start_time
+     ORDER BY SUM(LEAST(COALESCE(f.n, 0), stp.slots)) / SUM(stp.slots),
+       d.date, st.start_time
      LIMIT ?`,
     [limit]
   );
