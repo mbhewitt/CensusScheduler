@@ -339,8 +339,11 @@ test.describe("In-app help", () => {
       await page.goto(to);
       // let a page that moves on by itself do so before asking about it
       await page
-        .waitForLoadState("networkidle", { timeout: 10_000 })
+        .waitForLoadState("networkidle", { timeout: 3_000 })
         .catch(() => undefined);
+      // the practice game opens "How to play" over itself, hiding the header
+      if (to === "/training/sampling-game")
+        await page.getByRole("button", { name: "Let's go" }).click();
       await page
         .getByRole("button", { name: "Help for this screen" })
         .first()
@@ -364,6 +367,7 @@ test.describe("In-app help", () => {
         .allInnerTexts();
       titles.forEach((t) => listed.add(t.trim()));
       await page.keyboard.press("Escape");
+      await expect(help).toBeHidden();
     }
     console.log(
       `help crawl: ${pages.length} pages, ${opened.size} topics open, ` +

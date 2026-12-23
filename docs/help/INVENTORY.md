@@ -4,7 +4,7 @@ One row per page, window, menu, panel and meaningful state.
 Built from the code; generated, so edit the generator, not this file.
 
 Help written: 117 of 117 rows (page: 57/57, window: 36/36, menu/panel: 9/9, state: 15/15).
-Opened in a browser test: 0.
+Opened in a browser test: 49.
 
 Columns: who can reach it; mode (online / on playa / pink tablet);
 whose record it shows or changes; help on main before this work;
@@ -12,67 +12,67 @@ topic ids now; links in and out; how it was checked.
 
 | Screen | How it opens | Who | Mode / device | Whose record | Before | Topic now | Links in → out | Checked |
 |---|---|---|---|---|---|---|---|---|
-| `/` | menu > Home; app icon (signed out: public home) | anyone, signed in or not | all | none | none | home.public | menu → /sign-in, Hive, Discord, profiles (internet) | code-read |
-| `/` | menu > Home (signed in: your checklist) | any signed-in person | all | own | none | home.checklist, home.shifts | menu, after sign-in → /shifts, /training, BS page, forms | code-read |
-| `/home` | menu > Public Home page | Admin | all | none | none | home.public | menu → as public home | code-read |
-| `/sign-in` | Sign in (top right); any page that needs an account | anyone, signed in or not | pink tablet: passcode; elsewhere: Burning Man sign-in (online) | none | none | account.sign-in | bar, menu, redirects → /volunteers/account/create | code-read |
+| `/` | menu > Home; app icon (signed out: public home) | anyone, signed in or not | all | none | none | home.public | menu → /sign-in, Hive, Discord, profiles (internet) | browser |
+| `/` | menu > Home (signed in: your checklist) | any signed-in person | all | own | none | home.checklist, home.shifts | menu, after sign-in → /shifts, /training, BS page, forms | browser |
+| `/home` | menu > Public Home page | Admin | all | none | none | home.public | menu → as public home | browser |
+| `/sign-in` | Sign in (top right); any page that needs an account | anyone, signed in or not | pink tablet: passcode; elsewhere: Burning Man sign-in (online) | none | none | account.sign-in | bar, menu, redirects → /volunteers/account/create | browser |
 | `/auth/complete` | end of Burning Man sign-in | anyone, signed in or not | online | own | none | account.auth-complete | - → Home or where you were going | code-read |
-| `/volunteers/account/create` | Create account on the sign-in screen | anyone, signed in or not | pink tablet (button) | none | none | account.create | /sign-in → /sign-in, Home | code-read |
+| `/volunteers/account/create` | Create account on the sign-in screen | anyone, signed in or not | pink tablet (button) | none | none | account.create | /sign-in → /sign-in, Home | browser |
 | `/roles/behavioral-standards/[shiftboardId]` | forced on playa until signed; checklist item | any signed-in person | all | own | none | account.behavioral-standards | checklist, redirect → Home, sign out (decline) | code-read |
-| `/volunteers/[shiftboardId]/info` | Home (own); View account / Volunteers row (another person) | own page: any signed-in; others: Admin | all | own or another person's | shallow | home.another-volunteer, home.checklist, home.shifts | shift page View account, Volunteers, roles, SAPs → /shifts, training, BS page, /volunteers | code-read |
-| `/volunteers/[shiftboardId]/account` | old address; goes to info (own id also opens My profile) | as info | all | own or another person's | none | account.profile | form answers → info | code-read |
+| `/volunteers/[shiftboardId]/info` | Home (own); View account / Volunteers row (another person) | own page: any signed-in; others: Admin | all | own or another person's | shallow | home.another-volunteer, home.checklist, home.shifts | shift page View account, Volunteers, roles, SAPs → /shifts, training, BS page, /volunteers | browser |
+| `/volunteers/[shiftboardId]/account` | old address; goes to info (own id also opens My profile) | as info | all | own or another person's | none | account.profile | form answers → info | browser |
 | `/volunteers/[shiftboardId]/schedule` | My shifts in the account menu; goes to /shifts | any signed-in person | all | own | none | shifts.browse | account menu → /shifts | code-read |
-| `/passcode-reset` | menu > Reset passcode | Admin, ResetPassword permission | all | another person's | none | account.passcode-reset | menu → passcode window | code-read |
+| `/passcode-reset` | menu > Reset passcode | Admin, ResetPassword permission | all | another person's | none | account.passcode-reset | menu → passcode window | browser |
 | `/unsubscribe` | link in Census emails | any signed-in person | online | own | none | account.unsubscribe | email footer → - | code-read |
-| `/shifts` | menu > Shifts; My shifts; checklist | signed in; on playa also signed out | all | own marks plus everyone's counts | none | shifts.browse, general.shift-filters | menu, Home, training confirmation → shift page | code-read |
-| `/shifts/[timeId]/volunteers` | tap a shift card | signed in; on playa also signed out | all | everyone on the shift | none | shifts.detail, shifts.add, shifts.remove, shifts.review, shifts.check-in, general.row-menu | Shifts, checklist View volunteers → add / remove / review windows, View account | code-read |
-| `/training` | menu > Training | anyone, signed in or not | all | none | none | training.list | menu, checklist → courses, Hive (internet), game | code-read |
+| `/shifts` | menu > Shifts; My shifts; checklist | signed in; on playa also signed out | all | own marks plus everyone's counts | none | shifts.browse, general.shift-filters | menu, Home, training confirmation → shift page | browser |
+| `/shifts/[timeId]/volunteers` | tap a shift card | signed in; on playa also signed out | all | everyone on the shift | none | shifts.detail, shifts.add, shifts.remove, shifts.review, shifts.check-in, general.row-menu | Shifts, checklist View volunteers → add / remove / review windows, View account | browser |
+| `/training` | menu > Training | anyone, signed in or not | all | none | none | training.list | menu, checklist → courses, Hive (internet), game | browser |
 | `/training/[slug]` | a course card or checklist course name | anyone, signed in or not | all | none | none | training.course | /training, checklist → pages, confirmation, Hive | code-read |
 | `/training/[slug]/[pageId]` | a page in the course list; Start or Resume | anyone, signed in or not | all | none | none | training.course | course page, Back/Next → course page, confirmation | code-read |
 | `/training/confirmation/[code]` | Record my completion; link from a Hive course | any signed-in person | all | own | none | training.confirmation | course, Hive → info, /shifts | code-read |
-| `/training/sampling-game` | Training > Random Sampling practice game | any signed-in person | all | own | none | training.game, training.game-controls | /training → - | code-read |
-| `/help` | menu > Help; All help topics in any help window | anyone, signed in or not | all | none | shallow | general.getting-around, general.wifi, general.shared-tablet, general.tablet-care, general.fallback, general.menu, general.account-menu, general.footer, general.back, general.read-only, general.help-not-loaded, general.tables, general.email-link, admin.menu, tablet.wifi, tablet.training, tablet.account, tablet.schedule, tablet.leaving, tablet.custody, tablet.roster, tablet.reviews, tablet.helping, tablet.fallback | menu, every ? → every screen | code-read |
-| `/contact` | menu > Contact | anyone, signed in or not | all | none | none | public.contact | menu, Help → - | code-read |
-| `/reports` | menu > Reports | anyone, signed in or not | all | none | none | public.reports | menu → report files | code-read |
-| `/census-survey-reminders` | public sign-up link for survey reminders | anyone, signed in or not | online | none | none | public.survey-reminders | - | code-read |
-| `/doodle` | tap the Census logo at the foot of a page (no menu entry) | any signed-in person | all | none | none | public.doodle | - | code-read |
-| `/photos` | menu > Photos | any signed-in person | online only | own uploads | none | public.photos, public.photo | menu → - | code-read |
-| `/lead-shifts` | menu > Lead shifts | any signed-in person; empty for anyone not asked | online only | own preferences; schedule for editors | none | lead-shifts.answers, lead-shifts.schedule | menu, Results → - | code-read |
-| `/forms` | menu > Forms | FormEditor, a form's results roles (others see an error page) | all | none | none | forms.list | menu → form pages | code-read |
+| `/training/sampling-game` | Training > Random Sampling practice game | any signed-in person | all | own | none | training.game, training.game-controls | /training → - | browser |
+| `/help` | menu > Help; All help topics in any help window | anyone, signed in or not | all | none | shallow | general.getting-around, general.wifi, general.shared-tablet, general.tablet-care, general.fallback, general.menu, general.account-menu, general.footer, general.back, general.read-only, general.help-not-loaded, general.tables, general.email-link, admin.menu, tablet.wifi, tablet.training, tablet.account, tablet.schedule, tablet.leaving, tablet.custody, tablet.roster, tablet.reviews, tablet.helping, tablet.fallback | menu, every ? → every screen | browser |
+| `/contact` | menu > Contact | anyone, signed in or not | all | none | none | public.contact | menu, Help → - | browser |
+| `/reports` | menu > Reports | anyone, signed in or not | all | none | none | public.reports | menu → report files | browser |
+| `/census-survey-reminders` | public sign-up link for survey reminders | anyone, signed in or not | online | none | none | public.survey-reminders | - | browser |
+| `/doodle` | tap the Census logo at the foot of a page (no menu entry) | any signed-in person | all | none | none | public.doodle | - | browser |
+| `/photos` | menu > Photos | any signed-in person | online only | own uploads | none | public.photos, public.photo | menu → - | browser |
+| `/lead-shifts` | menu > Lead shifts | any signed-in person; empty for anyone not asked | online only | own preferences; schedule for editors | none | lead-shifts.answers, lead-shifts.schedule | menu, Results → - | browser |
+| `/forms` | menu > Forms | FormEditor, a form's results roles (others see an error page) | all | none | none | forms.list | menu → form pages | browser |
 | `/forms/[formId]` | checklist item or Forms list | any signed-in person | all | own answers | none | forms.fill | checklist, /forms → - | code-read |
 | `/forms/[formId]/answers` | Forms > answers | results roles for that form, FormEditor | all | other people's answers | none | forms.answers | /forms, /results → volunteer account | code-read |
 | `/forms/[formId]/edit` | Forms > edit | FormEditor | all | none | none | forms.edit | /forms → - | code-read |
-| `/results` | menu > Results | Admin, FormEditor, a form's results roles | all | other people's answers | none | forms.answers, results.view, lead-shifts.schedule | menu → /forms answers, /lead-shifts | code-read |
-| `/volunteers` | menu > Volunteers | Admin | all | other people | none | people.volunteers | menu, account breadcrumb → info page | code-read |
-| `/roles` | menu > Roles | Admin | all | none | none | roles.what-they-change, roles.list | menu → role volunteers | code-read |
-| `/roles/[roleId]/volunteers` | ••• on a role > View volunteers | Admin | all | other people | none | roles.volunteers | /roles → info page | code-read |
-| `/permissions` | menu > Permissions (Admin); no menu entry for other permission editors | Admin, permissions:manage | all | none | none | roles.what-they-change, permissions.page | menu → - | code-read |
-| `/shifts/categories` | menu > Admin setup > Shifts > Categories | Admin, ShiftEditor permission (shift_setup:update) | all | none | none | categories.list | menu → drafts, windows | code-read |
-| `/shifts/types` | menu > Admin setup > Shifts > Types | Admin, ShiftEditor permission (shift_setup:update) | all | none | none | types.list | menu → drafts, windows | code-read |
-| `/shifts/types/create` | Create on the types list | Admin, ShiftEditor permission (shift_setup:update) | all | none | none | types.edit | menu → drafts, windows | code-read |
-| `/shifts/types/update/[typeId]` | ••• on a type > Update shift type | Admin, ShiftEditor permission (shift_setup:update) | all | none | none | types.edit | menu → drafts, windows | code-read |
-| `/shifts/positions` | menu > Admin setup > Shifts > Positions | Admin, ShiftEditor permission (shift_setup:update) | all | none | none | positions.list | menu → drafts, windows | code-read |
-| `/shifts/positions/create` | Create on the positions list | Admin, ShiftEditor permission (shift_setup:update) | all | none | none | positions.edit | menu → drafts, windows | code-read |
-| `/shifts/positions/update/[positionId]` | ••• on a position > Update shift position | Admin, ShiftEditor permission (shift_setup:update) | all | none | none | positions.edit | menu → drafts, windows | code-read |
-| `/drafts` | menu > Drafts | Admin, ShiftEditor permission, FormEditor; ShiftEditor permission publishes shift drafts only | all | none | none | drafts.review | menu, setup pages → - | code-read |
-| `/dates` | menu > Admin setup > Dates | Admin (SuperAdmin role) | all | none | none | dates.list | menu → - | code-read |
-| `/publishing` | menu > Admin setup > Publishing | Admin (SuperAdmin role) | all | none | none | publishing.windows | menu → - | code-read |
-| `/settings` | menu > Settings (Admin) | Admin | all | none | none | admin.settings | menu → - | code-read |
-| `/content-calendar` | menu > Content calendar | content editors, form editors, Admin | all | none | none | content.calendar, content.calendar-item | menu → - | code-read |
-| `/emails` | menu > Emails (Admin) | any signed-in person; editing: content editors | all | none | none | content.emails, content.edit | menu → - | code-read |
-| `/shared-text` | menu > Shared text (Admin) | any signed-in person; editing: content editors | all | none | none | content.shared-text, content.edit | menu → - | code-read |
-| `/data-entry` | menu > Data entry; data-entry laptop | data entry permissions (entry:*), Admin | computer, data-entry laptop | survey forms (no names) | none | entry.key, entry.form, entry.review | menu → - | code-read |
-| `/logs` | menu > Admin setup > Logs | Admin (SuperAdmin role) | all | other people | none | admin.logs, admin.change-history | menu → - | code-read |
-| `/saps` | menu > Admin setup > SAPs | Admin (SuperAdmin role) | online | other people | none | admin.saps | menu → info page | code-read |
-| `/printing` | menu > Admin setup > Printing | Admin (SuperAdmin role) | all | none | none | admin.printing | menu → - | code-read |
-| `/qr-codes` | menu > Admin setup > QR Codes | Admin (SuperAdmin role) | all | none | none | admin.qr-codes | menu → - | code-read |
-| `/provision-tablet` | menu > Admin setup > Provision Tablet | Admin (SuperAdmin role) | all | none | none | admin.tablets | menu → /provision (on the tablet) | code-read |
-| `/provision` | scanned QR code on the new tablet | anyone, signed in or not | the tablet being set up | none | none | admin.tablet-scan | /provision-tablet QR → - | code-read |
-| `dialog:profile` | account menu > My profile; #profile | any signed-in person | all | own, always | shallow | account.profile | - | code-read |
+| `/results` | menu > Results | Admin, FormEditor, a form's results roles | all | other people's answers | none | forms.answers, results.view, lead-shifts.schedule | menu → /forms answers, /lead-shifts | browser |
+| `/volunteers` | menu > Volunteers | Admin | all | other people | none | people.volunteers | menu, account breadcrumb → info page | browser |
+| `/roles` | menu > Roles | Admin | all | none | none | roles.what-they-change, roles.list | menu → role volunteers | browser |
+| `/roles/[roleId]/volunteers` | ••• on a role > View volunteers | Admin | all | other people | none | roles.volunteers | /roles → info page | browser |
+| `/permissions` | menu > Permissions (Admin); no menu entry for other permission editors | Admin, permissions:manage | all | none | none | roles.what-they-change, permissions.page | menu → - | browser |
+| `/shifts/categories` | menu > Admin setup > Shifts > Categories | Admin, ShiftEditor permission (shift_setup:update) | all | none | none | categories.list | menu → drafts, windows | browser |
+| `/shifts/types` | menu > Admin setup > Shifts > Types | Admin, ShiftEditor permission (shift_setup:update) | all | none | none | types.list | menu → drafts, windows | browser |
+| `/shifts/types/create` | Create on the types list | Admin, ShiftEditor permission (shift_setup:update) | all | none | none | types.edit | menu → drafts, windows | browser |
+| `/shifts/types/update/[typeId]` | ••• on a type > Update shift type | Admin, ShiftEditor permission (shift_setup:update) | all | none | none | types.edit | menu → drafts, windows | browser |
+| `/shifts/positions` | menu > Admin setup > Shifts > Positions | Admin, ShiftEditor permission (shift_setup:update) | all | none | none | positions.list | menu → drafts, windows | browser |
+| `/shifts/positions/create` | Create on the positions list | Admin, ShiftEditor permission (shift_setup:update) | all | none | none | positions.edit | menu → drafts, windows | browser |
+| `/shifts/positions/update/[positionId]` | ••• on a position > Update shift position | Admin, ShiftEditor permission (shift_setup:update) | all | none | none | positions.edit | menu → drafts, windows | browser |
+| `/drafts` | menu > Drafts | Admin, ShiftEditor permission, FormEditor; ShiftEditor permission publishes shift drafts only | all | none | none | drafts.review | menu, setup pages → - | browser |
+| `/dates` | menu > Admin setup > Dates | Admin (SuperAdmin role) | all | none | none | dates.list | menu → - | browser |
+| `/publishing` | menu > Admin setup > Publishing | Admin (SuperAdmin role) | all | none | none | publishing.windows | menu → - | browser |
+| `/settings` | menu > Settings (Admin) | Admin | all | none | none | admin.settings | menu → - | browser |
+| `/content-calendar` | menu > Content calendar | content editors, form editors, Admin | all | none | none | content.calendar, content.calendar-item | menu → - | browser |
+| `/emails` | menu > Emails (Admin) | any signed-in person; editing: content editors | all | none | none | content.emails, content.edit | menu → - | browser |
+| `/shared-text` | menu > Shared text (Admin) | any signed-in person; editing: content editors | all | none | none | content.shared-text, content.edit | menu → - | browser |
+| `/data-entry` | menu > Data entry; data-entry laptop | data entry permissions (entry:*), Admin | computer, data-entry laptop | survey forms (no names) | none | entry.key, entry.form, entry.review | menu → - | browser |
+| `/logs` | menu > Admin setup > Logs | Admin (SuperAdmin role) | all | other people | none | admin.logs, admin.change-history | menu → - | browser |
+| `/saps` | menu > Admin setup > SAPs | Admin (SuperAdmin role) | online | other people | none | admin.saps | menu → info page | browser |
+| `/printing` | menu > Admin setup > Printing | Admin (SuperAdmin role) | all | none | none | admin.printing | menu → - | browser |
+| `/qr-codes` | menu > Admin setup > QR Codes | Admin (SuperAdmin role) | all | none | none | admin.qr-codes | menu → - | browser |
+| `/provision-tablet` | menu > Admin setup > Provision Tablet | Admin (SuperAdmin role) | all | none | none | admin.tablets | menu → /provision (on the tablet) | browser |
+| `/provision` | scanned QR code on the new tablet | anyone, signed in or not | the tablet being set up | none | none | admin.tablet-scan | /provision-tablet QR → - | browser |
+| `dialog:profile` | account menu > My profile; #profile | any signed-in person | all | own, always | shallow | account.profile | - | browser |
 | `dialog:settings` | account menu > App settings; #settings (email footer) | any signed-in person | all | own | shallow | account.settings | - | code-read |
-| `/help-editing` | menu > Help text (content editors) | content editors | all | none | none | content.help-text | menu → - | code-read |
+| `/help-editing` | menu > Help text (content editors) | content editors | all | none | none | content.help-text | menu → - | browser |
 | `dialog:help-section` | a section on the Help text page | content editors | all | none | none | content.help-text | - | code-read |
-| `dialog:add-volunteer` | Add this shift / Add volunteer on a shift | signed in; on playa the button also shows signed out | all | person in the Volunteer box | none | shifts.add | - | code-read |
+| `dialog:add-volunteer` | Add this shift / Add volunteer on a shift | signed in; on playa the button also shows signed out | all | person in the Volunteer box | none | shifts.add | - | browser |
 | `dialog:remove-volunteer` | ••• > Remove shift / Remove volunteer; Remove on a shift card | self; leads and coordinators: others | all | person named in the window | none | shifts.remove | - | code-read |
 | `dialog:edit-review` | speech bubble on a roster or a person's shifts | reviews:write (never yourself) | all | another person's | none | shifts.review | - | code-read |
 | `dialog:update-passcode` | Update passcode / Set passcode; Reset | self; Admin; ResetPassword | all | person named in the window | none | account.passcode | - | code-read |
@@ -134,11 +134,11 @@ topic ids now; links in and out; how it was checked.
 
 | Promise | Checked |
 |---|---|
-| The email says who added you | code read |
-| Added from 1 hour before the start: also marked checked in; earlier: not | code read |
-| A shift before the gates open sets the arrival date to the day before | code read |
-| A shared tablet signs out after 5 idle minutes and nothing half-filled is added | code read |
-| Close help returns to the window with the choices still there | code read |
+| The email says who added you | browser test |
+| Added from 1 hour before the start: also marked checked in; earlier: not | browser test |
+| A shift before the gates open sets the arrival date to the day before | browser test |
+| A shared tablet signs out after 5 idle minutes and nothing half-filled is added | browser test |
+| Close help returns to the window with the choices still there | browser test |
 | An arrival date already chosen earlier is kept | code read |
 | On playa the email can arrive later | code read |
 
