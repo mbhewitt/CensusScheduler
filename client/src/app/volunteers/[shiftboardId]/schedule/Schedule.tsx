@@ -27,7 +27,7 @@ import {
 import { useTheme } from "@mui/material/styles";
 import dayjs from "dayjs";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import useSWR from "swr";
 
 import { VolunteerShiftsDialogRemove } from "@/app/volunteers/[shiftboardId]/account/VolunteerShiftsDialogRemove";
@@ -42,6 +42,8 @@ import { formatDateName, formatTime } from "@/utils/formatDateTime";
 
 interface IScheduleProps {
   shiftboardId: number;
+  // shown above the list (the Shifts page's "most needed" card)
+  top?: ReactNode;
 }
 
 // One normalized row for the agenda, built from either the volunteer's own
@@ -83,7 +85,7 @@ const friendlyRole = (role: string) => FRIENDLY_ROLE[role] ?? role;
 const overlaps = (aStart: string, aEnd: string, bStart: string, bEnd: string) =>
   dayjs(aStart).isBefore(dayjs(bEnd)) && dayjs(bStart).isBefore(dayjs(aEnd));
 
-export const Schedule = ({ shiftboardId }: IScheduleProps) => {
+export const Schedule = ({ shiftboardId, top }: IScheduleProps) => {
   const theme = useTheme();
   const isOnPlaya = useIsOnPlaya();
 
@@ -653,6 +655,7 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
     <>
       {hero}
       <Container maxWidth="md" component="main">
+        {top}
         {/* funnel toggle (single title lives in the Hero, #470 item 5) */}
         <Stack direction="row" justifyContent="flex-end" sx={{ mt: 1, mb: 1 }}>
           <IconButton
