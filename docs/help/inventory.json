@@ -10,7 +10,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "/sign-in, Hive, Discord, profiles (internet)",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "home.public"
   ],
@@ -27,7 +27,7 @@
   "before": "none",
   "linksIn": "menu, after sign-in",
   "linksOut": "/shifts, /training, BS page, forms",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "home.checklist",
    "home.shifts"
@@ -45,7 +45,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "as public home",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "home.public"
   ],
@@ -62,7 +62,7 @@
   "before": "none",
   "linksIn": "bar, menu, redirects",
   "linksOut": "/volunteers/account/create",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "account.sign-in"
   ],
@@ -96,7 +96,7 @@
   "before": "none",
   "linksIn": "/sign-in",
   "linksOut": "/sign-in, Home",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "account.create"
   ],
@@ -130,7 +130,7 @@
   "before": "shallow",
   "linksIn": "shift page View account, Volunteers, roles, SAPs",
   "linksOut": "/shifts, training, BS page, /volunteers",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "home.another-volunteer",
    "home.checklist",
@@ -149,7 +149,7 @@
   "before": "none",
   "linksIn": "form answers",
   "linksOut": "info",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "account.profile"
   ],
@@ -183,7 +183,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "passcode window",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "account.passcode-reset"
   ],
@@ -217,7 +217,7 @@
   "before": "none",
   "linksIn": "menu, Home, training confirmation",
   "linksOut": "shift page",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "shifts.browse",
    "general.shift-filters"
@@ -235,7 +235,7 @@
   "before": "none",
   "linksIn": "Shifts, checklist View volunteers",
   "linksOut": "add / remove / review windows, View account",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "shifts.detail",
    "shifts.add",
@@ -257,7 +257,7 @@
   "before": "none",
   "linksIn": "menu, checklist",
   "linksOut": "courses, Hive (internet), game",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "training.list"
   ],
@@ -325,7 +325,7 @@
   "before": "none",
   "linksIn": "/training",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "training.game",
    "training.game-controls"
@@ -343,7 +343,7 @@
   "before": "shallow",
   "linksIn": "menu, every ?",
   "linksOut": "every screen",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "general.getting-around",
    "general.wifi",
@@ -383,7 +383,7 @@
   "before": "none",
   "linksIn": "menu, Help",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "public.contact"
   ],
@@ -400,7 +400,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "report files",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "public.reports"
   ],
@@ -417,7 +417,7 @@
   "before": "none",
   "linksIn": "",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "public.survey-reminders"
   ],
@@ -434,7 +434,7 @@
   "before": "none",
   "linksIn": "",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "public.doodle"
   ],
@@ -451,7 +451,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "public.photos",
    "public.photo"
@@ -469,7 +469,7 @@
   "before": "none",
   "linksIn": "menu, Results",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "lead-shifts.answers",
    "lead-shifts.schedule"
@@ -487,7 +487,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "form pages",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "forms.list"
   ],
@@ -555,7 +555,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "/forms answers, /lead-shifts",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "forms.answers",
    "results.view",
@@ -574,7 +574,7 @@
   "before": "none",
   "linksIn": "menu, account breadcrumb",
   "linksOut": "info page",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "people.volunteers"
   ],
@@ -591,7 +591,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "role volunteers",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "roles.what-they-change",
    "roles.list"
@@ -609,7 +609,7 @@
   "before": "none",
   "linksIn": "/roles",
   "linksOut": "info page",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "roles.volunteers"
   ],
@@ -626,7 +626,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "roles.what-they-change",
    "permissions.page"
@@ -644,7 +644,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "drafts, windows",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "categories.list"
   ],
@@ -661,7 +661,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "drafts, windows",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "types.list"
   ],
@@ -678,7 +678,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "drafts, windows",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "types.edit"
   ],
@@ -695,7 +695,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "drafts, windows",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "types.edit"
   ],
@@ -712,7 +712,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "drafts, windows",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "positions.list"
   ],
@@ -729,7 +729,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "drafts, windows",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "positions.edit"
   ],
@@ -746,7 +746,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "drafts, windows",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "positions.edit"
   ],
@@ -763,7 +763,7 @@
   "before": "none",
   "linksIn": "menu, setup pages",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "drafts.review"
   ],
@@ -780,7 +780,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "dates.list"
   ],
@@ -797,7 +797,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "publishing.windows"
   ],
@@ -814,7 +814,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "admin.settings"
   ],
@@ -831,7 +831,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "content.calendar",
    "content.calendar-item"
@@ -849,7 +849,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "content.emails",
    "content.edit"
@@ -867,7 +867,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "content.shared-text",
    "content.edit"
@@ -885,7 +885,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "entry.key",
    "entry.form",
@@ -904,7 +904,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "admin.logs",
    "admin.change-history"
@@ -922,7 +922,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "info page",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "admin.saps"
   ],
@@ -939,7 +939,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "admin.printing"
   ],
@@ -956,7 +956,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "admin.qr-codes"
   ],
@@ -973,7 +973,7 @@
   "before": "none",
   "linksIn": "menu",
   "linksOut": "/provision (on the tablet)",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "admin.tablets"
   ],
@@ -990,7 +990,7 @@
   "before": "none",
   "linksIn": "/provision-tablet QR",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "admin.tablet-scan"
   ],
@@ -1041,7 +1041,7 @@
   "before": "none",
   "linksIn": "",
   "linksOut": "",
-  "tested": "code-read",
+  "tested": "browser",
   "topics": [
    "shifts.add"
   ],
