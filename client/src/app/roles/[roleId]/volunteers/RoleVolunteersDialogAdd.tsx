@@ -101,6 +101,7 @@ export const RoleVolunteersDialogAdd = ({
   if (error)
     return (
       <DialogContainer
+        help="add-role-volunteer"
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
         text="Add role volunteer"
@@ -111,6 +112,7 @@ export const RoleVolunteersDialogAdd = ({
   if (!data)
     return (
       <DialogContainer
+        help="add-role-volunteer"
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
         text="Add role volunteer"
@@ -174,6 +176,7 @@ export const RoleVolunteersDialogAdd = ({
   // ------------------------------------------------------------
   return (
     <DialogContainer
+      help="add-role-volunteer"
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
       text="Add role volunteer"

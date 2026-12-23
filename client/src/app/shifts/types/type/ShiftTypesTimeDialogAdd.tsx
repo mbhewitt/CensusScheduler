@@ -64,6 +64,7 @@ export const ShiftTypesTimeDialogAdd = ({
   // ------------------------------------------------------------
   return (
     <DialogContainer
+      help="time-add"
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
       text="Add time"

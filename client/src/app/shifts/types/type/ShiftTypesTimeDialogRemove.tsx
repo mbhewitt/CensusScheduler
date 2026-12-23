@@ -70,6 +70,7 @@ export const ShiftTypesTimeDialogRemove = ({
   if (error)
     return (
       <DialogContainer
+        help="time-remove"
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
         text="Remove time"
@@ -80,6 +81,7 @@ export const ShiftTypesTimeDialogRemove = ({
   if (!data)
     return (
       <DialogContainer
+        help="time-remove"
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
         text="Remove role"
@@ -106,6 +108,7 @@ export const ShiftTypesTimeDialogRemove = ({
   // ------------------------------------------------------------
   return (
     <DialogContainer
+      help="time-remove"
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
       text="Remove time"

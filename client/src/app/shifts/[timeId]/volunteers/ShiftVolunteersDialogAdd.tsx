@@ -257,6 +257,7 @@ export const ShiftVolunteersDialogAdd = ({
       <DialogContainer
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
+        help="add-volunteer"
         text="Add volunteer"
       >
         <ErrorAlert />
@@ -268,6 +269,7 @@ export const ShiftVolunteersDialogAdd = ({
       <DialogContainer
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
+        help="add-volunteer"
         text="Add volunteer"
       >
         <Loading />
@@ -785,6 +787,17 @@ export const ShiftVolunteersDialogAdd = ({
     <DialogContainer
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
+      help="add-volunteer"
+      // #440: help says whose schedule the chosen name changes
+      subject={
+        volunteerWatch
+          ? {
+              changes: "schedule",
+              isSelf: volunteerWatch.shiftboardId === shiftboardId,
+              name: volunteerWatch.label,
+            }
+          : null
+      }
       text="Add volunteer"
     >
       <form autoComplete="off" onSubmit={handleSubmit(onSubmit)}>

@@ -103,6 +103,7 @@ export const RolesDialogUpdate = ({
   // ------------------------------------------------------------
   return (
     <DialogContainer
+      help="update-role"
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
       text="Update role"

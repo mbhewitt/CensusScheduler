@@ -11,7 +11,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useSnackbar } from "notistack";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { useSWRConfig } from "swr";
 import useSWRMutation from "swr/mutation";
@@ -21,6 +21,7 @@ import { DialogContainer } from "@/components/general/DialogContainer";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import type { IVolunteerAccountFormValues } from "@/components/types";
 import type { IReqPasscode } from "@/components/types/volunteers";
+import { SessionContext } from "@/state/session/context";
 import { ensure } from "@/utils/ensure";
 import { fetcherTrigger } from "@/utils/fetcher";
 
@@ -43,6 +44,10 @@ export const PasscodeDialogUpdate = ({
   playaName,
   worldName,
 }: IPasscodeDialogUpdateProps) => {
+  const {
+    sessionState: { user },
+  } = useContext(SessionContext);
+
   // state
   // ------------------------------------------------------------
   const [isPasscodeCreateVisible, setIsPasscodeCreateVisible] = useState(false);
@@ -136,6 +141,12 @@ export const PasscodeDialogUpdate = ({
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
       text="Update passcode"
+      help="update-passcode"
+      subject={{
+        changes: "record",
+        isSelf: user.shiftboardId === shiftboardId,
+        name: `${playaName} "${worldName}"`,
+      }}
     >
       <form autoComplete="off" onSubmit={handleSubmit(onSubmit)}>
         <DialogContentText paragraph>

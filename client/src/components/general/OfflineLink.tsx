@@ -17,6 +17,7 @@ import {
 import { useSnackbar } from "notistack";
 import { ReactNode, useState } from "react";
 
+import { HelpButton } from "@/components/help/HelpButton";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
 
@@ -141,7 +142,9 @@ export const OfflineLink = ({
       setIsDialogOpen(false);
     } catch {
       enqueueSnackbar(
-        <SnackbarText>Couldn&apos;t send the email — please try again</SnackbarText>,
+        <SnackbarText>
+          Couldn&apos;t send the email — please try again
+        </SnackbarText>,
         { variant: "error" }
       );
     } finally {
@@ -173,12 +176,17 @@ export const OfflineLink = ({
         onClose={() => setIsDialogOpen(false)}
         open={isDialogOpen}
       >
-        <DialogTitle>These tablets have no internet</DialogTitle>
+        <Box sx={{ alignItems: "center", display: "flex" }}>
+          <DialogTitle sx={{ flexGrow: 1 }}>
+            These tablets have no internet
+          </DialogTitle>
+          <HelpButton dialog="offline-link" sx={{ mr: 1 }} />
+        </Box>
         <DialogContent>
           <DialogContentText sx={{ mb: 2 }}>
-            The Census Lab tablets are offline on playa, so this link
-            won&apos;t open here. We can email it to you so you can follow it
-            once you&apos;re back online.
+            The Census Lab tablets are offline on playa, so this link won&apos;t
+            open here. We can email it to you so you can follow it once
+            you&apos;re back online.
           </DialogContentText>
           <DialogContentText
             sx={{ wordBreak: "break-all", fontStyle: "italic" }}

@@ -61,6 +61,7 @@ export const ShiftTypesTimeDialogUpdate = ({
   // ------------------------------------------------------------
   return (
     <DialogContainer
+      help="time-update"
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
       text="Update time"

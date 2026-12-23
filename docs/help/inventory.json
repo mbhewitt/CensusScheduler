@@ -1,0 +1,2031 @@
+[
+ {
+  "screen": "/",
+  "kind": "page",
+  "opens": "menu > Home; app icon (signed out: public home)",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "/sign-in, Hive, Discord, profiles (internet)",
+  "tested": "browser",
+  "topics": [
+   "home.public"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/",
+  "kind": "page",
+  "opens": "menu > Home (signed in: your checklist)",
+  "who": "any signed-in person",
+  "mode": "all",
+  "device": "all",
+  "whose": "own",
+  "before": "none",
+  "linksIn": "menu, after sign-in",
+  "linksOut": "/shifts, /training, BS page, forms",
+  "tested": "browser",
+  "topics": [
+   "home.checklist",
+   "home.shifts"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/home",
+  "kind": "page",
+  "opens": "menu > Public Home page",
+  "who": "Admin",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "as public home",
+  "tested": "browser",
+  "topics": [
+   "home.public"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/sign-in",
+  "kind": "page",
+  "opens": "Sign in (top right); any page that needs an account",
+  "who": "anyone, signed in or not",
+  "mode": "pink tablet: passcode; elsewhere: Burning Man sign-in (online)",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "bar, menu, redirects",
+  "linksOut": "/volunteers/account/create",
+  "tested": "browser",
+  "topics": [
+   "account.sign-in"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/auth/complete",
+  "kind": "page",
+  "opens": "end of Burning Man sign-in",
+  "who": "anyone, signed in or not",
+  "mode": "online",
+  "device": "all",
+  "whose": "own",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "Home or where you were going",
+  "tested": "code-read",
+  "topics": [
+   "account.auth-complete"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/volunteers/account/create",
+  "kind": "page",
+  "opens": "Create account on the sign-in screen",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "pink tablet (button)",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "/sign-in",
+  "linksOut": "/sign-in, Home",
+  "tested": "browser",
+  "topics": [
+   "account.create"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/roles/behavioral-standards/[shiftboardId]",
+  "kind": "page",
+  "opens": "forced on playa until signed; checklist item",
+  "who": "any signed-in person",
+  "mode": "all",
+  "device": "all",
+  "whose": "own",
+  "before": "none",
+  "linksIn": "checklist, redirect",
+  "linksOut": "Home, sign out (decline)",
+  "tested": "code-read",
+  "topics": [
+   "account.behavioral-standards"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/volunteers/[shiftboardId]/info",
+  "kind": "page",
+  "opens": "Home (own); View account / Volunteers row (another person)",
+  "who": "own page: any signed-in; others: Admin",
+  "mode": "all",
+  "device": "all",
+  "whose": "own or another person's",
+  "before": "shallow",
+  "linksIn": "shift page View account, Volunteers, roles, SAPs",
+  "linksOut": "/shifts, training, BS page, /volunteers",
+  "tested": "browser",
+  "topics": [
+   "home.another-volunteer",
+   "home.checklist",
+   "home.shifts"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/volunteers/[shiftboardId]/account",
+  "kind": "page",
+  "opens": "old address; goes to info (own id also opens My profile)",
+  "who": "as info",
+  "mode": "all",
+  "device": "all",
+  "whose": "own or another person's",
+  "before": "none",
+  "linksIn": "form answers",
+  "linksOut": "info",
+  "tested": "browser",
+  "topics": [
+   "account.profile"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/volunteers/[shiftboardId]/schedule",
+  "kind": "page",
+  "opens": "My shifts in the account menu; goes to /shifts",
+  "who": "any signed-in person",
+  "mode": "all",
+  "device": "all",
+  "whose": "own",
+  "before": "none",
+  "linksIn": "account menu",
+  "linksOut": "/shifts",
+  "tested": "code-read",
+  "topics": [
+   "shifts.browse"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/passcode-reset",
+  "kind": "page",
+  "opens": "menu > Reset passcode",
+  "who": "Admin, ResetPassword permission",
+  "mode": "all",
+  "device": "all",
+  "whose": "another person's",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "passcode window",
+  "tested": "browser",
+  "topics": [
+   "account.passcode-reset"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/unsubscribe",
+  "kind": "page",
+  "opens": "link in Census emails",
+  "who": "any signed-in person",
+  "mode": "online",
+  "device": "all",
+  "whose": "own",
+  "before": "none",
+  "linksIn": "email footer",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "account.unsubscribe"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/shifts",
+  "kind": "page",
+  "opens": "menu > Shifts; My shifts; checklist",
+  "who": "signed in; on playa also signed out",
+  "mode": "all",
+  "device": "all",
+  "whose": "own marks plus everyone's counts",
+  "before": "none",
+  "linksIn": "menu, Home, training confirmation",
+  "linksOut": "shift page",
+  "tested": "browser",
+  "topics": [
+   "shifts.browse",
+   "general.shift-filters"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/shifts/[timeId]/volunteers",
+  "kind": "page",
+  "opens": "tap a shift card",
+  "who": "signed in; on playa also signed out",
+  "mode": "all",
+  "device": "all",
+  "whose": "everyone on the shift",
+  "before": "none",
+  "linksIn": "Shifts, checklist View volunteers",
+  "linksOut": "add / remove / review windows, View account",
+  "tested": "browser",
+  "topics": [
+   "shifts.detail",
+   "shifts.add",
+   "shifts.remove",
+   "shifts.review",
+   "shifts.check-in",
+   "general.row-menu"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/training",
+  "kind": "page",
+  "opens": "menu > Training",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu, checklist",
+  "linksOut": "courses, Hive (internet), game",
+  "tested": "browser",
+  "topics": [
+   "training.list"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/training/[slug]",
+  "kind": "page",
+  "opens": "a course card or checklist course name",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "/training, checklist",
+  "linksOut": "pages, confirmation, Hive",
+  "tested": "code-read",
+  "topics": [
+   "training.course"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/training/[slug]/[pageId]",
+  "kind": "page",
+  "opens": "a page in the course list; Start or Resume",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "course page, Back/Next",
+  "linksOut": "course page, confirmation",
+  "tested": "code-read",
+  "topics": [
+   "training.course"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/training/confirmation/[code]",
+  "kind": "page",
+  "opens": "Record my completion; link from a Hive course",
+  "who": "any signed-in person",
+  "mode": "all",
+  "device": "all",
+  "whose": "own",
+  "before": "none",
+  "linksIn": "course, Hive",
+  "linksOut": "info, /shifts",
+  "tested": "code-read",
+  "topics": [
+   "training.confirmation"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/training/sampling-game",
+  "kind": "page",
+  "opens": "Training > Random Sampling practice game",
+  "who": "any signed-in person",
+  "mode": "all",
+  "device": "all",
+  "whose": "own",
+  "before": "none",
+  "linksIn": "/training",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "training.game",
+   "training.game-controls"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/help",
+  "kind": "page",
+  "opens": "menu > Help; All help topics in any help window",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "shallow",
+  "linksIn": "menu, every ?",
+  "linksOut": "every screen",
+  "tested": "browser",
+  "topics": [
+   "general.getting-around",
+   "general.wifi",
+   "general.shared-tablet",
+   "general.tablet-care",
+   "general.fallback",
+   "general.menu",
+   "general.account-menu",
+   "general.footer",
+   "general.back",
+   "general.read-only",
+   "general.help-not-loaded",
+   "general.tables",
+   "general.email-link",
+   "admin.menu",
+   "tablet.wifi",
+   "tablet.training",
+   "tablet.account",
+   "tablet.schedule",
+   "tablet.leaving",
+   "tablet.custody",
+   "tablet.roster",
+   "tablet.reviews",
+   "tablet.helping",
+   "tablet.fallback"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/contact",
+  "kind": "page",
+  "opens": "menu > Contact",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu, Help",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "public.contact"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/reports",
+  "kind": "page",
+  "opens": "menu > Reports",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "report files",
+  "tested": "browser",
+  "topics": [
+   "public.reports"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/census-survey-reminders",
+  "kind": "page",
+  "opens": "public sign-up link for survey reminders",
+  "who": "anyone, signed in or not",
+  "mode": "online",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "public.survey-reminders"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/doodle",
+  "kind": "page",
+  "opens": "tap the Census logo at the foot of a page (no menu entry)",
+  "who": "any signed-in person",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "public.doodle"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/photos",
+  "kind": "page",
+  "opens": "menu > Photos",
+  "who": "any signed-in person",
+  "mode": "online only",
+  "device": "all",
+  "whose": "own uploads",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "public.photos",
+   "public.photo"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/lead-shifts",
+  "kind": "page",
+  "opens": "menu > Lead shifts",
+  "who": "any signed-in person; empty for anyone not asked",
+  "mode": "online only",
+  "device": "all",
+  "whose": "own preferences; schedule for editors",
+  "before": "none",
+  "linksIn": "menu, Results",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "lead-shifts.answers",
+   "lead-shifts.schedule"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/forms",
+  "kind": "page",
+  "opens": "menu > Forms",
+  "who": "FormEditor, a form's results roles (others see an error page)",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "form pages",
+  "tested": "browser",
+  "topics": [
+   "forms.list"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/forms/[formId]",
+  "kind": "page",
+  "opens": "checklist item or Forms list",
+  "who": "any signed-in person",
+  "mode": "all",
+  "device": "all",
+  "whose": "own answers",
+  "before": "none",
+  "linksIn": "checklist, /forms",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "forms.fill"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/forms/[formId]/answers",
+  "kind": "page",
+  "opens": "Forms > answers",
+  "who": "results roles for that form, FormEditor",
+  "mode": "all",
+  "device": "all",
+  "whose": "other people's answers",
+  "before": "none",
+  "linksIn": "/forms, /results",
+  "linksOut": "volunteer account",
+  "tested": "code-read",
+  "topics": [
+   "forms.answers"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/forms/[formId]/edit",
+  "kind": "page",
+  "opens": "Forms > edit",
+  "who": "FormEditor",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "/forms",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "forms.edit"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/results",
+  "kind": "page",
+  "opens": "menu > Results",
+  "who": "Admin, FormEditor, a form's results roles",
+  "mode": "all",
+  "device": "all",
+  "whose": "other people's answers",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "/forms answers, /lead-shifts",
+  "tested": "browser",
+  "topics": [
+   "forms.answers",
+   "results.view",
+   "lead-shifts.schedule"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/volunteers",
+  "kind": "page",
+  "opens": "menu > Volunteers",
+  "who": "Admin",
+  "mode": "all",
+  "device": "all",
+  "whose": "other people",
+  "before": "none",
+  "linksIn": "menu, account breadcrumb",
+  "linksOut": "info page",
+  "tested": "browser",
+  "topics": [
+   "people.volunteers"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/roles",
+  "kind": "page",
+  "opens": "menu > Roles",
+  "who": "Admin",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "role volunteers",
+  "tested": "browser",
+  "topics": [
+   "roles.what-they-change",
+   "roles.list"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/roles/[roleId]/volunteers",
+  "kind": "page",
+  "opens": "\u2022\u2022\u2022 on a role > View volunteers",
+  "who": "Admin",
+  "mode": "all",
+  "device": "all",
+  "whose": "other people",
+  "before": "none",
+  "linksIn": "/roles",
+  "linksOut": "info page",
+  "tested": "browser",
+  "topics": [
+   "roles.volunteers"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/permissions",
+  "kind": "page",
+  "opens": "menu > Permissions (Admin); no menu entry for other permission editors",
+  "who": "Admin, permissions:manage",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "roles.what-they-change",
+   "permissions.page"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/shifts/categories",
+  "kind": "page",
+  "opens": "menu > Admin setup > Shifts > Categories",
+  "who": "Admin, ShiftEditor permission (shift_setup:update)",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "drafts, windows",
+  "tested": "browser",
+  "topics": [
+   "categories.list"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/shifts/types",
+  "kind": "page",
+  "opens": "menu > Admin setup > Shifts > Types",
+  "who": "Admin, ShiftEditor permission (shift_setup:update)",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "drafts, windows",
+  "tested": "browser",
+  "topics": [
+   "types.list"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/shifts/types/create",
+  "kind": "page",
+  "opens": "Create on the types list",
+  "who": "Admin, ShiftEditor permission (shift_setup:update)",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "drafts, windows",
+  "tested": "browser",
+  "topics": [
+   "types.edit"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/shifts/types/update/[typeId]",
+  "kind": "page",
+  "opens": "\u2022\u2022\u2022 on a type > Update shift type",
+  "who": "Admin, ShiftEditor permission (shift_setup:update)",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "drafts, windows",
+  "tested": "browser",
+  "topics": [
+   "types.edit"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/shifts/positions",
+  "kind": "page",
+  "opens": "menu > Admin setup > Shifts > Positions",
+  "who": "Admin, ShiftEditor permission (shift_setup:update)",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "drafts, windows",
+  "tested": "browser",
+  "topics": [
+   "positions.list"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/shifts/positions/create",
+  "kind": "page",
+  "opens": "Create on the positions list",
+  "who": "Admin, ShiftEditor permission (shift_setup:update)",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "drafts, windows",
+  "tested": "browser",
+  "topics": [
+   "positions.edit"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/shifts/positions/update/[positionId]",
+  "kind": "page",
+  "opens": "\u2022\u2022\u2022 on a position > Update shift position",
+  "who": "Admin, ShiftEditor permission (shift_setup:update)",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "drafts, windows",
+  "tested": "browser",
+  "topics": [
+   "positions.edit"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/drafts",
+  "kind": "page",
+  "opens": "menu > Drafts",
+  "who": "Admin, ShiftEditor permission, FormEditor; ShiftEditor permission publishes shift drafts only",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu, setup pages",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "drafts.review"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/dates",
+  "kind": "page",
+  "opens": "menu > Admin setup > Dates",
+  "who": "Admin (SuperAdmin role)",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "dates.list"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/publishing",
+  "kind": "page",
+  "opens": "menu > Admin setup > Publishing",
+  "who": "Admin (SuperAdmin role)",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "publishing.windows"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/settings",
+  "kind": "page",
+  "opens": "menu > Settings (Admin)",
+  "who": "Admin",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "admin.settings"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/content-calendar",
+  "kind": "page",
+  "opens": "menu > Content calendar",
+  "who": "content editors, form editors, Admin",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "content.calendar",
+   "content.calendar-item"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/emails",
+  "kind": "page",
+  "opens": "menu > Emails (Admin)",
+  "who": "any signed-in person; editing: content editors",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "content.emails",
+   "content.edit"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/shared-text",
+  "kind": "page",
+  "opens": "menu > Shared text (Admin)",
+  "who": "any signed-in person; editing: content editors",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "content.shared-text",
+   "content.edit"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/data-entry",
+  "kind": "page",
+  "opens": "menu > Data entry; data-entry laptop",
+  "who": "data entry permissions (entry:*), Admin",
+  "mode": "all",
+  "device": "computer, data-entry laptop",
+  "whose": "survey forms (no names)",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "entry.key",
+   "entry.form",
+   "entry.review"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/logs",
+  "kind": "page",
+  "opens": "menu > Admin setup > Logs",
+  "who": "Admin (SuperAdmin role)",
+  "mode": "all",
+  "device": "all",
+  "whose": "other people",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "admin.logs",
+   "admin.change-history"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/saps",
+  "kind": "page",
+  "opens": "menu > Admin setup > SAPs",
+  "who": "Admin (SuperAdmin role)",
+  "mode": "online",
+  "device": "all",
+  "whose": "other people",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "info page",
+  "tested": "browser",
+  "topics": [
+   "admin.saps"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/printing",
+  "kind": "page",
+  "opens": "menu > Admin setup > Printing",
+  "who": "Admin (SuperAdmin role)",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "admin.printing"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/qr-codes",
+  "kind": "page",
+  "opens": "menu > Admin setup > QR Codes",
+  "who": "Admin (SuperAdmin role)",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "admin.qr-codes"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/provision-tablet",
+  "kind": "page",
+  "opens": "menu > Admin setup > Provision Tablet",
+  "who": "Admin (SuperAdmin role)",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "menu",
+  "linksOut": "/provision (on the tablet)",
+  "tested": "browser",
+  "topics": [
+   "admin.tablets"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "/provision",
+  "kind": "page",
+  "opens": "scanned QR code on the new tablet",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "the tablet being set up",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "/provision-tablet QR",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "admin.tablet-scan"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:profile",
+  "kind": "window",
+  "opens": "account menu > My profile; #profile",
+  "who": "any signed-in person",
+  "mode": "all",
+  "device": "all",
+  "whose": "own, always",
+  "before": "shallow",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "account.profile"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:settings",
+  "kind": "window",
+  "opens": "account menu > App settings; #settings (email footer)",
+  "who": "any signed-in person",
+  "mode": "all",
+  "device": "all",
+  "whose": "own",
+  "before": "shallow",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "account.settings"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:add-volunteer",
+  "kind": "window",
+  "opens": "Add this shift / Add volunteer on a shift",
+  "who": "signed in; on playa the button also shows signed out",
+  "mode": "all",
+  "device": "all",
+  "whose": "person in the Volunteer box",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "browser",
+  "topics": [
+   "shifts.add"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:remove-volunteer",
+  "kind": "window",
+  "opens": "\u2022\u2022\u2022 > Remove shift / Remove volunteer; Remove on a shift card",
+  "who": "self; leads and coordinators: others",
+  "mode": "all",
+  "device": "all",
+  "whose": "person named in the window",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "shifts.remove"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:edit-review",
+  "kind": "window",
+  "opens": "speech bubble on a roster or a person's shifts",
+  "who": "reviews:write (never yourself)",
+  "mode": "all",
+  "device": "all",
+  "whose": "another person's",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "shifts.review"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:update-passcode",
+  "kind": "window",
+  "opens": "Update passcode / Set passcode; Reset",
+  "who": "self; Admin; ResetPassword",
+  "mode": "all",
+  "device": "all",
+  "whose": "person named in the window",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "account.passcode"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:shift-edit",
+  "kind": "window",
+  "opens": "Edit this shift on a shift page",
+  "who": "SuperAdmin",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: Edit this shift",
+  "topics": [
+   "shifts.edit"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:date-create",
+  "kind": "window",
+  "opens": "from its setup list",
+  "who": "as its page",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: Create date",
+  "topics": [
+   "dates.edit"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:date-update",
+  "kind": "window",
+  "opens": "from its setup list",
+  "who": "as its page",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: Update date",
+  "topics": [
+   "dates.edit"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:date-delete",
+  "kind": "window",
+  "opens": "from its setup list",
+  "who": "as its page",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: Delete date",
+  "topics": [
+   "dates.delete"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:create-role",
+  "kind": "window",
+  "opens": "from its setup list",
+  "who": "as its page",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: Create role",
+  "topics": [
+   "roles.create"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:update-role",
+  "kind": "window",
+  "opens": "from its setup list",
+  "who": "as its page",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: Update role",
+  "topics": [
+   "roles.update"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:delete-role",
+  "kind": "window",
+  "opens": "from its setup list",
+  "who": "as its page",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: Delete role",
+  "topics": [
+   "roles.delete"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:add-role-volunteer",
+  "kind": "window",
+  "opens": "from its setup list",
+  "who": "as its page",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: Add role volunteer",
+  "topics": [
+   "roles.add-volunteer"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:remove-role-volunteer",
+  "kind": "window",
+  "opens": "from its setup list",
+  "who": "as its page",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: Remove role volunteer",
+  "topics": [
+   "roles.remove-volunteer"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:category-create",
+  "kind": "window",
+  "opens": "from its setup list",
+  "who": "as its page",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: Create shift category",
+  "topics": [
+   "categories.edit"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:category-update",
+  "kind": "window",
+  "opens": "from its setup list",
+  "who": "as its page",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: Update shift category",
+  "topics": [
+   "categories.edit"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:category-delete",
+  "kind": "window",
+  "opens": "from its setup list",
+  "who": "as its page",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: Delete shift category",
+  "topics": [
+   "categories.delete"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:position-delete",
+  "kind": "window",
+  "opens": "from its setup list",
+  "who": "as its page",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: Delete shift position",
+  "topics": [
+   "positions.delete"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:type-delete",
+  "kind": "window",
+  "opens": "from its setup list",
+  "who": "as its page",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: Delete shift type",
+  "topics": [
+   "types.delete"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:position-add",
+  "kind": "window",
+  "opens": "from its setup list",
+  "who": "as its page",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: Add position",
+  "topics": [
+   "types.add-position"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:position-remove",
+  "kind": "window",
+  "opens": "from its setup list",
+  "who": "as its page",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: Remove position",
+  "topics": [
+   "types.remove-position"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:time-add",
+  "kind": "window",
+  "opens": "from its setup list",
+  "who": "as its page",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: Add time",
+  "topics": [
+   "types.add-time"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:time-update",
+  "kind": "window",
+  "opens": "from its setup list",
+  "who": "as its page",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: Update time",
+  "topics": [
+   "types.update-time"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:time-remove",
+  "kind": "window",
+  "opens": "from its setup list",
+  "who": "as its page",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: Remove time",
+  "topics": [
+   "types.remove-time"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:calendar-item",
+  "kind": "window",
+  "opens": "a row in Content calendar",
+  "who": "content editors",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: content calendar item",
+  "topics": [
+   "content.calendar-item"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:entry-form",
+  "kind": "window",
+  "opens": "a form in Data entry",
+  "who": "data entry permissions",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: data entry form",
+  "topics": [
+   "entry.form"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:photo",
+  "kind": "window",
+  "opens": "a photo",
+  "who": "any signed-in person",
+  "mode": "online only",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: photo",
+  "topics": [
+   "public.photo"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:qr-editor",
+  "kind": "window",
+  "opens": "QR Codes",
+  "who": "Admin (SuperAdmin role)",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: QR code editor",
+  "topics": [
+   "admin.qr-editor"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:report",
+  "kind": "window",
+  "opens": "a report in Reports",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: report viewer",
+  "topics": [
+   "public.report-viewer"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:content-editor",
+  "kind": "window",
+  "opens": "Edit or History under editable text",
+  "who": "content editors (training: training:edit)",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: content editor / history",
+  "topics": [
+   "content.edit"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:offline-link",
+  "kind": "window",
+  "opens": "a website link at the Lab (offline)",
+  "who": "anyone, signed in or not",
+  "mode": "on playa",
+  "device": "all",
+  "whose": "the address typed",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: email me this link",
+  "topics": [
+   "general.email-link"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:game-how-to-play",
+  "kind": "window",
+  "opens": "inside the sampling game",
+  "who": "any signed-in person",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: practice game instructions",
+  "topics": [
+   "training.game-controls"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:game-shift-lead",
+  "kind": "window",
+  "opens": "inside the sampling game",
+  "who": "any signed-in person",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: practice game shift lead",
+  "topics": [
+   "training.game-controls"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "dialog:game-paused",
+  "kind": "window",
+  "opens": "inside the sampling game",
+  "who": "any signed-in person",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "label": "window: practice game paused",
+  "topics": [
+   "training.game-controls"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "menu: \u2630 general",
+  "kind": "menu/panel",
+  "opens": "\u2630 top left: Home, Shifts, Training, Lead shifts, Photos, Reports, Help, Contact, Sign in / Sign out",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "general.menu"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "menu: \u2630 Admin / Tools / Admin setup",
+  "kind": "menu/panel",
+  "opens": "\u2630 top left, by role and permission",
+  "who": "Admin or permission",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "admin.menu"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "menu: account (initials)",
+  "kind": "menu/panel",
+  "opens": "My profile, My shifts, App settings, Sign out",
+  "who": "any signed-in person",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "general.account-menu"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "menu: \u2022\u2022\u2022 on a roster row",
+  "kind": "menu/panel",
+  "opens": "View account (admin), Remove volunteer / Remove shift",
+  "who": "any signed-in person",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "general.row-menu"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "panel: Shifts filters",
+  "kind": "menu/panel",
+  "opens": "funnel button: Timeline, Type, Date, Availability, My Shifts, Reset all filters",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "general.shift-filters"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "panel: table toolbar",
+  "kind": "menu/panel",
+  "opens": "search, columns, filters, pages on list screens",
+  "who": "as its page",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "general.tables"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "panel: Back to where you were",
+  "kind": "menu/panel",
+  "opens": "after a help link left a screen",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "general.back"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "panel: read-only banner",
+  "kind": "menu/panel",
+  "opens": "site-wide while read-only",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "general.read-only"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "panel: footer",
+  "kind": "menu/panel",
+  "opens": "bottom of every page",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "general.footer"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "state: signed out on a shift",
+  "kind": "state",
+  "opens": "on playa, add button without a session",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "shifts.add"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "state: shift full",
+  "kind": "state",
+  "opens": "card says Full; position cannot be picked",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "shifts.browse"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "state: not eligible (role missing)",
+  "kind": "state",
+  "opens": "lock and reason on the card",
+  "who": "any signed-in person",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "shifts.browse"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "state: overlaps another shift",
+  "kind": "state",
+  "opens": "warning on the card and in the window",
+  "who": "any signed-in person",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "shifts.add"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "state: Behavioral Standards unsigned",
+  "kind": "state",
+  "opens": "forced page; add refused",
+  "who": "any signed-in person",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "account.behavioral-standards"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "state: not yet trained",
+  "kind": "state",
+  "opens": "checklist item; course list",
+  "who": "any signed-in person",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "training.list"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "state: sign-up window not open / closed",
+  "kind": "state",
+  "opens": "message when adding",
+  "who": "any signed-in person",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "shifts.add"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "state: canceled shift",
+  "kind": "state",
+  "opens": "CANCELED marks",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "shifts.detail"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "state: past shift",
+  "kind": "state",
+  "opens": "no self remove",
+  "who": "any signed-in person",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "shifts.remove"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "state: read-only",
+  "kind": "state",
+  "opens": "writes refused",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "shifts.add"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "state: offline / no internet",
+  "kind": "state",
+  "opens": "website links offered by email; Hive unavailable",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "training.list"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "state: empty lists",
+  "kind": "state",
+  "opens": "no shifts match, no one found, all items complete",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "shifts.browse"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "state: session ended (shared tablet)",
+  "kind": "state",
+  "opens": "signed out after 5 idle minutes",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "account.sign-in"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "state: off-season",
+  "kind": "state",
+  "opens": "banner: shifts released in June",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "home.public"
+  ],
+  "now": "written"
+ },
+ {
+  "screen": "state: help did not load",
+  "kind": "state",
+  "opens": "Retry in the help window",
+  "who": "anyone, signed in or not",
+  "mode": "all",
+  "device": "all",
+  "whose": "none",
+  "before": "none",
+  "linksIn": "",
+  "linksOut": "",
+  "tested": "code-read",
+  "topics": [
+   "general.help-not-loaded"
+  ],
+  "now": "written"
+ }
+]

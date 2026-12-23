@@ -63,6 +63,7 @@ export const ShiftTypesDialogDelete = ({
   if (error)
     return (
       <DialogContainer
+        help="type-delete"
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
         text="Delete shift type"
@@ -73,6 +74,7 @@ export const ShiftTypesDialogDelete = ({
   if (!data)
     return (
       <DialogContainer
+        help="type-delete"
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
         text="Delete shift type"
@@ -120,6 +122,7 @@ export const ShiftTypesDialogDelete = ({
   // ------------------------------------------------------------
   return (
     <DialogContainer
+      help="type-delete"
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
       text="Delete shift type"

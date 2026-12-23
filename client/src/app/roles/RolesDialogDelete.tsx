@@ -61,6 +61,7 @@ export const RolesDialogDelete = ({
   if (error)
     return (
       <DialogContainer
+        help="delete-role"
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
         text="Delete role"
@@ -71,6 +72,7 @@ export const RolesDialogDelete = ({
   if (!data)
     return (
       <DialogContainer
+        help="delete-role"
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
         text="Delete role"
@@ -118,6 +120,7 @@ export const RolesDialogDelete = ({
   // ------------------------------------------------------------
   return (
     <DialogContainer
+      help="delete-role"
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
       text="Delete role"

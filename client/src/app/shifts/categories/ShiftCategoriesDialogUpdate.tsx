@@ -116,6 +116,7 @@ export const ShiftCategoriesDialogUpdate = ({
     <DialogContainer
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
+      help="category-update"
       text="Update shift category"
     >
       <form autoComplete="off" onSubmit={handleSubmit(onSubmit)}>

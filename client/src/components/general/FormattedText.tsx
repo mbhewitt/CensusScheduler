@@ -133,6 +133,15 @@ export const ContentHtml = ({
       "& > :last-child": { mb: 0 },
       "& h2": { mb: 1, mt: 2, typography: "h5" },
       "& h3": { mb: 1, mt: 2, typography: "h6" },
+      // warnings (#440 help)
+      "& blockquote": {
+        borderColor: "warning.main",
+        borderLeft: 4,
+        borderLeftStyle: "solid",
+        m: 0,
+        mb: 1,
+        pl: 2,
+      },
       "& img": { height: "auto", maxWidth: "100%" },
       // #795 review diffs (htmlDiff); saved copy never contains these
       "& ins": { bgcolor: "rgba(46, 125, 50, 0.2)", textDecoration: "none" },

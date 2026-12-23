@@ -109,6 +109,7 @@ export const DatesDialogUpdate = ({
   // ------------------------------------------------------------
   return (
     <DialogContainer
+      help="date-update"
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
       text="Update date"

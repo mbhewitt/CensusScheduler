@@ -23,6 +23,7 @@ import {
 import Link from "next/link";
 import { useState } from "react";
 
+import { HelpButton } from "@/components/help/HelpButton";
 import { Hero } from "@/components/layout/Hero";
 import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
 
@@ -226,6 +227,7 @@ export const Reports = () => {
             <Typography sx={{ ml: 2, flex: 1 }} variant="h6" component="div">
               {openReport?.text}
             </Typography>
+            <HelpButton dialog="report" sx={{ color: "inherit" }} />
           </Toolbar>
         </AppBar>
         {openReport && (

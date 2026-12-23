@@ -149,6 +149,13 @@ export const ShiftVolunteersDialogReview = ({
     <DialogContainer
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
+      help="edit-review"
+      // nobody reviews themselves
+      subject={{
+        changes: "record",
+        isSelf: false,
+        name: `${playaName} "${worldName}"`,
+      }}
       text="Update review"
     >
       <DialogContentText sx={{ mb: 1 }}>

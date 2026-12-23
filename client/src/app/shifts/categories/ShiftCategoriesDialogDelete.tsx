@@ -62,6 +62,7 @@ export const ShiftCategoriesDialogDelete = ({
   if (error)
     return (
       <DialogContainer
+        help="category-delete"
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
         text="Delete shift category"
@@ -72,6 +73,7 @@ export const ShiftCategoriesDialogDelete = ({
   if (!data)
     return (
       <DialogContainer
+        help="category-delete"
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
         text="Delete shift category"
@@ -119,6 +121,7 @@ export const ShiftCategoriesDialogDelete = ({
   // ------------------------------------------------------------
   return (
     <DialogContainer
+      help="category-delete"
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
       text="Delete shift category"

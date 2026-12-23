@@ -5,6 +5,7 @@ import { type RichTextEditorRef } from "mui-tiptap";
 import { useEffect, useRef, useState } from "react";
 
 import { RichEditor } from "@/components/content/RichTextField";
+import { HelpButton } from "@/components/help/HelpButton";
 import { checkCopy, type ICopyIssue } from "@/lib/styleCheck";
 
 export interface IContentVersion {
@@ -222,6 +223,7 @@ const ContentEditor = ({
         spacing={1}
         sx={{ mt: 1 }}
       >
+        <HelpButton dialog="content-editor" sx={{ mr: "auto" }} />
         <Button disabled={isSaving} onClick={onCancel}>
           Cancel
         </Button>

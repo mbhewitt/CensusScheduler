@@ -1,5 +1,6 @@
 import { ReactNode, useContext, useEffect } from "react";
 
+import { HelpReturn } from "@/components/help/HelpReturn";
 import { DeveloperCard } from "@/components/layout/developer-card";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
@@ -46,6 +47,7 @@ export const Layout = ({ children }: ILayoutProps) => {
       <Header />
       <ReadOnlyBanner />
       {children}
+      <HelpReturn />
       <Footer />
       {(isAccountTypeEnabled || isDateTimeEnabled) && <DeveloperCard />}
     </>

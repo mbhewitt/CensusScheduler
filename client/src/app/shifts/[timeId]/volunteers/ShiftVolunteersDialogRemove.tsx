@@ -13,12 +13,13 @@ import {
   Typography,
 } from "@mui/material";
 import { useSnackbar } from "notistack";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import useSWRMutation from "swr/mutation";
 
 import { DialogContainer } from "@/components/general/DialogContainer";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { REMOVE_SHIFT_VOLUNTEER_REQ } from "@/constants";
+import { SessionContext } from "@/state/session/context";
 import { fetcherTrigger } from "@/utils/fetcher";
 import { liveSocket } from "@/utils/liveSocket";
 
@@ -51,6 +52,10 @@ export const ShiftVolunteersDialogRemove = ({
   useEffect(() => {
     if (isDialogOpen) setIsGapAcknowledged(false);
   }, [isDialogOpen]);
+
+  const {
+    sessionState: { user },
+  } = useContext(SessionContext);
 
   // fetching, mutation, and revalidation
   // ------------------------------------------------------------
@@ -113,6 +118,12 @@ export const ShiftVolunteersDialogRemove = ({
     <DialogContainer
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
+      help="remove-volunteer"
+      subject={{
+        changes: "schedule",
+        isSelf: user.shiftboardId === shiftboardId,
+        name: `${playaName} "${worldName}"`,
+      }}
       text="Remove volunteer"
     >
       <DialogContentText>

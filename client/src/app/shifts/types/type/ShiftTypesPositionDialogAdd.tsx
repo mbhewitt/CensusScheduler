@@ -72,6 +72,7 @@ export const ShiftTypesPositionDialogAdd = ({
   // ------------------------------------------------------------
   return (
     <DialogContainer
+      help="position-add"
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
       text="Add position"

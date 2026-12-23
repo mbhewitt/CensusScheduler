@@ -63,6 +63,7 @@ export const DatesDialogDelete = ({
   if (error)
     return (
       <DialogContainer
+        help="date-delete"
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
         text="Delete date"
@@ -73,6 +74,7 @@ export const DatesDialogDelete = ({
   if (!data)
     return (
       <DialogContainer
+        help="date-delete"
         handleDialogClose={handleDialogClose}
         isDialogOpen={isDialogOpen}
         text="Delete date"
@@ -122,6 +124,7 @@ export const DatesDialogDelete = ({
   // ------------------------------------------------------------
   return (
     <DialogContainer
+      help="date-delete"
       handleDialogClose={handleDialogClose}
       isDialogOpen={isDialogOpen}
       text="Delete date"

@@ -23,6 +23,7 @@ import { type ReactNode, useContext, useState } from "react";
 import useSWR from "swr";
 
 import type { IContentVersion } from "@/components/content/ContentEditor";
+import { HelpButton } from "@/components/help/HelpButton";
 import { ContentHtml, FormattedText } from "@/components/general/FormattedText";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
@@ -181,7 +182,12 @@ export const EditableContent = ({
       )}
       {mode === "review" && draft && (
         <Dialog fullWidth maxWidth="md" onClose={() => setMode("view")} open>
-          <DialogTitle>Review changes</DialogTitle>
+          <Box sx={{ alignItems: "center", display: "flex" }}>
+            <DialogTitle sx={{ flex: 1, minWidth: 0 }}>
+              Review changes
+            </DialogTitle>
+            <HelpButton dialog="content-review" sx={{ mr: 1 }} />
+          </Box>
           <DialogContent dividers>
             <Typography color="text.secondary" sx={{ mb: 2 }} variant="body2">
               Live text → draft by {draft.changedBy ?? "someone"} ({when(draft)}
@@ -335,7 +341,10 @@ export const VersionHistoryDialog = ({
 
   return (
     <Dialog fullWidth maxWidth="lg" onClose={onClose} open>
-      <DialogTitle>Version history</DialogTitle>
+      <Box sx={{ alignItems: "center", display: "flex" }}>
+        <DialogTitle sx={{ flex: 1, minWidth: 0 }}>Version history</DialogTitle>
+        <HelpButton dialog="content-history" sx={{ mr: 1 }} />
+      </Box>
       <DialogContent dividers sx={{ display: "flex", gap: 2 }}>
         <List dense sx={{ flex: "0 0 240px", overflowY: "auto" }}>
           {versions.map((v) => (

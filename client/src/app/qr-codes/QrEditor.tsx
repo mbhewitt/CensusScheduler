@@ -22,6 +22,7 @@ import { enqueueSnackbar } from "notistack";
 import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 
+import { HelpButton } from "@/components/help/HelpButton";
 import type { IQrCode } from "@/components/types/qr";
 import { factFrom } from "@/lib/facts";
 import { fetcherGet } from "@/utils/fetcher";
@@ -157,7 +158,12 @@ export const QrEditor = ({ open, burnYear, editing, onClose, onSaved }: Props) =
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle>{editing ? "Edit QR code" : "New QR code"}</DialogTitle>
+      <Box sx={{ alignItems: "center", display: "flex" }}>
+        <DialogTitle sx={{ flexGrow: 1 }}>
+          {editing ? "Edit QR code" : "New QR code"}
+        </DialogTitle>
+        <HelpButton dialog="qr-editor" sx={{ mr: 1 }} />
+      </Box>
       <DialogContent>
         <Stack direction={{ xs: "column", md: "row" }} spacing={3} sx={{ mt: 1 }}>
           {/* form */}
