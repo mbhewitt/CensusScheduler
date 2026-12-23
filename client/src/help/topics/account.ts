@@ -31,6 +31,8 @@ No account yet? Tap **Create account** ([how to create one](help:account.create)
         md: `
 ### On your own phone or computer
 Tap **Sign in to Census**. You sign in with your Burning Man account (your Burner Profile) and come back here. This needs the internet.
+
+No account yet? Signing in this way makes one. If you made your account yourself on a Census tablet, your old passcode is removed the first time you sign in this way: set a new one from your checklist (**Set passcode**) before you use a tablet again.
 `,
       },
       {
@@ -50,13 +52,22 @@ Tap your initials (top right), then **Sign out**. Always do this on a shared tab
     screens: ["/volunteers/account/create"],
     blocks: [
       {
+        id: "where",
+        md: `
+### Where accounts are made
+New passcode accounts are made on a Census tablet. Where this screen shows no form, use **Sign in with Burner Profile** instead: signing in that way makes your account.
+`,
+      },
+      {
         id: "before",
+        when: "pink-tablet",
         md: `
 **Volunteered before?** You already have an account. Tap **Cancel** and [sign in](help:account.sign-in). Each email address can have only one account.
 `,
       },
       {
         id: "fields",
+        when: "pink-tablet",
         md: `
 ### What to fill in
 Everything with a * is required.
@@ -71,6 +82,7 @@ Everything with a * is required.
       },
       {
         id: "steps",
+        when: "pink-tablet",
         md: `
 ### Steps
 1. Fill in the fields.
@@ -83,6 +95,7 @@ The first time you sign in on a pink tablet or the Census network you are asked 
       },
       {
         id: "problems",
+        when: "pink-tablet",
         md: `
 ### If it does not work
 - **An account with this email already exists. Try signing in instead.** Tap **Cancel** and sign in.

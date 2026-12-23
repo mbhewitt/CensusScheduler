@@ -16,6 +16,7 @@ import {
   type TestShiftSetup,
   type TestVolunteer,
 } from "../helpers/db";
+import { provisionTabletDevice } from "../helpers/device";
 import { buildSessionCookieHeader } from "../helpers/session";
 import {
   FUTURE_SHIFT,
@@ -450,7 +451,14 @@ test.describe("In-app help", () => {
   });
 
   // the help for account.create says what comes after the button
-  test("after Create account, where you land", async ({ page }) => {
+  test("after Create account, where you land", async ({ context, page }) => {
+    // the form is only there on a Census tablet, and so is its help
+    const elsewhere = JSON.stringify(
+      await helpFor(null, "?path=/volunteers/account/create")
+    );
+    expect(elsewhere).toContain("made on a Census tablet");
+    expect(elsewhere).not.toContain("What to fill in");
+    await provisionTabletDevice(context);
     const email = "e2e-help-signup@test.local";
     await page.goto("/volunteers/account/create");
     await page.getByLabel("Playa / preferred name").fill("E2E Help Signup");
