@@ -2,9 +2,21 @@ import { test, expect } from "@playwright/test";
 import type { RowDataPacket } from "mysql2";
 
 import { closePool, cleanupAllTestData, getPool } from "../helpers/db";
-import { provisionTabletDevice } from "../helpers/device";
+import {
+  buildDeviceCookieValue,
+  DEVICE_COOKIE_NAME,
+  provisionTabletDevice,
+} from "../helpers/device";
+
+const tablet = {
+  cookie: `${DEVICE_COOKIE_NAME}=${buildDeviceCookieValue()}`,
+};
 
 test.describe("Account Creation", () => {
+  // new accounts are made on a tablet
+  test.beforeEach(async ({ context }) => {
+    await provisionTabletDevice(context);
+  });
   test.afterAll(async () => {
     await cleanupAllTestData();
     await closePool();
@@ -55,6 +67,7 @@ test.describe("Account Creation", () => {
           playaName: "E2E Twin",
           worldName: "E2E Twin",
         }),
+        headers: tablet,
       });
     expect((await create("e2e-twin@test.local")).status()).toBe(201);
     expect((await create(" E2E-Twin@Test.Local ")).status()).toBe(409);
@@ -105,18 +118,45 @@ test.describe("Account Creation", () => {
 
     // Should show mismatch error and stay on page
     await expect(page).toHaveURL(/\/volunteers\/account\/create/);
+    await expect(page.getByText(/must match/i)).toBeVisible({ timeout: 5_000 });
+  });
+
+  test("anywhere but a tablet, sign-up points to Burner Profile", async ({
+    context,
+    page,
+    request,
+  }) => {
+    await context.clearCookies();
+    await page.goto("/volunteers/account/create");
     await expect(
-      page.getByText(/must match/i)
-    ).toBeVisible({ timeout: 5_000 });
+      page.getByRole("link", { name: "Sign in with Burner Profile" })
+    ).toHaveAttribute("href", "/api/auth/okta");
+    await expect(
+      page.getByRole("button", { name: "Create account" })
+    ).toHaveCount(0);
+
+    const res = await request.post("/api/volunteers/account", {
+      data: JSON.stringify({
+        email: "e2e-away@test.local",
+        location: "",
+        passcodeCreate: "1234",
+        playaName: "E2E Away",
+        worldName: "E2E Away",
+      }),
+    });
+    expect(res.status()).toBe(403);
+    const [rows] = await getPool().query<RowDataPacket[]>(
+      "SELECT shiftboard_id FROM op_volunteers WHERE email = ?",
+      ["e2e-away@test.local"]
+    );
+    expect(rows).toHaveLength(0);
   });
 
   test("should navigate to create account from sign-in page", async ({
     page,
-    context,
   }) => {
     // The "Create account" button lives in the passcode block, which only
     // renders on a provisioned tablet.
-    await provisionTabletDevice(context);
     await page.goto("/sign-in");
 
     await page.getByRole("button", { name: "Create account" }).click();

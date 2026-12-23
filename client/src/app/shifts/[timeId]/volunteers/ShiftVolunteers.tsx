@@ -33,7 +33,6 @@ import dayjs from "dayjs";
 import Link from "next/link";
 import { useSnackbar } from "notistack";
 import { Fragment, useContext, useEffect, useState } from "react";
-import { io } from "socket.io-client";
 import useSWR, { KeyedMutator } from "swr";
 import useSWRMutation from "swr/mutation";
 
@@ -81,6 +80,7 @@ import { confirmUncheckIn } from "@/utils/confirmUncheckIn";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 import { formatDateName, formatTime } from "@/utils/formatDateTime";
 import { getCheckInType, isCheckInWindowOpen } from "@/utils/getCheckInType";
+import { liveSocket } from "@/utils/liveSocket";
 import {
   setCellHeaderPropsCenter,
   setCellPropsCenter,
@@ -114,7 +114,7 @@ const BS_UNSIGNED_TEXT = "Has not signed Behavioral Standards";
 // #848: signed up before an exclusion role hid this shift from them
 const EXCLUDED_TEXT = "(excluded)";
 
-const socket = io();
+const socket = liveSocket();
 export const ShiftVolunteers = ({
   timeId: timeIdParam,
 }: IShiftVolunteersProps) => {
