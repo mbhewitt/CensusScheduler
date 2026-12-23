@@ -93,8 +93,9 @@
       "image": "/training/assets/default_header_10-890fb563acf29a72599952197f03937504db0f59f25b84895b429a363ddaa9ac.jpg",
       "audio": [
         {
-          "name": "Audio",
-          "src": "/training/assets/58c3a581-_course_overview.mp3"
+          "name": "Course overview",
+          "src": "/training/assets/58c3a581-_course_overview.mp3",
+          "transcript": "Welcome to this online training for collecting census data at Burning Man. First, we'll tell you how to prepare to be a random sampler. Then we'll describe a random sampler shift so you'll know what to expect. We'll explain in detail the procedures you will follow during your shift, including what to say, three important numbers to remember, and how to complete the top portion of the census form. This is all critical information for you to know, so you can collect valid, useful data. We'll also talk about how to be safe while working in traffic."
         }
       ],
       "attachments": [],
@@ -290,6 +291,7 @@
           "questions": [
             {
               "id": 100845516,
+              "after": 100845510,
               "text": "In which of the following location(s) does BRC Census NOT conduct random sampling?",
               "image": null,
               "choices": [
@@ -313,6 +315,7 @@
             },
             {
               "id": 100845520,
+              "after": 100845511,
               "text": "How do you get to the Sampling Point where data will be collected?",
               "image": null,
               "choices": [
@@ -332,6 +335,7 @@
             },
             {
               "id": 100845521,
+              "after": 100845511,
               "text": "When should you arrive for a Random Sampling shift?",
               "image": null,
               "choices": [
@@ -351,6 +355,7 @@
             },
             {
               "id": 100845517,
+              "after": 100845513,
               "text": "Why is it important to face toward Gate at all times during a sampling shift on Gate Road?",
               "image": null,
               "choices": [
@@ -401,6 +406,7 @@
             },
             {
               "id": 100845518,
+              "after": 100845511,
               "text": "Which of the following is true about clothing at the Staff Commissary?",
               "image": null,
               "choices": [
@@ -420,6 +426,7 @@
             },
             {
               "id": 100845519,
+              "after": 100845513,
               "text": "Which item below is NOT  included in the list of guidelines for safe behavior around vehicles on Gate Road:",
               "image": null,
               "choices": [
@@ -469,8 +476,9 @@
           "image": "/training/assets/c4ceceea-1715815824806.png",
           "audio": [
             {
-              "name": "Audio",
-              "src": "/training/assets/2596875d-bagmaterials.mp3"
+              "name": "What is in the sampling bag",
+              "src": "/training/assets/2596875d-bagmaterials.mp3",
+              "transcript": "Each sampling pair will be given a bag filled with lots of goodies. A clicker. You'll use this to count and keep track of the vehicles you sample. Surveys and pencils. You'll fill out the top part of each survey and burners will fill out the rest. More about that later. Stickers and a card with results from last year. You'll give these to burners after they've completed the survey. If you run low on any supplies during your shift, flag down your shift leader."
             }
           ],
           "attachments": [
@@ -538,8 +546,9 @@
           "image": "/training/assets/5e1a3151-Census_Lanes_Sunrise.jpg",
           "audio": [
             {
-              "name": "Audio",
-              "src": "/training/assets/f8b95d1b-script.mp3"
+              "name": "Sampler script read aloud",
+              "src": "/training/assets/f8b95d1b-script.mp3",
+              "transcript": "There's a script in your Random Samplers guide. I'll read this example now. Hello! Welcome home! We are the Black Rock City Census. Your car has been randomly selected to participate in our Confidential 9 Questions Survey. Isn't that exciting? Participation is voluntary, and you may choose to skip any question you don't want to answer. No identifying information will be collected. Are you willing to participate? Great! How many of you are in the car? Please fill out this questionnaire front and back. Your participation is crucial to creating an accurate description of the people who attend Burning Man. Thank you, but this is just the beginning. Please go online after the burn to complete the full census survey. This sticker will remind you. The greeters are next. Have a great burn!"
             }
           ],
           "attachments": [
@@ -564,15 +573,18 @@
             },
             {
               "type": "paragraph",
-              "text": "There are a few KEY words and phrases that MUST be included:"
+              "text": "There are a few KEY words and phrases that MUST be included:",
+              "key": "steps"
             },
             {
               "type": "paragraph",
-              "text": "1. Please put your vehicle in PARK. (This is for everyone's safety.)"
+              "text": "1. Please put your vehicle in PARK. (This is for everyone's safety.)",
+              "key": "steps"
             },
             {
               "type": "paragraph",
-              "text": "2. The words VOLUNTARY and CONFIDENTIAL (This is part of the informed consent, which is vital in any research involving human subjects)."
+              "text": "2. The words VOLUNTARY and CONFIDENTIAL (This is part of the informed consent, which is vital in any research involving human subjects).",
+              "key": "steps"
             },
             {
               "type": "quote",
@@ -639,7 +651,8 @@
                 "Interval Number: The sampling interval of vehicles for each lane used by every sampling team for the duration of the shift (For example, if the interval number is 2, you will sample every second car (2,4,6,8 etc). This number will be announced after arrival at the sampling location.",
                 "Clicker Number: Used to maintain vehicle count for the duration of sampling. Click every vehicle, whether they will be sampled or not, unless they are to be ignored. (More on that in the following section.)",
                 "NOTE: If you sampled before 2023, the Skip Number is no longer in use."
-              ]
+              ],
+              "key": "numbers"
             },
             {
               "type": "paragraph",
@@ -661,8 +674,9 @@
           "image": "/training/assets/00de5328-Census_Lanes_2.jpg",
           "audio": [
             {
-              "name": "Audio",
-              "src": "/training/assets/e573ed3c-Non-Sampled_Vehicles.mp3"
+              "name": "Vehicles that are not sampled",
+              "src": "/training/assets/e573ed3c-Non-Sampled_Vehicles.mp3",
+              "transcript": "When your clicker does not indicate that a car should be sampled, just wave the car on. It's important to keep the line moving. Say thanks! You can continue to the greeters. Try to avoid engaging further. If the driver insists upon knowing what is going on, keep it brief. Say something like, We are volunteers for the Black Rock City Census and we are conducting random sampling. Your car was not selected for sampling through our random process, and we would love you to complete the Census survey online after the burn. This sticker will remind you."
             }
           ],
           "attachments": [
@@ -715,6 +729,26 @@
             {
               "type": "paragraph",
               "text": "Airport: The next section covers the procedure when sampling at the airport."
+            },
+            {
+              "type": "scenario",
+              "situation": "Your interval number is 4. Your clicker reaches 8, but that vehicle rolls past before you can stop it.",
+              "choices": [
+                {
+                  "text": "Sample the very next vehicle instead.",
+                  "outcome": "The form's clicker number no longer matches your interval, so the count and the samples drift apart. The guide calls this a common error."
+                },
+                {
+                  "text": "Advance the clicker as usual, fill out a single form marked \"Skip\", and sample again at 12.",
+                  "outcome": "The count stays accurate, the missed vehicle is on record, and your interval is unbroken.",
+                  "best": true
+                },
+                {
+                  "text": "Leave that vehicle off the clicker so the next one counts as 8.",
+                  "outcome": "Your clicker no longer matches the vehicles that went through your lane."
+                }
+              ],
+              "why": "Sampling at a fixed interval is what makes the sample random. Every vehicle in your lane gets one click, including one you miss. On the Skip form, fill in the lane, shift and clicker number, and circle \"Skip\"."
             }
           ],
           "updatedAt": "2026-07-04T22:11:30Z"
@@ -846,6 +880,7 @@
           "questions": [
             {
               "id": 100845542,
+              "after": 100845526,
               "text": "Which of the following do you NOT need to have for your sampling shift?",
               "image": null,
               "choices": [
@@ -873,6 +908,7 @@
             },
             {
               "id": 100845537,
+              "after": 100845527,
               "text": " When you interact with incoming participants selected for random sampling, you should:",
               "image": null,
               "choices": [
@@ -892,6 +928,7 @@
             },
             {
               "id": 100845535,
+              "after": 100845526,
               "text": "What material(s) are NOT provided to Random Sampling teams at GATE for use during their shifts?",
               "image": null,
               "choices": [
@@ -919,6 +956,7 @@
             },
             {
               "id": 100845543,
+              "after": 100845530,
               "text": "Which of the following is NOT a vehicle to ignore (neither sample or click)",
               "image": null,
               "choices": [
@@ -942,6 +980,7 @@
             },
             {
               "id": 100845540,
+              "after": 100845528,
               "text": "Which of the following is FALSE:",
               "image": null,
               "choices": [
@@ -965,6 +1004,7 @@
             },
             {
               "id": 100845536,
+              "after": 100845527,
               "text": "Which is a phrase that MUST be said when reciting your sampling script",
               "image": null,
               "choices": [
@@ -988,6 +1028,7 @@
             },
             {
               "id": 100845538,
+              "after": 100845531,
               "text": "Which of the following is FALSE for Airport shifts?",
               "image": null,
               "choices": [
@@ -1011,6 +1052,7 @@
             },
             {
               "id": 100845539,
+              "after": 100845530,
               "text": "The interval number is three. Assuming vehicles not mentioned are clicked, which Vehicle would you click on, but not sample?",
               "image": null,
               "choices": [
@@ -1034,6 +1076,7 @@
             },
             {
               "id": 100845534,
+              "after": 100845528,
               "text": "If your interval number is 4, and you have just sampled vehicle number 16, what would the clicker number be for the next sampled vehicle?",
               "image": null,
               "choices": [
@@ -1248,20 +1291,24 @@
           "image": "/training/assets/b39595e5-form_2.jpeg",
           "audio": [
             {
-              "name": "Audio",
-              "src": "/training/assets/be82fd32-car_veto.mp3"
+              "name": "Vehicle veto",
+              "src": "/training/assets/be82fd32-car_veto.mp3",
+              "transcript": "Next, let's consider some special circumstances you might encounter, such as when people refuse to take the census. If everyone in the car refuses, you just complete the top part of one survey form to represent the whole car. It doesn't matter whether there are two people in the car or ten. Complete the port of entry, shift, lane number, and clicker number the same as usual. But leave the person counter blank and circle vehicle veto. This indicates that the whole car refused."
             },
             {
-              "name": "Audio",
-              "src": "/training/assets/df4dc99d-adult_veto.mp3"
+              "name": "Adult veto",
+              "src": "/training/assets/df4dc99d-adult_veto.mp3",
+              "transcript": "But what if some people in the car agree to participate in the census, but some refuse? In that case, you must complete the top of the survey form for each person in the car. Complete the person counter the same as usual. For this car, one of the people will be identified as one of two and the other as two of two. But on the survey form of the one who refused, you will circle adult next to veto. The rest of the form, of course, will be blank."
             },
             {
-              "name": "Audio",
-              "src": "/training/assets/9d9add22-child_vetol.mp3"
+              "name": "Child veto",
+              "src": "/training/assets/9d9add22-child_vetol.mp3",
+              "transcript": "Another special circumstance is when a child refuses to participate or an adult refuses on behalf of the child. It is particularly important to count children at Burning Man, so when a child refuses, circle child next to veto so we know it was a child. When a child participates, there is no need to mark the form in any special way. We will know from the answers on the survey that it is a child. If you are uncertain whether the refusing person is a child, treat it as an adult refusal. We can't ask the person's age because they have not given their consent."
             },
             {
-              "name": "Audio",
-              "src": "/training/assets/bdc53940-skip_car.mp3"
+              "name": "Skipped vehicle (older recording: a car that will not stop is now a Vehicle Veto)",
+              "src": "/training/assets/bdc53940-skip_car.mp3",
+              "transcript": "Now let's assume that a car that your clicker tells you to sample was skipped. Perhaps it was driving by too quickly and didn't stop, or traffic is getting backed up so your shift leader tells you to skip a car. In this case, we fill out the top of one form to represent the car, the same as with a whole car refusal. We note the port of entry, shift, lane number, and clicker number. We don't know how many people are in the car, so we leave the person counter blank. We circle skip to indicate that this car was skipped. After skipping a car, do not go on to survey the next car in your lane. Let your clicker tell you what car to survey next, depending on your interval number."
             }
           ],
           "attachments": [
@@ -1378,7 +1425,8 @@
             },
             {
               "type": "paragraph",
-              "text": "In all of these cases, advance your clicker as usual and do not disrupt your sampling interval. This is the cause of a common sampling error: sampling teams sometimes sample the vehicle directly after the one that was skipped, but this causes a discrepancy between the clicker number and the interval number. Instead, advance your clicker for the skipped car and continue clicking vehicles as usual and sample the next vehicle whose clicker number matches the multiple of your interval number."
+              "text": "In all of these cases, advance your clicker as usual and do not disrupt your sampling interval. This is the cause of a common sampling error: sampling teams sometimes sample the vehicle directly after the one that was skipped, but this causes a discrepancy between the clicker number and the interval number. Instead, advance your clicker for the skipped car and continue clicking vehicles as usual and sample the next vehicle whose clicker number matches the multiple of your interval number.",
+              "key": "steps"
             },
             {
               "type": "paragraph",
@@ -1517,6 +1565,7 @@
           "questions": [
             {
               "id": 104631256,
+              "after": 100845546,
               "text": "Which of the pictured images has the correct form entires for a Gate Shift on the Tuesday of Event Week, for which you've been assigned to lane 5?  Google Form",
               "image": "/training/assets/8ece76c1-Q3-1v2.PNG",
               "choices": [
@@ -1536,6 +1585,7 @@
             },
             {
               "id": 100845564,
+              "after": 100845547,
               "text": "If the interval number is 2 and the last car you sampled was #32, how many forms should you have at the end of your shift?",
               "image": null,
               "choices": [
@@ -1559,6 +1609,7 @@
             },
             {
               "id": 104631257,
+              "after": 100845547,
               "text": "Which of the pictured images has the correct form entires for a sampled car (vehicle # 16) with only one passenger, an adult male, who agrees to participate? Google Form",
               "image": "/training/assets/3b40b6f3-Q3-2v2.PNG",
               "choices": [
@@ -1578,6 +1629,7 @@
             },
             {
               "id": 100845562,
+              "after": 100845549,
               "text": "Imagine a scenario in which a vehicle has been selected for sampling and 3 of 4 occupants (all adults) have agreed to participate. How would you indicate the decision of the participant who declined?",
               "image": "/training/assets/5b641139-IMG_0163.jpeg",
               "choices": [
@@ -1635,6 +1687,7 @@
             },
             {
               "id": 100845554,
+              "after": 100845549,
               "text": "Imagine a scenario in which a vehicle has been selected for sampling, but ALL of the occupants have declined to participate. How would you indicate their decision?",
               "image": "/training/assets/087cd174-IMG_0163.jpeg",
               "choices": [
@@ -1658,6 +1711,7 @@
             },
             {
               "id": 104631259,
+              "after": 100845550,
               "text": "You've just finished working an Airport shift where the interval number was 2, when a shift lead tells you that person #20 (an adult) rushed by them without taking an interval card.  What should you do?",
               "image": "/training/assets/8a7d1ce7-IMG_0163.jpeg",
               "choices": [
@@ -1750,6 +1804,7 @@
             },
             {
               "id": 104631263,
+              "after": 100845549,
               "text": "The interval number is 2.  You have just sampled vehicle #12.  Your shift lead tells you to skip the next car.  What should you do for vehicle #16?",
               "image": null,
               "choices": [
@@ -2080,7 +2135,8 @@
           "blocks": [
             {
               "type": "paragraph",
-              "text": "If you and your partner are having a disagreement that you can't resolve between yourselves, or if it is simply a personality mismatch, please let a shift lead know. They have training in conflict resolution, and can re-assign you to a new partner if needed. Sometimes one or both of you may just need a break."
+              "text": "If you and your partner are having a disagreement that you can't resolve between yourselves, or if it is simply a personality mismatch, please let a shift lead know. They have training in conflict resolution, and can re-assign you to a new partner if needed. Sometimes one or both of you may just need a break.",
+              "key": "call"
             },
             {
               "type": "paragraph",
@@ -2122,6 +2178,7 @@
           "questions": [
             {
               "id": 100845580,
+              "after": 100845575,
               "text": "What should you do if you and your sampling partner disagree about some aspect of the sampling process during a shift?",
               "image": null,
               "choices": [
@@ -2145,6 +2202,7 @@
             },
             {
               "id": 104828644,
+              "after": 100845575,
               "text": "Imagine a situation in which you are in the middle of a shift when a Shift Lead tells you and your sampling partner(s) to stop working and go back to the DataBeast as quickly as is safe to do so.  However, a vehicle is approaching in your lane and you haven't collected much data so far today. You should:",
               "image": null,
               "choices": [
@@ -2168,6 +2226,7 @@
             },
             {
               "id": 100845589,
+              "after": 100845575,
               "text": "Outside of an emergency situation, when is it acceptable for a Random Sampler or Traffic Tamer to leave their assigned post before the end of a shift?",
               "image": null,
               "choices": [
@@ -2195,6 +2254,7 @@
             },
             {
               "id": 100845582,
+              "after": 100845573,
               "text": "Which of the following is NOT a key responsibility of a Traffic Tamer?",
               "image": null,
               "choices": [
@@ -2222,6 +2282,7 @@
             },
             {
               "id": 100845587,
+              "after": 100845569,
               "text": "At the end of a sampling shift, what should sampling teams do before they return to the DataBeast?",
               "image": null,
               "choices": [
@@ -2264,6 +2325,7 @@
             },
             {
               "id": 100845584,
+              "after": 100845571,
               "text": "Which of the following is NOT something you should say if someone seems disinclined to be sampled?",
               "image": null,
               "choices": [
@@ -2302,6 +2364,7 @@
             },
             {
               "id": 100845581,
+              "after": 100845572,
               "text": "If you're not sure if a participant is an adult or child, you should:",
               "image": null,
               "choices": [
@@ -2321,6 +2384,7 @@
             },
             {
               "id": 100845579,
+              "after": 100845574,
               "text": "If a person you are sampling asks you for directions to their camp, you should:",
               "image": null,
               "choices": [
@@ -2344,6 +2408,7 @@
             },
             {
               "id": 104828646,
+              "after": 100845569,
               "text": "What should you NOT do at the end of the shift? ",
               "image": null,
               "choices": [
