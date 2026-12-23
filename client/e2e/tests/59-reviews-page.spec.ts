@@ -156,6 +156,11 @@ test.describe("Reviews page (#229)", () => {
     );
     const worker = await as(WORKER.shiftboardId);
     expect((await worker.get(`/api/reviews${query}`)).status()).toBe(403);
+    // leading one shift says nothing about another
+    const elsewhere = await (
+      await as(LEAD.shiftboardId)
+    ).get(`/api/reviews?timeId=${OTHER_TYPE.shiftTimesId}`);
+    expect(elsewhere.status()).toBe(403);
   });
 
   test("leads get no review control for other leads", async () => {
