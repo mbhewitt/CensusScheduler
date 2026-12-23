@@ -59,14 +59,17 @@ export const OutboxStatus = () => {
   }, [entries.length, isAuthenticated, mutate]);
 
   useEffect(() => {
-    if (wasStuck.current && !isStuck && isAuthenticated && !entries.length)
+    if (isStuck) wasStuck.current = true;
+    if (isStuck || entries.length || !wasStuck.current) return;
+    // remembered until the last one goes, not just until the first
+    wasStuck.current = false;
+    if (isAuthenticated)
       enqueueSnackbar(
         <SnackbarText>
           All sent: nothing is left only on this tablet.
         </SnackbarText>,
         { variant: "success" }
       );
-    wasStuck.current = isStuck;
   }, [entries.length, enqueueSnackbar, isAuthenticated, isStuck]);
 
   if (!(isStuck && waiting) && !refused.length && !others && !unreadable)

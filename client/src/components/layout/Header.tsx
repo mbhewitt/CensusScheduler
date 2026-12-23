@@ -126,9 +126,21 @@ export const Header = () => {
   const idleTimeoutMs = isProvisionedTablet
     ? IDLE_MINUTES * 60 * 1000
     : 24 * 60 * 60 * 1000;
-  useIdleTimer({
-    onIdle: handleSignOut,
+  // #746 (variant b): with no connection nobody can sign back in, so a timed
+  // sign-out would lock the lead out of the shift screen. It waits for the
+  // connection, then happens at once if the tablet is still untouched.
+  const { isIdle } = useIdleTimer({
+    onIdle: () => {
+      if (navigator.onLine) handleSignOut();
+    },
     timeout: isDisableIdleEnabled ? undefined : idleTimeoutMs,
+  });
+  useEffect(() => {
+    const signOutIfIdle = () => {
+      if (isAuthenticated && isIdle()) handleSignOut();
+    };
+    window.addEventListener("online", signOutIfIdle);
+    return () => window.removeEventListener("online", signOutIfIdle);
   });
 
   // side effects

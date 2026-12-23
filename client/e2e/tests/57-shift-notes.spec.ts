@@ -205,9 +205,12 @@ test.describe("Shift notes (#744)", () => {
       route.request().method() === "POST" ? route.abort() : route.continue()
     );
     await page.getByRole("button", { name: "Add note" }).click();
-    await expect(page.getByText("Not saved yet.")).toBeVisible();
+    // #746: kept to send later, and the box is free for the next one
+    const waiting = page.getByText("1 saved on this tablet, not sent yet.");
+    await expect(waiting).toBeVisible();
+    await expect(box).toHaveValue("");
 
-    // UX-08: kept for its author, never in the shared tablet's storage
+    // UX-08: never readable in the shared tablet's storage
     expect(
       await page.evaluate(
         () => JSON.stringify(localStorage) + JSON.stringify(sessionStorage)
@@ -218,11 +221,15 @@ test.describe("Shift notes (#744)", () => {
     await expect(page).toHaveURL(/\/shifts$/);
     await page.goBack();
     await page.getByRole("button", { name: /Shift notes/ }).click();
-    await expect(box).toHaveValue("synthetic: typed in a dust storm");
+    await expect(page.getByText("Not sent yet", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("synthetic: typed in a dust storm")
+    ).toBeVisible();
 
     await page.unroute(notes);
-    await page.getByRole("button", { name: "Add note" }).click();
-    await expect(box).toHaveValue("");
+    await page.evaluate(() => window.dispatchEvent(new Event("online")));
+    await expect(waiting).toHaveCount(0);
+    await expect(page.getByText("Not sent yet", { exact: true })).toHaveCount(0);
     await expect(
       page.getByText("synthetic: typed in a dust storm")
     ).toBeVisible();
