@@ -3,12 +3,15 @@ import { notFound } from "next/navigation";
 import { TrainingCourse } from "@/app/training/TrainingCourse";
 import { slugToTrainingCode } from "@/lib/training";
 import { getCourse } from "@/lib/trainingContent";
+import { outlineOf } from "@/lib/trainingPages";
 
 interface ITrainingCoursePageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const generateMetadata = async ({ params }: ITrainingCoursePageProps) => {
+export const generateMetadata = async ({
+  params,
+}: ITrainingCoursePageProps) => {
   const { slug } = await params;
   const course = await getCourse(slug);
 
@@ -36,7 +39,12 @@ const TrainingCoursePage = async ({ params }: ITrainingCoursePageProps) => {
 
   return (
     <TrainingCourse
-      course={course}
+      course={{
+        slug: course.slug,
+        sourceUrl: course.sourceUrl,
+        title: course.title,
+      }}
+      pages={outlineOf(course)}
       confirmationCode={confirmationCode}
       basicsHiveUrl={basicsHiveUrl}
       isRoleCourse={isRoleCourse}
