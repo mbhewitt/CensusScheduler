@@ -9,13 +9,42 @@ export interface TrainingPage {
   id: number; // the Hive id; the page's URL is /training/<course>/<id>
   image: null | string;
   kind: "lesson" | "overview" | "quiz" | "section";
+  minutes: number; // rough time to read it (or answer it)
   quiz?: IQuiz;
   section: null | string; // the section title it sits under, for the outline
   title: string;
 }
 
+// ponytail: 200 words a minute, half a minute a question; audio not counted.
+// Measure real page times if the estimate proves far off.
+const NOT_PROSE = new Set(["href", "kind", "src", "type"]);
+export const pageMinutes = (blocks: IBlock[], questions = 0) => {
+  let words = 0;
+  JSON.stringify(blocks, (key, value) => {
+    if (typeof value === "string" && !NOT_PROSE.has(key))
+      words += value.split(/\s+/).filter(Boolean).length;
+    return value;
+  });
+  return words / 200 + questions / 2;
+};
+
+// practice quizzes (#1143) are not something "left" to do
+export const isOptional = (page: object) =>
+  "optional" in page && !!page.optional;
+
+// " · about N min left", or null once everything is done
+export const minutesLeft = (
+  pages: Pick<TrainingPage, "id" | "minutes">[],
+  done: Set<number>
+) => {
+  const left = pages.filter((p) => !done.has(p.id) && !isOptional(p));
+  if (!left.length) return null;
+  const minutes = Math.ceil(left.reduce((sum, p) => sum + p.minutes, 0));
+  return ` · about ${Math.max(1, minutes)} min left`;
+};
+
 export const coursePages = (course: Course): TrainingPage[] => {
-  const pages: (Omit<TrainingPage, "audio" | "contentSlug"> & {
+  const pages: (Omit<TrainingPage, "audio" | "contentSlug" | "minutes"> & {
     audio?: INode["audio"];
   })[] = [];
   if (course.overview)
@@ -46,6 +75,7 @@ export const coursePages = (course: Course): TrainingPage[] => {
       id,
       image,
       kind,
+      minutes: pageMinutes(blocks, quiz?.questions.length),
       ...(quiz ? { quiz } : {}),
       section,
       title,

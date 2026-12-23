@@ -37,6 +37,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 
 import { PocketCard } from "@/app/training/PocketCard";
+import { ProgressMap } from "@/app/training/ProgressMap";
 import {
   CheckQuestion,
   loadMissed,
@@ -49,7 +50,12 @@ import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
 import { useTrainingProgress } from "@/hooks/useTrainingProgress";
 import { slugToTrainingCode } from "@/lib/training";
 import { dueAgain, type TrainingCheck } from "@/lib/trainingChecks";
-import { firstOpen, isOpen, type TrainingPage } from "@/lib/trainingPages";
+import {
+  firstOpen,
+  isOpen,
+  minutesLeft,
+  type TrainingPage,
+} from "@/lib/trainingPages";
 import { SessionContext } from "@/state/session/context";
 import { fetcherGet } from "@/utils/fetcher";
 import { blocksToHtml } from "@/utils/trainingHtml";
@@ -586,6 +592,15 @@ export const TrainingCourse = ({
           />
         )}
 
+        {loaded && (
+          <ProgressMap
+            completed={completed}
+            course={course.slug}
+            done={done}
+            pages={pages}
+          />
+        )}
+
         <Box component="section" sx={{ mb: 4 }}>
           {groups.map((g) =>
             g.title === null ? (
@@ -738,6 +753,7 @@ export const TrainingPageView = ({
           </Button>
           <Typography color="text.secondary" sx={{ alignSelf: "center" }}>
             Page {index + 1} of {pages.length}
+            {loaded && !completed && minutesLeft(pages, done)}
           </Typography>
         </Stack>
 
