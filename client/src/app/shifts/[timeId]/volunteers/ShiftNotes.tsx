@@ -16,14 +16,15 @@ import {
 } from "@mui/material";
 import dayjs from "dayjs";
 import Link from "next/link";
-import { useContext, useState } from "react";
+import { useContext, useState, useSyncExternalStore } from "react";
 import useSWR from "swr";
 
 import { NoteComposer, type INoteDraft } from "@/components/general/NoteComposer";
 import { WrittenBy } from "@/components/general/WrittenBy";
 import type { IResNote, IResShiftNotes } from "@/components/types/notes";
 import { SessionContext } from "@/state/session/context";
-import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
+import { fetcherGet } from "@/utils/fetcher";
+import { getOutbox, send, subscribe } from "@/utils/outbox";
 
 const KINDS = [
   { label: "Note", value: "general" },
@@ -65,11 +66,22 @@ export const ShiftNotes = ({ timeId }: { timeId: number }) => {
     (n) => showAll || n.shiftTimesId === timeId || n.kind === "next_shift"
   );
 
+  // written here and still only on this tablet
+  const waiting = useSyncExternalStore(subscribe, getOutbox, getOutbox)
+    .entries.filter((e) => e.url === url)
+    .map((e) => ({ id: e.id, ...(e.body as Partial<INoteDraft>) }))
+    .filter((e) => !("shiftboardId" in e));
+
   const save = async ({ clientKey, kind, note }: INoteDraft) => {
-    await fetcherTrigger(url, {
-      arg: { body: { clientKey, kind, note }, method: "POST" },
+    const result = await send({
+      body: { clientKey, kind, note },
+      id: clientKey,
+      label: "shift note",
+      method: "POST",
+      url,
     });
-    await mutate();
+    if (result === "sent") await mutate();
+    return result;
   };
 
   return (
@@ -106,6 +118,16 @@ export const ShiftNotes = ({ timeId }: { timeId: number }) => {
               Show {notes.length - shown.length} more from earlier shifts
             </Button>
           )}
+          {waiting.map((item) => (
+            <Box key={item.id} sx={{ borderLeft: 3, pl: 1.5 }}>
+              <Typography sx={{ fontWeight: 700 }} variant="caption">
+                Not sent yet
+              </Typography>
+              <Typography sx={{ whiteSpace: "pre-wrap" }}>
+                {item.note}
+              </Typography>
+            </Box>
+          ))}
           {data?.canWrite !== false && (
             <NoteComposer
               draftKey={`census-note:${shiftboardId}:shift:${timeId}`}

@@ -19,7 +19,7 @@ import { useSnackbar } from "notistack";
 import { useEffect } from "react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { io } from "socket.io-client";
-import useSWRMutation from "swr/mutation";
+import { useSWRConfig } from "swr";
 
 import { PastReviews } from "@/app/shifts/[timeId]/volunteers/PastReviews";
 import { DialogContainer } from "@/components/general/DialogContainer";
@@ -28,7 +28,7 @@ import { WrittenBy } from "@/components/general/WrittenBy";
 import type { IAuthored, IReqReviewValues } from "@/components/types";
 import type { IResShiftVolunteerRowItem } from "@/components/types/shifts";
 import { legendList, UPDATE_REVIEW_REQ, UPDATE_TYPE_REVIEW } from "@/constants";
-import { fetcherTrigger } from "@/utils/fetcher";
+import { getOutbox, send } from "@/utils/outbox";
 
 interface IFormValues {
   notes: string;
@@ -68,17 +68,21 @@ export const ShiftVolunteersDialogReview = ({
 }: IShiftVolunteersDialogReviewProps) => {
   // fetching, mutation, and revalidation
   // ------------------------------------------------------------
-  const { isMutating, trigger } = useSWRMutation(
-    `/api/shifts/${timeId}/volunteers`,
-    fetcherTrigger
-  );
+  const url = `/api/shifts/${timeId}/volunteers`;
+  const { mutate } = useSWRConfig();
+  // one unsent review per person and shift: saving again rewrites it
+  const entryId = `review-${shiftboardId}-${timePositionId}`;
+  const unsent = () =>
+    getOutbox().entries.find((e) => e.id === entryId)?.body as
+      | IReqReviewValues
+      | undefined;
 
   // other hooks
   // ------------------------------------------------------------
   const { enqueueSnackbar } = useSnackbar();
   const {
     control,
-    formState: { errors },
+    formState: { errors, isSubmitting: isMutating },
     handleSubmit,
     reset,
   } = useForm({
@@ -90,17 +94,23 @@ export const ShiftVolunteersDialogReview = ({
   // ------------------------------------------------------------
   useEffect(() => {
     if (isDialogOpen) {
+      const waiting = unsent();
       reset({
-        rating: rating ?? 3, // 3 is default rating value
-        notes,
+        rating: waiting?.rating ?? rating ?? 3, // 3 is default rating value
+        notes: waiting?.notes ?? notes,
       });
     }
+    // unsent is read once, when the dialog opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDialogOpen, notes, rating, reset]);
 
   // form submission
   // ------------------------------------------------------------
+  const saved = notes;
+  const savedRating = rating;
   const onSubmit: SubmitHandler<IFormValues> = async ({ notes, rating }) => {
     const body: IReqReviewValues = {
+      base: unsent()?.base ?? { notes: saved, rating: savedRating },
       notes,
       rating: rating as number,
       shiftboardId,
@@ -109,13 +119,22 @@ export const ShiftVolunteersDialogReview = ({
     };
 
     try {
-      // update database
-      await trigger({ body, method: "PATCH" });
-      // emit event
-      socket.emit(UPDATE_REVIEW_REQ, {
-        shiftboardId,
-        timePositionId,
+      // update database, or keep it on this tablet until there is a connection
+      const result = await send({
+        body,
+        id: entryId,
+        label: "review",
+        method: "PATCH",
+        url,
       });
+      if (result === "sent") {
+        await mutate(url);
+        // emit event
+        socket.emit(UPDATE_REVIEW_REQ, {
+          shiftboardId,
+          timePositionId,
+        });
+      }
 
       enqueueSnackbar(
         <SnackbarText>
@@ -123,7 +142,9 @@ export const ShiftVolunteersDialogReview = ({
           <strong>
             {playaName} &quot;{worldName}&quot;
           </strong>{" "}
-          has been updated
+          {result === "sent"
+            ? "has been updated"
+            : "is saved on this tablet, not sent yet"}
         </SnackbarText>,
         {
           variant: "success",

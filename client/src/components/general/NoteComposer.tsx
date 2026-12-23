@@ -8,6 +8,7 @@ import {
   TextField,
   ToggleButton,
   ToggleButtonGroup,
+  Typography,
 } from "@mui/material";
 import { useState } from "react";
 
@@ -28,7 +29,8 @@ interface INoteComposerProps {
   draftKey: string; // where unsent text is kept: one per writer and subject
   kinds: { label: string; value: string }[]; // the first is the default
   label: string;
-  onSave: (draft: INoteDraft) => Promise<unknown>;
+  // "queued": kept on this tablet, to be sent when it has a connection
+  onSave: (draft: INoteDraft) => Promise<"queued" | "sent">;
 }
 
 // Append-only note box (#744, #765). Typed text is kept until the server
@@ -46,11 +48,13 @@ export const NoteComposer = ({
   );
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [saved, setSaved] = useState<"" | "queued" | "sent">("");
 
   const change = (patch: Partial<INoteDraft>) => {
     const next = { ...draft, ...patch, clientKey: newKey() };
     setDraft(next);
     setError("");
+    setSaved("");
     if (next.note) unsentText.set(draftKey, next);
     else unsentText.delete(draftKey);
   };
@@ -60,7 +64,7 @@ export const NoteComposer = ({
     setIsSaving(true);
     setError("");
     try {
-      await onSave(sent);
+      setSaved(await onSave(sent));
       // keep anything typed while the save was on its way
       const now = unsentText.get(draftKey) as INoteDraft | undefined;
       if (now?.clientKey === sent.clientKey) unsentText.delete(draftKey);
@@ -102,6 +106,11 @@ export const NoteComposer = ({
           Not saved yet. Your text is still here; tap Add note to try again.
           ({error})
         </Alert>
+      )}
+      {saved && (
+        <Typography color="text.secondary" role="status" variant="body2">
+          {saved === "sent" ? "Sent." : "Saved on this tablet, not sent yet."}
+        </Typography>
       )}
       <Button
         disabled={!draft.note.trim() || isSaving}
