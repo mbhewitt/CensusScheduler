@@ -126,7 +126,7 @@ test.describe.serial("calendar link (#798)", () => {
     await context.addCookies([
       {
         name: "census-session",
-        url: process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3104",
+        url: "http://localhost:3000",
         value: buildSessionCookieValue(me),
       },
     ]);
