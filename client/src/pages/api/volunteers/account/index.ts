@@ -2,6 +2,7 @@ import { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import type { IResVolunteerAccount } from "@/components/types/volunteers";
+import { isProvisionedDevice } from "@/lib/device";
 import { generateNewUserShiftboardId } from "@/lib/newUserId";
 import { pool } from "lib/database";
 import { actor } from "@/lib/actor";
@@ -11,6 +12,16 @@ const account = async (req: NextApiRequest, res: NextApiResponse) => {
     // post
     // ------------------------------------------------------------
     case "POST": {
+      // new accounts are made on a Census tablet, where the passcode they set
+      // is used; everyone else signs in with their Burner Profile
+      if (!isProvisionedDevice(req.cookies)) {
+        return res.status(403).json({
+          statusCode: 403,
+          message:
+            "New accounts are made on a Census tablet. Sign in with your Burner Profile instead.",
+        });
+      }
+
       // create volunteer account
       const { email, location, passcodeCreate, playaName, worldName } =
         JSON.parse(req.body);
