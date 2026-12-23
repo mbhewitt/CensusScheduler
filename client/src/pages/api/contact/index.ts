@@ -1,9 +1,10 @@
 import { NextApiRequest, NextApiResponse } from "next";
-import type { ResultSetHeader } from "mysql2";
+import type { ResultSetHeader, RowDataPacket } from "mysql2";
 
 import type { IReqContact } from "@/components/types/contact";
 import { CONTACT_APP_FEEDBACK_LABEL } from "@/constants";
 import { FACTS, getFact } from "@/lib/facts";
+import { isName } from "@/lib/setupRules";
 import { enqueueEmail } from "lib/mail";
 import { pool } from "lib/database";
 
@@ -96,19 +97,64 @@ const buildBody = (
   return lines.join("\n");
 };
 
+const MAX_MESSAGE = 5000;
+// messages accepted per hour, by sender address and by network address
+const LIMIT_PER_EMAIL = 5;
+const LIMIT_PER_IP = 20;
+
+const parse = (text: unknown): Partial<IReqContact> => {
+  try {
+    return JSON.parse(String(text)) ?? {};
+  } catch {
+    return {};
+  }
+};
+
 const contact = async (req: NextApiRequest, res: NextApiResponse) => {
   switch (req.method) {
     // post
     // ------------------------------------------------------------
     case "POST": {
       // store message
-      const body: IReqContact = JSON.parse(req.body);
+      const body = parse(req.body) as IReqContact;
       const { email, isReplyWanted, message, name, to } = body;
+      if (
+        ![name, email, to].every((v) => isName(v)) ||
+        !isName(message, MAX_MESSAGE)
+      ) {
+        return res.status(400).json({
+          statusCode: 400,
+          message: `Please fill in your name, email, recipient and a message of up to ${MAX_MESSAGE} characters.`,
+        });
+      }
+
+      // the proxy sets x-real-ip (nginx/census.conf)
+      const ip = String(
+        req.headers["x-real-ip"] ?? req.socket.remoteAddress ?? ""
+      ).slice(0, 45);
+      // ponytail: count, then insert, so a burst of parallel requests can get
+      // a few past the limit; take a lock if that ever matters
+      const [[recent]] = await pool.query<RowDataPacket[]>(
+        `SELECT COALESCE(SUM(LOWER(email)=LOWER(?)), 0) AS by_email,
+          COALESCE(SUM(ip=?), 0) AS by_ip
+        FROM op_messages
+        WHERE \`timestamp\` > NOW() - INTERVAL 1 HOUR`,
+        [email, ip]
+      );
+      if (
+        Number(recent.by_email) >= LIMIT_PER_EMAIL ||
+        Number(recent.by_ip) >= LIMIT_PER_IP
+      ) {
+        return res.status(429).json({
+          statusCode: 429,
+          message: "We have your recent messages. Please try again in an hour.",
+        });
+      }
 
       const [result] = await pool.query<ResultSetHeader>(
         // must use backticks for "to" keyword
-        "INSERT INTO op_messages (email, message, name, `to`, wants_reply) VALUES (?, ?, ?, ?, ?)",
-        [email, message, name, to, isReplyWanted]
+        "INSERT INTO op_messages (email, message, name, `to`, wants_reply, ip) VALUES (?, ?, ?, ?, ?, ?)",
+        [email, message, name, to, isReplyWanted, ip]
       );
 
       // Best-effort: a webhook failure must not fail the form submission.

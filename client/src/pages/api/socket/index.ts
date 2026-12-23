@@ -4,13 +4,11 @@ import type { Socket as NetSocket } from "net";
 import type { NextApiRequest, NextApiResponse } from "next";
 import { Server } from "socket.io";
 
-import { isOnPlayaRequest } from "@/lib/onPlaya";
+import { isProvisionedDevice } from "@/lib/device";
 import { readSessionFromCookies } from "@/lib/session";
 import type { Server as IOServer } from "socket.io";
 
 import {
-  ADD_SHIFT_VOLUNTEER_REQ,
-  ADD_SHIFT_VOLUNTEER_RES,
   CLEAR_CANVAS_REQ,
   CLEAR_CANVAS_RES,
   DRAW_MOVE_REQ,
@@ -36,8 +34,8 @@ interface INextApiResponseWithSocket extends NextApiResponse {
 const socket = (_req: NextApiRequest, res: INextApiResponseWithSocket) => {
   if (!res.socket.server.io) {
     const io = new Server(res.socket.server);
-    // #852: live updates are for signed-in people and on-playa tablets
-    // (what the roster shows them); anyone else can still reload the page
+    // #852: live updates are for signed-in people and provisioned tablets
+    // (who the roster is for); anyone else can still reload the page
     io.use((socket, next) => {
       const cookies = Object.fromEntries(
         (socket.handshake.headers.cookie ?? "")
@@ -48,34 +46,25 @@ const socket = (_req: NextApiRequest, res: INextApiResponseWithSocket) => {
             return [kv.slice(0, i), decodeURIComponent(kv.slice(i + 1))];
           })
       );
+      socket.data.signedIn = Boolean(readSessionFromCookies(cookies));
       next(
-        readSessionFromCookies(cookies) || isOnPlayaRequest(cookies)
+        socket.data.signedIn || isProvisionedDevice(cookies)
           ? undefined
           : new Error("unauthorized")
       );
     });
 
     io.on("connection", (socket) => {
-      // add shift volunteer
-      socket.on(ADD_SHIFT_VOLUNTEER_REQ, (data) => {
-        socket.broadcast.emit(ADD_SHIFT_VOLUNTEER_RES, data);
-      });
-      // clear canvas
-      socket.on(CLEAR_CANVAS_REQ, (data) => {
-        socket.broadcast.emit(CLEAR_CANVAS_RES, data);
-      });
-      // draw move
-      socket.on(DRAW_MOVE_REQ, (data) => {
-        socket.broadcast.emit(DRAW_MOVE_RES, data);
-      });
-      // remove shift volunteer
-      socket.on(REMOVE_SHIFT_VOLUNTEER_REQ, (data) => {
-        socket.broadcast.emit(REMOVE_SHIFT_VOLUNTEER_RES, data);
-      });
-      // toggle check in
-      socket.on(TOGGLE_CHECK_IN_REQ, (data) => {
-        socket.broadcast.emit(TOGGLE_CHECK_IN_RES, data);
-      });
+      const relay = (request: string, response: string) =>
+        socket.on(request, (data) => socket.broadcast.emit(response, data));
+
+      // a tablet with nobody signed in only checks people in
+      relay(TOGGLE_CHECK_IN_REQ, TOGGLE_CHECK_IN_RES);
+      if (!socket.data.signedIn) return;
+
+      relay(CLEAR_CANVAS_REQ, CLEAR_CANVAS_RES);
+      relay(DRAW_MOVE_REQ, DRAW_MOVE_RES);
+      relay(REMOVE_SHIFT_VOLUNTEER_REQ, REMOVE_SHIFT_VOLUNTEER_RES);
       // update shift volunteer review
       // #940: never the review itself (everyone with the roster open hears
       // this); clients refetch, and the server filters what each may see
