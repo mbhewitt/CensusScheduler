@@ -272,7 +272,10 @@ export const ShiftTypesUpdate = ({ typeId }: IShiftTypesUpdateProps) => {
     try {
       const information = processInformation(dataDefaults, formValues);
       const timeList = processTimeList(formValues);
-      const body: IReqShiftTypeItem = {
+      // #1057: what the form was showing, for the publish to check against
+      const basedOn = dataCurrent.version;
+      const body: IReqShiftTypeItem & { basedOn: string } = {
+        basedOn,
         information,
         timeList,
       };
@@ -282,6 +285,7 @@ export const ShiftTypesUpdate = ({ typeId }: IShiftTypesUpdateProps) => {
         body,
         draft: {
           before: {
+            basedOn,
             information: processInformation(
               dataDefaults,
               defaultValuesLoaded as IFormValues
@@ -336,7 +340,10 @@ export const ShiftTypesUpdate = ({ typeId }: IShiftTypesUpdateProps) => {
         text="Update shift type"
       />
       <Container component="main">
-        <DraftBanner prefix={`/api/shifts/types/${typeId}`} />
+        <DraftBanner
+          editing={`/api/shifts/types/${typeId}`}
+          prefix={`/api/shifts/types/${typeId}`}
+        />
         <Box component="section">
           <BreadcrumbsNav>
             <Link href="/shifts/types">

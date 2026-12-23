@@ -16,6 +16,7 @@ import { actor, actorDevice } from "@/lib/actor";
 import { toDescriptionHtml } from "@/lib/content";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { canFlipCanceled } from "@/lib/permissions";
+import { staleDraftProblem, typeVersion } from "@/lib/staleDraft";
 import { withWriteGuard } from "@/lib/withWriteGuard";
 import { isDupEntry } from "@/lib/shiftTimes";
 import { inTransaction } from "@/lib/transaction";
@@ -35,6 +36,8 @@ const shiftTypeUpdate = async (
     // get
     // ------------------------------------------------------------
     case "GET": {
+      // read first: a change made while the rest is read then counts as later
+      const version = await typeVersion(Number(typeId));
       // get current information
       const [dbInformationList] = await pool.query<RowDataPacket[]>(
         `SELECT
@@ -226,6 +229,7 @@ const shiftTypeUpdate = async (
         information: resInformation,
         positionList: resPositionList,
         timeList: resTimeList,
+        version,
       };
 
       return res.status(200).json(resShiftTypeCurrent);
@@ -264,6 +268,15 @@ const shiftTypeUpdate = async (
           statusCode: 403,
           message: "You can't cancel or restore this shift here.",
         });
+      }
+      // #1057: a draft written before someone else's change would undo it
+      const stale = await staleDraftProblem(
+        `/api/shifts/types/${typeId}`,
+        req.body,
+        Number(typeId)
+      );
+      if (stale) {
+        return res.status(409).json({ statusCode: 409, message: stale });
       }
       // #852: the form won't let you remove a time, or a position from a time,
       // while volunteers are on it

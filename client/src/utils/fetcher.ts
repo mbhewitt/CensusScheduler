@@ -1,3 +1,5 @@
+import { mutate } from "swr";
+
 import { PUBLISH_HEADER } from "@/lib/drafts";
 
 // Set by Layout when the signed-in user is an admin: errors then carry the raw
@@ -51,7 +53,7 @@ export const fetcherTrigger = async (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): Promise<any> => {
   if (arg.draft) {
-    return fetcherTrigger("/api/drafts", {
+    const saved = await fetcherTrigger("/api/drafts", {
       arg: {
         body: {
           after: arg.body ?? null,
@@ -63,6 +65,10 @@ export const fetcherTrigger = async (
         method: "POST",
       },
     });
+    mutate(
+      (key) => typeof key === "string" && key.startsWith("/api/drafts?prefix")
+    );
+    return saved;
   }
   const res = await fetch(url, {
     method: arg.method,

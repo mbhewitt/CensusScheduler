@@ -213,3 +213,37 @@ export const checkAnswers = (
   }
   return { answers };
 };
+
+const DATETIME_RE = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/;
+
+// What is wrong with a change to a form's own fields, or null. The PATCH route
+// and the draft save (#1062) share it. A field that isn't there isn't changed.
+export const formPatchProblem = (
+  body: Record<string, unknown>
+): string | null => {
+  const { closesAt, decisions, opensAt, questions, status, title } = body;
+  if (title !== undefined && (typeof title !== "string" || !title.trim())) {
+    return "Title can't be blank.";
+  }
+  const listProblem =
+    (questions === undefined ? null : checkQuestions(questions)) ??
+    (decisions === undefined ? null : checkDecisions(decisions));
+  if (listProblem) return listProblem;
+  if (status !== undefined && status !== "draft" && status !== "published") {
+    return "Status is draft or published.";
+  }
+  for (const v of [opensAt, closesAt]) {
+    if (v === undefined || v === null) continue;
+    if (!(typeof v === "string" && DATETIME_RE.test(v))) {
+      return "Dates look like 2027-01-15 09:00 (Pacific).";
+    }
+  }
+  for (const key of ["inviteRoleIds", "hiddenRoleIds", "resultsRoleIds"]) {
+    const v = body[key];
+    if (v === undefined) continue;
+    if (!Array.isArray(v) || !v.every((id) => Number.isSafeInteger(id))) {
+      return "Roles must be a list of role ids.";
+    }
+  }
+  return null;
+};

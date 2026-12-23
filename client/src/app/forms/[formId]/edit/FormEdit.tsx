@@ -136,7 +136,10 @@ export const FormEdit = ({ formId }: { formId: number }) => {
         text={`Edit: ${form.title}`}
       />
       <Container component="main" maxWidth="md" sx={{ mb: 6 }}>
-        <DraftBanner prefix={`/api/forms/${formId}`} />
+        <DraftBanner
+          editing={`/api/forms/${formId}`}
+          prefix={`/api/forms/${formId}`}
+        />
         <Stack gap={2} sx={{ mb: 3 }}>
           <TextField
             label="Title"

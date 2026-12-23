@@ -699,6 +699,7 @@ export const ShiftVolunteers = ({
       />
       <Container component="main">
         <DraftBanner
+          editing={`/api/shifts/types/${dataShiftVolunteersItem.shift.typeId}/times/${timeIdParam}`}
           prefix={`/api/shifts/types/${dataShiftVolunteersItem.shift.typeId}/times/${timeIdParam}`}
         />
         {isAdmin && (

@@ -8,6 +8,7 @@ import {
 import { actor } from "@/lib/actor";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { canFlipCanceled } from "@/lib/permissions";
+import { staleDraftProblem } from "@/lib/staleDraft";
 import { ensureDateId, isDate, isDupEntry, isTime } from "@/lib/shiftTimes";
 import { inTransaction } from "@/lib/transaction";
 import { withWriteGuard } from "@/lib/withWriteGuard";
@@ -91,6 +92,16 @@ const updateShiftTime = async (
     return res
       .status(404)
       .json({ statusCode: 404, message: "Unknown shift time." });
+  }
+  // #1057: a draft written before someone else's change would undo it
+  const stale = await staleDraftProblem(
+    `/api/shifts/types/${typeId}/times/${timeId}`,
+    req.body,
+    typeId,
+    timeId
+  );
+  if (stale) {
+    return res.status(409).json({ statusCode: 409, message: stale });
   }
   // start_time / end_time hold "YYYY-MM-DD HH:mm"
   const [curDate, curStart] = String(current.start_time).split(" ");
