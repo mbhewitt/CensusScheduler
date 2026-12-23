@@ -19,7 +19,7 @@ test.describe("editable training (#795 4e)", () => {
   });
 
   test("export until published, then the edit", async ({ page, request }) => {
-    await page.goto("/training/basics");
+    await page.goto("/training/basics/100845452"); // the overview page (#954)
     await expect(page.getByText(HIVE_TEXT)).toBeVisible();
 
     const headers = { cookie: buildSessionCookieHeader(ADMIN) };
