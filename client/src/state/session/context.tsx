@@ -14,6 +14,7 @@ import {
   ISessionState,
   sessionReducer,
 } from "@/state/session/reducer";
+import { reconnectLiveSockets } from "@/utils/liveSocket";
 
 interface ISessionProviderValue {
   // false until the persisted session is restored: child effects run before
@@ -111,6 +112,12 @@ export const SessionProvider = ({ children }: ISessionProviderProps) => {
       /* storage unavailable — skip persistence, session still works this tab */
     }
   }, [sessionState]);
+
+  // live updates connect again as whoever is signed in now
+  const { shiftboardId } = sessionState.user;
+  useEffect(() => {
+    reconnectLiveSockets();
+  }, [shiftboardId]);
 
   // render
   // ------------------------------------------------------------
