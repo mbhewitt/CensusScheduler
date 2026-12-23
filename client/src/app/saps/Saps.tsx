@@ -418,6 +418,15 @@ export const Saps = () => {
                         {p.isStaff && (
                           <Chip label="Staff" size="small" color="info" />
                         )}
+                        {p.shiftsExempt && !p.isStaff && !p.assignment && (
+                          <Tooltip title="Excused from the shift requirements, but still needs a SAP. With no early shift, pick the date by hand.">
+                            <Chip
+                              color="warning"
+                              label="Exempt: needs SAP"
+                              size="small"
+                            />
+                          </Tooltip>
+                        )}
                       </Stack>
                     </TableCell>
                     <TableCell>

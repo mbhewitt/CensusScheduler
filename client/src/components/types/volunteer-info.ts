@@ -52,6 +52,7 @@ export interface IResVolunteerInfo {
     totalCsp: number;
     requiredCsp: number;
     cspFulfilled: boolean;
+    shiftsExempt: boolean; // #580
     requiredDays: {
       datenames: string[];
       label: string;

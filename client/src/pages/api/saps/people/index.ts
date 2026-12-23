@@ -206,6 +206,14 @@ const sapsPeople = async (req: NextApiRequest, res: NextApiResponse) => {
   const openSunRow = dateRows.find((d) => d.datename === "OpenSun");
   const openSunDate = openSunRow ? String(openSunRow.date) : null;
 
+  // #580
+  const [exemptRows] = await pool.query<RowDataPacket[]>(
+    `SELECT e.shiftboard_id FROM op_exemptions AS e
+     WHERE e.requirement='sap-shifts'
+       AND ${exemptSql("e.shiftboard_id", "e.requirement")}`
+  );
+  const shiftsExemptSet = new Set(exemptRows.map((r) => r.shiftboard_id));
+
   const volunteers = volRows.map((v) => {
     const isStaff = staffSet.has(v.shiftboard_id);
     const firstShiftDate = firstShiftMap.get(v.shiftboard_id) ?? null;
@@ -214,7 +222,9 @@ const sapsPeople = async (req: NextApiRequest, res: NextApiResponse) => {
     // A Census SAP is early-access only. Non-staff volunteers whose first CSP
     // shift is Mon-or-later (no early access needed) or who already hold an
     // external SAP need none → auto resolves to None (null date + "None" label).
-    const needsNoCensusSap = !isStaff && (!hasPreOpenShift || hasExternalSap);
+    const shiftsExempt = shiftsExemptSet.has(v.shiftboard_id);
+    const needsNoCensusSap =
+      !isStaff && (hasExternalSap || (!hasPreOpenShift && !shiftsExempt));
     const autoSapDate = needsNoCensusSap
       ? null
       : (pickAutoSap(autoTargetDay(firstShiftDate), availablePool)?.sapDate ??
@@ -232,6 +242,7 @@ const sapsPeople = async (req: NextApiRequest, res: NextApiResponse) => {
     // and on the volunteer info page.
     const eligibility = evaluateSapEligibility({
       isStaff,
+      shiftsExempt,
       hasExternalSap,
       bsSigned: bsSet.has(v.shiftboard_id),
       missingTrainings: missingTrainingsMap.get(v.shiftboard_id) ?? [],
@@ -247,6 +258,7 @@ const sapsPeople = async (req: NextApiRequest, res: NextApiResponse) => {
       name: v.playa_name || v.world_name || `#${v.shiftboard_id}`,
       worldName: v.world_name || null,
       isStaff,
+      shiftsExempt,
       autoLabel: isStaff ? "Staff" : needsNoCensusSap ? "None" : "Auto",
       firstShiftDate,
       firstShiftDayname: dayname(firstShiftDate),
@@ -272,6 +284,7 @@ const sapsPeople = async (req: NextApiRequest, res: NextApiResponse) => {
       name: o.name || String(o.email),
       worldName: null,
       isStaff: false,
+      shiftsExempt: false,
       autoLabel: "Auto",
       firstShiftDate: null,
       firstShiftDayname: null,
