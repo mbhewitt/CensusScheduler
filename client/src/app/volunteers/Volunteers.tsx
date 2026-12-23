@@ -1,9 +1,17 @@
 "use client";
 
 import { Chat as ChatIcon } from "@mui/icons-material";
-import { Box, Chip, Container, Typography } from "@mui/material";
+import {
+  Alert,
+  Box,
+  Chip,
+  Container,
+  Link,
+  Typography,
+} from "@mui/material";
 import { green, grey, red } from "@mui/material/colors";
 import { FilterType } from "mui-datatables";
+import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
 
@@ -239,6 +247,9 @@ export const Volunteers = () => {
     },
   };
 
+  // #209: who is waiting for an Admin to delete their account
+  const asked = data.filter((v) => v.isDeletionRequested);
+
   // render
   // ------------------------------------------------------------
   return (
@@ -252,6 +263,22 @@ export const Volunteers = () => {
       />
       <Container component="main">
         <Box component="section">
+          {asked.length > 0 && (
+            <Alert severity="warning" sx={{ mb: 2 }}>
+              Asked for their account to be deleted:{" "}
+              {asked.map((v, i) => (
+                <span key={v.shiftboardId}>
+                  {i > 0 && ", "}
+                  <Link
+                    component={NextLink}
+                    href={`/volunteers/${v.shiftboardId}/info`}
+                  >
+                    {v.playaName}
+                  </Link>
+                </span>
+              ))}
+            </Alert>
+          )}
           <DataTable
             columnList={columnList}
             dataTable={dataTable}

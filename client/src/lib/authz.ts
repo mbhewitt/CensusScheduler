@@ -28,6 +28,21 @@ export async function hasRole(
   return rows.length > 0;
 }
 
+// #209: a session still signed in as an erased account is no session. An id
+// that has an account again (a new sign-in) is not erased.
+export async function hasBeenErased(shiftboardId: number): Promise<boolean> {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `SELECT 1 FROM op_account_erasures AS e
+     WHERE e.shiftboard_id = ?
+       AND NOT EXISTS (
+         SELECT 1 FROM op_volunteers AS v
+         WHERE v.shiftboard_id = e.shiftboard_id
+       )`,
+    [shiftboardId]
+  );
+  return rows.length > 0;
+}
+
 export async function isAdmin(shiftboardId: number): Promise<boolean> {
   // #940 R3 (Mew 11/30): the old Admin role (2) is retired; SuperAdmin (1)
   // is now named Admin and is the only admin role

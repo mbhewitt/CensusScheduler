@@ -43,6 +43,7 @@ export interface IResVolunteerShiftCountItem {
   attendedCount: number;
   csp: number;
   absentCount: number;
+  isDeletionRequested?: boolean;
   isNotes: boolean;
   playaName: string;
   remainingCount: number;

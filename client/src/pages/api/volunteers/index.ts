@@ -25,6 +25,7 @@ const volunteers = async (
       // get all volunteers and their shift counts
       const [dbVolunteerList] = await pool.query<RowDataPacket[]>(
         `SELECT
+          v.deletion_requested_at,
           v.notes,
           v.playa_name,
           v.shiftboard_id,
@@ -62,6 +63,7 @@ const volunteers = async (
       dbVolunteerList.forEach(
         ({
           attendance,
+          deletion_requested_at,
           notes,
           playa_name,
           sap_points,
@@ -76,6 +78,7 @@ const volunteers = async (
               absentCount: 0,
               attendedCount: 0,
               csp: 0,
+              isDeletionRequested: Boolean(deletion_requested_at),
               isNotes: Boolean(notes),
               playaName: playa_name,
               remainingCount: 0,
