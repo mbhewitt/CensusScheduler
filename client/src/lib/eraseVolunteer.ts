@@ -93,8 +93,10 @@ export const eraseVolunteer = async (shiftboardId: number) => {
   let criticalGaps: RowDataPacket[] = [];
   try {
     // UTC so history timestamps survive the round trip (no DST gaps)
+    // Snapshot isolation off: with it on (MariaDB 11.6+), a row somebody else
+    // changes while this runs fails the whole erase. The locks still hold.
     await conn.query(
-      "SET SESSION time_zone = '+00:00', system_versioning_insert_history = ON, foreign_key_checks = OFF"
+      "SET SESSION time_zone = '+00:00', system_versioning_insert_history = ON, foreign_key_checks = OFF /*M!101108 , innodb_snapshot_isolation = OFF */"
     );
     // one erase at a time: two would deadlock over the history tables
     await conn.query("SELECT GET_LOCK('census-erase', 30)");
@@ -205,7 +207,9 @@ export const eraseVolunteer = async (shiftboardId: number) => {
       "op_access_log",
       "op_telemetry",
       "op_game_progress",
+      "op_training_progress",
       "op_training_quiz_pass",
+      "op_training_refresher",
     ])
       await conn.query(`DELETE FROM ${table} WHERE shiftboard_id = ?`, [
         shiftboardId,
