@@ -152,6 +152,7 @@ export const ShiftVolunteersDialogRemove = ({
           Cancel
         </Button>
         <Button
+          color="error"
           disabled={isMutating || (critical && !isGapAcknowledged)}
           onClick={handleVolunteerRemove}
           startIcon={

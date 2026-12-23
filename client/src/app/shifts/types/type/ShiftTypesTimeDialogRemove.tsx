@@ -154,6 +154,7 @@ export const ShiftTypesTimeDialogRemove = ({
           Cancel
         </Button>
         <Button
+          color="error"
           disabled={data && data.length > 0}
           onClick={handleTimeRemove}
           startIcon={<UpdateDisabledIcon />}

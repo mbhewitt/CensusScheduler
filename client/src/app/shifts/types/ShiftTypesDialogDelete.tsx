@@ -197,6 +197,7 @@ export const ShiftTypesDialogDelete = ({
           Cancel
         </Button>
         <Button
+          color="error"
           disabled={
             (data &&
               (data.positionList.length > 0 || data.timeList.length > 0)) ||

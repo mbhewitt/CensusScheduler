@@ -139,6 +139,7 @@ export const RoleVolunteersDialogRemove = ({
           Cancel
         </Button>
         <Button
+          color="error"
           disabled={isMutating}
           onClick={handleRoleVolunteerRemove}
           startIcon={

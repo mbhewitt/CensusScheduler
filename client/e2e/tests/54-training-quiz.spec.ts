@@ -157,6 +157,43 @@ test.describe.serial("Training quizzes (#817)", () => {
     expect(roles).toHaveLength(1);
   });
 
+  test("a checked answer is green or red, not brand pink", async ({ page }) => {
+    // signed out, the quiz page opens once this tab has the pages before it (#954)
+    const pages = coursePages(course);
+    const at = pages.findIndex((p) => p.id === course.ungroupedQuizzes[0].id);
+    await page.addInitScript(
+      ([name, done]) => sessionStorage.setItem(name, done),
+      [
+        `census-training-done:${COURSE}:0`,
+        JSON.stringify(pages.slice(0, at).map((p) => p.id)),
+      ]
+    );
+    await page.goto(`/training/${COURSE}/${pages[at].id}`);
+    const [first, second] = (
+      course.ungroupedQuizzes[0] as {
+        questions: { id: number; choices: { id: number; text: string }[] }[];
+      }
+    ).questions;
+    const button = (q: typeof first, right: boolean) =>
+      page
+        .getByRole("button", {
+          exact: true,
+          name: q.choices.find((c) => (c.id === key[q.id]) === right)!.text,
+        })
+        .first();
+    await button(first, true).click();
+    await button(second, false).click();
+    await page.getByRole("button", { name: "Check answers" }).first().click();
+    await expect(button(first, true)).toHaveCSS(
+      "background-color",
+      "rgb(46, 125, 50)"
+    );
+    await expect(button(second, false)).toHaveCSS(
+      "background-color",
+      "rgb(211, 47, 47)"
+    );
+  });
+
   test("a Volunteer Coordinator edits training pages only", async ({
     request,
   }) => {
