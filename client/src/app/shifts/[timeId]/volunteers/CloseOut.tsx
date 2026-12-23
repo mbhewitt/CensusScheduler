@@ -63,7 +63,13 @@ export const CloseOut = ({
     steps.filter((s) => s.left).length;
 
   return (
-    <Accordion disableGutters sx={{ mb: 2 }} variant="outlined">
+    <Accordion
+      disableGutters
+      // names stay out of the page until someone opens it
+      slotProps={{ transition: { unmountOnExit: true } }}
+      sx={{ mb: 2 }}
+      variant="outlined"
+    >
       <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ minHeight: 56 }}>
         <TaskAltIcon sx={{ mr: 1 }} />
         <Typography component="h2" variant="h6">
