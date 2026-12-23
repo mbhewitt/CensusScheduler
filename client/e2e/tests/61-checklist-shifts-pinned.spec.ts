@@ -10,6 +10,7 @@ import {
   assignRole,
   cleanupAllTestData,
   closePool,
+  getPool,
   insertFullShift,
   insertVolunteer,
   insertVolunteerShift,
@@ -29,6 +30,11 @@ const labCamper = makeTestVolunteer({
   shiftboardId: 9_061_002,
 });
 
+// the info endpoint lists only shifts that have a start date
+const DATE_ID = 9_061_003;
+const removeDate = () =>
+  getPool().execute("DELETE FROM op_dates WHERE date_id = ?", [DATE_ID]);
+
 const shiftsItem = async (page: Page, shiftboardId: number) => {
   await page.goto(`/volunteers/${shiftboardId}/info`);
   const item = page.getByRole("button", { name: "View/Add Census shifts" });
@@ -40,7 +46,16 @@ const shiftsItem = async (page: Page, shiftboardId: number) => {
 test.describe("pinned shifts checklist item (#490)", () => {
   test.beforeAll(async () => {
     await cleanupAllTestData();
+    await removeDate();
     await insertFullShift(CURRENT_SHIFT);
+    await getPool().execute(
+      "INSERT INTO op_dates (date_id, date, datename) VALUES (?, '2001-01-02', 'E2E Pinned')",
+      [DATE_ID]
+    );
+    await getPool().execute(
+      "UPDATE op_shift_times SET start_date_id = ?, end_date_id = ? WHERE shift_times_id = ?",
+      [DATE_ID, DATE_ID, CURRENT_SHIFT.shiftTimesId]
+    );
     for (const v of [volunteer, labCamper]) {
       await insertVolunteer(v);
       await assignRole(v.shiftboardId, ROLE_BEHAVIORAL_STANDARDS_ID);
@@ -50,6 +65,7 @@ test.describe("pinned shifts checklist item (#490)", () => {
 
   test.afterAll(async () => {
     await cleanupAllTestData();
+    await removeDate();
     await closePool();
   });
 
