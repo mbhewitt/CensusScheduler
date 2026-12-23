@@ -95,7 +95,8 @@ const ALLOWLIST = [
   "/api/volunteers/account",
 
   // Volunteer dropdown for sign-in autocomplete — needed for on-playa
-  // passcode UI. Off-playa Okta-only mode will gate this via PR #275.
+  // passcode UI. The handler answers only signed-in users and provisioned
+  // devices.
   "/api/volunteers/dropdown",
 
   // Health / static
@@ -162,6 +163,7 @@ const PUBLIC_PATHS = new Set([
   "/",
   "/manifest.webmanifest",
   "/api/training/quiz",
+  "/api/training/progress", // #954, same: records only when signed in
 ]);
 
 // On-playa the offline course pages are readable without a session, so a
@@ -169,7 +171,7 @@ const PUBLIC_PATHS = new Set([
 // a plain "/training" allowlist prefix: /training/confirmation/[code] records
 // completion against the signed-in volunteer and must stay gated.
 const isPublicTrainingPage = (pathname: string) =>
-  /^\/training(\/[a-z0-9-]+)?$/.test(pathname) &&
+  /^\/training(\/[a-z0-9-]+(\/\d+)?)?$/.test(pathname) &&
   !pathname.startsWith("/training/confirmation");
 
 function isAllowlisted(pathname: string, onPlaya: boolean): boolean {
