@@ -1,7 +1,7 @@
 import type { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
-import { isFormEditor } from "@/lib/authz";
+import { isFormEditor, isSuperAdmin } from "@/lib/authz";
 import { seesResults } from "@/lib/formResults";
 import { sanitizeContent } from "@/lib/content";
 import {
@@ -20,6 +20,7 @@ import {
   parseJson,
   toForm,
 } from "@/lib/formsDb";
+import { giveRole } from "@/lib/giveRole";
 import { roleIdsOf } from "@/lib/permissions";
 import { withAuth } from "@/lib/withAuth";
 import { PUBLISH_HEADER } from "@/lib/drafts";
@@ -33,10 +34,10 @@ const DATETIME_RE = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/;
 //         hide (form.questions stays whole for the editor + answers pages).
 //         Drafts are FormEditor only (the preview is the leadership review step).
 // PUT   { answers } → save the signed-in volunteer's answers; open forms only.
-//         Editable until the form closes.
+//         Editable until the form closes. Gives the form's role, if it has one.
 // PATCH (SuperAdmin / FormEditor) { title?, intro?, questions?, status?,
-//         opensAt?, closesAt?, inviteRoleIds?, hiddenRoleIds?, resultsRoleIds?, decisions? }; then sends any
-//         invite emails now due (lib/formInvites)
+//         opensAt?, closesAt?, inviteRoleIds?, hiddenRoleIds?, resultsRoleIds?, decisions?,
+//         grantRoleId? (Admin only) }; then sends any invite emails now due (lib/formInvites)
 const form = async (
   req: NextApiRequest,
   res: NextApiResponse,
@@ -113,6 +114,12 @@ const form = async (
           session.shiftboardId,
         ]
       );
+      if (found.grantRoleId)
+        await giveRole(
+          session.shiftboardId,
+          found.grantRoleId,
+          session.shiftboardId
+        );
       return res.status(200).json({ answers: checked.answers });
     }
     case "PATCH": {
@@ -188,6 +195,25 @@ const form = async (
           return bad("Roles must be a list of role ids.");
         sets.push(`${col} = ?`);
         params.push(v.length ? JSON.stringify([...new Set(v)]) : null);
+      }
+      const { grantRoleId } = body;
+      if (grantRoleId !== undefined && grantRoleId !== found.grantRoleId) {
+        // submitting gives the role with nobody checking, so an editor must
+        // not be able to pick a powerful one
+        if (!(await isSuperAdmin(session.shiftboardId)))
+          return res.status(403).json({
+            statusCode: 403,
+            message: "Only an Admin can change the role a form gives.",
+          });
+        if (grantRoleId !== null) {
+          const [role] = await pool.query<RowDataPacket[]>(
+            "SELECT 1 FROM op_roles WHERE role_id = ?",
+            [Number(grantRoleId)]
+          );
+          if (!role.length) return bad("Pick a role from the list.");
+        }
+        sets.push("grant_role_id = ?");
+        params.push(grantRoleId);
       }
       if (!sets.length) return bad("Nothing to change.");
       await pool.query(

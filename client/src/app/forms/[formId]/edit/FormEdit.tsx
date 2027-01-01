@@ -77,6 +77,7 @@ export const FormEdit = ({ formId }: { formId: number }) => {
   const bodyOf = (f: IForm, status: IForm["status"]) => ({
     closesAt: f.closesAt || null,
     decisions: f.decisions,
+    grantRoleId: f.grantRoleId,
     hiddenRoleIds: f.hiddenRoleIds,
     intro: f.intro,
     inviteRoleIds: f.inviteRoleIds,
@@ -215,6 +216,22 @@ export const FormEdit = ({ formId }: { formId: number }) => {
               </TextField>
             ))}
           </Stack>
+          <TextField
+            helperText="Everyone who submits the form gets this role, with no review. Only an Admin can change this. Keep a form that gives Signed Behavioral Standards open through the event, because tablets ask people to sign it."
+            label="Gives this role"
+            onChange={(e) =>
+              setForm({ ...form, grantRoleId: Number(e.target.value) || null })
+            }
+            select
+            value={form.grantRoleId ?? ""}
+          >
+            <MenuItem value="">None</MenuItem>
+            {(roles ?? []).map((r) => (
+              <MenuItem key={r.id} value={r.id}>
+                {r.name}
+              </MenuItem>
+            ))}
+          </TextField>
         </Stack>
 
         {form.questions.map((q, i) => (
@@ -256,7 +273,11 @@ export const FormEdit = ({ formId }: { formId: number }) => {
                   q.type === "checkboxes" ||
                   q.type === "ranking") && (
                   <TextField
-                    helperText="One choice per line"
+                    helperText={
+                      q.type === "checkboxes"
+                        ? 'One choice per line. For an "I agree" box, write one choice and mark the question required.'
+                        : "One choice per line"
+                    }
                     label="Choices"
                     minRows={3}
                     multiline

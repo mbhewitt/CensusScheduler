@@ -51,6 +51,12 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        // the agreement is a yearly form now, on the person's checklist
+        source: "/roles/behavioral-standards/:shiftboardId",
+        destination: "/volunteers/:shiftboardId/info",
+        permanent: false,
+      },
+      {
         source: "/reports/2025",
         destination: "/reports/2025/index.html",
         permanent: true,

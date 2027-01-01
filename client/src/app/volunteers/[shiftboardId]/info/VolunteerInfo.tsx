@@ -521,7 +521,6 @@ export const VolunteerInfo = ({
   const {
     arrivalDate,
     arrivalAutoSet,
-    behavioralStandardsSigned,
     burnerProfileUpdated,
     dates,
     emailUnsubscribed,
@@ -690,37 +689,13 @@ export const VolunteerInfo = ({
     ),
   });
 
-  // Behavioral Standards
-  checklistItems.push({
-    id: "behavioral-standards",
-    label: "Review and sign the Behavioral Standards Agreement",
-    done: behavioralStandardsSigned,
-    content: (
-      <Box>
-        <Typography sx={{ mb: 1 }}>
-          All volunteers must review and agree to the Census Behavioral
-          Standards before participating.
-        </Typography>
-        <Link
-          href={`/roles/behavioral-standards/${shiftboardId}`}
-          style={{
-            color: theme.palette.primary.main,
-            fontWeight: 500,
-            textDecoration: "underline",
-          }}
-        >
-          Review and sign the Behavioral Standards Agreement
-        </Link>
-      </Box>
-    ),
-  });
-
-  // Yearly forms (#844): every open form (VIS for everyone from mid-January)
+  // Yearly forms (#844): every open form (VIS for everyone from mid-January).
+  // One that gives a role (the Behavioral Standards) is done while they hold it.
   for (const f of openForms ?? []) {
     checklistItems.push({
       id: `form-${f.formId}`,
       label: f.title,
-      done: Boolean(f.submittedAt),
+      done: Boolean(f.grantRoleId ? f.hasRole : f.submittedAt),
       content: (
         <Box>
           <Typography sx={{ mb: 1 }}>
