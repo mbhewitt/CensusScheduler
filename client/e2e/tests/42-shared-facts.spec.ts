@@ -6,8 +6,8 @@ import { buildSessionCookieHeader } from "../helpers/session";
 // #795 4c: shared facts. The reminder .ics files carry the published
 // calendar survey link; one published empty falls back to the general link.
 const ADMIN = 1; // builtin SuperAdmin
-const FILE = "/census-reminders/2026-census-reminder-tuesday-noon.ics";
-const BUILT_IN = "https://survey.alchemer.com/s3/8942700/newsletter-cal";
+const FILE = "/census-reminders/2027-census-reminder-tuesday-noon.ics";
+const BUILT_IN = "https://census.burningman.org";
 const clearFacts = () =>
   getPool().execute("DELETE FROM op_content WHERE slug LIKE 'fact.%'");
 const publish = async (
@@ -54,12 +54,15 @@ test.describe("shared facts (#795 4c)", () => {
     await publish(request, "fact.survey.link.calendar", "<p></p>");
     const text = await (await request.get(FILE)).text();
     expect(unfold(text)).toContain(general);
-    expect(text).not.toContain("alchemer");
+    expect(unfold(text)).not.toContain(BUILT_IN);
     for (const line of text.split("\r\n")) {
       expect(line.length).toBeLessThanOrEqual(75);
     }
     expect(
       (await request.get("/census-reminders/no-such-file.ics")).status()
     ).toBe(404);
+    // a link from last year's newsletter lands on this year's page
+    const old = await request.get(FILE.replace("2027", "2026"));
+    expect(old.url()).toContain("/census-survey-reminders");
   });
 });

@@ -19,6 +19,7 @@ import {
   ROLE_STAFF_ID,
 } from "lib/sapStatus";
 import { autoTargetDay } from "lib/sap";
+import { getCurrentBurnYear } from "lib/sapDb";
 import { actor } from "@/lib/actor";
 
 // Role IDs for VIP-specific roles
@@ -87,15 +88,16 @@ const volunteerInfo = async (
         }
       }
 
-      // 3. check for SAP file
+      // 3. check for this burn year's SAP file
       const [dbSapList] = await pool.query<RowDataPacket[]>(
         `SELECT s.sap_id, s.filename, d.datename, d.date
         FROM op_saps s
         JOIN op_dates d ON s.date_id=d.date_id
         WHERE s.shiftboard_id=?
+        AND s.burn_year=?
         ORDER BY s.created_at DESC
         LIMIT 1`,
-        [shiftboardId]
+        [shiftboardId, await getCurrentBurnYear()]
       );
 
       // 4. fetch volunteer roles

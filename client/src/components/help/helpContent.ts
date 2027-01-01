@@ -245,7 +245,7 @@ export const helpChecklistPage: IHelpPage = {
         },
         {
           name: "Download your SAP",
-          text: "Appears once Census has issued your Setup Access Pass. It downloads the pass so you can print it before you come to playa.",
+          text: "Appears once Census has issued your Setup Access Pass for this year. It downloads the pass so you can print it before you come to playa.",
         },
       ],
     },

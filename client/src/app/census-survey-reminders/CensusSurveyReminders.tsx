@@ -22,23 +22,23 @@ import { EditableContent } from "@/components/content/EditableContent";
 import { Hero } from "@/components/layout/Hero";
 
 const BASE = "/census-reminders/";
-const RECOMMENDED = `${BASE}2026-census-reminders-recommended.ics`;
-const ALL = `${BASE}2026-census-reminders-all.ics`;
-const QR_PNG = `${BASE}2026-census-reminder-offline-qr.png`;
-const QR_SVG = `${BASE}2026-census-reminder-offline-qr.svg`;
+const RECOMMENDED = `${BASE}2027-census-reminders-recommended.ics`;
+const ALL = `${BASE}2027-census-reminders-all.ics`;
+const QR_PNG = `${BASE}2027-census-reminder-offline-qr.png`;
+const QR_SVG = `${BASE}2027-census-reminder-offline-qr.svg`;
 
 // Individual reminders (label -> file), in the order requested in #589.
 const INDIVIDUAL: { label: string; when: string; file: string }[] = [
-  { label: "Saturday night after the Man burns", when: "Sat Sep 5, 10:00 PM", file: "2026-census-reminder-saturday-after-man-burn.ics" },
-  { label: "Labor Day afternoon", when: "Mon Sep 7, 2:00 PM", file: "2026-census-reminder-labor-day.ics" },
-  { label: "Tuesday post-event", when: "Tue Sep 8, 12:00 PM", file: "2026-census-reminder-tuesday-noon.ics" },
-  { label: "Friday afternoon", when: "Fri Sep 11, 4:00 PM", file: "2026-census-reminder-friday-afternoon.ics" },
-  { label: "Sunday after decompression", when: "Sun Sep 13, 3:00 PM", file: "2026-census-reminder-sunday-decompression.ics" },
-  { label: "Final October reminder", when: "Tue Oct 6, 12:00 PM", file: "2026-census-reminder-final-nudge.ics" },
+  { label: "Saturday night after the Man burns", when: "Sat Sep 4, 10:00 PM", file: "2027-census-reminder-saturday-after-man-burn.ics" },
+  { label: "Labor Day afternoon", when: "Mon Sep 6, 2:00 PM", file: "2027-census-reminder-labor-day.ics" },
+  { label: "Tuesday post-event", when: "Tue Sep 7, 12:00 PM", file: "2027-census-reminder-tuesday-noon.ics" },
+  { label: "Friday afternoon", when: "Fri Sep 10, 4:00 PM", file: "2027-census-reminder-friday-afternoon.ics" },
+  { label: "Sunday after decompression", when: "Sun Sep 12, 3:00 PM", file: "2027-census-reminder-sunday-decompression.ics" },
+  { label: "Final October reminder", when: "Tue Oct 5, 12:00 PM", file: "2027-census-reminder-final-nudge.ics" },
 ];
 
 const SHARE_TEXT =
-  "Help count Black Rock City! Add a reminder to fill out the 2026 BRC Census survey:";
+  "Help count Black Rock City! Add a reminder to fill out the 2027 BRC Census survey:";
 
 export const CensusSurveyReminders = () => {
   const pageUrl =
@@ -50,7 +50,7 @@ export const CensusSurveyReminders = () => {
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({
-          title: "2026 BRC Census survey reminder",
+          title: "2027 BRC Census survey reminder",
           text: SHARE_TEXT,
           url: pageUrl,
         });
@@ -82,7 +82,7 @@ export const CensusSurveyReminders = () => {
             <CardContent>
               <Typography component="div" sx={{ mb: 2 }}>
                 <EditableContent
-                  fallbackHtml={"<p>Help us count Black Rock City! Add a calendar reminder now so you don't forget to fill out the <strong>2026 BRC Census survey</strong> after the event. You can add these to any calendar app — no login needed — and share this page with other Burners.</p>"}
+                  fallbackHtml={"<p>Help us count Black Rock City! Add a calendar reminder now so you don't forget to fill out the <strong>2027 BRC Census survey</strong> after the event. You can add these to any calendar app — no login needed — and share this page with other Burners.</p>"}
                   slug="reminders.intro"
                 />
               </Typography>
@@ -101,7 +101,7 @@ export const CensusSurveyReminders = () => {
               </Button>
               <Typography color="text.secondary" component="div" sx={{ mb: 2 }} variant="body2">
                 <EditableContent
-                  fallbackHtml={"<p>Three well-timed nudges: Tue Sep 8 (noon), Sun Sep 13 (3 PM), and Tue Oct 6 (noon).</p>"}
+                  fallbackHtml={"<p>Three well-timed nudges: Tue Sep 7 (noon), Sun Sep 12 (3 PM), and Tue Oct 5 (noon).</p>"}
                   slug="reminders.recommended"
                 />
               </Typography>
@@ -164,7 +164,7 @@ export const CensusSurveyReminders = () => {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={QR_PNG}
-                alt="QR code that adds the 2026 BRC Census survey reminder to your phone's calendar (works offline)"
+                alt="QR code that adds the 2027 BRC Census survey reminder to your phone's calendar (works offline)"
                 width={220}
                 height={220}
                 style={{ maxWidth: "100%", height: "auto", display: "block" }}

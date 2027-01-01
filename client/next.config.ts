@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Serve the hosted 2026 Census survey-reminder .ics files (#589) with
+        // Serve the hosted Census survey-reminder .ics files (#589) with
         // the exact headers calendar apps expect: text/calendar + download.
         // The files are static (public/census-reminders/*.ics) so byte content
         // — CRLF line endings and iCalendar line folding — is preserved as-is.
@@ -50,6 +50,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      {
+        // last year's reminder links (newsletters): this year's page
+        source: "/census-reminders/2026-:file",
+        destination: "/census-survey-reminders",
+        permanent: false,
+      },
       {
         source: "/reports/2025",
         destination: "/reports/2025/index.html",

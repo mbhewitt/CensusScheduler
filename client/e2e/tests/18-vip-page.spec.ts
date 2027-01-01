@@ -9,6 +9,7 @@ import {
   setArrivalDate,
   closePool,
   cleanupAllTestData,
+  getPool,
 } from "../helpers/db";
 import {
   IDS,
@@ -561,5 +562,34 @@ test.describe("VIP Page", () => {
     const status = res.status();
     await ctx.dispose();
     expect(status).toBe(404);
+  });
+
+  test("only this burn year's pass shows on the page", async () => {
+    const pool = getPool();
+    const ctx = await vipContext();
+    const sapFile = async () =>
+      (
+        await (
+          await ctx.get(`/api/volunteers/${vipVolunteer.shiftboardId}/info`)
+        ).json()
+      ).sapStatus.sapFile;
+    // the seeded calendar is burn year 2026
+    await pool.execute(
+      `INSERT INTO op_saps (filename, shiftboard_id, date_id, sap_date, burn_year, status)
+       VALUES ('e2e-last-year.pdf', ?, ?, '2025-08-27', 2025, 'received')`,
+      [vipVolunteer.shiftboardId, DATE_ID_PRE_WED]
+    );
+    try {
+      expect(await sapFile()).toBeNull();
+      await pool.execute(
+        "UPDATE op_saps SET burn_year = 2026 WHERE filename = 'e2e-last-year.pdf'"
+      );
+      expect((await sapFile()).filename).toBe("e2e-last-year.pdf");
+    } finally {
+      await pool.execute(
+        "DELETE FROM op_saps WHERE filename = 'e2e-last-year.pdf'"
+      );
+      await ctx.dispose();
+    }
   });
 });
