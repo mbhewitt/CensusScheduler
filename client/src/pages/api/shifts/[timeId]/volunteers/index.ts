@@ -34,6 +34,7 @@ import { isProvisionedDevice } from "@/lib/device";
 import { isOnPlayaRequest } from "@/lib/onPlaya";
 import { canEach } from "@/lib/permissions";
 import { readSessionFromRequest } from "@/lib/session";
+import { EMBARGOED_UNTIL_SQL } from "@/lib/shiftRelease";
 import { pool } from "lib/database";
 
 // On-playa (walk-up) mode lets whoever is running the shift check people in and
@@ -78,6 +79,7 @@ const shiftVolunteers = async (
           sn.shift_details,
           sn.shift_name,
           sn.shift_name_id,
+          ${EMBARGOED_UNTIL_SQL} AS embargoed_until,
           st.canceled,
           st.end_time,
           st.end_time_text,
@@ -169,6 +171,22 @@ const shiftVolunteers = async (
         return res
           .status(404)
           .json({ statusCode: 404, message: "Shift not found." });
+      }
+      // #869: until it opens, only admins and the people on it see a shift
+      // (Mew 2026-12-31). The list already hides it; old links open this page.
+      // Once its window has closed this still works: check-in and reviews
+      // happen here.
+      if (
+        resShiftPositionFirst.embargoed_until &&
+        !isAdminViewer &&
+        !dbShiftVolunteerList.some(
+          (v) => Number(v.shiftboard_id) === sessionGet?.shiftboardId
+        )
+      ) {
+        return res.status(404).json({
+          statusCode: 404,
+          message: `This shift opens on ${String(resShiftPositionFirst.embargoed_until).slice(0, 16)} (Pacific).`,
+        });
       }
       const resShiftPositionList = dbShiftPositionList.map(
         ({

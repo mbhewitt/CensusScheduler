@@ -23,7 +23,7 @@ const throwApiError = async (res: Response): Promise<never> => {
     !message && errorDetail.show
       ? ` (${res.status}${text.trim() ? `: ${text.trim().slice(0, 300)}` : ""})`
       : "";
-  throw new Error(friendly + detail);
+  throw Object.assign(new Error(friendly + detail), { status: res.status });
 };
 
 export const fetcherGet = async (url: string) => {

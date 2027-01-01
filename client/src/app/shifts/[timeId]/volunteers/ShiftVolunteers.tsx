@@ -168,7 +168,7 @@ export const ShiftVolunteers = ({
     mutate: mutateShiftVolunteersItem,
   }: {
     data: IResShiftVolunteerInformation;
-    error: Error | undefined;
+    error: (Error & { status?: number }) | undefined;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     mutate: KeyedMutator<any>;
   } = useSWR(`/api/shifts/${timeIdParam}/volunteers`, fetcherGet);
@@ -287,7 +287,17 @@ export const ShiftVolunteers = ({
 
   // logic
   // ------------------------------------------------------------
-  if (errorShiftVolunteersItem) return <ErrorPage />;
+  // a 404 says why (not open yet, or gone); refreshing won't help
+  if (errorShiftVolunteersItem)
+    return (
+      <ErrorPage
+        message={
+          errorShiftVolunteersItem.status === 404
+            ? errorShiftVolunteersItem.message
+            : undefined
+        }
+      />
+    );
   if (!dataShiftVolunteersItem) return <Loading />;
 
   const isAuthenticated = checkIsAuthenticated(

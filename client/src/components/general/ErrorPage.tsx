@@ -3,7 +3,7 @@ import { Container } from "@mui/material";
 import { ErrorAlert } from "@/components/general/ErrorAlert";
 import { Hero } from "@/components/layout/Hero";
 
-export const ErrorPage = () => {
+export const ErrorPage = ({ message }: { message?: string }) => {
   // render
   // ------------------------------------------------------------
   return (
@@ -16,7 +16,7 @@ export const ErrorPage = () => {
         text="Error"
       />
       <Container component="main">
-        <ErrorAlert />
+        <ErrorAlert message={message} />
       </Container>
     </>
   );
