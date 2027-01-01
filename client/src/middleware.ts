@@ -8,21 +8,21 @@ import {
   verifyActingAsToken,
 } from "@/lib/actingAs";
 import { isBlockedWrite, isReadOnly, readOnlyMessage } from "@/lib/readOnly";
+import {
+  isTrainingPath,
+  mayReadTraining,
+  trainingNeedsSignIn,
+} from "@/lib/trainingAccess";
 
-// Inlined deliberately — Next.js middleware runs in the Edge runtime which
-// does not have access to Node's `crypto` module. The session module uses
-// `import crypto from "crypto"` so importing from it would break the build.
-// Cookie verification happens at the API layer (Node runtime). The pumpkin
-// acting-as Bearer is the exception: lib/actingAs.ts is Web-Crypto-only, so it
-// is verified here too (see below).
+// Only cookie PRESENCE is checked here; the API layer verifies the cookie. Two
+// exceptions are verified here: training, which has no API layer behind it
+// (lib/trainingAccess.ts), and the pumpkin acting-as Bearer (see below).
 const SESSION_COOKIE_NAME = "census-session";
-// Same reasoning: inline the device-cookie name rather than import lib/device
-// (which pulls in node crypto). A provisioned tablet carries this cookie; we
-// treat its PRESENCE as "on-playa" so a walk-up on a lab tablet gets the same
-// unauthenticated /shifts + training access the on-playa build grants. We only
-// check presence here (edge can't HMAC-verify) — that's fine because it only
-// opens the non-PII shift LIST + bundled training; the volunteer-detail
-// endpoint stays withAuth (HMAC-verified) at the API layer regardless.
+// A provisioned tablet carries this cookie; we treat its PRESENCE as "on-playa"
+// so a walk-up on a lab tablet gets the same unauthenticated /shifts access the
+// on-playa build grants. Presence is fine there because it only opens the
+// non-PII shift LIST; the volunteer-detail endpoint stays withAuth
+// (HMAC-verified) at the API layer regardless.
 const DEVICE_COOKIE_NAME = "census-device";
 
 // HOTFIX 2026-05-06: gate everything-except-allowlist on the census-session
@@ -133,12 +133,10 @@ const ALLOWLIST = [
 // provisioned-tablet cookie). Walk-up shifts view.
 const ON_PLAYA_ALLOWLIST = ["/shifts", "/api/shifts"];
 
-// Training is public everywhere now (per Chipper 2026-08-29): anyone can review
-// the courses signed-out. The bundled content files (.json/.pdf/.mp3 aren't in
-// the matcher's static-extension exclusion, so they come through middleware) are
-// allowlisted unconditionally alongside the course pages. Only the completion
-// step (/training/confirmation/[code]) stays gated — it credits a signed-in
-// volunteer (see isPublicTrainingPage).
+// Training files that need no session on-playa. Off-playa the sign-in check in
+// middleware() answers first (#992), so nothing here opens them. The completion
+// step (/training/confirmation/[code]) is gated everywhere — it credits a
+// signed-in volunteer (see isPublicTrainingPage).
 const TRAINING_ALLOWLIST = [
   "/training/index.json",
   "/training/courses",
@@ -157,8 +155,9 @@ const TRAINING_ALLOWLIST = [
 // /api/shifts/types/1.webmanifest skip auth and reach unguarded dynamic
 // handlers. The exact allowlist serves the one static file without opening that
 // hole. The PWA icons/sw.js are safe via the extension exclusion (.png/.js).
-// /api/training/quiz (#817): the course pages are public, so anyone can check
-// answers; the route records a pass only for a signed-in volunteer.
+// /api/training/quiz (#817): whoever can read a course can check answers; the
+// route records a pass only for a signed-in volunteer. Off-playa both training
+// routes need sign-in first (#992).
 const PUBLIC_PATHS = new Set([
   "/",
   "/manifest.webmanifest",
@@ -192,8 +191,30 @@ const unauthorized = () =>
     { status: 401, headers: { "content-type": "application/json" } }
   );
 
-export async function middleware(req: NextRequest) {
+// API requests get a 401 instead of a redirect so callers see the error. Page
+// requests redirect to /sign-in with a returnTo so the user lands back where
+// they tried to go after authenticating.
+function needsSignIn(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
+  if (pathname.startsWith("/api/")) return unauthorized();
+  const url = req.nextUrl.clone();
+  url.pathname = "/sign-in";
+  url.search = "";
+  url.searchParams.set("returnTo", pathname + search);
+  return NextResponse.redirect(url);
+}
+
+// The static file server decodes percent-escapes, so judge the decoded path.
+const decodePath = (pathname: string) => {
+  try {
+    return decodeURIComponent(pathname);
+  } catch {
+    return pathname;
+  }
+};
+
+export async function middleware(req: NextRequest) {
+  const { pathname } = req.nextUrl;
 
   // Read-only mode: freeze data mutations site-wide (even for admins), but let
   // people sign in and read. Checked first so it applies regardless of auth or
@@ -227,9 +248,18 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
+  if (trainingNeedsSignIn() && isTrainingPath(decodePath(pathname))) {
+    const cookies = Object.fromEntries(
+      req.cookies.getAll().map((c) => [c.name, c.value])
+    );
+    return mayReadTraining(cookies)
+      ? NextResponse.next({ headers: { "Cache-Control": "private, no-cache" } })
+      : needsSignIn(req);
+  }
+
   // Effective on-playa: build flag OR a provisioned-tablet cookie (presence
-  // only — see DEVICE_COOKIE_NAME note). Opens walk-up /shifts + training on a
-  // lab tablet without a login, same as an on-playa deploy.
+  // only — see DEVICE_COOKIE_NAME note). Opens walk-up /shifts on a lab tablet
+  // without a login, same as an on-playa deploy.
   const onPlaya =
     isOnPlaya || Boolean(req.cookies.get(DEVICE_COOKIE_NAME)?.value);
   if (isAllowlisted(pathname, onPlaya)) {
@@ -241,24 +271,18 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // API requests get a 401 instead of a redirect so callers see the error
-  if (pathname.startsWith("/api/")) {
-    return unauthorized();
-  }
-
-  // Page requests redirect to /sign-in with a returnTo so the user lands
-  // back where they tried to go after authenticating.
-  const url = req.nextUrl.clone();
-  url.pathname = "/sign-in";
-  url.search = "";
-  url.searchParams.set("returnTo", pathname + search);
-  return NextResponse.redirect(url);
+  return needsSignIn(req);
 }
 
 export const config = {
+  runtime: "nodejs", // the training check verifies cookies with node crypto
   matcher: [
     // Run on every path except Next.js internals + static files. The
-    // allowlist above filters within these paths.
-    "/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:png|jpg|jpeg|svg|webp|ico|gif|css|js|woff|woff2|ttf)$).*)",
+    // allowlist above filters within these paths. A percent-encoded path is
+    // never treated as a static file: the file server decodes it, so
+    // /%74raining/x.png would otherwise skip the training check.
+    "/((?!_next/static|_next/image|favicon\\.ico|[^%]*\\.(?:png|jpg|jpeg|svg|webp|ico|gif|css|js|woff|woff2|ttf)$).*)",
+    // training pictures are checked too (#992)
+    "/training/:path*",
   ],
 };

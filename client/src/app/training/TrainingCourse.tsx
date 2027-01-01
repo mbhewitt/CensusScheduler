@@ -427,12 +427,11 @@ const CompletionCta = ({
   </Card>
 );
 
-// These pages are public and indexed, so someone can land on any course from a
-// search, and on playa a walk-up can pick any course at the Lab. Point them at
-// the order: Welcome, then Basics, then their shift's course (per Chipper
-// 2026-10-30). Off playa that's on Hive; on playa it's these offline copies.
-// A nudge only: nothing is hidden or blocked, since signed-in volunteers may
-// have done Basics already.
+// Someone can land on any course from a link, and on playa a walk-up can pick
+// any course at the Lab. Point them at the order: Welcome, then Basics, then
+// their shift's course (per Chipper 2026-10-30). Off playa that's on Hive; on
+// playa it's these offline copies. A nudge only: nothing is hidden or blocked,
+// since signed-in volunteers may have done Basics already.
 const CourseOrderBanner = ({
   hiveUrl,
   basicsHiveUrl,

@@ -59,10 +59,14 @@ export const Footer = () => {
 
   // render
   // ------------------------------------------------------------
-  // Shifts requires login off-playa, so hide it from the footer for
-  // logged-out users — mirrors the drawer filter in Header.tsx (#413).
+  // Shifts and Training require login off-playa, so hide them from the footer
+  // for logged-out users — mirrors the drawer filter in Header.tsx (#413).
   const pageListDefaultVisible = pageListDefault.filter(({ path }) => {
-    if (path === "/shifts" && !isAuthenticated && !isOnPlaya) {
+    if (
+      ["/shifts", "/training"].includes(path) &&
+      !isAuthenticated &&
+      !isOnPlaya
+    ) {
       return false;
     }
     if (path === "/photos" && (!isAuthenticated || isOnPlaya)) {
@@ -267,7 +271,7 @@ export const Footer = () => {
               color: theme.palette.common.white,
             }}
           >
-            2027.I.01177.C
+            2027.I.01215.C
           </Typography>
         </Stack>
       </Container>

@@ -8,7 +8,7 @@ import { coursePages, firstOpen } from "@/lib/trainingPages";
 import { doneIds } from "@/lib/trainingProgress";
 import { pool } from "lib/database";
 
-// /api/training/progress (#954), public like the course pages:
+// /api/training/progress (#954), open to whoever can read the course pages:
 // GET  ?course → { done: page ids, completed } (completed = holds the
 //      course's training role: everything is open as a reference)
 // POST { course, pageId } → the page was read to the bottom. Pages go in

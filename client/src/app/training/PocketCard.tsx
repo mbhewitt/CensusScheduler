@@ -29,15 +29,13 @@ export const PocketCard = ({
   slug: string;
   title: string;
 }) => {
-  // ask the service worker to keep a signed-out copy of this page, so the card
-  // can be read on a tablet with no connection
+  // ask the service worker to keep a copy of this page, so the card can be read
+  // with no connection. Training needs sign-in off-playa (#992), so the request
+  // carries the cookie; the page's HTML is the same for everyone.
   useEffect(() => {
     const worker = navigator.serviceWorker;
     if (!worker) return;
-    const keep = () =>
-      void fetch(window.location.pathname, { credentials: "omit" }).catch(
-        () => {}
-      );
+    const keep = () => void fetch(window.location.pathname).catch(() => {});
     if (worker.controller) keep();
     else worker.addEventListener("controllerchange", keep, { once: true });
     return () => worker.removeEventListener("controllerchange", keep);

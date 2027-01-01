@@ -8,8 +8,7 @@ export const metadata = {
 };
 
 const TrainingPage = async () => {
-  // Public everywhere now (per Chipper 2026-08-29): anyone can review the
-  // bundled courses, on or off playa. Only the completion step stays gated.
+  // Who may read training is decided in the middleware (lib/trainingAccess).
   const courses = await getCourseIndex();
   if (courses.length === 0) notFound();
 

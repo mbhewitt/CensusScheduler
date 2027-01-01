@@ -30,7 +30,6 @@ interface ITrainingProps {
 
 // The welcome course was exported from the Census Community space itself.
 const COMMUNITY_SLUG = "welcome";
-const INTRO_SLUGS = ["welcome", "basics"];
 
 // Off playa, Hive is the training tool (per Chipper 2026-10-30): lead with the
 // Census Community and each course on Hive, and tuck the bundled copies into a
@@ -52,11 +51,6 @@ export const Training = ({ courses }: ITrainingProps) => {
   );
   const communityUrl = courses.find((c) => c.slug === COMMUNITY_SLUG)?.hiveUrl;
   const hiveFirst = isOnPlaya === false && Boolean(communityUrl);
-  // Signed out, only the intro courses are advertised; the role courses are
-  // still reachable by URL (public, indexed), just not linked here.
-  const offlineCourses = isAuthenticated
-    ? courses
-    : courses.filter((c) => INTRO_SLUGS.includes(c.slug));
 
   return (
     <>
@@ -151,7 +145,7 @@ export const Training = ({ courses }: ITrainingProps) => {
             <Box component="section" sx={{ mb: 4 }}>
               <Typography color="text.secondary" variant="body2">
                 On playa without internet? Offline copies:{" "}
-                {offlineCourses.map((course, i) => (
+                {courses.map((course, i) => (
                   <span key={course.slug}>
                     {i > 0 && " · "}
                     <Link component={NextLink} href={`/training/${course.slug}`}>

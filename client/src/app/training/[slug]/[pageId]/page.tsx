@@ -28,7 +28,7 @@ export const generateMetadata = async (props: ITrainingPageProps) => {
   };
 };
 
-// #954: one page of a course (public, like the outline)
+// #954: one page of a course
 const TrainingPagePage = async (props: ITrainingPageProps) => {
   const found = await find(props);
   if (!found) notFound();

@@ -384,12 +384,16 @@ export const Header = () => {
             <List>
               {pageListDefault
                 .filter(({ path }) => {
-                  // Off-playa /shifts requires auth (middleware redirects
-                  // to sign-in). Hide the menu entry for unauthenticated
-                  // users so it doesn't appear to "go nowhere". On-playa
-                  // walk-up flow keeps it visible — /shifts is in the
-                  // on-playa allowlist there.
-                  if (path === "/shifts" && !isAuthenticated && !isOnPlaya) {
+                  // Off-playa /shifts and /training (#992) require auth
+                  // (middleware redirects to sign-in). Hide the menu entries
+                  // for unauthenticated users so they don't appear to "go
+                  // nowhere". On-playa walk-up flow keeps them visible — both
+                  // open without a session there.
+                  if (
+                    ["/shifts", "/training"].includes(path) &&
+                    !isAuthenticated &&
+                    !isOnPlaya
+                  ) {
                     return false;
                   }
                   // photos need the internet and an account (#762)
