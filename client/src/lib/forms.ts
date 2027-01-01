@@ -55,6 +55,9 @@ export interface IForm {
   inviteRoleIds: number[];
   // #940 R1: roles that see the results, besides FormEditors
   resultsRoleIds: number[];
+  // submitting gives this role (signing the Behavioral Standards)
+  grantRoleId: number | null;
+  hasRole?: boolean; // the volunteer holds it, however they got it
   isOpen: boolean;
   opensAt: string | null;
   questions: IFormQuestion[];
@@ -114,6 +117,9 @@ export const tidyQuestions = (questions: IFormQuestion[]): IFormQuestion[] =>
       : q
   );
 
+// One box to tick is an "I agree"; picking or ranking needs a choice.
+const minChoices = (type: QuestionType) => (type === "checkboxes" ? 1 : 2);
+
 // A form's questions as saved by the editor. Returns an error message or null.
 export const checkQuestions = (questions: unknown): string | null => {
   if (!Array.isArray(questions)) return "Questions must be a list.";
@@ -130,9 +136,10 @@ export const checkQuestions = (questions: unknown): string | null => {
       (q.type === "choice" ||
         q.type === "checkboxes" ||
         q.type === "ranking") &&
-      (!Array.isArray(q.options) || q.options.filter(Boolean).length < 2)
+      (!Array.isArray(q.options) ||
+        q.options.filter(Boolean).length < minChoices(q.type))
     )
-      return `"${q.label}" needs at least two choices.`;
+      return `"${q.label}" needs at least ${minChoices(q.type) === 1 ? "one choice" : "two choices"}.`;
     if (
       q.hiddenRoleIds !== undefined &&
       !(

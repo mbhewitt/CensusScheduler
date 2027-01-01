@@ -5,6 +5,7 @@ import type { IForm } from "@/lib/forms";
 
 export const FORM_COLS = `f.form_id, f.slug, f.year, f.title, f.intro, f.questions, f.decisions,
   f.status, f.opens_at, f.closes_at, f.invite_role_ids, f.hidden_role_ids, f.results_role_ids,
+  f.grant_role_id,
   (f.status = 'published'
     AND (f.opens_at IS NULL OR f.opens_at <= ${NOW_PT})
     AND (f.closes_at IS NULL OR f.closes_at > ${NOW_PT})) AS is_open`;
@@ -33,6 +34,8 @@ export const toForm = (r: RowDataPacket): IForm => ({
   closesAt: r.closes_at,
   decisions: parseJson(r.decisions, null) ?? [],
   formId: r.form_id,
+  grantRoleId: r.grant_role_id,
+  ...(r.has_role !== undefined && { hasRole: Boolean(r.has_role) }),
   hiddenRoleIds: parseJson<number[] | null>(r.hidden_role_ids, null) ?? [],
   inviteRoleIds: parseJson<number[] | null>(r.invite_role_ids, null) ?? [],
   intro: r.intro ?? "",

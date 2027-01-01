@@ -10,7 +10,7 @@ INSERT IGNORE INTO op_roles (role_id, role) VALUES
 -- Built-in Admin account (signInAsBuiltinAdmin: name "Admin", passcode 123456) + roles
 -- Admin(2) + SuperAdmin(1) + Signed Behavioral Standards(1000012). The BS role
 -- is required because Header.tsx force-redirects any signed-in volunteer who
--- hasn't signed the agreement to /roles/behavioral-standards when PIN_ENABLED
+-- hasn't signed the agreement to its form, once one is open, when PIN_ENABLED
 -- (on-playa mode, which CI runs with). Without it, every admin spec races the
 -- redirect against the sign-in helper's waitForURL(/info) and flakes.
 INSERT IGNORE INTO op_volunteers (shiftboard_id, playa_name, world_name, passcode) VALUES (1,'Admin','Admin','123456');

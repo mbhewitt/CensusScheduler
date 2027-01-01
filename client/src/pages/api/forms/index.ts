@@ -11,8 +11,8 @@ import { pool } from "lib/database";
 // GET              → the open forms for the signed-in volunteer, with
 //                    submittedAt (checklist). ?for=<id>: that volunteer's
 //                    (owner or admin). ?all=1 (FormEditor): every form, every year.
-// POST (SuperAdmin / FormEditor) { slug, year, title } → new draft. Questions, intro and decisions are
-//                    copied from the latest earlier year of the same slug.
+// POST (SuperAdmin / FormEditor) { slug, year, title } → new draft. Questions, intro, decisions and the
+//                    role it gives are copied from the latest earlier year of the same slug.
 const forms = async (
   req: NextApiRequest,
   res: NextApiResponse,
@@ -41,14 +41,17 @@ const forms = async (
       if (!Number.isSafeInteger(who) || !(await isOwnerOrAdmin(session, who)))
         return res.status(403).json({ statusCode: 403, message: "Forbidden" });
       const [rows] = await pool.query<RowDataPacket[]>(
-        `SELECT ${FORM_COLS}, r.submitted_at
+        `SELECT ${FORM_COLS}, r.submitted_at,
+          EXISTS (SELECT 1 FROM op_volunteer_roles g
+            WHERE g.shiftboard_id = ? AND g.role_id = f.grant_role_id
+              AND NOT g.remove_role) AS has_role
         FROM op_forms f
         LEFT JOIN op_form_responses r
           ON r.form_id = f.form_id AND r.shiftboard_id = ?
         WHERE ${canSeeSql(who)}
         HAVING is_open
         ORDER BY f.opens_at, f.form_id`,
-        [who]
+        [who, who]
       );
       return res.status(200).json(rows.map(toForm));
     }
@@ -67,15 +70,15 @@ const forms = async (
           .status(400)
           .json({ statusCode: 400, message: "Need slug, year and title" });
       const [prev] = await pool.query<RowDataPacket[]>(
-        `SELECT intro, questions, decisions FROM op_forms
+        `SELECT intro, questions, decisions, grant_role_id FROM op_forms
         WHERE slug = ? AND year < ? ORDER BY year DESC LIMIT 1`,
         [slug, year]
       );
       const questions = prev[0]?.questions ?? "[]";
       try {
         const [ins] = await pool.query(
-          `INSERT INTO op_forms (slug, year, title, intro, questions, decisions, changed_by)
-          VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO op_forms (slug, year, title, intro, questions, decisions, grant_role_id, changed_by)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             slug,
             year,
@@ -83,6 +86,7 @@ const forms = async (
             prev[0]?.intro ?? "",
             questions,
             prev[0]?.decisions ?? null,
+            prev[0]?.grant_role_id ?? null,
             session.shiftboardId,
           ]
         );

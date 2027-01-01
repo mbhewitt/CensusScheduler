@@ -194,19 +194,6 @@ test.describe("VIP Page", () => {
 
   // ── Checklist ────────────────────────────────────────────
 
-  test("checklist shows behavioral standards as complete", async ({ page }) => {
-    await signInAs(page, vipVolunteer);
-
-    await page.goto(`/volunteers/${vipVolunteer.shiftboardId}/info`);
-
-    // Behavioral standards role was assigned, so it shows in the completed
-    // accordion, labelled "View N completed item(s)".
-    const completedAccordion = page.getByText(/view \d+ completed item/i);
-    await expect(completedAccordion).toBeVisible({ timeout: 10_000 });
-    await completedAccordion.click();
-    await expect(page.getByText(/behavioral standards/i).first()).toBeVisible();
-  });
-
   test("checklist shows SAP requirements for pre-event arrival", async ({
     page,
   }) => {

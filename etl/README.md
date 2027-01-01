@@ -59,6 +59,25 @@ Extra env (`secrets/etl.env`) + deps beyond Phase 2: `MAILLIST_SHEET_ID`,
 `GOOGLE_CREDENTIALS_FILE` (path to the `vccensus@…` service-account JSON, which
 must be shared as Editor on the sheet); `pip install gspread google-auth`.
 
+## Opt-in mailing lists (`list_optins.py`)
+Makes the Data Nerds and year-round Google Groups match the checkboxes in "Get
+more involved with Census" on each volunteer's page. Without `--live` it only
+says what it would do. The rules live in the app (`client/src/lib/mailingLists.ts`);
+this script reads and changes the real lists.
+
+- Ticking the box adds the person. Unticking takes them off without waiting for
+  a review (Mew 2026-12-31). No other removal works this way.
+- If someone joins or leaves through Google instead, their box follows the list,
+  so a person who unsubscribes from an email is never added back.
+- Owners and managers are never taken off.
+
+Needs `secrets/groups_token.json` and `CENSUS_CRON_SECRET` in `secrets/etl.env`. Cron on
+prod:
+```
+*/2 * * * * cd $HOME/census-etl && flock -n /tmp/list-optins.lock venv/bin/python list_optins.py --live >> $HOME/list-optins.log 2>&1
+```
+`python test_list_optins.py` checks it against a fake Google.
+
 ## Shiftboard shifts ETL (`etl_sb_shifts.py`)
 Pulls the Shiftboard **coverage report** (shift signups) into a prod `sb_shifts`
 table, so the mailing-list generator counts shifts signed up directly in

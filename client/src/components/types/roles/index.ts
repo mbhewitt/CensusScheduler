@@ -1,10 +1,3 @@
-// behavioral standards
-// ------------------------------------------------------------
-export interface IReqRoleBehavioralStandardsItem {
-  isBehavioralStandardsSigned: boolean;
-  shiftboardId: number;
-}
-
 // details
 // ------------------------------------------------------------
 export interface IReqRoleItem {

@@ -35,6 +35,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useSnackbar } from "notistack";
 import { Fragment, useContext, useEffect, useState } from "react";
 import { useIdleTimer } from "react-idle-timer";
+import useSWR from "swr";
 
 import { VolunteerInfo } from "@/app/volunteers/[shiftboardId]/info/VolunteerInfo";
 import { HelpButton } from "@/components/help/HelpButton";
@@ -44,9 +45,10 @@ import {
   pageListDefault,
   pageListSuperAdmin,
 } from "@/components/layout/pageList";
-import { IDLE_MINUTES } from "@/constants";
+import { IDLE_MINUTES, ROLE_BEHAVIORAL_STANDARDS_ID } from "@/constants";
 import { useDeviceProvisioned } from "@/hooks/useDeviceProvisioned";
 import { usePermissions } from "@/hooks/usePermissions";
+import type { IForm } from "@/lib/forms";
 import { DeveloperModeContext } from "@/state/developer-mode/context";
 import { SessionContext } from "@/state/session/context";
 import {
@@ -58,6 +60,7 @@ import {
   checkIsFormEditor,
   checkIsSuperAdmin,
 } from "@/utils/checkIsRoleExist";
+import { fetcherGet } from "@/utils/fetcher";
 import { signOut } from "@/utils/signOut";
 
 export const Header = () => {
@@ -137,10 +140,11 @@ export const Header = () => {
     checkIsBehavioralStandardsSigned(roleList);
 
   // On-playa only: force-redirect signed-in volunteers who haven't yet
-  // signed the behavioral standards agreement to the BS page before
-  // they can use the rest of the app. Off-playa deployments (Okta-only,
+  // signed the behavioral standards agreement to this year's form (the open
+  // one that gives the role; none open = no gate) before they can use the rest
+  // of the app. Off-playa deployments (Okta-only,
   // NEXT_PUBLIC_PIN_ENABLED=false) leave them on whatever page they
-  // landed on — the BS page is still accessible via /info if they want
+  // landed on — the form is on their checklist if they want
   // to sign it. Per @mbhewitt 2026-05-24: on-playa walk-ups still need
   // the gate; off-playa it's friction we don't want.
   // Build flag OR a provisioned tablet — a cloud/prod tablet gets the on-playa
@@ -150,23 +154,21 @@ export const Header = () => {
     process.env.NEXT_PUBLIC_PIN_ENABLED !== "false" ||
     isProvisionedTablet === true;
 
+  const mustSign = isOnPlaya && isAuthenticated && !isBehavioralStandardsSigned;
+  const { data: openForms } = useSWR<IForm[]>(
+    mustSign ? "/api/forms" : null,
+    fetcherGet
+  );
+  // the newest year's, in case last year's was left open
+  const agreementId = openForms
+    ?.filter((f) => f.grantRoleId === ROLE_BEHAVIORAL_STANDARDS_ID)
+    .sort((x, y) => y.year - x.year)[0]?.formId;
+
   useEffect(() => {
-    if (
-      isOnPlaya &&
-      isAuthenticated &&
-      !isBehavioralStandardsSigned &&
-      !pathname?.includes("behavioral-standards")
-    ) {
-      router.push(`/roles/behavioral-standards/${shiftboardId}`);
+    if (mustSign && agreementId && pathname !== `/forms/${agreementId}`) {
+      router.push(`/forms/${agreementId}`);
     }
-  }, [
-    isOnPlaya,
-    isAuthenticated,
-    isBehavioralStandardsSigned,
-    pathname,
-    router,
-    shiftboardId,
-  ]);
+  }, [agreementId, mustSign, pathname, router]);
 
   // logic
   // ------------------------------------------------------------
