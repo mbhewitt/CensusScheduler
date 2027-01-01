@@ -15,13 +15,16 @@ import { withAuth, type ApiHandlerWithSession } from "@/lib/withAuth";
 // /api/drafts; a write is only taken as the publish of a draft (the publish
 // header), and FormEditors publish (Mew 2026-11-29). `permission` (#940):
 // holding it also allows the write, and the publish (e.g. ShiftEditor).
+// `guardReads` (#869): reading needs the same right as writing, for setup data
+// that lists shifts before they open.
 export function withWriteGuard(
   handler: ApiHandlerWithSession,
   level: "admin" | "superadmin",
   {
     draft = false,
+    guardReads = false,
     permission,
-  }: { draft?: boolean; permission?: Permission } = {}
+  }: { draft?: boolean; guardReads?: boolean; permission?: Permission } = {}
 ) {
   return withAuth(async (req, res, session) => {
     const held = () =>
@@ -33,6 +36,16 @@ export function withWriteGuard(
     const publish =
       req.headers[PUBLISH_HEADER] ||
       extractActingAsToken(req.headers.authorization);
+    if (
+      guardReads &&
+      req.method === "GET" &&
+      !(await isSuperAdmin(session.shiftboardId)) &&
+      !(await held())
+    ) {
+      return res
+        .status(403)
+        .json({ statusCode: 403, message: "Shift setup access required" });
+    }
     if (draft && publish && req.method !== "GET") {
       if (!(await isFormEditor(session.shiftboardId)) && !(await held())) {
         return res

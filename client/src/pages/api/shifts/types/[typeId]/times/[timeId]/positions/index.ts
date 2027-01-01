@@ -2,7 +2,7 @@ import { RowDataPacket } from "mysql2";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 import type { IResShiftTypeTimePositionItem } from "@/components/types/shifts/types";
-import { withAuth } from "@/lib/withAuth";
+import { withWriteGuard } from "@/lib/withWriteGuard";
 import { pool } from "lib/database";
 
 const shiftTypeTimePositions = async (
@@ -61,4 +61,7 @@ const shiftTypeTimePositions = async (
   }
 };
 
-export default withAuth(shiftTypeTimePositions);
+export default withWriteGuard(shiftTypeTimePositions, "superadmin", {
+  guardReads: true,
+  permission: "shift_setup:update",
+});

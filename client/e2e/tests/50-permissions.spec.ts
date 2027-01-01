@@ -194,7 +194,7 @@ test.describe("Permissions (#940)", () => {
     );
   });
 
-  test("ShiftEditor saves shift drafts, nothing else", async () => {
+  test("ShiftEditor reads shift setup and saves drafts, nothing else", async () => {
     const api = await as(OTHER.shiftboardId);
     const draft = (path: string) =>
       api.post("/api/drafts", {
@@ -206,8 +206,20 @@ test.describe("Permissions (#940)", () => {
         }),
       });
     const path = `/api/shifts/types/${S.shiftNameId}/times/${S.shiftTimesId}`;
+    // these list shifts that aren't open yet (#869)
+    const reads = () =>
+      Promise.all(
+        [
+          `/api/shifts/types/${S.shiftNameId}`,
+          `/api/shifts/types/${S.shiftNameId}/positions/${S.positionTypeId}/times`,
+          `/api/shifts/types/${S.shiftNameId}/times/${S.shiftTimesId}/positions`,
+          "/api/dates/1/shift-times",
+        ].map(async (url) => (await api.get(url)).status())
+      );
+    expect(await reads()).toEqual([403, 403, 403, 403]);
     expect((await draft(path)).status()).toBe(403);
     await assignRole(OTHER.shiftboardId, SHIFT_EDITOR_ROLE);
+    expect(await reads()).toEqual([200, 200, 200, 200]);
     const me = await (await api.get("/api/permissions/me")).json();
     expect(me.permissions).toContain("shift_setup:update");
     expect((await draft(path)).status()).toBe(201);
