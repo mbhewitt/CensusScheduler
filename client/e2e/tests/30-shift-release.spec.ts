@@ -5,9 +5,14 @@ import {
   closePool,
   getPool,
   insertFullShift,
+  deleteVolunteerShift,
   insertVolunteer,
+  insertVolunteerShift,
 } from "../helpers/db";
-import { buildSessionCookieHeader } from "../helpers/session";
+import {
+  buildSessionCookieHeader,
+  buildSessionCookieValue,
+} from "../helpers/session";
 import { FUTURE_SHIFT, makeTestVolunteer } from "../fixtures/test-data";
 
 // #869: shifts on/after a release row's embargo_from are hidden from
@@ -40,6 +45,9 @@ const shifts = async (request: APIRequestContext, id: number) =>
   (await (
     await request.get("/api/shifts?filter=all", { headers: as(id) })
   ).json()) as { id: number; embargoedUntil: string | null }[];
+// the page for one shift, which old links open directly
+const shiftPage = (request: APIRequestContext, id: number, timeId: number) =>
+  request.get(`/api/shifts/${timeId}/volunteers`, { headers: as(id) });
 const setRelease = async (releaseAt: string) => {
   await getPool().execute("DELETE FROM op_shift_release");
   await getPool().execute(
@@ -67,7 +75,9 @@ test.describe("shift release embargo (#869)", () => {
   }) => {
     await setRelease("2099-12-31 09:00:00");
     const mine = await shifts(request, volunteer.shiftboardId);
-    expect(mine.find((s) => s.id === FUTURE_SHIFT.shiftTimesId)).toBeUndefined();
+    expect(
+      mine.find((s) => s.id === FUTURE_SHIFT.shiftTimesId)
+    ).toBeUndefined();
     expect(mine.find((s) => s.id === MEETING.shiftTimesId)).toBeTruthy();
 
     const admins = await shifts(request, ADMIN);
@@ -89,6 +99,41 @@ test.describe("shift release embargo (#869)", () => {
     expect(blockers.map((b: { code: string }) => b.code)).toContain(
       "embargoed"
     );
+  });
+
+  test("before release: an old link shows one shift only to admins and whoever is on it", async ({
+    baseURL,
+    context,
+    page,
+    request,
+  }) => {
+    await setRelease("2099-12-31 09:00:00");
+    const me = volunteer.shiftboardId;
+    const id = FUTURE_SHIFT.shiftTimesId;
+    const hidden = await shiftPage(request, me, id);
+    expect(hidden.status()).toBe(404);
+    expect(await hidden.text()).not.toContain(FUTURE_SHIFT.shiftName);
+    expect((await shiftPage(request, me, MEETING.shiftTimesId)).status()).toBe(
+      200
+    );
+    expect((await shiftPage(request, ADMIN, id)).status()).toBe(200);
+
+    // the page says when it opens instead of "something went wrong"
+    await context.addCookies([
+      {
+        name: "census-session",
+        value: buildSessionCookieValue(me),
+        url: baseURL!,
+      },
+    ]);
+    await page.goto(`/shifts/${id}/volunteers`);
+    await expect(
+      page.getByText("This shift opens on 2099-12-31 09:00 (Pacific).")
+    ).toBeVisible();
+
+    await insertVolunteerShift(me, FUTURE_SHIFT.timePositionId);
+    expect((await shiftPage(request, me, id)).status()).toBe(200);
+    await deleteVolunteerShift(me, FUTURE_SHIFT.timePositionId);
   });
 
   test("after release: visible to volunteers", async ({ request }) => {
@@ -113,8 +158,9 @@ test.describe("shift release embargo (#869)", () => {
       ).status()
     ).toBe(403);
     expect(
-      (await request.post("/api/shift-release", { headers: as(ADMIN), data }))
-        .status()
+      (
+        await request.post("/api/shift-release", { headers: as(ADMIN), data })
+      ).status()
     ).toBe(201);
   });
 
