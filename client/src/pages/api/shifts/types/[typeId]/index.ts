@@ -702,5 +702,6 @@ const shiftTypeUpdate = async (
 // Super admin only, like the setup pages' AuthGate (#535, #687).
 export default withWriteGuard(shiftTypeUpdate, "superadmin", {
   draft: true,
+  guardReads: true,
   permission: "shift_setup:update",
 });

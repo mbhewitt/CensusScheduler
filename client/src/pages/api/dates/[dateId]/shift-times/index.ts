@@ -2,7 +2,7 @@ import { RowDataPacket } from "mysql2";
 import { NextApiRequest, NextApiResponse } from "next";
 
 import type { IResDateShiftTimeRowItem } from "@/components/types/dates/shift-times";
-import { withAuth } from "@/lib/withAuth";
+import { withWriteGuard } from "@/lib/withWriteGuard";
 import { pool } from "lib/database";
 
 const calendar = async (req: NextApiRequest, res: NextApiResponse) => {
@@ -53,4 +53,7 @@ const calendar = async (req: NextApiRequest, res: NextApiResponse) => {
   }
 };
 
-export default withAuth(calendar);
+export default withWriteGuard(calendar, "superadmin", {
+  guardReads: true,
+  permission: "shift_setup:update",
+});
