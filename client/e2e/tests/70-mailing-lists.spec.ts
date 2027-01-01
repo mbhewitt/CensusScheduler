@@ -174,7 +174,18 @@ test.describe("Mailing list checkboxes", () => {
         value: buildSessionCookieValue(ada.shiftboardId),
       },
     ]);
-    await page.goto(`/volunteers/${ada.shiftboardId}/info`);
+    // the last hop of an Okta sign-in: the page keeps who it is in localStorage
+    const account = JSON.stringify({
+      playaName: ada.playaName,
+      roleList: [],
+      shiftboardId: ada.shiftboardId,
+      worldName: ada.worldName,
+    });
+    const info = `/volunteers/${ada.shiftboardId}/info`;
+    await page.goto(
+      `/auth/complete?${new URLSearchParams({ data: account, returnTo: info })}`
+    );
+    await page.waitForURL(`**${info}`);
     const box = page.getByLabel("Join the Data Nerds mailing list");
     await expect(box).not.toBeChecked();
     await box.click();
