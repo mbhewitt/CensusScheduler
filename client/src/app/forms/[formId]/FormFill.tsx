@@ -24,8 +24,9 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { useRouter } from "next/navigation";
 import { useSnackbar } from "notistack";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import useSWR from "swr";
 
 import { ErrorPage } from "@/components/general/ErrorPage";
@@ -37,6 +38,7 @@ import {
 import { Loading } from "@/components/general/Loading";
 import { SnackbarText } from "@/components/general/SnackbarText";
 import { Hero } from "@/components/layout/Hero";
+import { SESSION_ROLE_ITEM_ADD } from "@/constants";
 import {
   choicesOf,
   type FormAnswers,
@@ -45,6 +47,7 @@ import {
   isShown,
   OTHER,
 } from "@/lib/forms";
+import { SessionContext } from "@/state/session/context";
 import { fetcherGet, fetcherTrigger } from "@/utils/fetcher";
 
 // The label's first line is the question, in bold; lines after it (camping's
@@ -252,6 +255,13 @@ export const FormFill = ({ formId }: { formId: number }) => {
     form: IForm;
     hiddenQuestionIds: string[];
   }>(`/api/forms/${formId}`, fetcherGet);
+  const {
+    sessionDispatch,
+    sessionState: {
+      user: { roleList, shiftboardId },
+    },
+  } = useContext(SessionContext);
+  const router = useRouter();
   const { enqueueSnackbar } = useSnackbar();
   const [answers, setAnswers] = useState<FormAnswers>({});
   const [isSaving, setIsSaving] = useState(false);
@@ -281,6 +291,20 @@ export const FormFill = ({ formId }: { formId: number }) => {
           variant: "success",
         }
       );
+      if (form.grantRoleId) {
+        // this page has to know about the new role too: tablets keep people on
+        // the Behavioral Standards until they have signed
+        if (!roleList.some(({ id }) => id === form.grantRoleId)) {
+          const { id, name } = await fetcherGet(
+            `/api/roles/${form.grantRoleId}`
+          );
+          sessionDispatch({
+            payload: { id, name },
+            type: SESSION_ROLE_ITEM_ADD,
+          });
+        }
+        router.push(`/volunteers/${shiftboardId}/info`);
+      }
     } catch (err) {
       enqueueSnackbar(<SnackbarText>{(err as Error).message}</SnackbarText>, {
         variant: "error",

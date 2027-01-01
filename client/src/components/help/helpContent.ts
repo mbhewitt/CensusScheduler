@@ -193,13 +193,13 @@ export const helpChecklistPage: IHelpPage = {
       ],
     },
     {
-      heading: "Review and sign the Behavioral Standards Agreement",
+      heading: "Behavioral Standards Agreement",
       intro:
-        "Always on your checklist. It checks off once you have signed the agreement. All volunteers must sign before taking part.",
+        "On your checklist once this year\u2019s agreement is open. It checks off when you have signed. All volunteers must sign each year before taking part.",
       items: [
         {
-          name: "Review and sign the Behavioral Standards Agreement",
-          text: "Opens the agreement for you to read. At the bottom you can sign it, which checks this item off and takes you back to your checklist. If you decline instead, that is recorded and you are signed out. On the Census Lab tablets you will be sent to this page until you have signed.",
+          name: "Fill in Behavioral Standards Agreement",
+          text: "Opens the agreement for you to read. To sign, tick the box at the bottom and choose Submit. That checks this item off and takes you back to your checklist. If you can\u2019t agree to it, don\u2019t submit it; please talk to a Census lead or write to census@burningman.org. On the Census Lab tablets you will be sent to this page until you have signed.",
         },
       ],
     },

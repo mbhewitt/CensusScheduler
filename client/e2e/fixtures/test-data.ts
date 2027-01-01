@@ -192,8 +192,9 @@ export async function signInAs(
   // Submit
   await page.getByRole("button", { name: "Sign in" }).click();
 
-  // Wait for navigation away from sign-in
-  await page.waitForURL(/\/volunteers\/\d+\/(info|account)/, {
+  // Wait for navigation away from sign-in (an unsigned volunteer lands on the
+  // open Behavioral Standards form)
+  await page.waitForURL(/\/(volunteers\/\d+\/(info|account)|forms\/\d+)/, {
     timeout: 10_000,
   });
 }

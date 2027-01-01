@@ -3,8 +3,8 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 import { isFormEditor } from "@/lib/authz";
 import { emailText } from "@/lib/emailTemplates";
-import { sendFormInvites } from "@/lib/formInvites";
 import { FORM_COLS, parseBody, toForm } from "@/lib/formsDb";
+import { giveRole } from "@/lib/giveRole";
 import { withAuth } from "@/lib/withAuth";
 import { pool } from "lib/database";
 import { enqueueEmail } from "lib/mail";
@@ -79,22 +79,7 @@ const decisions = async (
       WHERE shiftboard_id = ? AND role_id IN (?) AND remove_role = false`,
       [by, who, others]
     );
-  if (option?.roleId) {
-    const [upd] = await pool.query(
-      `UPDATE op_volunteer_roles
-      SET changed_by = ?, add_role = true, remove_role = false
-      WHERE shiftboard_id = ? AND role_id = ?`,
-      [by, who, option.roleId]
-    );
-    if (!(upd as { affectedRows: number }).affectedRows)
-      await pool.query(
-        `INSERT INTO op_volunteer_roles
-          (changed_by, add_role, remove_role, role_id, shiftboard_id)
-        VALUES (?, true, false, ?, ?)`,
-        [by, option.roleId, who]
-      );
-    await sendFormInvites({ roleId: option.roleId, shiftboardId: who });
-  }
+  if (option?.roleId) await giveRole(who, option.roleId, by);
 
   if (option?.email && person[0].email) {
     const category = `form-decision:${formId}:${decision.key}:${option.value}`;

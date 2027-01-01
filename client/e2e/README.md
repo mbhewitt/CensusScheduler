@@ -88,7 +88,7 @@ TEST_MYSQL_HOST=localhost TEST_MYSQL_DATABASE=census_test npm run test:e2e
 | 11 | admin-shift-types | Shift type management |
 | 12 | admin-shift-positions | Shift position management |
 | 13 | volunteer-removal-from-shift | Removing volunteers from shifts |
-| 14 | behavioral-standards | Behavioral standards feature |
+| 14 | behavioral-standards | The yearly agreement form and the role it gives |
 | 15 | reports-page | Reports page functionality |
 | 16 | help-page | Help page content |
 | 17 | doodle | Doodle/poll feature |
