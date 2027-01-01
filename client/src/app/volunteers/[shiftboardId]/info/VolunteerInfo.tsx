@@ -5,8 +5,6 @@ import {
   CheckBoxOutlineBlank as CheckBoxOutlineBlankIcon,
   Download as DownloadIcon,
   ExpandMore as ExpandMoreIcon,
-  Link as LinkIcon,
-  LinkOff as LinkOffIcon,
   LockReset as LockResetIcon,
   OpenInNew as OpenInNewIcon,
   RateReview as RateReviewIcon,
@@ -64,6 +62,7 @@ import { Hero } from "@/components/layout/Hero";
 import type { IResVolunteerInfo } from "@/components/types/volunteer-info";
 import type { IResRoleRowItem } from "@/components/types/roles";
 import type { IForm } from "@/lib/forms";
+import type { TMailingList } from "@/lib/mailingLists";
 import type {
   IResVolunteerAccount,
   IResVolunteerRoleItem,
@@ -357,6 +356,34 @@ export const VolunteerInfo = ({
     [triggerEmailPreference, mutate, enqueueSnackbar]
   );
 
+  const handleMailingListChange = useCallback(
+    async (list: TMailingList, wants: boolean) => {
+      try {
+        await triggerEmailPreference({
+          body: { list, wants },
+          method: "POST",
+        });
+        mutate();
+        enqueueSnackbar(
+          <SnackbarText>
+            Mailing list choice <strong>saved</strong>
+          </SnackbarText>,
+          { variant: "success" }
+        );
+      } catch (error) {
+        if (error instanceof Error) {
+          enqueueSnackbar(
+            <SnackbarText>
+              <strong>{error.message}</strong>
+            </SnackbarText>,
+            { persist: true, variant: "error" }
+          );
+        }
+      }
+    },
+    [triggerEmailPreference, mutate, enqueueSnackbar]
+  );
+
   const handleLocationChange = useCallback(
     async (location: string) => {
       try {
@@ -495,6 +522,7 @@ export const VolunteerInfo = ({
     dates,
     emailUnsubscribed,
     hasPasscode,
+    mailingLists,
     roles,
     roleThresholds,
     sapStatus,
@@ -1127,52 +1155,6 @@ export const VolunteerInfo = ({
     checklistItems.unshift(welcomeItem);
   }
 
-  // Connect Discord (optional): Discord's own sign-in proves the account is
-  // theirs, then pumpkin and other Census Discord helpers can recognize them.
-  // Self connects; self or admin can disconnect. Hidden on playa, where
-  // Discord's sign-in has no internet.
-  if (!isOnPlaya && accountData) {
-    const isDiscordLinked = Boolean(accountData.isDiscordLinked);
-    checklistItems.push({
-      id: "discord",
-      label: isDiscordLinked
-        ? "Discord \u2014 Connected"
-        : "Connect your Discord account (optional)",
-      done: isDiscordLinked,
-      content: isDiscordLinked ? (
-        <Box>
-          <Typography sx={{ mb: 1 }}>
-            Your Discord account is connected.
-          </Typography>
-          <Button
-            onClick={handleDiscordDisconnect}
-            startIcon={<LinkOffIcon />}
-            type="button"
-            variant="outlined"
-          >
-            Disconnect Discord
-          </Button>
-        </Box>
-      ) : (
-        <Box>
-          <Typography sx={{ mb: 1 }}>
-            Already on the Census Discord? Connect your account so Census can
-            recognize you there.
-          </Typography>
-          {isSelfView && (
-            <Button
-              href="/api/auth/discord"
-              startIcon={<LinkIcon />}
-              variant="contained"
-            >
-              Connect Discord
-            </Button>
-          )}
-        </Box>
-      ),
-    });
-  }
-
   // #469 / #850: items the content calendar holds back until release
   const shownItems = checklistItems.filter(
     (item) => !hiddenItems?.includes(item.id)
@@ -1753,7 +1735,14 @@ export const VolunteerInfo = ({
               on-playa too (#643, #630). */}
           <Grid size={{ xs: 12, md: 4 }}>
             <LifetimeStats shiftboardId={shiftboardId} />
-            <GetInvolved />
+            <GetInvolved
+              email={volunteer.email}
+              isDiscordLinked={accountData?.isDiscordLinked}
+              isSelfView={isSelfView}
+              mailingLists={mailingLists}
+              onDiscordDisconnect={handleDiscordDisconnect}
+              onListChange={handleMailingListChange}
+            />
           </Grid>
         </Grid>
       </Container>

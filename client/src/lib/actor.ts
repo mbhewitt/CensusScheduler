@@ -44,6 +44,7 @@ export const SYSTEM_ACTORS = {
   "discord-roles": -3,
   "email-queue": -2,
   "hand-fix": -9,
+  "mailing-lists": -4,
   "reconcile-id": -1,
 } as const;
 const SYSTEM_NAMES: Record<number, string> = Object.fromEntries(
