@@ -161,7 +161,7 @@ const SECTIONS: HelpSection[] = [
       },
       {
         label: "Self-signing up (Add shift)",
-        text: "Tap Add shift on your Account page. Browse or filter the Shifts schedule (open shifts show their Filled count in bold pink). Select a shift row, choose an available position, and tap Add this shift.",
+        text: "Tap Add shift on your Account page. Browse or filter the Shifts schedule (open shifts show their Filled count in bold pink). Select a shift row, choose an available position, and tap Add this shift. On-playa shifts usually open in mid-June, and we email everyone when they do; until then the Shifts page says so.",
       },
       {
         label: "Removing yourself",

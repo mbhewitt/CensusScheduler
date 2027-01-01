@@ -57,6 +57,9 @@ const setRelease = async (releaseAt: string) => {
 };
 
 test.describe("shift release embargo (#869)", () => {
+  // the on-device copy of the list (sw.js) would show one person's to the next
+  test.use({ serviceWorkers: "block" });
+
   test.beforeAll(async () => {
     await cleanupAllTestData();
     await insertFullShift(FUTURE_SHIFT);
@@ -118,7 +121,7 @@ test.describe("shift release embargo (#869)", () => {
     );
     expect((await shiftPage(request, ADMIN, id)).status()).toBe(200);
 
-    // the page says when it opens instead of "something went wrong"
+    // the page says it isn't open yet instead of "something went wrong"
     await context.addCookies([
       {
         name: "census-session",
@@ -127,9 +130,46 @@ test.describe("shift release embargo (#869)", () => {
       },
     ]);
     await page.goto(`/shifts/${id}/volunteers`);
+    await expect(page.getByText("This shift isn't open yet.")).toBeVisible();
+    // #1223: no exact date anywhere a volunteer looks
+    expect(await hidden.text()).not.toContain("2099");
+
+    // the list says so too, and the meeting is still there to sign up for
+    const note = page.getByText("On-playa shifts usually open in mid-June.");
+    const label = page.getByText("Not open yet");
+    // (web app only: run with NEXT_PUBLIC_PIN_ENABLED=false to check that side)
+    const isTabletBuild = process.env.NEXT_PUBLIC_PIN_ENABLED !== "false";
+    await page.goto("/shifts");
+    await expect(page.getByText("Unavailable", { exact: true })).toBeVisible();
+    if (isTabletBuild) await expect(note).toHaveCount(0);
+    else {
+      await expect(note).toBeVisible();
+      await expect(page.getByText(MEETING.shiftName)).toBeVisible();
+    }
+    await expect(label).toHaveCount(0);
+
+    // admins see the shift, labelled
+    await context.addCookies([
+      {
+        name: "census-session",
+        value: buildSessionCookieValue(ADMIN),
+        url: baseURL!,
+      },
+    ]);
+    await page.goto("/shifts");
     await expect(
-      page.getByText("This shift opens on 2099-12-31 09:00 (Pacific).")
+      page.locator(`a[href="/shifts/${id}/volunteers"]`)
+    ).toContainText("Not open yet");
+
+    // once they open, the note and the label go away
+    await setRelease("2001-01-01 09:00:00");
+    await page.goto("/shifts");
+    await expect(
+      page.locator(`a[href="/shifts/${id}/volunteers"]`)
     ).toBeVisible();
+    await expect(note).toHaveCount(0);
+    await expect(label).toHaveCount(0);
+    await setRelease("2099-12-31 09:00:00");
 
     await insertVolunteerShift(me, FUTURE_SHIFT.timePositionId);
     expect((await shiftPage(request, me, id)).status()).toBe(200);

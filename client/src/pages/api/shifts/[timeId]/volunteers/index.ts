@@ -185,7 +185,8 @@ const shiftVolunteers = async (
       ) {
         return res.status(404).json({
           statusCode: 404,
-          message: `This shift opens on ${String(resShiftPositionFirst.embargoed_until).slice(0, 16)} (Pacific).`,
+          message:
+            "This shift isn't open yet. We'll email everyone when shifts open.",
         });
       }
       const resShiftPositionList = dbShiftPositionList.map(

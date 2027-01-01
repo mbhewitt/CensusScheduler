@@ -234,7 +234,8 @@ export async function checkShiftAdd(
   if (position.embargoed_until) {
     findings.push({
       code: "embargoed",
-      message: `These shifts open for sign-up on ${String(position.embargoed_until).slice(0, 16)} (Pacific).`,
+      message:
+        "These shifts aren't open for sign-up yet. We'll email everyone when they are.",
     });
   }
   if (position.publish_closed) {
