@@ -18,9 +18,10 @@ import { useIsOnPlaya } from "@/hooks/useIsOnPlaya";
 import type { TMailingList } from "@/lib/mailingLists";
 
 // "Optional: Get more involved with Census" sidebar on the account/info page.
-// Not checklist items: these are optional, open-ended ways to stay connected.
+// These are optional, open-ended ways to stay connected.
 // Mew 2026-12-31: the two Google lists are checkboxes (etl/list_optins.py makes
 // the real lists match), and connecting Discord sits with the server invite.
+// Discord is a checklist item too.
 //
 // #643: these links are dead on the offline on-playa tablets. Rather than
 // hide the section there (its previous behavior), OfflineLink turns each into
@@ -44,6 +45,8 @@ interface IGetInvolvedProps {
   onDiscordDisconnect: () => void;
   onListChange: (list: TMailingList, wants: boolean) => void;
 }
+
+export const DISCORD_INVITE = "https://discord.gg/BAzSsh4P9g";
 
 // Order per Chipper 2026-07-05: Hive first, Discord last.
 const ITEMS: IGetInvolvedItem[] = [
@@ -79,7 +82,7 @@ const ITEMS: IGetInvolvedItem[] = [
     description:
       "Connect with the Census community to see what we’re up to all year long.",
     linkLabel: "Join the Census server",
-    href: "https://discord.gg/BAzSsh4P9g",
+    href: DISCORD_INVITE,
   },
 ];
 
@@ -90,6 +93,50 @@ const listStatus = (email: string, onList: boolean, wants: boolean) => {
   if (onList) return `Taking ${email} off. This takes a few minutes.`;
   return `Uses your account email, ${email}`;
 };
+
+// Discord's own sign-in proves the account is theirs, so the Census helpers
+// there can recognize them. Self connects; self or an admin disconnects.
+// Needs the internet, so callers leave it out on tablets.
+export const DiscordConnect = ({
+  isDiscordLinked,
+  isSelfView,
+  onDiscordDisconnect,
+}: Pick<
+  IGetInvolvedProps,
+  "isDiscordLinked" | "isSelfView" | "onDiscordDisconnect"
+>) => (
+  <>
+    {isDiscordLinked && (
+      <Box sx={{ mt: 1 }}>
+        <Typography variant="body2">Discord account connected.</Typography>
+        <Button
+          onClick={onDiscordDisconnect}
+          size="small"
+          startIcon={<LinkOffIcon />}
+          type="button"
+        >
+          Disconnect Discord
+        </Button>
+      </Box>
+    )}
+    {isSelfView && isDiscordLinked === false && (
+      <Box sx={{ mt: 1 }}>
+        <Typography sx={{ mb: 1 }} variant="body2">
+          Already on the server? Connect your account so Census can recognize
+          you there.
+        </Typography>
+        <Button
+          href="/api/auth/discord"
+          size="small"
+          startIcon={<LinkIcon />}
+          variant="outlined"
+        >
+          Connect my Discord account
+        </Button>
+      </Box>
+    )}
+  </>
+);
 
 export const GetInvolved = ({
   email,
@@ -180,43 +227,13 @@ export const GetInvolved = ({
                   }}
                 />
               )}
-              {/* Discord's own sign-in proves the account is theirs, so the
-                  Census helpers there can recognize them. Self connects; self
-                  or an admin disconnects. */}
-              {item.key === "discord" && isOffPlaya && isDiscordLinked && (
-                <Box sx={{ mt: 1 }}>
-                  <Typography variant="body2">
-                    Discord account connected.
-                  </Typography>
-                  <Button
-                    onClick={onDiscordDisconnect}
-                    size="small"
-                    startIcon={<LinkOffIcon />}
-                    type="button"
-                  >
-                    Disconnect Discord
-                  </Button>
-                </Box>
+              {item.key === "discord" && isOffPlaya && (
+                <DiscordConnect
+                  isDiscordLinked={isDiscordLinked}
+                  isSelfView={isSelfView}
+                  onDiscordDisconnect={onDiscordDisconnect}
+                />
               )}
-              {item.key === "discord" &&
-                isOffPlaya &&
-                isSelfView &&
-                isDiscordLinked === false && (
-                  <Box sx={{ mt: 1 }}>
-                    <Typography sx={{ mb: 1 }} variant="body2">
-                      Already on the server? Connect your account so Census can
-                      recognize you there.
-                    </Typography>
-                    <Button
-                      href="/api/auth/discord"
-                      size="small"
-                      startIcon={<LinkIcon />}
-                      variant="outlined"
-                    >
-                      Connect my Discord account
-                    </Button>
-                  </Box>
-                )}
             </Box>
           ))}
         </Stack>

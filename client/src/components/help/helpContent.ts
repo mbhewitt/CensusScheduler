@@ -305,9 +305,28 @@ export const helpChecklistPage: IHelpPage = {
       ],
     },
     {
+      heading: "Join the Census Discord and connect your account (optional)",
+      intro:
+        'Appears only when you are not on the tablets, since the sign-in needs the internet. It is optional. Once you connect, the heading changes to "Discord — Connected" and the item is checked off. The same steps are in the "Get more involved with Census" panel.',
+      items: [
+        {
+          name: "Join the Census server",
+          text: "Opens an invitation in Discord, where you confirm it.",
+        },
+        {
+          name: "Connect my Discord account",
+          text: "Sends you to Discord to sign in with your own Discord account. When you come back, Census knows which Discord account is yours, so Census helpers on the Census Discord can recognize you. It does not post anything for you.",
+        },
+        {
+          name: "Disconnect Discord",
+          text: "Appears once connected. It removes the link between your Discord account and your Census account. You can reconnect later.",
+        },
+      ],
+    },
+    {
       heading: "Get more involved with Census",
       intro:
-        "A side panel (below the checklist on a phone) with optional ways to stay connected all year. These are not checklist items. Links open in a new tab. On the Census Lab tablets, everything here is a link that we can email you to open later.",
+        "A side panel (below the checklist on a phone) with optional ways to stay connected all year. Links open in a new tab. On the Census Lab tablets, everything here is a link that we can email you to open later.",
       items: [
         {
           name: "Explore the Census Community on Hive",
@@ -323,15 +342,7 @@ export const helpChecklistPage: IHelpPage = {
         },
         {
           name: "Join the Census Discord",
-          text: 'See what the Census community is up to all year. "Join the Census server" opens an invitation in Discord, where you confirm it.',
-        },
-        {
-          name: "Connect my Discord account",
-          text: "Sends you to Discord to sign in with your own Discord account. When you come back, Census knows which Discord account is yours, so Census helpers on the Census Discord can recognize you. It does not post anything for you.",
-        },
-        {
-          name: "Disconnect Discord",
-          text: "Appears once connected. It removes the link between your Discord account and your Census account. You can reconnect later.",
+          text: "See what the Census community is up to all year. You can join the server and connect your Discord account here, the same way as on the checklist.",
         },
       ],
     },

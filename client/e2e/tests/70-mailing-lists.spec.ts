@@ -202,13 +202,17 @@ test.describe("Mailing list checkboxes", () => {
       page.getByLabel("Join the year-round mailing list")
     ).not.toBeChecked();
 
-    // Discord: both steps are in this box, and no longer on the checklist
+    // Discord: both steps are in this box and on the checklist
     await expect(
-      page.getByRole("link", { name: "Join the Census server" })
+      page.getByText("Join the Census Discord and connect your account")
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Connect my Discord account" })
-    ).toHaveAttribute("href", "/api/auth/discord");
-    await expect(page.getByText(/Connect your Discord account/)).toHaveCount(0);
+      page.getByRole("link", { name: "Join the Census server" })
+    ).toHaveCount(2);
+    const connect = page.getByRole("link", {
+      name: "Connect my Discord account",
+    });
+    await expect(connect).toHaveCount(2);
+    await expect(connect.first()).toHaveAttribute("href", "/api/auth/discord");
   });
 });

@@ -50,7 +50,11 @@ import { Refresher } from "@/app/training/Refresher";
 import { PasscodeDialogUpdate } from "@/app/volunteers/[shiftboardId]/account/PasscodeDialogUpdate";
 import { PasscodeReveal } from "@/app/volunteers/[shiftboardId]/account/PasscodeReveal";
 import { VolunteerShifts } from "@/app/volunteers/[shiftboardId]/account/VolunteerShifts";
-import { GetInvolved } from "@/app/volunteers/[shiftboardId]/info/GetInvolved";
+import {
+  DISCORD_INVITE,
+  DiscordConnect,
+  GetInvolved,
+} from "@/app/volunteers/[shiftboardId]/info/GetInvolved";
 import { LifetimeStats } from "@/app/volunteers/[shiftboardId]/info/LifetimeStats";
 import { OfflineLink } from "@/components/general/OfflineLink";
 import { BreadcrumbsNav } from "@/components/general/BreadcrumbsNav";
@@ -1153,6 +1157,34 @@ export const VolunteerInfo = ({
   if (welcomeIdx > 0) {
     const [welcomeItem] = checklistItems.splice(welcomeIdx, 1);
     checklistItems.unshift(welcomeItem);
+  }
+
+  // Discord (optional): join the server and connect the account, the same two
+  // steps as in the Get more involved card. Hidden on playa, where Discord's
+  // sign-in has no internet.
+  if (!isOnPlaya && accountData) {
+    const isDiscordLinked = Boolean(accountData.isDiscordLinked);
+    checklistItems.push({
+      id: "discord",
+      label: isDiscordLinked
+        ? "Discord \u2014 Connected"
+        : "Join the Census Discord and connect your account (optional)",
+      done: isDiscordLinked,
+      content: (
+        <Box>
+          <OfflineLink
+            asMuiLink
+            href={DISCORD_INVITE}
+            label="Join the Census server"
+          />
+          <DiscordConnect
+            isDiscordLinked={isDiscordLinked}
+            isSelfView={isSelfView}
+            onDiscordDisconnect={handleDiscordDisconnect}
+          />
+        </Box>
+      ),
+    });
   }
 
   // #469 / #850: items the content calendar holds back until release
