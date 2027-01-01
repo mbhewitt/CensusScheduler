@@ -36,8 +36,9 @@ const publishedCard = async (slug: string) => {
 };
 
 const TrainingCoursePage = async ({ params }: ITrainingCoursePageProps) => {
-  // Public everywhere now (per Chipper 2026-08-29). The completion step
-  // (/training/confirmation/[code]) stays gated to credit a signed-in volunteer.
+  // Who may read training is decided in the middleware (lib/trainingAccess).
+  // This HTML must not name who is signed in: the browser keeps a copy of it for
+  // reading offline, and Lab tablets are shared (PocketCard, public/sw.js).
   const { slug } = await params;
   const course = await getCourse(slug);
 

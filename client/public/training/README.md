@@ -264,6 +264,10 @@ Because the files live in `public/`, a plain `fetch("/training/index.json")`
 works offline. For a fully static build you can instead import the JSON directly
 so it is bundled at build time.
 
+Off-playa everything under `/training`, files included, needs sign-in
+(`client/src/lib/trainingAccess.ts`, checked in `middleware.ts`). On-playa builds
+and provisioned tablets read it without a session.
+
 ## Caveats
 
 - **Three course titles were truncated in Hive itself.** Hive stores space names

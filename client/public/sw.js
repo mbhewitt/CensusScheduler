@@ -25,10 +25,11 @@ function isShiftRead(request, url) {
   return url.pathname === "/api/shifts";
 }
 
-// Training pocket cards (#954): keep a signed-out copy of each course page the
-// device has opened, so its card can be read with no connection. Only the
-// cookie-less request PocketCard makes is stored (nobody's name stays on a
-// shared tablet); it is served only when the network fails.
+// Training pocket cards (#954): keep a copy of each course page the device has
+// opened, so its card can be read with no connection. Only the request
+// PocketCard makes is stored, never a page visit, and the page's HTML names
+// nobody, so no name stays on a shared tablet. A redirect is not stored: it is
+// the sign-in page (#992). The copy is served only when the network fails.
 const TRAINING_CACHE = "census-training-v1";
 
 function isCoursePage(request, url) {
@@ -44,7 +45,11 @@ async function coursePage(request, url) {
   const cache = await caches.open(TRAINING_CACHE);
   try {
     const response = await fetch(request);
-    if (request.credentials === "omit" && response.status === 200) {
+    if (
+      request.mode !== "navigate" &&
+      response.status === 200 &&
+      !response.redirected
+    ) {
       await cache.put(url.pathname, response.clone());
     }
     return response;

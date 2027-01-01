@@ -117,6 +117,10 @@ const SECTIONS: HelpSection[] = [
         label: "Finding your Training",
         text: "Sign in, open your Account page, and expand any incomplete Training checklist item. Your Account page shows the courses that apply to you. You can also browse all courses on the Training page.",
       },
+      {
+        label: "Training asks you to sign in",
+        text: "On your own phone or computer, Training opens after you sign in with your Burner Profile, and a link to a course brings you back to it once you have. On the pink tablets you can read the courses without signing in.",
+      },
     ],
   },
   {

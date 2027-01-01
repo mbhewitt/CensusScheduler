@@ -30,19 +30,24 @@ test.describe("Training pocket card", () => {
         page.getByRole("button", { name: /Sign in/ }).first()
       ).toBeHidden();
       const pdf = await page.pdf({ format: "Letter" });
-      expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+      expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(
+        1
+      );
     });
   }
 
-  // the copy is the signed-out one, saved under the plain path; serving it
-  // when there's no network is checked in tests/unit/swTraining.test.ts
+  // saved under the plain path; serving it when there's no network is checked in
+  // tests/unit/swTraining.test.ts, and keeping it signed in off-playa in spec 58
   test("the course page is kept for offline reading", async ({ page }) => {
     await page.goto("/training/random-sampling");
-    await page.waitForFunction(async () => {
-      const kept = await caches.match("/training/random-sampling", {
-        ignoreVary: true,
+    // not waitForFunction: it takes an async check's promise for a yes
+    const kept = () =>
+      page.evaluate(async () => {
+        const copy = await caches.match("/training/random-sampling", {
+          ignoreVary: true,
+        });
+        return (await copy?.text()) ?? "";
       });
-      return !!kept && (await kept.text()).includes("Who to call");
-    });
+    await expect.poll(kept).toContain("Who to call");
   });
 });
