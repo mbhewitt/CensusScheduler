@@ -1,3 +1,5 @@
+import type { TMailingList } from "@/lib/mailingLists";
+
 // volunteer info (VIP)
 // ------------------------------------------------------------
 
@@ -14,6 +16,10 @@ export interface IReqToggleProfileUpdated {
 }
 export interface IReqToggleEmailUnsubscribed {
   unsubscribed: boolean;
+}
+export interface IReqToggleMailingList {
+  list: TMailingList;
+  wants: boolean;
 }
 
 // response
@@ -91,6 +97,10 @@ export interface IResVolunteerInfo {
   welcomeComplete: boolean;
   behavioralStandardsSigned: boolean;
   emailUnsubscribed: boolean;
+  // Google lists they ticked, and whether they're on the real list yet
+  mailingLists: Partial<
+    Record<TMailingList, { onList: boolean; wants: boolean }>
+  >;
   // whether a passcode is set (never the passcode itself)
   hasPasscode: boolean;
 }
