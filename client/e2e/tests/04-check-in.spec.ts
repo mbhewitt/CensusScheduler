@@ -87,6 +87,12 @@ test.describe("Check-In", () => {
   test("should check out a previously checked-in volunteer", async ({
     page,
   }) => {
+    // Not left to the test above: a retry starts over with nobody checked in.
+    await getPool().query(
+      `UPDATE op_volunteer_shifts SET checked_in = 1
+      WHERE shiftboard_id = ? AND time_position_id = ?`,
+      [SHIFT_VOLUNTEER.shiftboardId, CURRENT_SHIFT.timePositionId]
+    );
     await signInAsBuiltinAdmin(page);
 
     await page.goto(`/shifts/${CURRENT_SHIFT.shiftTimesId}/volunteers`);

@@ -358,6 +358,12 @@ const volunteerInfo = async (
         [shiftboardId, ROLE_EMAIL_UNSUBSCRIBED_ID]
       );
       const emailUnsubscribed = dbUnsubRow.length > 0;
+      const [dbMailingLists] = await pool.query<RowDataPacket[]>(
+        `SELECT list, wants, on_list
+        FROM op_mailing_list
+        WHERE shiftboard_id=?`,
+        [shiftboardId]
+      );
 
       // build response
       const resVolunteerInfo: IResVolunteerInfo = {
@@ -402,6 +408,12 @@ const volunteerInfo = async (
         welcomeComplete,
         behavioralStandardsSigned,
         emailUnsubscribed,
+        mailingLists: Object.fromEntries(
+          dbMailingLists.map((m) => [
+            m.list,
+            { onList: Boolean(m.on_list), wants: Boolean(m.wants) },
+          ])
+        ),
         hasPasscode: Boolean(dbVolunteer.has_passcode),
       };
 

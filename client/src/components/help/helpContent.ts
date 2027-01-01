@@ -305,12 +305,16 @@ export const helpChecklistPage: IHelpPage = {
       ],
     },
     {
-      heading: "Connect your Discord account (optional)",
+      heading: "Join the Census Discord and connect your account (optional)",
       intro:
-        'Appears only when you are not on the tablets, since the sign-in needs the internet. It is optional. Once you connect, the heading changes to "Discord — Connected" and the item is checked off.',
+        'Appears only when you are not on the tablets, since the sign-in needs the internet. It is optional. Once you connect, the heading changes to "Discord — Connected" and the item is checked off. The same steps are in the "Get more involved with Census" panel.',
       items: [
         {
-          name: "Connect Discord",
+          name: "Join the Census server",
+          text: "Opens an invitation in Discord, where you confirm it.",
+        },
+        {
+          name: "Connect my Discord account",
           text: "Sends you to Discord to sign in with your own Discord account. When you come back, Census knows which Discord account is yours, so Census helpers on the Census Discord can recognize you. It does not post anything for you.",
         },
         {
@@ -322,7 +326,7 @@ export const helpChecklistPage: IHelpPage = {
     {
       heading: "Get more involved with Census",
       intro:
-        "A side panel (below the checklist on a phone) with optional ways to stay connected all year. These are not checklist items and nothing here checks off. Each link opens in a new tab; on the Census Lab tablets each one offers to email you the link to open later.",
+        "A side panel (below the checklist on a phone) with optional ways to stay connected all year. Links open in a new tab. On the Census Lab tablets, everything here is a link that we can email you to open later.",
       items: [
         {
           name: "Explore the Census Community on Hive",
@@ -330,15 +334,15 @@ export const helpChecklistPage: IHelpPage = {
         },
         {
           name: "Sign up as a DataNerd",
-          text: 'Join the Data Nerds Google Group to take part in Census data analysis. No experience is needed. The link is "Learn more".',
+          text: 'The group that takes part in Census data analysis. No experience is needed. Tick "Join the Data Nerds mailing list" and your account email is added within a few minutes. Untick it to come off the list. If you are already on it, the box is ticked. If you leave through an email from the list, the box unticks itself.',
         },
         {
           name: "Volunteer year-round",
-          text: 'Join the year-round Google Groups mailing list to follow and join the discussions that guide Census. The link is "Learn more".',
+          text: 'The mailing list for the discussions that guide Census all year. Tick "Join the year-round mailing list" to be added and untick it to come off, the same way as Data Nerds.',
         },
         {
           name: "Join the Census Discord",
-          text: 'Connect with the Census community to see what we are up to all year. The link is "Join Discord".',
+          text: "See what the Census community is up to all year. You can join the server and connect your Discord account here, the same way as on the checklist.",
         },
       ],
     },
