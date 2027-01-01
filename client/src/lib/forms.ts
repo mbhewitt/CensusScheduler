@@ -21,6 +21,9 @@ export interface IFormQuestion {
   // choice / checkboxes: also offer "Other: ___" (answer stored as "Other: …")
   other?: boolean;
   required?: boolean;
+  // never shown to anyone holding one of these roles (e.g. camping hidden
+  // from NoCamping); questions branching off it are hidden too
+  hiddenRoleIds?: number[];
   // branching: only shown when earlier question `id` is answered `equals`
   // (checkboxes: ticked it). Hidden questions aren't required or saved.
   showIf?: { equals: string; id: string };
@@ -93,6 +96,14 @@ export const isShown = (
   return hit && isShown(questions, answers, parent, depth + 1);
 };
 
+// The questions someone holding `roleIds` gets. isShown then also hides any
+// question branching off a dropped one (its parent is missing).
+export const questionsFor = (
+  questions: IFormQuestion[],
+  roleIds: ReadonlySet<number>
+): IFormQuestion[] =>
+  questions.filter((q) => !q.hiddenRoleIds?.some((id) => roleIds.has(id)));
+
 const MAX_TEXT = 5000;
 
 // Drop blank choices (the editor's one-per-line box leaves them while typing).
@@ -122,6 +133,14 @@ export const checkQuestions = (questions: unknown): string | null => {
       (!Array.isArray(q.options) || q.options.filter(Boolean).length < 2)
     )
       return `"${q.label}" needs at least two choices.`;
+    if (
+      q.hiddenRoleIds !== undefined &&
+      !(
+        Array.isArray(q.hiddenRoleIds) &&
+        q.hiddenRoleIds.every((id) => Number.isSafeInteger(id))
+      )
+    )
+      return `"${q.label}": hidden-from roles must be role ids.`;
     if (q.showIf) {
       const parent = (questions as IFormQuestion[]).find(
         (p) => p.id === q.showIf!.id
