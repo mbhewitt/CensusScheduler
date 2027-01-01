@@ -1,0 +1,60 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Black Rock City Census//2027 Survey Reminders//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:2027-census-survey-20270907T190000Z@blackrockcitycensus.org
+DTSTAMP:20270101T024815Z
+DTSTART:20270907T190000Z
+DTEND:20270907T193000Z
+SUMMARY:Fill out your Census survey!
+DESCRIPTION:Click below to fill out the 2027 Black Rock City (BRC) Census o
+ nline survey.\nhttps://census.burningman.org
+URL:https://census.burningman.org
+LOCATION:Online
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Fill out your 2027 Black Rock City Census survey!
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-census-survey-20270912T220000Z@blackrockcitycensus.org
+DTSTAMP:20270101T024815Z
+DTSTART:20270912T220000Z
+DTEND:20270912T223000Z
+SUMMARY:Fill out your Census survey!
+DESCRIPTION:Click below to fill out the 2027 Black Rock City (BRC) Census o
+ nline survey.\nhttps://census.burningman.org
+URL:https://census.burningman.org
+LOCATION:Online
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:Fill out your 2027 Black Rock City Census survey!
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-census-survey-20271005T190000Z@blackrockcitycensus.org
+DTSTAMP:20270101T024815Z
+DTSTART:20271005T190000Z
+DTEND:20271005T193000Z
+SUMMARY:Census survey is still open. Done? Do it now!
+DESCRIPTION:Did you fill out your Census survey yet? It can't stay open for
+ ever. Practice some immediacy and click the link now!\nhttps://census.burn
+ ingman.org
+URL:https://census.burningman.org
+LOCATION:Online
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:PT0M
+DESCRIPTION:The Census survey is still open. Do it now!
+END:VALARM
+END:VEVENT
+END:VCALENDAR

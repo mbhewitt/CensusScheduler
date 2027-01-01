@@ -19,7 +19,7 @@ export const FACTS = [
     fallback: "fact.survey.link",
     label: "Survey link in the reminder calendar files",
     slug: "fact.survey.link.calendar",
-    value: "https://survey.alchemer.com/s3/8942700/newsletter-cal",
+    value: "https://census.burningman.org",
   },
   {
     fallback: "fact.survey.link",
