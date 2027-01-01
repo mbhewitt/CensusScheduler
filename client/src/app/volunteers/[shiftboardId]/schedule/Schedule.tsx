@@ -65,6 +65,8 @@ interface IAgendaItem {
   slots?: { filled: number; total: number };
   conflictWith?: string;
   ineligibleReason?: string;
+  // #1223: only admins get these rows before the shifts open
+  notOpenYet?: boolean;
 }
 
 const cspLabel = (min: number, max: number) =>
@@ -199,6 +201,7 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
         ineligibleReason: isIneligible
           ? `Requires the ${requiredRoles.map(friendlyRole).join(" or ")} role`
           : undefined,
+        notOpenYet: Boolean(o.embargoedUntil),
       });
     }
 
@@ -419,6 +422,17 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
     );
   }
 
+  // #1223: no upcoming on-playa shift is open to volunteers. No exact date on
+  // purpose: Mew says "mid-June" and then emails everyone (2027-01-01).
+  const playaNotOpen =
+    !isOnPlaya &&
+    !dataOpen.some(
+      (o) =>
+        !o.isOffPlaya &&
+        !o.embargoedUntil &&
+        !dayjs(o.date ?? o.startTime).isBefore(dayjs(), "day")
+    );
+
   const swatch = (color: string) => (
     <Box
       component="span"
@@ -538,10 +552,26 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
 
                 {/* Gray-out reasons: explain why a shift can't be taken
                     (Mew 2026-07-09). Show every reason that applies. */}
-                {(item.state === "full" ||
+                {(item.notOpenYet ||
+                  item.state === "full" ||
                   item.ineligibleReason ||
                   item.conflictWith) && (
                   <Stack spacing={0.75} sx={{ mt: 1 }}>
+                    {item.notOpenYet && (
+                      <Box
+                        sx={{
+                          backgroundColor: "#f0ede6",
+                          color: "#5a5548",
+                          borderRadius: 1,
+                          px: 1.25,
+                          py: 0.75,
+                          fontSize: "0.8rem",
+                          fontWeight: 600,
+                        }}
+                      >
+                        🔒 Not open yet
+                      </Box>
+                    )}
                     {item.state === "full" && (
                       <Box
                         sx={{
@@ -913,12 +943,24 @@ export const Schedule = ({ shiftboardId }: IScheduleProps) => {
         </Stack>
 
         {/* Main list: ALL shifts (open + your assigned), mixed by date */}
-        {mainDays.length === 0 ? (
+        {playaNotOpen && (
           <Card sx={{ mb: 4 }}>
             <CardContent>
-              <Typography>No shifts match your filters.</Typography>
+              <Typography>
+                On-playa shifts usually open in mid-June. We&apos;ll email
+                everyone when they do.
+              </Typography>
             </CardContent>
           </Card>
+        )}
+        {mainDays.length === 0 ? (
+          !playaNotOpen && (
+            <Card sx={{ mb: 4 }}>
+              <CardContent>
+                <Typography>No shifts match your filters.</Typography>
+              </CardContent>
+            </Card>
+          )
         ) : (
           <Box sx={{ mb: 4 }}>{mainDays.map(renderDay)}</Box>
         )}
