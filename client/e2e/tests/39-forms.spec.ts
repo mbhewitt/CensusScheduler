@@ -515,6 +515,81 @@ test.describe("Yearly forms (#844)", () => {
     await expect(page.getByLabel("Tent size")).toBeVisible();
   });
 
+  test("a question hidden from a role isn't shown, asked for or saved", async ({
+    page,
+    request,
+  }) => {
+    const HIDE_ROLE_ID = 9_000_528;
+    await insertRole(HIDE_ROLE_ID, "E2E No Camping Question");
+    const made = await request.post("/api/forms", {
+      data: JSON.stringify({ slug: SLUG, title: "E2E Hidden", year: 2092 }),
+      headers: as(editor.shiftboardId),
+    });
+    const { formId } = await made.json();
+    const patch = (body: object) =>
+      request.patch(`/api/forms/${formId}`, {
+        data: JSON.stringify(body),
+        headers: as(editor.shiftboardId),
+      });
+    const camping = {
+      id: "camping",
+      label: "Camp with us?",
+      required: true,
+      type: "yesno",
+    };
+    const size = {
+      id: "size",
+      label: "Tent size",
+      required: true,
+      showIf: { equals: "Yes", id: "camping" },
+      type: "text",
+    };
+    const notes = { id: "notes", label: "Notes", type: "text" };
+    expect(
+      (
+        await patch({ questions: [{ ...camping, hiddenRoleIds: ["x"] }] })
+      ).status()
+    ).toBe(400);
+    expect((await patch({ questions: [camping, size, notes] })).status()).toBe(
+      200
+    );
+
+    // the editor picks the role on the question itself
+    await signInAs(page, editor);
+    await page.goto(`/forms/${formId}/edit`);
+    await page
+      .locator(".MuiCard-root")
+      .filter({ has: page.getByLabel("Question 1") })
+      .getByRole("combobox", { name: "Hidden from roles" })
+      .click();
+    await page.getByRole("option", { name: "E2E No Camping Question" }).click();
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { exact: true, name: "Save" }).click();
+    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+    expect((await patch({ status: "published" })).status()).toBe(200);
+
+    const answer = (answers: object) =>
+      request.put(`/api/forms/${formId}`, {
+        data: JSON.stringify({ answers }),
+        headers: as(volunteer.shiftboardId),
+      });
+    expect((await answer({ notes: "hi" })).status()).toBe(400); // still asked of everyone else
+
+    await assignRole(volunteer.shiftboardId, HIDE_ROLE_ID);
+    await page.context().clearCookies();
+    await signInAs(page, volunteer);
+    await page.goto(`/forms/${formId}`);
+    await page.getByRole("textbox", { name: "Notes" }).fill("hi");
+    await expect(page.getByText("Camp with us?")).toHaveCount(0);
+    await page.getByRole("button", { name: "Submit" }).click();
+    await expect(
+      page.getByText("Thanks, your answers are saved.")
+    ).toBeVisible();
+    // an answer sent anyway isn't kept, nor one that depends on it
+    const sent = await answer({ camping: "Yes", notes: "hi", size: "10x10" });
+    expect((await sent.json()).answers).toEqual({ notes: "hi" });
+  });
+
   test("answers show the involvement score (#771)", async ({ request }) => {
     const db = getPool();
     const made = await request.post("/api/forms", {
